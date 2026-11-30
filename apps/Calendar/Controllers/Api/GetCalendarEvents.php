@@ -61,7 +61,8 @@ class GetCalendarEvents extends \Hubleto\Erp\Controllers\ApiController
         return $event;
 
       } else {
-        return $calendar->loadEvents($this->dateStart, $this->dateEnd, $filter);
+        $events = (array) $calendar->loadEvents($this->dateStart, $this->dateEnd, $filter);
+        return $this->markEventsOfOtherUsersAsReadonly($events, $filter);
       }
     } else {
       return $this->loadEventsFromMultipleCalendars(
@@ -92,8 +93,6 @@ class GetCalendarEvents extends \Hubleto\Erp\Controllers\ApiController
   ): array {
 
     $events = [];
-    $includeOtherUsers = $filter['includeOtherUsers'] ?? false;
-    $idActiveUser = $this->authProvider()->getUserId();
 
     /** @var \Hubleto\App\Community\Calendar\Manager $calendarManager */
     $calendarManager = $this->getService(\Hubleto\App\Community\Calendar\Manager::class);
@@ -107,12 +106,30 @@ class GetCalendarEvents extends \Hubleto\Erp\Controllers\ApiController
       foreach ($calEvents as $key => $value) {
         $calEvents[$key]['SOURCEFORM'] = $calendar->getCalendarConfig()["formComponent"] ?? null;
         $calEvents[$key]['icon'] = $calendar->getCalendarConfig()["icon"] ?? null;
-
-        // Activities of other users can only be viewed. Their forms would not load them.
-        $isEventOfOtherUser = $includeOtherUsers && ($value['id_owner'] ?? 0) != $idActiveUser;
-        if ($isEventOfOtherUser) $calEvents[$key]['readonly'] = true;
       }
-      $events = array_merge($events, $calEvents);
+      $events = array_merge($events, $this->markEventsOfOtherUsersAsReadonly($calEvents, $filter));
+    }
+
+    return $events;
+  }
+
+  /**
+   * Activities of other users can only be viewed. Their forms would not load them.
+   *
+   * @param array<mixed> $events
+   * @param array<mixed> $filter
+   *
+   * @return array<mixed>
+   */
+  private function markEventsOfOtherUsersAsReadonly(array $events, array $filter): array
+  {
+    $includeOtherUsers = $filter['includeOtherUsers'] ?? false;
+    if (!$includeOtherUsers) return $events;
+
+    $idActiveUser = $this->authProvider()->getUserId();
+    foreach ($events as $key => $event) {
+      $isEventOfOtherUser = ($event['id_owner'] ?? 0) != $idActiveUser;
+      if ($isEventOfOtherUser) $events[$key]['readonly'] = true;
     }
 
     return $events;

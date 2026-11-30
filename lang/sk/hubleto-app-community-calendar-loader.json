@@ -67,7 +67,9 @@
         "Completed": "Dokončené",
         "Share calendar": "Zdieľať kalendár",
         "My calendar": "Môj kalendár",
-        "All users": "Všetci používatelia",
+        "All users": "Všetci používatelia"
+    },
+    "Components\\ActivityPreview": {
         "Calendar": "Kalendár",
         "Start": "Začiatok",
         "End": "Koniec",

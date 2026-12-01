@@ -163,9 +163,25 @@ const TabDefault = (props: FormInvoiceProps) => {
       <div className='flex flex-col md:flex-row gap-2'>
         <div className="flex flex-5 gap-2">
           <div className='flex-1 min-w-80'>
-          {number == '' ? <div className='alert badge-warning'>
-            <i className='fas fa-pencil'></i>
-            {T.translate('This is draft invoice. Generate invoice number to publish it.')}<br/>
+          {number == '' ? <div className='alert badge-warning my-2'>
+            <button
+              className='btn btn-warning btn-large'
+              onClick={() => {
+                request.post(
+                  'invoices/api/generate-invoice-number',
+                  { idInvoice: form.id },
+                  {},
+                  (data: any) => {
+                    form.reload();
+                  }
+                )
+              }}
+            >
+              <span className='icon'><i className='fas fa-bolt'></i></span>
+              <span className='text'>{T.translate('Publish invoice')}</span>
+            </button>
+            <i className='fas fa-triangle-exclamation'></i>
+            {T.translate('This is draft invoice without number. Number will be generated automatically once published. You may also type custom invoice number.')}<br/>
           </div> : null}
             <div className='flex-dyn gap-2'>
               <div className='grow flex-1'>
@@ -179,24 +195,6 @@ const TabDefault = (props: FormInvoiceProps) => {
               <div className='grow'>
                 <Input field='number' renderOnlyInputField customInputProps={{cssClass: 'text-[2em] w-full p-1 shadow rounded'}} />
               </div>
-              {number == '' ? <div>
-                <button
-                  className='btn btn-warning btn-large'
-                  onClick={() => {
-                    request.post(
-                      'invoices/api/generate-invoice-number',
-                      { idInvoice: form.id },
-                      {},
-                      (data: any) => {
-                        form.reload();
-                      }
-                    )
-                  }}
-                >
-                  <span className='icon'><i className='fas fa-bolt'></i></span>
-                  <span className='text'>{T.translate('Generate invoice number')}</span>
-                </button>
-              </div> : null}
             </div>
             <div className='flex-dyn mt-2'>
               {inboundOutbound == 1 ? <>

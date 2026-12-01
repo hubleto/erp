@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import moment from 'moment';
 import Calendar from "./Calendar";
 import Modal from "@hubleto/react-ui/components/fc/Modal";
-import ModalHeader from "@hubleto/react-ui/components/fc/ModalComponents/Header";
+import ActivityPreview from "./ActivityPreview";
 
 interface CalendarMainProps {
   showActivity?: string,
@@ -203,39 +203,11 @@ const CalendarMain = (props: CalendarMainProps) => {
       isOpen={true}
       type='right'
     >{eventForm}</Modal> : null}
-    {previewedEvent ? <Modal
-      uid='event_preview_modal'
-      isOpen={true}
-      type='right'
-      showHeader={true}
-      title={<h2>{previewedEvent.title}</h2>}
+    {previewedEvent ? <ActivityPreview
+      event={previewedEvent}
+      calendarTitle={calendars[previewedEvent.extendedProps.source]?.title}
       onClose={() => { setPreviewedEvent(null); }}
-    >
-      <ModalHeader></ModalHeader>
-      <table className="table-default dense"><tbody>
-        <tr>
-          <td>{T.translate("Calendar")}</td>
-          <td>{calendars[previewedEvent.extendedProps.source]?.title}</td>
-        </tr>
-        <tr>
-          <td>{T.translate("Start")}</td>
-          <td>{moment(previewedEvent.start).format(previewedEvent.allDay ? 'YYYY-MM-DD' : 'YYYY-MM-DD HH:mm')}</td>
-        </tr>
-        {/* The calendar moves the end of all-day events by one day, so only timed events show it. */}
-        {previewedEvent.end && !previewedEvent.allDay ? <tr>
-          <td>{T.translate("End")}</td>
-          <td>{moment(previewedEvent.end).format('YYYY-MM-DD HH:mm')}</td>
-        </tr> : null}
-        {previewedEvent.extendedProps.owner ? <tr>
-          <td>{T.translate("Owner")}</td>
-          <td>{previewedEvent.extendedProps.owner}</td>
-        </tr> : null}
-        {previewedEvent.extendedProps.details ? <tr>
-          <td>{T.translate("Details")}</td>
-          <td>{previewedEvent.extendedProps.details}</td>
-        </tr> : null}
-      </tbody></table>
-    </Modal> : null}
+    /> : null}
   </div>;
 }
 

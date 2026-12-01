@@ -7,6 +7,7 @@ import Translator from "@hubleto/react-ui/core/Translator";
 import Form, { FormMetaContext } from "@hubleto/react-ui/components/fc/Form";
 import { useRecordField } from "@hubleto/react-ui/components/fc/FormRecordStore";
 import Divider from '@hubleto/react-ui/components/fc/FormComponents/Divider';
+import ActivityPreview from './ActivityPreview';
 
 export interface CalendarTabProps {
   loadEventsEndpoint: string,
@@ -47,6 +48,7 @@ const CalendarTab = (props: CalendarTabProps) => {
   const [activityDate, setActivityDate] = useState('');
   const [activitySubject, setActivitySubject] = useState('');
   const [activityAllDay, setActivityAllDay] = useState(false);
+  const [previewedEvent, setPreviewedEvent] = useState<any>(null);
 
   const refLogActivityInput = React.createRef<HTMLInputElement>();
   const refActivityForm = React.createRef<typeof Form>();
@@ -73,9 +75,12 @@ const CalendarTab = (props: CalendarTabProps) => {
     setActivityAllDay(false);
   }
 
+  // fUser=-1: users permitted in the Calendar settings see the activities of all users, as in the main calendar.
+  // The server ignores it for other users.
   const getEventsEndpoint = (): string => {
+    const separator = props.loadEventsEndpoint.includes('?') ? '&' : '?';
     const endpoint = globalThis.hubleto.config.projectUrl
-      + '/' + props.loadEventsEndpoint;
+      + '/' + props.loadEventsEndpoint + separator + 'fUser=-1';
     //   + '/calendar/api/get-calendar-events'
     //   + '?' + new URLSearchParams({
     //     ...props.leadEventsEndpointParams,
@@ -83,6 +88,14 @@ const CalendarTab = (props: CalendarTabProps) => {
     //   }).toString()
     // ;
     return endpoint;
+  }
+
+  const openEvent = (event: any): void => {
+    if (event.extendedProps.readonly) {
+      setPreviewedEvent(event);
+    } else {
+      setShowIdActivity(parseInt(event.id));
+    }
   }
 
   const myself: any = {
@@ -109,7 +122,7 @@ const CalendarTab = (props: CalendarTabProps) => {
       setShowIdActivity(-1);
     }}
     onEventClick={(info: any) => {
-      setShowIdActivity(parseInt(info.event.id));
+      openEvent(info.event);
       info.jsEvent.preventDefault();
     }}
   ></Calendar>;
@@ -189,7 +202,7 @@ const CalendarTab = (props: CalendarTabProps) => {
             setShowIdActivity(-1);
           }}
           onEventClick={(info: any) => {
-            setShowIdActivity(parseInt(info.event.id));
+            openEvent(info.event);
             info.jsEvent.preventDefault();
           }}
         ></Calendar>
@@ -203,6 +216,7 @@ const CalendarTab = (props: CalendarTabProps) => {
         onClose={() => setShowIdActivity(0)}
       ><ActivityFormRenderer renderer={props.renderActivityForm} calendarTab={myself} /></Modal>
     </>}
+    {previewedEvent ? <ActivityPreview event={previewedEvent} onClose={() => setPreviewedEvent(null)} /> : null}
   </CalendarTabContext.Provider>;
 
 

@@ -33,7 +33,9 @@
     },
     "Components\\Dashboard": {
         "Add new panel": "Pridať panel",
-        "Configure this dashboard": "Konfigurovať tento dashboard"
+        "Configure this dashboard": "Konfigurovať tento dashboard",
+        "Configure dashboard": "Konfigurovať dashboard",
+        "Nothing to show in dashboard": "Na dashboarde nie je čo zobraziť"
     },
     "Controllers\\Dashboards": {
         "Dashboards": "Dashboardy",

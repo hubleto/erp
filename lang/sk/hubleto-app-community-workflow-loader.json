@@ -39,12 +39,43 @@
         "Ready to deploy": "Pripravené na nasadenie",
         "Deployed": "Nasadené",
         "Accepted": "Akceptované",
-        "Manage workflows": "Spravovať workflovy"
+        "Manage workflows": "Spravovať workflovy",
+        "Steps": "Kroky",
+        "Automats": "Automaty",
+        "Documents": "Dokumenty",
+        "New": "Nový",
+        "Under review": "V hodnotení",
+        "Approved": "Schválené",
+        "Rejected": "Zamietnuté",
+        "Employee lifecycle": "Životný cyklus zamestnanca",
+        "Preboarding": "Pred nástupom",
+        "Onboarding": "Zaškolenie",
+        "Active": "Aktívny",
+        "On leave": "Na dovolenke",
+        "Offboarding": "Odchod",
+        "Recruitment pipeline": "Nábor",
+        "Applied": "Prihlásený",
+        "Screening": "Výber",
+        "Interview": "Pohovor",
+        "Offer": "Ponuka",
+        "Hired": "Prijatý",
+        "Leave approval": "Schvaľovanie dovoleniek",
+        "Submitted": "Odoslané",
+        "Manager review": "Kontrola manažérom",
+        "HR review": "Kontrola HR",
+        "Attendance approval": "Schvaľovanie dochádzky",
+        "Needs correction": "Treba opraviť",
+        "Performance review": "Hodnotenie výkonu",
+        "Draft": "Koncept",
+        "Self review": "Sebahodnotenie"
     },
     "Controllers\\Home": {
         "Workflow": "Workflow",
         "Add workflow": "Pridať workflow",
-        "Manage workflow steps": "Spravovať kroky"
+        "Manage workflow steps": "Spravovať kroky",
+        "Workflows": "Workflowy",
+        "Steps": "Kroky",
+        "Automats": "Automaty"
     },
     "Controllers\\Workflows": {
         "Settings": "Nastavenia",
@@ -60,7 +91,8 @@
         "progress": "pokrok",
         "reported on": "nahlásený dňa",
         "no report yet": "zatiaľ žiadna správa",
-        "Closed milestone": "Uzavretý míľnik"
+        "Closed milestone": "Uzavretý míľnik",
+        "All": "Všetci"
     },
     "Controllers\\History": {
         "Workflow": "Workflow",
@@ -69,7 +101,9 @@
     "Controllers\\Boards\\ItemsWithNotUpdatedStep": {
         "Item": "Položka",
         "Days without workflow update": "Dni bez aktualizácie workflow",
-        "Last update by": "Naposledy aktualizoval"
+        "Last update by": "Naposledy aktualizoval",
+        "Model does not exist.": "Model neexistuje.",
+        "This report can be shown only for closeable records. (must contain \"Is closed\" switch)": "Tento prehľad sa dá zobraziť len pre záznamy, ktoré sa dajú uzavrieť (musia mať prepínač „Uzavreté“)."
     },
     "root": {
         "Workflows": "Workflowy"
@@ -107,5 +141,24 @@
     },
     "Components\\FormWorkflowStep": {
         "Workflow step": "Krok workflow"
+    },
+    "Controllers\\WorkflowSteps": {
+        "Workflows": "Workflowy",
+        "Steps": "Kroky"
+    },
+    "Controllers\\Automats": {
+        "Automats": "Automaty"
+    },
+    "Models\\Automat": {
+        "Name": "Názov",
+        "Description": "Popis",
+        "Trigger": "Spúšťač",
+        "Conditions": "Podmienky",
+        "Actions": "Akcie",
+        "Execution order": "Poradie vykonania",
+        "Add automat": "Pridať automat"
+    },
+    "Components\\FormAutomat": {
+        "Workflow automat": "Automat workflowu"
     }
 }

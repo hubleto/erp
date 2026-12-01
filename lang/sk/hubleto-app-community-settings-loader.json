@@ -21,7 +21,12 @@
         "Call": "Hovor",
         "Email": "E-mail",
         "Other": "Iné",
-        "Log viewer": "Prehliadač logov"
+        "Log viewer": "Prehliadač logov",
+        "My profile": "Môj profil",
+        "Change password": "Zmeniť heslo",
+        "Apps": "Aplikácie",
+        "Account": "Účet",
+        "Localization": "Lokalizácia"
     },
     "Models\\User": {
         "First name": "Meno",
@@ -198,7 +203,18 @@
         "Default currency and timezone": "Základná mena a časové pásmo",
         "Date (short / long) and time formats": "Formáty dátumu (krátky / dlhý) a času",
         "Decimals and thousands separator": "Desatinné miesta a oddeľovač tisícov",
-        "Search settings...": "Hľadať v nastaveniach..."
+        "Search settings...": "Hľadať v nastaveniach...",
+        "About me": "O mne",
+        "Update my profile": "Upraviť môj profil",
+        "Change password": "Zmeniť heslo",
+        "Users, apps and account": "Používatelia, aplikácie a účet",
+        "Apps": "Aplikácie",
+        "Account": "Účet",
+        "Theme": "Téma",
+        "Localization": "Lokalizácia",
+        "Default currency": "Predvolená mena",
+        "Timezone": "Časové pásmo",
+        "Change localization settings": "Zmeniť nastavenia lokalizácie"
     },
     "Controllers\\UserRoles": {
         "Settings": "Nastavenia",
@@ -320,7 +336,8 @@
         "Can modify only owned records": "Môže upravovať iba vlastné záznamy",
         "Can modify only owned and managed records": "Môže upravovať iba vlastné a spravované záznamy",
         "Can modify all records": "Môže upravovať všetky záznamy",
-        "Access to apps": "Prístup k aplikáciám"
+        "Access to apps": "Prístup k aplikáciám",
+        "Permissions for records": "Oprávnenia pre záznamy"
     },
     "Components\\FormTeam": {
         "Team": "Tím",

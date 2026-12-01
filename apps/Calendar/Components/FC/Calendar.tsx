@@ -6,6 +6,14 @@ import timeGridPlugin from '@fullcalendar/react/timegrid';
 import interactionPlugin from '@fullcalendar/react/interaction';
 import listPlugin from '@fullcalendar/react/list';
 import request from "@hubleto/react-ui/core/Request";
+import skLocale from '@fullcalendar/react/locales/sk';
+import csLocale from '@fullcalendar/react/locales/cs';
+import plLocale from '@fullcalendar/react/locales/pl';
+import deLocale from '@fullcalendar/react/locales/de';
+import roLocale from '@fullcalendar/react/locales/ro';
+import itLocale from '@fullcalendar/react/locales/it';
+import esLocale from '@fullcalendar/react/locales/es';
+import frLocale from '@fullcalendar/react/locales/fr';
 
 //@ts-ignore
 import '@fullcalendar/react/skeleton.css'; // ALWAYS NEED SKELETON
@@ -13,6 +21,18 @@ import '@fullcalendar/react/skeleton.css'; // ALWAYS NEED SKELETON
 import '@fullcalendar/react/themes/forma/theme.css'; // YOUR THEME
 //@ts-ignore
 import '@fullcalendar/react/themes/forma/palettes/blue.css'; // YOUR THEME'S PALETTE
+
+const localeMap = {
+  'sk': skLocale,
+  'cs': csLocale,
+  'pl': plLocale,
+  'de': deLocale,
+  'ro': roLocale,
+  'it': itLocale,
+  'es': esLocale,
+  'fr': frLocale,
+  'en': null,
+};
 
 const currentLang = globalThis.hubleto.config.language;
 
@@ -113,6 +133,7 @@ const Calendar = (props: CalendarProps) => {
       }}
       eventContent={renderCell} // custom render function
       eventClick={(info) => props.onEventClick(info)}
+      locale={localeMap[currentLang]}
     />
   </div>;
 }

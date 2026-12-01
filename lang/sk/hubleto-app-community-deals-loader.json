@@ -142,7 +142,9 @@
         "Recurrence": "Opakovanie",
         "Long meeting minutes (link to external document)": "Podrobná zápisnica (odkaz na externý dokument)",
         "Short meeting minutes": "Stručná zápisnica",
-        "Owner": "Vlastník"
+        "Owner": "Vlastník",
+        "Attendees": "Účastníci",
+        "For everyone": "Pre všetkých"
     },
     "Models\\DealDocument": {
         "Deal": "Deal",

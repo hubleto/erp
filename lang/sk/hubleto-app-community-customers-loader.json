@@ -2,7 +2,10 @@
     "manifest": {
         "Customers": "Zákazníci",
         "Free customer management and addressbook.": "Bezplatná správa zákazníkov a adresár.",
-        "Customer Tags": "Značky zákazníkov"
+        "Customer Tags": "Značky zákazníkov",
+        "VIP": "VIP",
+        "Partner": "Partner",
+        "Public": "Verejný"
     },
     "Models\\Customer": {
         "Add Customer": "Pridať zákazníka",
@@ -62,7 +65,9 @@
         "Recurrence": "Opakovanie",
         "Long meeting minutes (link to external document)": "Podrobná zápisnica (odkaz na externý dokument)",
         "Short meeting minutes": "Stručná zápisnica",
-        "Owner": "Vlastník"
+        "Owner": "Vlastník",
+        "Attendees": "Účastníci",
+        "For everyone": "Pre všetkých"
     },
     "Models\\CustomerDocument": {
         "Customer": "Zákazník",

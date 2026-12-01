@@ -141,7 +141,10 @@
         "Short meeting minutes": "Stručná zápisnica",
         "Created by": "Vytvoril",
         "Project": "Projekt",
-        "Contact": "Kontakt"
+        "Contact": "Kontakt",
+        "Owner": "Vlastník",
+        "Attendees": "Účastníci",
+        "For everyone": "Pre všetkých"
     },
     "Controllers\\Projects": {
         "Projects": "Projekty"

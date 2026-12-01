@@ -1,7 +1,8 @@
 {
     "manifest": {
         "Notifications": "Notifikácie",
-        "Internal team notifications": "Tímové notifikácie"
+        "Internal team notifications": "Tímové notifikácie",
+        "Settings": "Nastavenia"
     },
     "Models\\Notification": {
         "Priority": "Priorita",

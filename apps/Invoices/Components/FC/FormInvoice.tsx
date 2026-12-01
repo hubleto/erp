@@ -233,6 +233,8 @@ const TabDefault = (props: FormInvoiceProps) => {
                       
                       {ITEMS.map((item, key) => {
                         const rowBgClass = item._toBeDeleted_ ? 'bg-red-100' : (key % 2 == 0 ? 'bg-white' : 'bg-gray-100');
+                        const priceExclVat = item.unit_price * item.amount  * (1 - item.discount / 100);
+                        const priceInclVat = priceExclVat * (1 + item.vat / 100);
 
                         return <>
                           <tr className='border-none'>
@@ -338,13 +340,13 @@ const TabDefault = (props: FormInvoiceProps) => {
                               ></IntInput>
                             </td>
                             <td>
-                              <div className={'text-nowrap badge text-base ' + (item.price_excl_vat < 0 ? 'badge-red' : 'badge-green')}>
-                                {globalThis.hubleto.formatCurrency(item.price_excl_vat, currencyIsoCode)}
+                              <div className={'text-nowrap badge text-base ' + (priceExclVat < 0 ? 'badge-red' : '')}>
+                                {globalThis.hubleto.formatCurrency(priceExclVat, currencyIsoCode)}
                               </div>
                             </td>
                             <td>
-                              <div className={'text-nowrap badge text-base ' + (item.price_excl_vat < 0 ? 'badge-red' : 'badge-green')}>
-                                {globalThis.hubleto.formatCurrency(item.price_incl_vat, currencyIsoCode)}
+                              <div className={'text-nowrap badge text-base ' + (priceInclVat < 0 ? 'badge-red' : 'badge-green')}>
+                                {globalThis.hubleto.formatCurrency(priceInclVat, currencyIsoCode)}
                               </div>
                             </td>
                           </tr>

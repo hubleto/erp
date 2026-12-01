@@ -11,6 +11,6 @@
 <hblreact-{{ appNameKebab|lower }}-table-{{ modelPluralFormKebab }}
   string:tag="table-{{ modelPluralFormKebab }}"
   int:record-id="{{ '{{' }} viewParams.recordId {{ '}}' }}"
-  string:view="{{ '{{' }} viewParams.view {{ '}}' }}"
+  string:configuration="{{ '{{' }} viewParams.configuration {{ '}}' }}"
   json:filters='{{ '{{' }} viewParams.filters|json_encode {{ '}}' }}'
 ></hblreact-{{ appNameKebab|lower }}-table-{{ modelPluralFormKebab }}>

@@ -68,7 +68,8 @@ class Item extends \Hubleto\Erp\Model
   public function describeTable(): \Hubleto\Framework\Description\Table
   {
     $filters = $this->router()->urlParamAsArray("filters");
-    $view = $this->router()->urlParamAsString("view");
+    $configuration = $this->router()->urlParamAsString("configuration");
+    $idOrder = $this->router()->urlParamAsInteger("idOrder");
 
     $description = parent::describeTable();
 
@@ -81,7 +82,7 @@ class Item extends \Hubleto\Erp\Model
       'direction' => [ 'asc', 'asc' ]
     ];
 
-    if ($view == 'invoicing') {
+    if ($configuration == 'invoicing') {
       $description->permissions = [false, false, false, false];
       $description->ui['selectionMode'] = 'multiple';
       $description->hide(['header', 'columnSearch']);
@@ -107,7 +108,7 @@ class Item extends \Hubleto\Erp\Model
 
     }
 
-    if ($view != 'invoicing' && $view != 'orderOverview') {
+    if ($configuration != 'invoicing' && $idOrder <= 0) {
       $description->addFilter('fStatus', [
         'title' => $this->translate('Status'),
         'options' => [

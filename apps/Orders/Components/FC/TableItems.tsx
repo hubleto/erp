@@ -23,6 +23,7 @@ const TableItems = (props: TableItemsProps) => {
     baseUrlSlug='orders/items'
     formModalProps={{type: 'right wide'}}
     formDefaultValues={{id_order: props.idOrder}}
+    view={props.idOrder > 0 ? 'cards' : 'table'}
     getCellClassName={(table: TableMeta, columnName: string, column: any, rowData: any): string => {
       const cellClassName = table.getDefaultCellClassName(columnName, column, rowData);
       if (columnName == 'date_due') {
@@ -90,6 +91,55 @@ const TableItems = (props: TableItemsProps) => {
       } else {
         return table.renderDefaultCell(columnName, column, data, options);
       }
+    }}
+    renderCard={(table: TableMeta, record: any, cardIndex: number): React.JSX.Element => {
+      const title = record.title ?? '';
+      const unitPrice = record.unit_price ?? 0;
+      const amount = record.amount ?? 0;
+      const discount = record.discount ?? 0;
+      const vat = record.vat ?? 0;
+      const dateDue = record.date_due ?? '';
+      const dateDelivery = record.date_delivery ?? '';
+      const chargedPeriodStart = record.charged_period_start ?? '';
+      const chargedPeriodEnd = record.charged_period_end ?? '';
+
+      return <div className='p-2 md:w-1/2'><button
+        key={cardIndex}
+        className={'btn btn-transparent items-start w-full shadow-sm'}
+        onClick={() => { table.openForm(record.id); }}
+      >
+        <div className='card w-full'>
+          <div className='card-body flex-dyn justify-between p-4'>
+            <div>
+              <div className='font-bold flex-dyn'>
+                <div>{globalThis.hubleto.numberFormat(amount, 4)}</div>
+                <div>x</div>
+                <div className='text-nowrap'>{globalThis.hubleto.currencyFormat(unitPrice)}</div>
+                <div>{title}</div>
+              </div>
+              <div className='flex-dyn'>
+                {discount == 0 ? null :
+                  <div className='text-nowrap line-through text-gray-500'>{globalThis.hubleto.currencyFormat(unitPrice * amount, 4)}</div>
+                }
+                <div className='text-nowrap'>{globalThis.hubleto.currencyFormat(unitPrice * amount * (1 - discount / 100), 4)} {T.translate('excl. VAT')}</div>
+              </div>
+              <div>
+                Due by: {globalThis.hubleto.dateFormat(dateDue)}
+              </div>
+              <div>
+                Charged period: {globalThis.hubleto.dateFormat(chargedPeriodStart)} - {globalThis.hubleto.dateFormat(chargedPeriodEnd)}
+              </div>
+            </div>
+            <div className='text-right'>
+              {discount == 0 ? null :
+                <div className='text-nowrap line-through text-gray-500'>{globalThis.hubleto.currencyFormat(unitPrice * amount * (1 + vat / 100), 4)}</div>
+              }
+              <div className='text-nowrap font-bold text-2xl'>{globalThis.hubleto.currencyFormat(unitPrice * amount * (1 + vat / 100) * (1 - discount / 100), 4)}</div>
+              {T.translate('incl. VAT')}
+            </div>
+          </div>
+        </div>
+      </button></div>;
     }}
     renderForm={(table: TableMeta): React.JSX.Element => {
       return <FormItem {...table.getDefaultFormProps()}/>;

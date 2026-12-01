@@ -100,8 +100,8 @@ class Task extends \Hubleto\Erp\RecordManager
     $hubleto = \Hubleto\Erp\Loader::getGlobalApp();
     $filters = $hubleto->router()->urlParamAsArray("filters");
 
-    $view = $hubleto->router()->urlParamAsString('view');
-    if ($view == 'briefOverview') $query = $query->where($this->table . '.is_closed', false);
+    $configuration = $hubleto->router()->urlParamAsString('configuration');
+    if ($configuration == 'briefOverview') $query = $query->where($this->table . '.is_closed', false);
 
     $query = Workflow::applyWorkflowStepFilter(
       $this->model,

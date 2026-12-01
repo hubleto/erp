@@ -31,8 +31,8 @@ class RecipientStatus extends \Hubleto\Erp\Model
     $description->ui['addButtonText'] = $this->translate('Add recipient status');
     $description->show(['header', 'fulltextSearch', 'columnSearch', 'moreActionsButton']);
     $description->hide(['footer']);
-    $view = $this->router()->urlParamAsString('view');
-    if ($view == 'briefOverview') {
+    $configuration = $this->router()->urlParamAsString('configuration');
+    if ($configuration == 'briefOverview') {
       $description->showOnlyColumns(['email', 'is_unsubscribed', 'is_invalid']);
     }
 

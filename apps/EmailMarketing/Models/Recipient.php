@@ -61,7 +61,7 @@ class Recipient extends \Hubleto\Erp\Model
   public function describeTable(): \Hubleto\Framework\Description\Table
   {
     $filters = $this->router()->urlParamAsArray("filters");
-    $view = $this->router()->urlParamAsString("view");
+    $configuration = $this->router()->urlParamAsString("configuration");
 
     $description = parent::describeTable();
     $description->ui['addButtonText'] = $this->translate('Add recipient');
@@ -109,7 +109,7 @@ class Recipient extends \Hubleto\Erp\Model
 
     }
 
-    if ($view != "briefOverview") {
+    if ($configuration != "briefOverview") {
       $description->addFilter('fGroupBy', [
         'title' => $this->translate('Group by'),
         'type' => 'multipleSelectButtons',

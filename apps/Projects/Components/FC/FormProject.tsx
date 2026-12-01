@@ -89,7 +89,7 @@ const TabDefault = (props: FormProjectProps) => {
                 uid={props.uid + "_table_project_milestone"}
                 idProject={form.id}
                 isClosed={false}
-                view='briefOverview'
+                configuration='briefOverview'
               />
             </div>
           </div>
@@ -106,7 +106,7 @@ const TabDefault = (props: FormProjectProps) => {
                 junctionSourceColumn='id_project'
                 junctionSourceRecordId={form.id}
                 junctionDestinationColumn='id_task'
-                view='briefOverview'
+                configuration='briefOverview'
               />
             </div>
           </div>

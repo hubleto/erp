@@ -140,7 +140,7 @@ const TabRecipients = (props: FormCampaignProps) => {
           parentForm={form}
           uid={form.uid + "_table_email_recipient"}
           idCampaign={form.id}
-          view='briefOverview'
+          configuration='briefOverview'
         />
       </div>
       <div className='flex-2 gap-2'>

@@ -97,7 +97,7 @@ const TabRecipients = ({ formEmail }) => {
         parentForm={form}
         uid={form.uid + "_table_email_recipient"}
         idEmail={form.id}
-        view='briefOverview'
+        configuration='briefOverview'
       />
     </div>
     <div className='flex-1 gap-2'>

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import Translator from '@hubleto/react-ui/core/Translator';
 import { type FormMeta, type FormProps } from '@hubleto/react-ui/components/fc/FormInterfaces';
 import Form, { FormMetaContext } from '@hubleto/react-ui/components/fc/Form';
@@ -23,26 +23,72 @@ const TabDefault = (props: FormItemProps) => {
   const discount: number = useRecordField('discount', 0);
   const vat: number = useRecordField('vat', 0);
 
+  const dateDue: string = useRecordField('date_due', '');
+  const dateDelivery: string = useRecordField('date_delivery', '');
+  const chargedPeriodStart: string = useRecordField('charged_period_start', '');
+  const chargedPeriodEnd: string = useRecordField('charged_period_end', '');
+
+  const [showDiscountInput, setShowDiscountInput] = useState(discount > 0);
+
   return <>
     <Input field='title' renderOnlyInputField customInputProps={{cssClass: 'text-[2em] border border-primary p-1 shadow rounded'}} />
     <div className="flex-dyn mt-2">
       <div className='flex-1'>
-        <Input field='id_order' />
         <Input field='id_product' />
-        <Input field='unit_price' />
-        <Input field='amount' />
-        <Input field='discount' />
-        <Input field='vat' />
-        <Input field='date_due' />
-        <Input field='date_delivery' />
-        <Input field='charged_period_start' />
-        <Input field='charged_period_end' />
-        <Input field='attachment_1' />
-        <Input field='attachment_2' />
+        <div className='flex-dyn items-center'>
+          <Input field='amount' customInputProps={{cssClass: (amount == 0 ? 'border border-red-400' : '')}} />
+          <Input field='unit_price' customInputProps={{cssClass: (unitPrice == 0 ? 'border border-red-400' : '')}} />
+          <Input field='vat' customInputProps={{cssClass: (vat == 0 ? 'border border-red-400' : '')}} />
+          <div>
+            {showDiscountInput ? <Input field='discount' /> : <button className='btn btn-transparent small' onClick={() => setShowDiscountInput(true)}>
+              <span className='icon'><i className='fas fa-percent'></i></span>
+              <span className='text'>{T.translate('Add discount')}</span>
+            </button>}
+          </div>
+        </div>
+        <div className='card mb-2'>
+          <div className='card-body flex-dyn justify-between bg-blue-100 p-4'>
+            <div>
+              <div className='font-bold mb-2 flex-dyn'>
+                <div>{globalThis.hubleto.numberFormat(amount, 4)}</div>
+                <div>x</div>
+                <div className='text-nowrap'>{globalThis.hubleto.currencyFormat(unitPrice)}</div>
+                <div>{title}</div>
+              </div>
+              <div className='flex-dyn'>
+                {discount == 0 ? null :
+                  <div className='text-nowrap line-through text-gray-500'>{globalThis.hubleto.currencyFormat(unitPrice * amount, 4)}</div>
+                }
+                <div className='text-nowrap'>{globalThis.hubleto.currencyFormat(unitPrice * amount * (1 - discount / 100), 4)} {T.translate('excl. VAT')}</div>
+              </div>
+            </div>
+            <div className='text-right'>
+              {discount == 0 ? null :
+                <div className='text-nowrap line-through text-gray-500'>{globalThis.hubleto.currencyFormat(unitPrice * amount * (1 + vat / 100), 4)}</div>
+              }
+              <div className='text-nowrap font-bold text-2xl'>{globalThis.hubleto.currencyFormat(unitPrice * amount * (1 + vat / 100) * (1 - discount / 100), 4)}</div>
+              {T.translate('incl. VAT')}
+            </div>
+          </div>
+        </div>
+        <div className='flex-dyn'>
+          <Input field='date_due' customInputProps={{cssClass: (dateDue == '' ? 'border border-red-400' : '')}} />
+          {/* <Input field='date_delivery' customInputProps={{cssClass: (dateDelivery == '' ? 'border border-red-400' : '')}} /> */}
+          <Input title='Charged period'>
+            <Input field='charged_period_start' noWrapper renderOnlyInputField customInputProps={{cssClass: (chargedPeriodStart == '' ? 'border border-red-400' : '')}} />
+            <div>-</div>
+            <Input field='charged_period_end' noWrapper renderOnlyInputField customInputProps={{cssClass: (chargedPeriodEnd == '' ? 'border border-red-400' : '')}} />
+          </Input>
+        </div>
+        <div className='flex-dyn'>
+          <Input field='attachment_1' />
+          <Input field='attachment_2' />
+        </div>
       </div>
       <div className='flex-1'>
+        <Input field='is_chargeable' />
         <Input field='notes' />
-        <div className='bg-slate-50 p-2'>
+        {/* <div className='bg-slate-50 p-2'>
           <b>{T.translate('Summary')}</b><br/>
           <table className='table-default dense w-full'>
             <thead>
@@ -82,8 +128,9 @@ const TabDefault = (props: FormItemProps) => {
               </tr>
             </tbody>
           </table>
-        </div>
+        </div> */}
         <Input field='position' />
+        <Input field='id_order' />
         <Input field='id_invoice_item' />
       </div>
     </div>
@@ -111,9 +158,6 @@ const FormItem = (props: FormItemProps) => {
       };
     }}
     title={{fields: ['title'], sub: T.translate('Order Item')}}
-    renderTopInputs={() => <div className='modal-top-inputs'>
-      <Input field='is_chargeable' renderOnlyInputField />
-    </div>}
     tabs={{default: {content: () => <TabDefault {...props} />}}}
     {...props}
   ></Form>;

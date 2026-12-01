@@ -139,17 +139,14 @@ const TabItems = (props: FormOrderProps) => {
   if (form.id <= 0) return <div className='alert alert-info'>{T.translate('Create order first')}</div>;
 
   return <div className='flex flex-col gap-2'>
-    <div>
-      <Input field='description_before' />
-    </div>
     <TableItems
       tag={"table_order_item"}
       parentForm={form}
-      view={"orderOverview"}
       uid={props.uid + "_table_order_item"}
       idOrder={form.id}
     />
     <div>
+      <Input field='description_before' />
       <Input field='description_after' />
     </div>
   </div>;
@@ -239,7 +236,7 @@ const TabWorksheet = (props: FormOrderProps) => {
 //       parentForm={form}
 //       uid={props.uid + "_table_order_items_invoicing"}
 //       idOrder={form.id}
-//       view="invoicing"
+//       configuration="invoicing"
 //     />
 //     <div>
 //       <button

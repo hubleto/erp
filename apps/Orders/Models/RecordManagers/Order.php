@@ -164,7 +164,7 @@ class Order extends \Hubleto\Erp\RecordManager
     $hubleto = \Hubleto\Erp\Loader::getGlobalApp();
 
     $filters = $hubleto->router()->urlParamAsArray("filters");
-    $view = $hubleto->router()->urlParamAsString("view");
+    $configuration = $hubleto->router()->urlParamAsString("configuration");
 
     $query = Workflow::applyWorkflowStepFilter(
       $this->model,
@@ -184,8 +184,8 @@ class Order extends \Hubleto\Erp\RecordManager
       $query = $query->where("orders.purchase_sales", $filters["fPurchaseSales"]);
     }
 
-    if ($view == 'purchaseOrders') $query = $query->where("orders.purchase_sales", 1);
-    if ($view == 'salesOrders') $query = $query->where("orders.purchase_sales", 2);
+    if ($configuration == 'purchaseOrders') $query = $query->where("orders.purchase_sales", 1);
+    if ($configuration == 'salesOrders') $query = $query->where("orders.purchase_sales", 2);
 
     if (isset($filters['fGroupBy'])) {
       $fGroupBy = (array) $filters['fGroupBy'];

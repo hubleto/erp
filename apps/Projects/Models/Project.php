@@ -95,9 +95,9 @@ class Project extends \Hubleto\Erp\Model
   {
     $description = parent::describeTable();
 
-    $view = $this->router()->urlParamAsString('view');
+    $configuration = $this->router()->urlParamAsString('configuration');
 
-    switch ($view) {
+    switch ($configuration) {
       case 'briefOverview':
         $description->showOnlyColumns(['identifier', 'title', 'id_main_developer', 'id_account_manager', 'id_workflow_step']);
       break;

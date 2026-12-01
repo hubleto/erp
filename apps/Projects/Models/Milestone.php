@@ -68,7 +68,7 @@ class Milestone extends \Hubleto\Erp\Model
   {
     $description = parent::describeTable();
 
-    switch ($this->router()->urlParamAsString('view')) {
+    switch ($this->router()->urlParamAsString('configuration')) {
       case 'briefOverview':
         $description->hide(['header', 'footer']);
         $description->showOnlyColumns(['title', 'date_due', 'virt_last_report_date', 'virt_last_progress_percent']);

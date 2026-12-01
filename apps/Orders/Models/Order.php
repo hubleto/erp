@@ -168,7 +168,7 @@ class Order extends \Hubleto\Erp\Model
   {
     $description = parent::describeTable();
 
-    $view = $this->router()->urlParamAsString("view");
+    $configuration = $this->router()->urlParamAsString("configuration");
     $filters = $this->router()->urlParamAsArray("filters");
 
     $description->ui['title'] = ''; // 'Orders';
@@ -219,7 +219,7 @@ class Order extends \Hubleto\Erp\Model
         self::PURCHASE_ORDER => $this->translate('Purchase orders'),
         self::SALES_ORDER => $this->translate('Sales orders'),
       ],
-      'default' => ($view == 'purchaseOrders' ? self::PURCHASE_ORDER : ($view == 'salesOrders' ? self::SALES_ORDER : 0)),
+      'default' => ($configuration == 'purchaseOrders' ? self::PURCHASE_ORDER : ($configuration == 'salesOrders' ? self::SALES_ORDER : 0)),
     ]);
 
     $description->addFilter('fGroupBy', [

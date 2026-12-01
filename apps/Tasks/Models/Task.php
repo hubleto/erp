@@ -130,7 +130,7 @@ class Task extends \Hubleto\Erp\Model
   public function describeTable(): \Hubleto\Framework\Description\Table
   {
     $description = parent::describeTable();
-    switch ($this->router()->urlParamAsString('view')) {
+    switch ($this->router()->urlParamAsString('configuration')) {
       case 'briefOverview':
         $description->hide(['header', 'footer']);
         $description->showOnlyColumns(['identifier', 'title', 'id_main_developer', 'id_workflow_step', 'virt_worked_hours', 'hours_estimation']);

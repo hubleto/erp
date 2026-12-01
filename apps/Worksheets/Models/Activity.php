@@ -78,7 +78,7 @@ class Activity extends \Hubleto\Erp\Model
 
     $description->ui['orderBy'] = 'date_worked desc';
 
-    switch ($this->router()->urlParamAsString('view')) {
+    switch ($this->router()->urlParamAsString('configuration')) {
       case 'briefOverview':
         $description->showOnlyColumns(['identifier', 'title', 'id_developer', 'worked_hours']);
       break;

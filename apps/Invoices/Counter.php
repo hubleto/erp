@@ -80,6 +80,7 @@ class Counter extends Core
   {
     $mItem = $this->getModel(Models\Invoice::class);
     return $mItem->record->prepareReadQuery()
+      ->where('inbound_outbound', Models\Invoice::OUTBOUND_INVOICE)
       ->whereNull('date_sent')
       ->count()
     ;

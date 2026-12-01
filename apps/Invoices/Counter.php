@@ -49,6 +49,7 @@ class Counter extends Core
   {
     $mItem = $this->getModel(Models\Invoice::class);
     return $mItem->record->prepareReadQuery()
+      ->where('inbound_outbound', Models\Invoice::OUTBOUND_INVOICE)
       ->whereNull('date_payment')
       ->count()
     ;
@@ -64,6 +65,7 @@ class Counter extends Core
   {
     $mItem = $this->getModel(Models\Invoice::class);
     return $mItem->record->prepareReadQuery()
+      ->where('inbound_outbound', Models\Invoice::OUTBOUND_INVOICE)
       ->whereDate('date_due', '<', date("Y-m-d"))
       ->whereNull('date_payment')
       ->count()

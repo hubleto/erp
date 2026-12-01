@@ -135,22 +135,22 @@ class Loader extends \Hubleto\Erp\App
 
     return 
       ($draftInvoicesCount > 0 ? '
-        <a href="' . $this->env()->projectUrl . '/invoices?filters%5BfDraft%5D=1">'
+        <a href="' . $this->env()->projectUrl . '/invoices?filters%5BfInboundOutbound%5D=2&filters%5BfDraft%5D=1">'
           . $this->translate('Drafts') . ': ' . $draftInvoicesCount
         . '</a><br/>
       ' : '')
       . ($notPaidInvoicesCount > 0 ? '
-        <a href="' . $this->env()->projectUrl . '/invoices?filters%5BfIssued%5D=0&filters%5BfPaid%5D=2">'
+        <a href="' . $this->env()->projectUrl . '/invoices?filters%5BfInboundOutbound%5D=2&filters%5BfIssued%5D=0&filters%5BfPaid%5D=2">'
           . $this->translate('Not paid') . ': ' . $notPaidInvoicesCount
         . '</a><br/>
       ' : '')
       . ($dueAndNotPaidInvoicesCount > 0 ? '
-        <a href="' . $this->env()->projectUrl . '/invoices?filters%5BfIssued%5D=0&filters%5BfDue%5D=1&filters%5BfPaid%5D=2">'
+        <a href="' . $this->env()->projectUrl . '/invoices?filters%5BfInboundOutbound%5D=2&filters%5BfIssued%5D=0&filters%5BfDue%5D=1&filters%5BfPaid%5D=2">'
           . $this->translate('Due and not paid') . ': ' . $dueAndNotPaidInvoicesCount
         . '</a><br/>
       ' : '')
       . ($unsentInvoicesCount > 0 ? '
-        <a href="' . $this->env()->projectUrl . '/invoices?filters%5BfIssued%5D=0&filters%5BfSent%5D=2">'
+        <a href="' . $this->env()->projectUrl . '/invoices?filters%5BfInboundOutbound%5D=2&filters%5BfIssued%5D=0&filters%5BfSent%5D=2">'
           . $this->translate('Not sent') . ': ' . $unsentInvoicesCount
         . '</a><br/>
       ' : '')

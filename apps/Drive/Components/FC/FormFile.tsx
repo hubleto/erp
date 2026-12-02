@@ -15,16 +15,13 @@ const T = new Translator(parentApp + '/Loader', 'Components/' + componentName);
 const TabDefault = (props: FormFileProps) => {
   const form = React.useContext(FormMetaContext);
   const uid: string = useRecordField('uid', '');
-  const hyperlink: string = useRecordField('hyperlink', '');
   const FOLDER: any = useRecordField('FOLDER', {});
-  const downloadUrl = hyperlink ?? globalThis.hubleto.config.projectUrl + '/drive/download?fld=' + (FOLDER.uid ?? '') + '&file=' + uid;
+  const downloadUrl = globalThis.hubleto.config.projectUrl + '/drive/download?fl=' + (FOLDER.uid ?? '') + '&fl=' + uid;
 
   return <div className='flex gap-2 h-full'>
     <div className='flex-1'>
       <Input field='id_folder' />
-      <Input field='name' customInputProps={{cssClass: 'text-2xl'}} />
       <Input field='file' customInputProps={{disableHubletoDrive: true}} />
-      <Input field='hyperlink' />
       <Input field='is_public' />
       <div className='mt-16 text-center'>
         <a
@@ -38,12 +35,7 @@ const TabDefault = (props: FormFileProps) => {
       </div>
     </div>
     <div className='flex-2'>
-      <div className='card h-full'>
-        <div className='card-header'>{T.translate('Preview')}</div>
-        <div className='card-body h-full'>
-          <iframe className='w-full h-full' src={downloadUrl}></iframe>
-        </div>
-      </div>
+      <iframe className='w-full h-full' src={downloadUrl}></iframe>
     </div>
   </div>;
 }

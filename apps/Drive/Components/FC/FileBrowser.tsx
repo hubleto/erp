@@ -24,7 +24,6 @@ const T = new Translator(parentApp + '/Loader', 'Components/' + componentName);
 
 const FileBrowser = (props: FileBrowserProps) => {
 
-  const [loadingData, setLoadingData] = useState(true);
   const [folderUid, setFolderUid] = useState('');
   const [folderContent, setFolderContent] = useState(null);
   const [path, setPath] = useState(props.path ?? []);
@@ -41,7 +40,7 @@ const FileBrowser = (props: FileBrowserProps) => {
   useEffect(() => { loadData() }, [path]);
 
   const loadData = (): void => {
-    setLoadingData(true);
+    setFolderContent(null);
     request.get(
       '',
       {
@@ -49,7 +48,6 @@ const FileBrowser = (props: FileBrowserProps) => {
         folderUid: folderUid
       },
       (folderContent: any) => {
-        setLoadingData(false);
         setFolderContent(folderContent);
       }
     );
@@ -74,100 +72,108 @@ const FileBrowser = (props: FileBrowserProps) => {
   }
 
   const createSubFolder = () => {
+    setShowFileUpload(false);
     setShowFolderProperties(-1);
   }
 
   const uploadFile = () => {
     setShowFileUpload(true);
+    setShowFolderProperties(0);
   }
 
   const render = (): React.JSX.Element => {
 
-    if (!folderContent) {
-      return <Spinner></Spinner>;
-    }
-
-    return loadingData ? <Spinner /> : <>
-      <div className="flex gap-2">
-        <button
-          className="btn btn-info text-xl dark:bg-blue-900 dark:text-blue-100 dark:border-blue-900"
-          onClick={() => { changeFolder('', []); }}
-        >
-          <span className="icon"><i className="fas fa-home"></i></span>
-        </button>
-
-        {/* folder breadcrubs */}
-        {path.map((item, index) => {
-          const isLast = index == path.length - 1;
-
-          return <button
-            key={index}
-            className={"btn text-xl " + (isLast ? "btn-info dark:bg-blue-900 dark:text-blue-100 dark:border-blue-900" : "btn-cancel dark:bg-gray-700 dark:text-gray-200")}
-            onClick={() => {
-              changeFolder(item.uid, [...path, item]);
-            }}
+    return <>
+      <div className="flex gap-2 justify-between">
+        <div className='flex gap-2'>
+          {/* folder breadcrumbs */}
+          <button
+            className="btn btn-info text-xl dark:bg-blue-900 dark:text-blue-100 dark:border-blue-900"
+            onClick={() => { changeFolder('', []); }}
           >
-            <span className="text flex items-center gap-1">
-              <span className="truncate max-w-[150px]">{item.name}</span>
-              {isLast ? <i className='fa fa-chevron-down'></i> : <></>}
-            </span>
-          </button>;
-        })}
-        <button
-          className="btn btn-transparent text-xl"
-          onClick={() => { createSubFolder(); }}
-        >
-          <span className="icon"><i className="fas fa-plus"></i></span>
-          <span className="text">{T.translate('Add folder')}</span>
-        </button>
-        <button
-          className="btn btn-transparent text-xl"
-          onClick={() => { uploadFile(); }}
-        >
-          <span className="icon"><i className="fas fa-plus"></i></span>
-          <span className="text">{T.translate('Upload file')}</span>
-        </button>
+            <span className="icon"><i className="fas fa-home"></i></span>
+          </button>
+          {path.map((item, index) => {
+            const isLast = index == path.length - 1;
+
+            return <button
+              key={index}
+              className={"btn text-xl " + (isLast ? "btn-info dark:bg-blue-900 dark:text-blue-100 dark:border-blue-900" : "btn-cancel dark:bg-gray-700 dark:text-gray-200")}
+              onClick={() => {
+                changeFolder(item.uid, [...path, item]);
+              }}
+            >
+              <span className="text flex items-center gap-1">
+                <span className="truncate max-w-[150px]">{item.name}</span>
+              </span>
+            </button>;
+          })}
+        </div>
+        <div className='flex-dyn gap-2'>
+          <button
+            className="btn btn-transparent text-xl"
+            onClick={() => { createSubFolder(); }}
+          >
+            <span className="icon"><i className="fas fa-plus"></i></span>
+            <span className="text">{T.translate('Add folder')}</span>
+          </button>
+          <button
+            className="btn btn-transparent text-xl"
+            onClick={() => { uploadFile(); }}
+          >
+            <span className="icon"><i className="fas fa-plus"></i></span>
+            <span className="text">{T.translate('Upload file')}</span>
+          </button>
+        </div>
       </div>
 
-      <div className="flex gap-2 mt-2">
-        {folderContent.subFolders ? folderContent.subFolders.map((item, index) => {
+      {folderContent ? <div className="flex flex-col gap-1 mt-2">
+        {folderContent.subFolders.length + folderContent.files.length == 0 ?
+          <div className='p-2'>
+            This folder is empty.
+            <a role="button" onClick={() => { createSubFolder(); }}>Create new folder</a>
+            or
+            <a role="button" onClick={() => { uploadFile(); }}>Upload file</a>
+          </div>
+        : null}
+
+        {/* folders */}
+        {folderContent.subFolders.map((item, index) => {
           return <button
             key={index}
-            className="relative btn btn-square w-32 btn-transparent"
+            className="relative btn w-96 btn-transparent"
             onClick={(e) => {
               changeFolder(item.uid, [...path, item]);
             }}
           >
             <span className="icon"><i className="fas fa-folder"></i></span>
-            <div className="text line-clamp-2 w-full break-words">{item.name ?? ''}</div>
+            <div className="text line-clamp-2 w-full break-words font-bold">{item.name ?? ''}</div>
           </button>
-        }) : null}
-
+        })}
 
         {/* files */}
-        {folderContent.files ? folderContent.files.map((item, index) => {
+        {folderContent.files.map((item, index) => {
           return <button
             key={index}
-            className="relative btn btn-square w-32 btn-transparent"
+            className="relative btn w-96 btn-transparent"
             onClick={(e) => {
               if (props.mode == 'select-file') {
                 if (props.onFileSelected) {
                   props.onFileSelected(item);
                 }
               } else {
-                console.log('selected file', item);
                 setShowFileProperties(item.id);
               }
             }}
           >
-            <span className="icon"><i className="fas fa-file"></i></span>
+            <span className="icon"><i className="fa-regular fa-file"></i></span>
             <div className="text line-clamp-2 w-full break-words">{item.name ?? ''}</div>
             {item.is_public ?
               <div className="text-xs text-yellow-800 p-1">{T.translate('Public')}</div>
             : null}
           </button>
-        }) : null}
-      </div>
+        })}
+      </div> : <div className='mt-2'><Spinner /></div>}
       {showFolderProperties ?
         <Modal
           uid='create_sub_folder_modal'
@@ -198,17 +204,32 @@ const FileBrowser = (props: FileBrowserProps) => {
         <Modal
           uid='upload_file_modal'
           isOpen={true}
-          type='right'
+          type='centered small theme-secondary'
         >
-          <InputFactory
-            description={{type: "file"}}
-            disableHubletoDrive={true}
-            uploadFolderUid={folderUid}
-            onChange={() => {
-              setShowFileUpload(false);
-              loadData();
-            }}
-          />
+          <div className="modal-header">
+            <div className="modal-header-left"></div>
+            <div className="modal-header-title"></div>
+            <div className="modal-header-right">
+              <button className='btn btn-transparent' onClick={() => { setShowFileUpload(false); }}>
+                <span className='icon'><i className='fas fa-times'></i></span>
+                <span className='text'>Close</span>
+              </button>
+            </div>
+          </div>
+          <div className="modal-body">
+            <div className='m-2'>
+              <InputFactory
+                description={{type: "file"}}
+                disableHubletoDrive={true}
+                uploadFolderUid={folderUid}
+                uploadButtonClass="btn-square text-2xl p-16 btn-primary-outline"
+                onChange={() => {
+                  setShowFileUpload(false);
+                  loadData();
+                }}
+              />
+            </div>
+          </div>
         </Modal>
       : null}
       {showFileProperties ?

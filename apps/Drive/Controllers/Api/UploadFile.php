@@ -5,6 +5,7 @@ namespace Hubleto\App\Community\Drive\Controllers\Api;
 use Exception;
 use Hubleto\App\Community\Drive\Models\File;
 use Hubleto\App\Community\Drive\Models\Folder;
+use Hubleto\Framework\Helper;
 
 class UploadFile extends \Hubleto\Erp\Controllers\ApiController
 {
@@ -17,8 +18,8 @@ class UploadFile extends \Hubleto\Erp\Controllers\ApiController
     if (empty($fileName)) throw new Exception('Filename must not be empty.');
     if (empty($fileData)) throw new Exception('File content must not be empty.');
 
-    if (str_starts_with($fileData, 'data:image/jpeg;base64,')) {
-      $fileData = base64_decode(substr($fileData, strlen('data:image/jpeg;base64,')));
+    if (preg_match('/data:.*;base64,/', $fileData, $m)) {
+      $fileData = base64_decode(substr($fileData, strlen($m[0])));
     }
 
     $mFolder = $this->getModel(Folder::class);
@@ -35,13 +36,15 @@ class UploadFile extends \Hubleto\Erp\Controllers\ApiController
 
     if (!is_dir($uploadPath)) mkdir($uploadPath, 0775);
 
+    $fileUid = Helper::generateUuidV4();
     $file = $mFile->record->recordCreate([
+      'uid' => $fileUid,
       'id_folder' => $idFolder,
       'name' => $fileName,
-      'file' => $folderUid . DIRECTORY_SEPARATOR . $fileName,
+      'file' => $folderUid . '/' . $fileUid,
     ]);
 
-    @file_put_contents($uploadPath . DIRECTORY_SEPARATOR . $file['uid'], $fileData);
+    @file_put_contents($uploadPath . DIRECTORY_SEPARATOR . $fileUid, $fileData);
 
     return [
       "folderUid" => $folderUid,

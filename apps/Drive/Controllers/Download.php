@@ -5,7 +5,7 @@ namespace Hubleto\App\Community\Drive\Controllers;
 use Hubleto\App\Community\Drive\Models\File;
 use Hubleto\App\Community\Drive\Models\Folder;
 
-class DownloadFile extends \Hubleto\Erp\Controller
+class Download extends \Hubleto\Erp\Controller
 {
 
   public bool $requiresAuthenticatedUser = false;
@@ -13,8 +13,8 @@ class DownloadFile extends \Hubleto\Erp\Controller
 
   public function render(): string
   {
-    $folderUid = $this->router()->urlParamAsString('fld');
-    $fileUid = $this->router()->urlParamAsString('fil');
+    $folderUid = $this->router()->urlParamAsString('fd');
+    $fileUid = $this->router()->urlParamAsString('fl');
 
     /** @var Folder */
     $mFolder = $this->getModel(Folder::class);

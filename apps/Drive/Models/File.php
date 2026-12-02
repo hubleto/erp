@@ -6,6 +6,7 @@ use Hubleto\Framework\Db\Column\File as ColumnFile;
 use Hubleto\Framework\Db\Column\Varchar;
 use Hubleto\Framework\Db\Column\Lookup;
 use Hubleto\Framework\Db\Column\Boolean;
+use Hubleto\Framework\Db\Column\Json;
 
 class File extends \Hubleto\Erp\Model
 {
@@ -23,11 +24,11 @@ class File extends \Hubleto\Erp\Model
   {
     return array_merge(parent::describeColumns(), [
       'uid' => (new Varchar($this, $this->translate('Uid')))->setRequired()->setReadonly()->setDefaultValue(\Hubleto\Framework\Helper::generateUuidV4()),
-      'id_folder' => (new Lookup($this, $this->translate("Folder"), Folder::class))->setDefaultValue($this->router()->urlParamAsInteger('idFolder'))->setDefaultVisible(),
+      'id_folder' => (new Lookup($this, $this->translate("Folder"), Folder::class))->setReadonly(true)->setDefaultValue($this->router()->urlParamAsInteger('idFolder'))->setDefaultVisible(),
       'name' => (new Varchar($this, $this->translate('File name')))->setRequired()->setDefaultVisible(),
-      'file' => (new ColumnFile($this, $this->translate('File')))->setDefaultVisible(),
-      'hyperlink' => (new Varchar($this, $this->translate('File Link')))->setReactComponent('InputHyperlink'),
-      'origin_link' => (new Varchar($this, $this->translate('Origin Link'))),
+      'mimetype' => (new Varchar($this, $this->translate('Mime type')))->setDefaultVisible(),
+      'file' => (new ColumnFile($this, $this->translate('File')))->setReadonly()->setDefaultVisible(),
+      'info' => (new Json($this, $this->translate('File info'))),
       'is_public' => (new Boolean($this, $this->translate('Public')))->setDefaultVisible(),
     ]);
   }

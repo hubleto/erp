@@ -1,0 +1,394 @@
+{# Settings > Localization. Edits config paths locale/* (see Controllers/Localization.php). #}
+{% set form = viewParams.form %}
+{% set errors = viewParams.errors %}
+
+<h1 class="app-main-title">{{ translate('Settings') }} > {{ translate('Localization') }}</h1>
+
+<form id="localization-form" action="" method="POST" autocomplete="off" class="w-full m-auto p-2">
+  <input type="hidden" name="submitted" value="1" />
+
+  {% if viewParams.saved %}
+    <div class="alert alert-success mb-4">{{ translate('Localization settings were saved.') }}</div>
+  {% endif %}
+
+  {% if errors|length > 0 %}
+    <div class="alert alert-danger mb-4">
+      {% if errors._form is defined %}
+        {{ errors._form }}
+      {% else %}
+        {{ translate('Localization settings were not saved. Please correct the highlighted fields.') }}
+      {% endif %}
+    </div>
+  {% endif %}
+
+  <div class="flex flex-col md:flex-row gap-4 items-start">
+
+    {# ---------------------------------------------------------------- form #}
+    <div class="flex-1 flex flex-col gap-4 w-full">
+
+      {# Language and region #}
+      <div class="card">
+        <div class="card-header">{{ translate('Language and region') }}</div>
+        <div class="card-body grid md:grid-cols-2 gap-4">
+
+          <div>
+            <label for="loc-isoCode" class="block mb-2">{{ translate('Locale code') }}</label>
+            <input
+              id="loc-isoCode" type="text" name="isoCode"
+              class="hubleto component input w-full {% if errors.isoCode is defined %}border-red-400{% endif %}"
+              value="{{ form.isoCode }}"
+              list="loc-isoCode-list" maxlength="6" required pattern="[A-Za-z]{2,3}([\-_][A-Za-z]{2})?"
+              placeholder="en-GB"
+              {% if errors.isoCode is defined %}aria-invalid="true"{% endif %}
+            />
+            <datalist id="loc-isoCode-list">
+              {% for code in ['en-GB', 'en-US', 'sk-SK', 'cs-CZ', 'de-DE', 'de-AT', 'de-CH', 'pl-PL', 'hu-HU', 'fr-FR', 'es-ES', 'it-IT', 'ro-RO', 'nl-NL', 'pt-PT'] %}
+                <option value="{{ code }}"></option>
+              {% endfor %}
+            </datalist>
+            <p class="mt-1 text-xs text-gray-500">{{ translate('Language and region, e.g. en-GB or sk-SK.') }}</p>
+            {% if errors.isoCode is defined %}<p class="mt-1 text-xs text-red-800">{{ errors.isoCode }}</p>{% endif %}
+          </div>
+
+          <div>
+            <label for="loc-timezone" class="block mb-2">{{ translate('Default timezone') }}</label>
+            <select
+              id="loc-timezone" name="timezone" required
+              class="hubleto component input w-full {% if errors.timezone is defined %}border-red-400{% endif %}"
+              {% if errors.timezone is defined %}aria-invalid="true"{% endif %}
+            >
+              {% if not viewParams.timezoneSelected %}
+                <option value="" selected disabled>{{ translate('Select a timezone') }}</option>
+              {% endif %}
+              {% for region, timezones in viewParams.timezoneGroups %}
+                <optgroup label="{{ region }}">
+                  {% for timezone in timezones %}
+                    <option value="{{ timezone }}" {% if timezone == form.timezone %}selected{% endif %}>{{ timezone }}</option>
+                  {% endfor %}
+                </optgroup>
+              {% endfor %}
+            </select>
+            <p class="mt-1 text-xs text-gray-500">{{ translate('Used for users who have no timezone set in their profile.') }}</p>
+            {% if errors.timezone is defined %}<p class="mt-1 text-xs text-red-800">{{ errors.timezone }}</p>{% endif %}
+          </div>
+
+        </div>
+      </div>
+
+      {# Currency #}
+      <div class="card">
+        <div class="card-header">{{ translate('Default currency') }}</div>
+        <div class="card-body grid md:grid-cols-2 gap-4">
+
+          <div>
+            <label for="loc-currencyIsoCode" class="block mb-2">{{ translate('Currency') }}</label>
+            <select
+              id="loc-currencyIsoCode" name="currencyIsoCode" required
+              class="hubleto component input w-full {% if errors.currencyIsoCode is defined %}border-red-400{% endif %}"
+              {% if errors.currencyIsoCode is defined %}aria-invalid="true"{% endif %}
+            >
+              {% for currency in viewParams.currencies %}
+                <option
+                  value="{{ currency.code }}" data-symbol="{{ currency.symbol }}"
+                  {% if currency.code == form.currencyIsoCode|upper %}selected{% endif %}
+                >{{ currency.code }}{% if currency.name != '' %} - {{ currency.name }}{% endif %}</option>
+              {% endfor %}
+            </select>
+            <p class="mt-1 text-xs text-gray-500">
+              {{ translate('Available currencies are managed in') }}
+              <a href="{{ config.projectUrl }}/settings/currencies" class="text-primary">{{ translate('Currencies') }}</a>.
+            </p>
+            {% if errors.currencyIsoCode is defined %}<p class="mt-1 text-xs text-red-800">{{ errors.currencyIsoCode }}</p>{% endif %}
+          </div>
+
+          <div>
+            <label for="loc-currencySymbol" class="block mb-2">{{ translate('Currency symbol') }}</label>
+            <input
+              id="loc-currencySymbol" type="text" name="currencySymbol"
+              class="hubleto component input w-full {% if errors.currencySymbol is defined %}border-red-400{% endif %}"
+              value="{{ form.currencySymbol }}" maxlength="8" required
+              {% if errors.currencySymbol is defined %}aria-invalid="true"{% endif %}
+            />
+            <p class="mt-1 text-xs text-gray-500">{{ translate('Filled in automatically when you change the currency; you can still edit it.') }}</p>
+            {% if errors.currencySymbol is defined %}<p class="mt-1 text-xs text-red-800">{{ errors.currencySymbol }}</p>{% endif %}
+          </div>
+
+        </div>
+      </div>
+
+      {# Date formats #}
+      <div class="card">
+        <div class="card-header">{{ translate('Date formats') }}</div>
+        <div class="card-body flex flex-col gap-4">
+
+          <div>
+            <label for="loc-dateShort" class="block mb-2">{{ translate('Short date') }}</label>
+            <input
+              id="loc-dateShort" type="text" name="dateShort"
+              class="hubleto component input w-full {% if errors.dateShort is defined %}border-red-400{% endif %}"
+              value="{{ form.dateShort }}" maxlength="40" required
+              {% if errors.dateShort is defined %}aria-invalid="true"{% endif %}
+            />
+            <div class="flex flex-wrap gap-1 mt-2">
+              {% for preset in viewParams.dateShortPresets %}
+                <button type="button" class="btn btn-transparent btn-small" data-set="dateShort" data-value="{{ preset }}" title="{{ preset }}">
+                  <span class="text" data-preview="date" data-format="{{ preset }}">{{ preset }}</span>
+                </button>
+              {% endfor %}
+            </div>
+            {% if errors.dateShort is defined %}<p class="mt-1 text-xs text-red-800">{{ errors.dateShort }}</p>{% endif %}
+          </div>
+
+          <div>
+            <label for="loc-dateLong" class="block mb-2">{{ translate('Long date') }}</label>
+            <input
+              id="loc-dateLong" type="text" name="dateLong"
+              class="hubleto component input w-full {% if errors.dateLong is defined %}border-red-400{% endif %}"
+              value="{{ form.dateLong }}" maxlength="40" required
+              {% if errors.dateLong is defined %}aria-invalid="true"{% endif %}
+            />
+            <div class="flex flex-wrap gap-1 mt-2">
+              {% for preset in viewParams.dateLongPresets %}
+                <button type="button" class="btn btn-transparent btn-small" data-set="dateLong" data-value="{{ preset }}" title="{{ preset }}">
+                  <span class="text" data-preview="date" data-format="{{ preset }}">{{ preset }}</span>
+                </button>
+              {% endfor %}
+            </div>
+            {% if errors.dateLong is defined %}<p class="mt-1 text-xs text-red-800">{{ errors.dateLong }}</p>{% endif %}
+          </div>
+
+          <p class="text-xs text-gray-500">
+            {{ translate('Formats use the PHP date() syntax.') }}
+            <a href="https://www.php.net/manual/en/datetime.format.php" target="_blank" rel="noopener" class="text-primary">{{ translate('See all format characters') }}</a>.
+            {{ translate('Time and date-time formats are fixed by the platform and cannot be changed.') }}
+          </p>
+
+        </div>
+      </div>
+
+      {# Numbers #}
+      <div class="card">
+        <div class="card-header">{{ translate('Number format') }}</div>
+        <div class="card-body grid md:grid-cols-2 gap-4">
+
+          <div>
+            <label for="loc-decimalsSeparator" class="block mb-2">{{ translate('Decimals separator') }}</label>
+            <select
+              id="loc-decimalsSeparator" name="decimalsSeparator" required
+              class="hubleto component input w-full {% if errors.decimalsSeparator is defined %}border-red-400{% endif %}"
+              {% if errors.decimalsSeparator is defined %}aria-invalid="true"{% endif %}
+            >
+              {% for token, option in viewParams.decimalsSeparators %}
+                <option value="{{ token }}" data-char="{{ option[0] }}" {% if token == form.decimalsSeparator %}selected{% endif %}>{{ option[1] }}</option>
+              {% endfor %}
+            </select>
+            {% if errors.decimalsSeparator is defined %}<p class="mt-1 text-xs text-red-800">{{ errors.decimalsSeparator }}</p>{% endif %}
+          </div>
+
+          <div>
+            <label for="loc-thousandsSeparator" class="block mb-2">{{ translate('Thousands separator') }}</label>
+            <select
+              id="loc-thousandsSeparator" name="thousandsSeparator" required
+              class="hubleto component input w-full {% if errors.thousandsSeparator is defined %}border-red-400{% endif %}"
+              {% if errors.thousandsSeparator is defined %}aria-invalid="true"{% endif %}
+            >
+              {% for token, option in viewParams.thousandsSeparators %}
+                <option value="{{ token }}" data-char="{{ option[0] }}" {% if token == form.thousandsSeparator %}selected{% endif %}>{{ option[1] }}</option>
+              {% endfor %}
+            </select>
+            {% if errors.thousandsSeparator is defined %}<p class="mt-1 text-xs text-red-800">{{ errors.thousandsSeparator }}</p>{% endif %}
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+    {# ------------------------------------------------------------- preview #}
+    <div class="w-full md:w-1/3">
+      <div class="card">
+        <div class="card-header">{{ translate('Preview') }}</div>
+        <div class="card-body">
+          <table class="table-default dense">
+            <tbody>
+              <tr>
+                <td>{{ translate('Short date') }}</td>
+                <td><div class="badge badge-info" data-preview="date" data-source="dateShort"></div></td>
+              </tr>
+              <tr>
+                <td>{{ translate('Long date') }}</td>
+                <td><div class="badge badge-info" data-preview="date" data-source="dateLong"></div></td>
+              </tr>
+              <tr>
+                <td>{{ translate('Time') }}</td>
+                <td><div class="badge badge-info" data-preview="date" data-format="{{ viewParams.fixedFormats.time }}"></div></td>
+              </tr>
+              <tr>
+                <td>{{ translate('Date and time') }}</td>
+                <td><div class="badge badge-info" data-preview="date" data-format="{{ viewParams.fixedFormats.datetime }}"></div></td>
+              </tr>
+              <tr>
+                <td>{{ translate('Number') }}</td>
+                <td><div class="badge badge-info" data-preview="number"></div></td>
+              </tr>
+              <tr>
+                <td>{{ translate('Amount') }}</td>
+                <td><div class="badge badge-info" data-preview="currency"></div></td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="mt-2 text-xs text-gray-500">{{ translate('Shows a sample date (25 March 2026) and sample numbers formatted with the values above.') }}</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="flex items-center justify-between mt-4">
+    <a href="{{ config.projectUrl }}/settings" class="btn btn-transparent">
+      <span class="icon"><i class="fas fa-arrow-left"></i></span>
+      <span class="text">{{ translate('Back to settings') }}</span>
+    </a>
+    <button type="submit" class="btn btn-primary">
+      <span class="icon"><i class="fas fa-check"></i></span>
+      <span class="text">{{ translate('Save localization settings') }}</span>
+    </button>
+  </div>
+</form>
+
+<script>
+  (function () {
+    var form = document.getElementById('localization-form');
+    if (!form) return;
+
+    // All previews use one fixed moment. The day is greater than 12, so that day and month cannot be confused.
+    var SAMPLE_MS = Date.UTC(2026, 2, 25, 14, 5, 9);
+    var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+    function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+    // ISO-8601 week number and year of a date (given as UTC)
+    function isoWeek(date) {
+      var d = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+      var dayNum = d.getUTCDay() || 7;
+      d.setUTCDate(d.getUTCDate() + 4 - dayNum); // Thursday of the same week decides the year
+      var yearStart = Date.UTC(d.getUTCFullYear(), 0, 1);
+      return { week: Math.ceil(((d - yearStart) / 86400000 + 1) / 7), year: d.getUTCFullYear() };
+    }
+
+    // Formats a moment using the PHP date() syntax. Format characters that depend on the
+    // timezone (e, T, P, O, p, Z, I, c, r, B) cannot be previewed and are shown as "?".
+    function phpDate(format, ms) {
+      var d = new Date(ms);
+      var Y = d.getUTCFullYear(), M = d.getUTCMonth(), D = d.getUTCDate(), w = d.getUTCDay();
+      var H = d.getUTCHours(), I = d.getUTCMinutes(), S = d.getUTCSeconds();
+      var out = '';
+
+      for (var i = 0; i < format.length; i++) {
+        var c = format.charAt(i);
+        switch (c) {
+          case '\\': i++; out += format.charAt(i); break;
+          case 'd': out += pad(D); break;
+          case 'D': out += DAYS[w].slice(0, 3); break;
+          case 'j': out += D; break;
+          case 'l': out += DAYS[w]; break;
+          case 'N': out += (w || 7); break;
+          case 'S': out += (D % 10 === 1 && D !== 11) ? 'st' : (D % 10 === 2 && D !== 12) ? 'nd' : (D % 10 === 3 && D !== 13) ? 'rd' : 'th'; break;
+          case 'w': out += w; break;
+          case 'z': out += Math.round((Date.UTC(Y, M, D) - Date.UTC(Y, 0, 1)) / 86400000); break;
+          case 'W': out += pad(isoWeek(d).week); break;
+          case 'F': out += MONTHS[M]; break;
+          case 'm': out += pad(M + 1); break;
+          case 'M': out += MONTHS[M].slice(0, 3); break;
+          case 'n': out += (M + 1); break;
+          case 't': out += new Date(Date.UTC(Y, M + 1, 0)).getUTCDate(); break;
+          case 'L': out += ((Y % 4 === 0 && Y % 100 !== 0) || Y % 400 === 0) ? 1 : 0; break;
+          case 'o': out += isoWeek(d).year; break;
+          case 'Y': out += Y; break;
+          case 'x': out += String(Y).padStart(4, '0'); break;
+          case 'X': out += '+' + String(Y).padStart(4, '0'); break;
+          case 'y': out += pad(Y % 100); break;
+          case 'a': out += H < 12 ? 'am' : 'pm'; break;
+          case 'A': out += H < 12 ? 'AM' : 'PM'; break;
+          case 'g': out += (H % 12 || 12); break;
+          case 'G': out += H; break;
+          case 'h': out += pad(H % 12 || 12); break;
+          case 'H': out += pad(H); break;
+          case 'i': out += pad(I); break;
+          case 's': out += pad(S); break;
+          case 'u': out += '000000'; break;
+          case 'v': out += '000'; break;
+          case 'U': out += Math.floor(ms / 1000); break;
+          case 'e': case 'T': case 'P': case 'p': case 'O': case 'Z': case 'I': case 'c': case 'r': case 'B': out += '?'; break;
+          default: out += c;
+        }
+      }
+
+      return out;
+    }
+
+    // Equivalent of PHP number_format()
+    function formatNumber(value, decimals, decimalsSeparator, thousandsSeparator) {
+      var rounded = Math.abs(value).toFixed(decimals);
+      var parts = rounded.split('.');
+      var integer = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, function () { return thousandsSeparator; });
+      // like PHP, no minus sign for a value that is rounded to zero
+      return (value < 0 && Number(rounded) !== 0 ? '-' : '') + integer + (decimals > 0 ? decimalsSeparator + parts[1] : '');
+    }
+
+    // Character of the selected separator (<select> options carry it in data-char)
+    function separator(name) {
+      var option = form.elements[name].options[form.elements[name].selectedIndex];
+      return option ? option.getAttribute('data-char') : '';
+    }
+
+    function update() {
+      var decimalsSeparator = separator('decimalsSeparator');
+      var thousandsSeparator = separator('thousandsSeparator');
+      var number = formatNumber(1234567.891, 2, decimalsSeparator, thousandsSeparator);
+      var amount = formatNumber(1234.5, 2, decimalsSeparator, thousandsSeparator) + ' ' + form.elements.currencySymbol.value;
+
+      var previews = form.querySelectorAll('[data-preview]');
+      for (var i = 0; i < previews.length; i++) {
+        var el = previews[i], type = el.getAttribute('data-preview');
+        if (type === 'date') {
+          var format = el.hasAttribute('data-source') ? form.elements[el.getAttribute('data-source')].value : el.getAttribute('data-format');
+          el.textContent = phpDate(format, SAMPLE_MS);
+        } else if (type === 'number') {
+          el.textContent = number;
+        } else if (type === 'currency') {
+          el.textContent = amount;
+        }
+      }
+
+      // highlight the preset that is currently in use
+      var presets = form.querySelectorAll('[data-set]');
+      for (var j = 0; j < presets.length; j++) {
+        var active = form.elements[presets[j].getAttribute('data-set')].value === presets[j].getAttribute('data-value');
+        presets[j].classList.toggle('btn-primary', active);
+        presets[j].classList.toggle('btn-transparent', !active);
+      }
+    }
+
+    form.addEventListener('input', update);
+    form.addEventListener('change', update);
+
+    // preset buttons fill in the date format
+    form.addEventListener('click', function (event) {
+      var preset = event.target.closest('[data-set]');
+      if (!preset) return;
+      form.elements[preset.getAttribute('data-set')].value = preset.getAttribute('data-value');
+      update();
+    });
+
+    // changing the currency suggests its symbol
+    form.elements.currencyIsoCode.addEventListener('change', function () {
+      var option = this.options[this.selectedIndex];
+      if (option && option.getAttribute('data-symbol')) form.elements.currencySymbol.value = option.getAttribute('data-symbol');
+      update();
+    });
+
+    update();
+  })();
+</script>

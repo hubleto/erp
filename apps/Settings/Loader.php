@@ -42,6 +42,7 @@ class Loader extends \Hubleto\Erp\App
       '/^settings\/role-permissions\/?$/' => Controllers\RolePermissions::class,
       '/^settings\/teams\/?$/' => Controllers\Teams::class,
       '/^settings\/theme\/?$/' => Controllers\Theme::class,
+      '/^settings\/localization\/?$/' => Controllers\Localization::class,
       '/^settings\/config\/?$/' => Controllers\Config::class,
       '/^settings\/get-permissions\/?$/' => Controllers\Api\GetPermissions::class,
       '/^settings\/save-permissions\/?$/' => Controllers\Api\SavePermissions::class,
@@ -59,6 +60,7 @@ class Loader extends \Hubleto\Erp\App
     $this->addSetting($this, ['title' => $this->translate('Activity types'), 'icon' => 'fas fa-layer-group', 'url' => 'settings/activity-types']);
     $this->addSetting($this, ['title' => $this->translate('Countries'), 'icon' => 'fas fa-globe', 'url' => 'settings/countries']);
     $this->addSetting($this, ['title' => $this->translate('Currencies'), 'icon' => 'fas fa-dollar-sign', 'url' => 'settings/currencies']);
+    $this->addSetting($this, ['title' => $this->translate('Localization'), 'icon' => 'fas fa-earth-europe', 'url' => 'settings/localization']);
     $this->addSetting($this, ['title' => $this->translate('Platform config'), 'icon' => 'fas fa-hammer', 'url' => 'settings/config']);
     $this->addSetting($this, ['title' => $this->translate('Sidebar'), 'icon' => 'fas fa-bars', 'url' => 'settings/sidebar']);
     $this->addSetting($this, ['title' => $this->translate('Teams'), 'icon' => 'fas fa-users', 'url' => 'settings/teams']);

@@ -589,26 +589,64 @@ const TabEmail = (props: FormInvoiceProps) => {
   useEffect(() => { updateEmailPreview(); }, [sendInvoiceEmailType]);
 
   return <>
-     {number && pdf ? <>
-      <div className='btn-group'>
-        <button
-          className={'btn ' + (sendInvoiceEmailType == 'send-invoice' ? 'btn-primary': 'btn-transparent')}
-          onClick={() => {
-            setSendInvoiceEmailType('send-invoice');
-          }}
-        >
-          <span className='text'>{T.translate('Send invoice')}</span>
-        </button>
-        <button
-          className={'btn ' + (sendInvoiceEmailType == 'notify-due-invoice' ? 'btn-primary': 'btn-transparent')}
-          onClick={() => {
-            setSendInvoiceEmailType('notify-due-invoice');
-          }}
-        >
-          <span className='text'>{T.translate('Send notification on due invoice')}</span>
-        </button>
+     {number && pdf ? <div className='flex-dyn'>
+      <div className='flex-1'>
+        <div className='btn-group btn-group-vertical'>
+          <button
+            className={'btn ' + (sendInvoiceEmailType == 'send-invoice' ? 'btn-primary': 'btn-transparent')}
+            onClick={() => {
+              setSendInvoiceEmailType('send-invoice');
+            }}
+          >
+            <span className='text'>{T.translate('Send invoice')}</span>
+          </button>
+          <button
+            className={'btn ' + (sendInvoiceEmailType == 'notify-due-invoice' ? 'btn-primary': 'btn-transparent')}
+            onClick={() => {
+              setSendInvoiceEmailType('notify-due-invoice');
+            }}
+          >
+            <span className='text'>{T.translate('Send notification on due invoice')}</span>
+          </button>
+        </div>
+        {sendInvoicePreparedData ?
+          <div className='mt-2'>
+            {sendInvoiceResult ? 
+              <div className='alert alert-success'>{T.translate('Invoice was sent')}</div>
+            :
+              !sendInvoicePreparedData.senderAccount ? 
+                <div className='alert alert-dange'>{T.translate('Sender account is not configured, cannot send email.')}</div>
+              : <button className='btn btn-add-outline'
+                onClick={() => {
+                  setSendingInvoice(true);
+                  request.post(
+                    'invoices/api/send-invoice-in-email',
+                    {
+                      idInvoice: form.id,
+                      idSenderAccount: sendInvoicePreparedData.senderAccount.id,
+                      subject: sendInvoicePreparedData.subject,
+                      bodyHtml: sendInvoicePreparedData.bodyHtml,
+                      to: sendInvoicePreparedData.to,
+                      cc: sendInvoicePreparedData.cc,
+                      bcc: sendInvoicePreparedData.bcc,
+                      ATTACHMENTS: sendInvoicePreparedData.ATTACHMENTS,
+                    },
+                    {},
+                    (result: any) => {
+                      setSendInvoiceResult(result);
+                      setSendingInvoice(false);
+                    }
+                  );
+                }}
+              >
+                <span className='icon'><i className='fas fa-paper-plane'></i></span>
+                <span className='text'>{sendingInvoice ? <Spinner size="sm" /> : T.translate('Send invoice')}</span>
+              </button>
+            }
+          </div>
+        : null}
       </div>
-      <div className='mt-2'>
+      <div className='flex-10 mt-2'>
         {!sendInvoicePreparedData
           ? <div className='alert alert-warning'>
             {T.translate('Preparing email...')}
@@ -707,47 +745,12 @@ const TabEmail = (props: FormInvoiceProps) => {
                 </td>
               </tr>
             </tbody></table>
-            <div className='mt-2'>
-              {sendInvoiceResult ? 
-                <div className='alert alert-success'>{T.translate('Invoice was sent')}</div>
-              :
-                !sendInvoicePreparedData.senderAccount ? 
-                  <div className='alert alert-dange'>{T.translate('Sender account is not configured, cannot send email.')}</div>
-                : <button className='btn btn-add-outline'
-                  onClick={() => {
-                    setSendingInvoice(true);
-                    request.post(
-                      'invoices/api/send-invoice-in-email',
-                      {
-                        idInvoice: form.id,
-                        idSenderAccount: sendInvoicePreparedData.senderAccount.id,
-                        subject: sendInvoicePreparedData.subject,
-                        bodyHtml: sendInvoicePreparedData.bodyHtml,
-                        to: sendInvoicePreparedData.to,
-                        cc: sendInvoicePreparedData.cc,
-                        bcc: sendInvoicePreparedData.bcc,
-                        ATTACHMENTS: sendInvoicePreparedData.ATTACHMENTS,
-                      },
-                      {},
-                      (result: any) => {
-                        setSendInvoiceResult(result);
-                        setSendingInvoice(false);
-                      }
-                    );
-                  }}
-                >
-                  <span className='icon'><i className='fas fa-paper-plane'></i></span>
-                  {sendingInvoice ? <Spinner size="sm" />
-                  : <span className='text'>{T.translate('Send invoice')}</span>}
-                </button>
-              }
-            </div>
           </>
         }
       </div>
-    </> : <div className='flex flex-col gap-2'>
+    </div> : <div className='flex flex-col gap-2'>
+      {number ? null : <div className='alert alert-danger'>{T.translate('Invoice was not published yet.')}</div>}
       {pdf ? null : <div className='alert alert-danger'>{T.translate('PDF version of the invoice was not generated yet.')}</div>}
-      {number ? null : <div className='alert alert-danger'>{T.translate('Invoice number was not generated yet.')}</div>}
     </div>}
   </>;
 }

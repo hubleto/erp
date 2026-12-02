@@ -1,0 +1,10 @@
+<h1 class="app-main-title">{{ translate("Drive") }} > {{ translate("Files") }}</h1>
+
+<hblreact-drive-table-files
+  string:tag="drive-table-files"
+  int:record-id="{{ viewParams.recordId }}"
+  string:fulltext-search='{{ viewParams.q }}'
+  json:column-search='{{ viewParams.search|json_encode }}'
+  json:filters='{{ viewParams.filters|json_encode }}'
+  string:form-active-tab-uid='{{ viewParams.tab }}'
+></hblreact-drive-table-files>

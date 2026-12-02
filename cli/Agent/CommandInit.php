@@ -14,6 +14,7 @@ class CommandInit extends \Hubleto\Erp\Cli\Agent\Command
       \Hubleto\App\Community\Mail\Loader::class => [ 'sidebarOrder' => 125 ],
       \Hubleto\App\Community\Notifications\Loader::class => [ 'sidebarOrder' => 125 ],
       \Hubleto\App\Community\Documents\Loader::class => [ 'sidebarOrder' => 120 ],
+      \Hubleto\App\Community\Drive\Loader::class => [ 'sidebarOrder' => 121 ],
       \Hubleto\App\Community\Customers\Loader::class => [ 'sidebarOrder' => 101 ],
       \Hubleto\App\Community\Contacts\Loader::class => [ 'sidebarOrder' => 102 ],
       \Hubleto\App\Community\Calendar\Loader::class => [ 'sidebarOrder' => 110 ],

@@ -1,0 +1,54 @@
+<?php
+
+namespace Hubleto\App\Community\Drive\Controllers\Api;
+
+use Exception;
+use Hubleto\App\Community\Drive\Models\File;
+use Hubleto\App\Community\Drive\Models\Folder;
+
+class UploadFile extends \Hubleto\Erp\Controllers\ApiController
+{
+  public function renderJson(): array
+  {
+    $folderUid = $this->router()->urlParamAsString('folderUid');
+    $fileName = $this->router()->urlParamAsString('fileName');
+    $fileData = $this->router()->urlParamAsString('fileData');
+
+    if (empty($fileName)) throw new Exception('Filename must not be empty.');
+    if (empty($fileData)) throw new Exception('File content must not be empty.');
+
+    if (str_starts_with($fileData, 'data:image/jpeg;base64,')) {
+      $fileData = base64_decode(substr($fileData, strlen('data:image/jpeg;base64,')));
+    }
+
+    $mFolder = $this->getModel(Folder::class);
+    $mFile = $this->getModel(File::class);
+
+    if (empty($folderUid)) {
+      $idFolder = 0;
+    } else {
+      $folder = $mFolder->record->where('uid', $folderUid)->first()?->toArray();
+      $idFolder = $folder['id'] ?? 0;
+    }
+
+    $uploadPath = $this->env()->uploadFolder . DIRECTORY_SEPARATOR . ($folderUid ?? 'ROOT');
+
+    if (!is_dir($uploadPath)) mkdir($uploadPath, 0775);
+
+    $file = $mFile->record->recordCreate([
+      'id_folder' => $idFolder,
+      'name' => $fileName,
+      'file' => $folderUid . DIRECTORY_SEPARATOR . $fileName,
+    ]);
+
+    @file_put_contents($uploadPath . DIRECTORY_SEPARATOR . $file['uid'], $fileData);
+
+    return [
+      "folderUid" => $folderUid,
+      "file" => $file,
+      "fileName" => $fileName,
+      "fileSize" => strlen($fileData),
+      "success" => true,
+    ];
+  }
+}

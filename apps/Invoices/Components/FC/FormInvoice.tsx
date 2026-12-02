@@ -612,7 +612,7 @@ const TabEmail = (props: FormInvoiceProps) => {
         {sendInvoicePreparedData ?
           <div className='mt-2'>
             {sendInvoiceResult ? 
-              <div className='alert alert-success'>{T.translate('Invoice was sent')}</div>
+              <div className='alert alert-success'>{T.translate('Email was sent')}</div>
             :
               !sendInvoicePreparedData.senderAccount ? 
                 <div className='alert alert-dange'>{T.translate('Sender account is not configured, cannot send email.')}</div>
@@ -640,7 +640,7 @@ const TabEmail = (props: FormInvoiceProps) => {
                 }}
               >
                 <span className='icon'><i className='fas fa-paper-plane'></i></span>
-                <span className='text'>{sendingInvoice ? <Spinner size="sm" /> : T.translate('Send invoice')}</span>
+                <span className='text'>{sendingInvoice ? <Spinner size="sm" /> : T.translate('Send email')}</span>
               </button>
             }
           </div>

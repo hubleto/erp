@@ -3,5 +3,59 @@
         "Search users": "Hľadať používateľov",
         "No users selected": "Žiadni vybraní používatelia",
         "inactive": "neaktívny"
+    },
+    "Components\\Table": {
+        "Add new": "Pridať nový",
+        "Are you sure you want to delete this record?": "Naozaj chcete vymazať tento záznam?",
+        "Cancel": "Zrušiť",
+        "Column": "Stĺpec",
+        "Columns": "Stĺpce",
+        "Copy cell content to clipboard": "Kopírovať obsah bunky do schránky",
+        "Customize Columns": "Prispôsobiť stĺpce",
+        "Delete": "Zmazať",
+        "Delete record": "Vymazanie záznamu",
+        "Edit": "Upraviť",
+        "Export to CSV": "Exportovať do CSV",
+        "Import from CSV": "Importovať z CSV",
+        "Open in new tab": "Otvoriť na novej karte",
+        "Search...": "Hľadať...",
+        "Separator": "Oddeľovač",
+        "Show/Hide filter": "Zobraziť/skryť filter",
+        "Type": "Typ"
+    },
+    "Components\\Form": {
+        "Help with AI": "Pomoc s AI",
+        "Loading record, please wait.": "Načítavam záznam, čakajte prosím.",
+        "New record": "Nový záznam",
+        "Open in new tab": "Otvoriť na novej karte",
+        "Record": "Záznam"
+    },
+    "Components\\Form\\PrintPreview": {
+        "Generate PDF": "Vygenerovať PDF",
+        "Print": "Tlačiť",
+        "Show variables available in template": "Zobraziť premenné dostupné v šablóne"
+    },
+    "Components\\Form\\CalendarTab": {
+        "Follow-ups": "Nadväzujúce aktivity",
+        "Schedule follow-up": "Naplánovať nadväzujúcu aktivitu",
+        "What did you do?": "Čo ste urobili?",
+        "Type recent activity here and press Enter": "Napíšte vykonanú aktivitu a stlačte Enter",
+        "Log completed activity": "Zapísať dokončenú aktivitu",
+        "History": "História"
+    },
+    "Components\\Inputs\\JsonKeyValue": {
+        "Add value": "Pridať hodnotu"
+    },
+    "Components\\Inputs\\Password": {
+        "New password": "Nové heslo",
+        "Confirm new password": "Potvrdiť nové heslo"
+    },
+    "Components\\WorkflowSelector": {
+        "Change workflow": "Zmeniť workflow",
+        "Last update: {{ date }} by {{ user }}": "Posledná aktualizácia: {{ date }} od {{ user }}",
+        "unknown": "neznámy"
+    },
+    "Components\\Inputs\\File": {
+        "Browse": "Prehľadávať"
     }
 }

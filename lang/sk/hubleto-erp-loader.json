@@ -27,7 +27,9 @@
         "Record": "Záznam",
         "New record": "Nový záznam",
         "Saved": "Uložené",
-        "You have unsaved changes. Are you sure to close?": "Máte neuložené zmeny. Naozaj chcete zavrieť?"
+        "You have unsaved changes. Are you sure to close?": "Máte neuložené zmeny. Naozaj chcete zavrieť?",
+        "Download PDF": "Stiahnuť PDF",
+        "Print": "Tlačiť"
     },
     "Components\\FormExtended": {
         "Copy link to clipboard": "Skopírovať odkaz do schránky",
@@ -99,7 +101,10 @@
     },
     "Components\\Inputs\\TextareaWithHtmlPreview": {
         "Toggle fullscreen": "Prepnúť celú obrazovku",
-        "Preview": "Náhľad"
+        "Preview": "Náhľad",
+        "Show preview": "Zobraziť náhľad",
+        "Show source": "Zobraziť zdroj",
+        "Source": "Zdroj"
     },
     "Components\\Inputs\\Password": {
         "New password": "Nové heslo",

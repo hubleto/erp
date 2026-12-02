@@ -14,7 +14,12 @@
         "Assistant (default permissions)": "Asistent (predvolené oprávnenia)",
         "Very similar to employee, but may be more limited in some certain situations.": "Veľmi podobné zamestnancovi, ale v určitých situáciách môže byť viac obmedzený.",
         "External (default permissions)": "Externý (predvolené oprávnenia)",
-        "By default should not have access to anything. Access permissions must be enabled in settings by administrator.": "Predvolene by nemal mať prístup k ničomu. Prístupové oprávnenia musí povoliť administrátor v nastaveniach."
+        "By default should not have access to anything. Access permissions must be enabled in settings by administrator.": "Predvolene by nemal mať prístup k ničomu. Prístupové oprávnenia musí povoliť administrátor v nastaveniach.",
+        "You are using default password.": "Používate predvolené heslo.",
+        "Change it to improve your security.": "Zmeňte ho kvôli vyššej bezpečnosti.",
+        "Change your default password": "Zmeniť predvolené heslo",
+        "You did not change your password for more than {{ days }} days.": "Heslo ste nezmenili viac ako {{ days }} dní.",
+        "Change your password": "Zmeniť heslo"
     },
     "Models\\User": {
         "Type": "Typ",

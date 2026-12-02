@@ -84,7 +84,11 @@
     "Components\\FormDocument": {
         "Document": "Dokument",
         "Download": "Stiahnuť",
-        "Preview": "Náhľad"
+        "Preview": "Náhľad",
+        "Versions": "Verzie",
+        "Reviews": "Posúdenia",
+        "First create the document to add document versions.": "Najprv vytvorte dokument, potom môžete pridať verzie.",
+        "First create the document to add document reviews.": "Najprv vytvorte dokument, potom môžete pridať posúdenia."
     },
     "Components\\FormTemplate": {
         "Document template": "Šablóna dokumentu"
@@ -95,5 +99,34 @@
     },
     "Components\\TableDocuments": [],
     "Components\\TableFolders": [],
-    "Components\\TableTemplates": []
+    "Components\\TableTemplates": [],
+    "Models\\Version": {
+        "Uid": "Uid",
+        "Document": "Dokument",
+        "Version": "Verzia",
+        "Version number will be automatically added": "Číslo verzie sa doplní automaticky",
+        "Created on": "Vytvorené dňa",
+        "Created by": "Vytvoril",
+        "File": "Súbor",
+        "Add document version": "Pridať verziu dokumentu"
+    },
+    "Models\\Review": {
+        "Document": "Dokument",
+        "Version": "Verzia",
+        "Comment": "Komentár",
+        "Requested on": "Vyžiadané dňa",
+        "Requested by": "Vyžiadal",
+        "Reviewed on": "Posúdené dňa",
+        "Reviewed by": "Posúdil",
+        "Review result": "Výsledok posúdenia",
+        "Request review": "Požiadať o posúdenie"
+    },
+    "Models\\ReviewResult": {
+        "Title": "Názov",
+        "Description": "Popis",
+        "Add review result": "Pridať výsledok posúdenia"
+    },
+    "Components\\FormReview": {
+        "Document review": "Posúdenie dokumentu"
+    }
 }

@@ -7,7 +7,12 @@
         "Import contacts": "Importovať kontakty",
         "Work": "Práca",
         "Home": "Domov",
-        "Other": "Iné"
+        "Other": "Iné",
+        "IT manager": "IT manažér",
+        "CEO": "Generálny riaditeľ",
+        "Desicion Maker": "Rozhodujúca osoba",
+        "Sales": "Obchod",
+        "Support": "Podpora"
     },
     "Components\\FormPerson": {
         "Edit": "Upraviť",
@@ -117,7 +122,11 @@
         "Tags": "Značky",
         "Primary Contact": "Primárny kontakt",
         "Contact": "Kontakt",
-        "Contacts": "Kontakty"
+        "Contacts": "Kontakty",
+        "Primary": "Primárny",
+        "Send invoices": "Posielať faktúry",
+        "Valid": "Platný",
+        "Add middle name": "Pridať stredné meno"
     },
     "Components\\TableContacts": {
         "Primary": "Primárny",

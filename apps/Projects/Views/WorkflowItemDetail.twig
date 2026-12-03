@@ -56,7 +56,7 @@
                   {% if not td.is_closed %}
                     <li>
                       <span class="text-primary">{{ td.RESPONSIBLE.nick }}</span>
-                      {{ td.todo }}
+                      <span class="text-wrap">{{ td.todo }}</span>
                       <span style="{% if date(td.date_deadline) < date() %} color:red; {% endif %}">
                         {{ hubleto.locale().formatDateShort(td.date_deadline) }}
                       </span>

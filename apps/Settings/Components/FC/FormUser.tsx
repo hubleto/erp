@@ -110,6 +110,7 @@ const TabDefault = (props: FormUserProps) => {
                   readonly={!isAdministrator}
                   parentForm={form}
                   endpointParams={{idUser: form.id}}
+                  formDefaultValues={{id_user: form.id}}
                 ></Table>
               }
             </div>

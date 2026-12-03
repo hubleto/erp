@@ -22,7 +22,7 @@ class UserHasRole extends \Hubleto\Erp\Model
   {
     $description = parent::describeTable();
     $description->ui['addButtonText'] = $this->translate('Assign Roles');
-    $description->hide(['header', 'fulltextSearch', 'columnSearch', 'moreActionsButton']);
+    $description->hide(['fulltextSearch', 'columnSearch', 'moreActionsButton', 'reloadButton']);
     $description->hide(['footer']);
     return $description;
   }

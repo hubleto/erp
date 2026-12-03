@@ -57,12 +57,14 @@ const TableCampaigns = (props: TableProps) => {
             <div>{targetAudience}</div>
             <div>{goal}</div>
           </div>
-          {SCHEDULES ? SCHEDULES.map((schedule, key) => {
-            return <div key={key} className='text-xs flex gap-2 items-center'>
-              <i className='fas fa-envelope'></i>
-              {schedule.EMAIL?.mail_subject}
-            </div>;
-          }) : null}
+          <div>
+            {SCHEDULES ? SCHEDULES.map((schedule, key) => {
+              return <div key={key} className='text-xs flex gap-2 items-center'>
+                <i className='fas fa-envelope'></i>
+                {schedule.EMAIL?.mail_subject}
+              </div>;
+            }) : null}
+          </div>
         </span>
       </button></div>;
     }}

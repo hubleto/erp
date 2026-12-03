@@ -4,6 +4,7 @@ namespace Hubleto\App\Community\Drive\Controllers;
 
 use Hubleto\App\Community\Drive\Models\File;
 use Hubleto\App\Community\Drive\Models\Folder;
+use Hubleto\App\Community\Drive\Services\Drive;
 
 class Download extends \Hubleto\Erp\Controller
 {
@@ -15,37 +16,26 @@ class Download extends \Hubleto\Erp\Controller
   {
     list($folderUid, $fileUid) = explode(":", $this->router()->urlParamAsString('f'));
 
-    /** @var Folder */
-    $mFolder = $this->getModel(Folder::class);
-
-    /** @var File */
-    $mFile = $this->getModel(File::class);
-    
-    $folder = $mFolder->record->where('uid', $folderUid)->first();
-    $file = $mFile->record->where('uid', $fileUid)->first();
-
-    $filePath = $this->env()->uploadFolder . DIRECTORY_SEPARATOR . $file?->path;
+    $drive = new Drive();
+    $fileInfo = $drive->getFileInfo($folderUid, $fileUid);
+    $fileExists = $drive->fileExists($folderUid, $fileUid);
 
     if (
-      false
-      || (!empty($folderUid) && !$folder)
-      || !$file
-      || (!empty($folderUid) && $file->id_folder != $folder->id)
-      || empty($file->path)
-      || !file_exists($filePath)
-      || ($this->authProvider()->getUserId() <= 0 && !$file->is_public)
+      !$fileExists
+      || ($this->authProvider()->getUserId() <= 0 && !$fileInfo['is_public'])
     ) {
       http_response_code(404);
       return '';
     }
 
-    header("Content-Type: " . mime_content_type($filePath));
-    header('Content-Length: ' . filesize($filePath) );
+    header("Content-Type: " . $fileInfo['mimeType']);
+    header('Content-Length: ' . $fileInfo['size']);
     header("Pragma: no-cache");
     header('Expires: 0');
     header('Cache-Control: must-revalidate');
     header('Pragma: public');
-    return file_get_contents($filePath);
+
+    return $drive->getFileContent($folderUid, $fileUid);
 
   }
 }

@@ -2,10 +2,8 @@
 
 namespace Hubleto\App\Community\Drive\Controllers\Api;
 
-use Exception;
 use Hubleto\App\Community\Drive\Models\File;
-use Hubleto\App\Community\Drive\Models\Folder;
-use Hubleto\Framework\Helper;
+use Hubleto\App\Community\Drive\Services\Drive;
 
 class GetFileInfo extends \Hubleto\Erp\Controllers\ApiController
 {
@@ -13,30 +11,40 @@ class GetFileInfo extends \Hubleto\Erp\Controllers\ApiController
   {
     $path = $this->router()->urlParamAsString('path');
 
-    $mFile = $this->getModel(File::class);
-    $file = $mFile->record->with('FOLDER')->where('path', $path)->first();
+    if (str_starts_with($path, '.drive')) {
+      $mFile = $this->getModel(File::class);
+      $file = $mFile->record->with('FOLDER')->where('path', $path)->first();
 
-    $size = 0;
-    $mimeType = "";
-
-    if ($file) {
-      $folderUid = $file->FOLDER?->uid ?? '';
+      $folderUid = $file->FOLDER->uid ?? '';
       $fileUid = $file->uid ?? '';
 
-      $filePath = $this->env()->uploadFolder . DIRECTORY_SEPARATOR . $file->path;
-      if (is_file($filePath)) {
-        $size = filesize($filePath);
-        $mimeType = mime_content_type($filePath);
-      }
+      $drive = new Drive();
+      $fileInfoRaw = $drive->getFileInfo($folderUid, $fileUid);
+
+      $fileInfo = [
+        "isDrive" => true,
+        "id" => $file->id ?? 0,
+        "uid" => $fileInfoRaw['uid'],
+        "name" => $fileInfoRaw['name'],
+        "size" => $fileInfoRaw['size'],
+        "mimeType" => $fileInfoRaw['mimeType'],
+        "downloadUrl" => $fileInfoRaw['downloadUrl'],
+      ];
+    } else {
+      $filePath = $this->env()->uploadFolder . DIRECTORY_SEPARATOR . $path;
+      $pathinfo = pathinfo($filePath);
+
+      $fileInfo = [
+        'isDrive' => false,
+        'id' => 0,
+        'uid' => '',
+        'name' => $pathinfo['basename'],
+        'size' => @filesize($filePath),
+        'mimeType' => @mime_content_type($filePath),
+        'downloadUrl' => $this->env()->uploadUrl . '/' . $path,
+      ];
     }
 
-    return [
-      "id" => $file->id ?? 0,
-      "uid" => $file->uid ?? 0,
-      "name" => $file->name ?? '',
-      "size" => $size,
-      "mimeType" => $mimeType,
-      "downloadUrl" => $this->env()->projectUrl . '/drive/download?f=' . $folderUid . ':' . $fileUid,
-    ];
+    return $fileInfo;
   }
 }

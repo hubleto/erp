@@ -3,5 +3,5 @@ appType: community
 sidebarGroup: crm
 rootUrlSlug: drive
 name: Drive
-icon: fas fa-database
+icon: fas fa-folder-open
 highlight: Hubleto drive and uploaded files browser.

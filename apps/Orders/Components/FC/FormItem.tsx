@@ -80,10 +80,8 @@ const TabDefault = (props: FormItemProps) => {
             <Input field='charged_period_end' noWrapper renderOnlyInputField customInputProps={{cssClass: (chargedPeriodEnd == '' ? 'border border-red-400' : '')}} />
           </Input>
         </div>
-        <div className='flex-dyn'>
-          <Input field='attachment_1' />
-          <Input field='attachment_2' />
-        </div>
+        <Input field='attachment_1' />
+        <Input field='attachment_2' />
       </div>
       <div className='flex-1'>
         <Input field='is_chargeable' />

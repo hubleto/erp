@@ -1,0 +1,452 @@
+{% import _self as ui %}
+
+{# ---- helpers -------------------------------------------------------------------------------- #}
+
+{% macro n(value, nf) -%}
+  {{ (value ?? 0)|number_format(0, nf.decimals, nf.thousands) }}
+{%- endmacro %}
+
+{% macro p(value, nf, digits = 1) -%}
+  {% if value is null %}–{% else %}{{ (value * 100)|number_format(digits, nf.decimals, nf.thousands) }} %{% endif %}
+{%- endmacro %}
+
+{# Thin bar showing a rate relative to the best rate on the page. #}
+{% macro meter(rate, maxRate) -%}
+  <span class="emd-meter" aria-hidden="true"><i style="width: {{ (rate is null or maxRate <= 0) ? 0 : ((rate / maxRate * 100)|round(1)) }}%"></i></span>
+{%- endmacro %}
+
+{% macro bars(series, title, cssClass, nf) %}
+  {% set count = series.items|length %}
+  {% set slots = max(count, 8) %}
+  <div class="emd-chart {{ cssClass }}">
+    <div class="emd-chart-head">
+      <span class="emd-chart-title">{{ title }}</span>
+      <span class="emd-muted">{{ translate('Total') }}: {{ series.total|number_format(0, nf.decimals, nf.thousands) }}, {{ translate('peak') }}: {{ series.max|number_format(0, nf.decimals, nf.thousands) }}</span>
+    </div>
+    {% if count > 0 %}
+      {# one slot per day or month, newest on the right; the viewBox is stretched to the width of the chart #}
+      <div class="emd-plot"><svg class="emd-svg" viewBox="0 0 {{ slots }} 100" preserveAspectRatio="none" role="img" aria-label="{{ title }}: {{ series.total }}">
+        {% for item in series.items %}
+          <rect fill="currentColor" x="{{ slots - count + loop.index0 + 0.14 }}" y="{{ 100 - item.pct }}" width="0.72" height="{{ item.pct }}"><title>{{ item.key }}: {{ item.value }}</title></rect>
+        {% endfor %}
+      </svg></div>
+      {% if count > 1 %}
+        <div class="emd-axis" style="padding-left: {{ ((slots - count) / slots * 100)|round(2) }}%"><span>{{ (series.items|first).key }}</span><span>{{ (series.items|last).key }}</span></div>
+      {% endif %}
+    {% else %}
+      <div class="emd-note">{{ translate('Nothing to show for this period.') }}</div>
+    {% endif %}
+  </div>
+{% endmacro %}
+
+{# ---- state ---------------------------------------------------------------------------------- #}
+
+{% set r = viewParams.report %}
+{% set nf = viewParams.numberFormat %}
+{% set base = config.projectUrl ~ '/email-marketing' %}
+{% set o = r.overview %}
+{% set periodNames = {
+  7: translate('Last 7 days'),
+  30: translate('Last 30 days'),
+  90: translate('Last 90 days'),
+  365: translate('Last 12 months'),
+  0: translate('All time')
+} %}
+
+{% set maxRate = 0 %}
+{% for row in r.campaigns %}{% if row.clickRate is not null and row.clickRate > maxRate %}{% set maxRate = row.clickRate %}{% endif %}{% endfor %}
+{% for row in r.emails %}{% if row.clickRate is not null and row.clickRate > maxRate %}{% set maxRate = row.clickRate %}{% endif %}{% endfor %}
+{% for row in r.steps %}{% if row.clickRate is not null and row.clickRate > maxRate %}{% set maxRate = row.clickRate %}{% endif %}{% endfor %}
+
+<style>
+  .emd { --emd-line: rgba(128,128,128,.30); --emd-soft: rgba(128,128,128,.13); --emd-accent: var(--color-primary, #245c9d);
+    display: flex; flex-direction: column; gap: 2.25rem; padding: 1rem 1.25rem 2.5rem; max-width: 84rem; font-variant-numeric: tabular-nums; }
+  .emd-muted { opacity: .68; }
+  .emd-head { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: flex-end; }
+  .emd-sub { opacity: .72; margin-top: .25rem; }
+  .emd-filters { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+  .emd-filters label { display: flex; flex-direction: column; gap: .15rem; font-size: .8rem; opacity: .85; }
+  .emd-filters select { width: auto; min-width: 10rem; max-width: 18rem; flex: none; padding: .35rem .5rem; }
+  .emd-filters .btn { align-self: flex-end; }
+
+  .emd-kpis { display: flex; flex-wrap: wrap; gap: 1.5rem 2.5rem; }
+  .emd-kpi { flex: 0 1 14.5rem; min-width: 10rem; align-self: flex-start; border-left: 3px solid var(--emd-line); padding-left: .9rem; }
+  .emd-kpi.is-key { border-left-color: var(--emd-accent); }
+  .emd-kpi-label { font-size: .88rem; opacity: .75; }
+  .emd-kpi-value { font-size: 2rem; font-weight: 600; line-height: 1.15; }
+  .emd-kpi.is-key .emd-kpi-value { color: var(--emd-accent); }
+  .emd-kpi-sub { font-size: .8rem; opacity: .66; margin-top: .15rem; }
+
+  .emd-title { font-size: 1.08rem; font-weight: 600; }
+  .emd-note { font-size: .85rem; opacity: .68; margin: .15rem 0 .85rem; max-width: 62ch; }
+
+  .emd-charts { display: flex; flex-wrap: wrap; gap: 1.5rem 2.5rem; }
+  .emd-chart { flex: 1 1 19rem; min-width: 0; }
+  .emd-chart-head { display: flex; justify-content: space-between; gap: 1rem; font-size: .85rem; margin-bottom: .35rem; flex-wrap: wrap; }
+  .emd-chart-title { font-weight: 600; }
+  .emd-plot { color: var(--emd-accent); }
+  .emd-chart.is-quiet .emd-plot { color: inherit; opacity: .32; }
+  .emd-svg { display: block; width: 100%; height: 6.25rem; overflow: visible; }
+  .emd-plot { border-bottom: 1px solid var(--emd-line); }
+  .emd-axis { display: flex; justify-content: space-between; font-size: .72rem; opacity: .6; margin-top: .25rem; }
+
+  .emd-scroll { overflow-x: auto; }
+  .emd-table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  .emd-table th { text-align: left; font-weight: 600; padding: .4rem .7rem; border-bottom: 2px solid var(--emd-line); white-space: nowrap; }
+  .emd-table td { padding: .5rem .7rem; border-bottom: 1px solid var(--emd-soft); vertical-align: top; }
+  .emd-table .r { text-align: right; white-space: nowrap; }
+  .emd-table .nw { white-space: nowrap; }
+  .emd-table td small { display: block; opacity: .66; }
+  .emd-table td small span + a { margin-left: .75rem; }
+  .emd-table td.sub { max-width: 28rem; }
+  .emd-meter { display: inline-block; width: 4.5rem; height: .45rem; background: var(--emd-soft); border-radius: 2px; vertical-align: middle; margin-right: .5rem; overflow: hidden; }
+  .emd-meter > i { display: block; height: 100%; background: var(--emd-accent); }
+
+  .emd-split { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 2rem 3rem; align-items: start; }
+  @media (max-width: 62rem) { .emd-split { grid-template-columns: minmax(0, 1fr); } }
+
+  .emd-heat-grid { display: grid; grid-template-columns: 2.6rem repeat(24, minmax(0, 1fr)); gap: 2px; align-items: center; font-size: .72rem; }
+  .emd-heat-h { text-align: center; opacity: .65; }
+  .emd-heat-d { opacity: .78; }
+  .emd-cell { position: relative; height: 1.3rem; background: var(--emd-soft); border-radius: 2px; overflow: hidden; }
+  .emd-cell > i { position: absolute; inset: 0; background: var(--emd-accent); }
+  .emd-heat-lead { font-size: 1rem; margin-bottom: .75rem; max-width: 52ch; }
+  .emd-legend { display: flex; align-items: center; gap: .4rem; font-size: .75rem; opacity: .7; margin-top: .6rem; }
+  .emd-legend-scale { width: 6rem; height: .5rem; border-radius: 2px; background: linear-gradient(90deg, var(--emd-soft), var(--emd-accent)); }
+
+  .emd-links { list-style: none; margin: 0; padding: 0; }
+  .emd-links li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .2rem 1rem; padding: .45rem 0; border-bottom: 1px solid var(--emd-soft); }
+  .emd-link-url { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .emd-link-count { text-align: right; white-space: nowrap; font-weight: 600; }
+
+  .emd-empty { border: 1px dashed var(--emd-line); padding: 2rem 1.5rem; max-width: 46rem; }
+  .emd-empty p { margin: .4rem 0 0; opacity: .75; }
+  .emd-foot { font-size: .85rem; max-width: 74ch; }
+  .emd-foot summary { cursor: pointer; font-weight: 600; }
+  .emd-foot ul { margin: .5rem 0 0 1.1rem; padding: 0; list-style: disc; }
+  .emd-foot li { margin: .3rem 0; }
+</style>
+
+<div class="emd">
+
+  {# ---- header and filters ----------------------------------------------------------------- #}
+  <div class="emd-head">
+    <div>
+      <h1 class="app-main-title">{{ translate('Email marketing') }}</h1>
+      <div class="emd-sub">
+        {% if r.campaign %}
+          {{ translate('Results for the campaign {{ title }}.', {'title': r.campaign.title}) }}
+        {% else %}
+          {{ translate('Results for all campaigns and emails.') }}
+        {% endif %}
+      </div>
+    </div>
+
+    <form class="emd-filters" method="get" action="{{ base }}">
+      <label>
+        <span>{{ translate('Period') }}</span>
+        <select name="days" onchange="this.form.submit()">
+          {% for d in viewParams.periods %}
+            <option value="{{ d }}" {% if d == r.days %}selected{% endif %}>{{ periodNames[d] }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>
+        <span>{{ translate('Campaign') }}</span>
+        <select name="idCampaign" onchange="this.form.submit()">
+          <option value="0">{{ translate('All campaigns') }}</option>
+          {% for c in r.campaignOptions %}
+            <option value="{{ c.id }}" {% if c.id == r.idCampaign %}selected{% endif %}>{{ c.title }}{% if c.is_closed %} ({{ translate('closed') }}){% endif %}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <noscript><button type="submit" class="btn btn-small"><span class="text">{{ translate('Update') }}</span></button></noscript>
+    </form>
+  </div>
+
+  {% if r.errors|length > 0 %}
+    <div class="alert alert-warning">
+      {{ translate('Part of this page could not be loaded. Details are in the application log.') }}
+    </div>
+  {% endif %}
+
+  {% if o is not null and o.sent == 0 %}
+
+    {# ---- nothing sent -------------------------------------------------------------------- #}
+    <div class="emd-empty">
+      <div class="emd-title">{{ translate('No emails were sent in this period.') }}</div>
+      <p>{{ translate('Mails go out from the sending queue a few at a time after you launch an email. Choose a longer period, or launch an email to get started.') }}</p>
+      {% if o.queued > 0 %}
+        <p>{{ translate('{{ n }} mails are waiting in the queue.', {'n': o.queued}) }}</p>
+      {% endif %}
+      <p><a href="{{ base }}/emails">{{ translate('Go to emails') }}</a></p>
+    </div>
+
+  {% elseif o is not null %}
+
+    {# ---- headline numbers ----------------------------------------------------------------- #}
+    <div class="emd-kpis">
+      <div class="emd-kpi">
+        <div class="emd-kpi-label">{{ translate('Mails sent') }}</div>
+        <div class="emd-kpi-value">{{ ui.n(o.sent, nf) }}</div>
+        <div class="emd-kpi-sub">{{ translate('Recipients reached: {{ n }}', {'n': o.reached|number_format(0, nf.decimals, nf.thousands)}) }}</div>
+      </div>
+      <div class="emd-kpi is-key">
+        <div class="emd-kpi-label">{{ translate('Clicked by a person') }}</div>
+        <div class="emd-kpi-value">{{ ui.p(o.clickRate, nf) }}</div>
+        <div class="emd-kpi-sub">{{ translate('{{ clicked }} of {{ sent }} mails', {'clicked': o.clicked|number_format(0, nf.decimals, nf.thousands), 'sent': o.sent|number_format(0, nf.decimals, nf.thousands)}) }}</div>
+      </div>
+      <div class="emd-kpi">
+        <div class="emd-kpi-label">{{ translate('Unsubscribed') }}</div>
+        <div class="emd-kpi-value">{{ ui.p(o.unsubscribedRate, nf) }}</div>
+        <div class="emd-kpi-sub">{{ translate('{{ n }} of {{ total }} recipients', {'n': o.unsubscribed|number_format(0, nf.decimals, nf.thousands), 'total': o.reached|number_format(0, nf.decimals, nf.thousands)}) }}</div>
+      </div>
+      <div class="emd-kpi">
+        <div class="emd-kpi-label">{{ translate('Invalid addresses') }}</div>
+        <div class="emd-kpi-value">{{ ui.p(o.invalidRate, nf) }}</div>
+        <div class="emd-kpi-sub">{{ translate('{{ n }} of {{ total }} recipients', {'n': o.invalid|number_format(0, nf.decimals, nf.thousands), 'total': o.reached|number_format(0, nf.decimals, nf.thousands)}) }}</div>
+      </div>
+      <div class="emd-kpi">
+        <div class="emd-kpi-label">{{ translate('Waiting to be sent') }}</div>
+        <div class="emd-kpi-value">{{ ui.n(o.queued, nf) }}</div>
+        <div class="emd-kpi-sub">
+          {% if o.overdue > 0 %}
+            {{ translate('{{ n }} overdue, oldest from {{ date }}', {'n': o.overdue|number_format(0, nf.decimals, nf.thousands), 'date': o.oldestQueued|slice(0, 10)}) }}
+          {% elseif o.queued > 0 %}
+            {{ translate('Nothing overdue') }}
+          {% else %}
+            {{ translate('The queue is empty') }}
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    {# ---- activity over time --------------------------------------------------------------- #}
+    {% if r.series is not null %}
+      <section>
+        <div class="emd-title">{{ translate('Activity') }}</div>
+        <div class="emd-note">
+          {% if r.granularity == 'day' %}{{ translate('Per day. Mails are counted on the day they were sent, clicks on the day they were made.') }}
+          {% else %}{{ translate('Per month. Mails are counted in the month they were sent, clicks in the month they were made.') }}{% endif %}
+        </div>
+        <div class="emd-charts">
+          {{ ui.bars(r.series.sent, translate('Mails sent'), 'is-quiet', nf) }}
+          {{ ui.bars(r.series.clicks, translate('People who clicked'), '', nf) }}
+        </div>
+      </section>
+    {% endif %}
+
+    {# ---- campaigns (all) or steps (one campaign) ------------------------------------------- #}
+    {% if r.idCampaign == 0 and r.campaigns|length > 0 %}
+      <section>
+        <div class="emd-title">{{ translate('Campaigns') }}</div>
+        <div class="emd-note">{{ translate('Click rate is the share of sent mails that got a click from a person. Open a campaign to see how each of its steps performs.') }}</div>
+        <div class="emd-scroll">
+          <table class="emd-table">
+            <thead>
+              <tr>
+                <th>{{ translate('Campaign') }}</th>
+                <th class="r">{{ translate('Recipients') }}</th>
+                <th class="r">{{ translate('Steps') }}</th>
+                <th class="r">{{ translate('Sent') }}</th>
+                <th>{{ translate('Click rate') }}</th>
+                <th class="r">{{ translate('Unsubscribed') }}</th>
+                <th class="r">{{ translate('Invalid') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in r.campaigns %}
+                <tr>
+                  <td>
+                    {% if row.id > 0 %}
+                      <a href="{{ base }}?days={{ r.days }}&amp;idCampaign={{ row.id }}"><b>{{ row.title }}</b></a>
+                      <small>
+                        {% if row.typeName or row.is_closed %}<span>{{ row.typeName ? translate(row.typeName) : '' }}{% if row.is_closed %}{{ row.typeName ? ' (' ~ translate('closed') ~ ')' : translate('closed') }}{% endif %}</span>{% endif %}
+                        <a href="{{ base }}/campaigns/{{ row.id }}">{{ translate('Open campaign record') }}</a>
+                      </small>
+                    {% else %}
+                      <span class="emd-muted">{{ translate('Not in a campaign') }}</span>
+                    {% endif %}
+                  </td>
+                  <td class="r">{% if row.id > 0 %}{{ ui.n(row.recipients, nf) }}{% else %}–{% endif %}</td>
+                  <td class="r">{% if row.id > 0 %}{{ ui.n(row.steps, nf) }}{% else %}–{% endif %}</td>
+                  <td class="r">{{ ui.n(row.sent, nf) }}</td>
+                  <td class="nw">{{ ui.meter(row.clickRate, maxRate) }}{{ ui.p(row.clickRate, nf) }}</td>
+                  <td class="r">{{ ui.p(row.unsubscribedRate, nf) }}</td>
+                  <td class="r">{{ ui.p(row.invalidRate, nf) }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    {% endif %}
+
+    {% if r.idCampaign > 0 %}
+      <section>
+        <div class="emd-title">{{ translate('Steps in this campaign') }}</div>
+        {% if r.steps|length > 0 %}
+          <div class="emd-note">{{ translate('Covers the whole life of the campaign, whatever period is selected above. Mails that are scheduled but not sent yet are counted under "still to send".') }}</div>
+          <div class="emd-scroll">
+            <table class="emd-table">
+              <thead>
+                <tr>
+                  <th>{{ translate('Step') }}</th>
+                  <th>{{ translate('Email') }}</th>
+                  <th class="r">{{ translate('Scheduled') }}</th>
+                  <th class="r">{{ translate('Sent') }}</th>
+                  <th class="r">{{ translate('Still to send') }}</th>
+                  <th class="r">{{ translate('Clicked') }}</th>
+                  <th>{{ translate('Click rate') }}</th>
+                  <th class="r">{{ translate('Change vs. previous step') }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for row in r.steps %}
+                  <tr>
+                    <td class="nw">{{ translate('Day {{ n }}', {'n': row.day}) }}</td>
+                    <td class="sub">
+                      <a href="{{ base }}/emails/{{ row.idEmail }}"><b>{{ row.subject ?: row.title }}</b></a>
+                      {% if row.title and row.subject and row.title != row.subject %}<small>{{ row.title }}</small>{% endif %}
+                    </td>
+                    <td class="r">{{ ui.n(row.scheduled, nf) }}</td>
+                    <td class="r">{{ ui.n(row.sent, nf) }}</td>
+                    <td class="r">{{ ui.n(row.pending, nf) }}</td>
+                    <td class="r">{{ ui.n(row.clicked, nf) }}</td>
+                    <td class="nw">{{ ui.meter(row.clickRate, maxRate) }}{{ ui.p(row.clickRate, nf) }}</td>
+                    <td class="r">
+                      {% if row.rateChange is null %}–{% else %}{% if row.rateChange > 0 %}+{% endif %}{{ (row.rateChange * 100)|number_format(1, nf.decimals, nf.thousands) }} {{ translate('pp') }}{% endif %}
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="emd-note">{{ translate('This campaign has no steps yet. Add emails to its schedule to see them here.') }}</div>
+        {% endif %}
+      </section>
+    {% endif %}
+
+    {# ---- emails ----------------------------------------------------------------------------- #}
+    {% if r.emails|length > 0 %}
+      <section>
+        <div class="emd-title">{{ translate('Emails') }}</div>
+        <div class="emd-note">{{ translate('The emails with the most mails sent in this period.') }}</div>
+        <div class="emd-scroll">
+          <table class="emd-table">
+            <thead>
+              <tr>
+                <th>{{ translate('Email') }}</th>
+                <th class="nw">{{ translate('Last sent') }}</th>
+                <th class="r">{{ translate('Sent') }}</th>
+                <th>{{ translate('Click rate') }}</th>
+                <th class="r">{{ translate('Unsubscribed') }}</th>
+                <th class="r">{{ translate('Invalid') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in r.emails %}
+                <tr>
+                  <td class="sub">
+                    <a href="{{ base }}/emails/{{ row.id }}"><b>{{ row.subject ?: row.title ?: ('#' ~ row.id) }}</b></a>
+                    <small>{% if row.idCampaign > 0 %}{{ row.campaignTitle }}{% else %}{{ translate('Not in a campaign') }}{% endif %}</small>
+                  </td>
+                  <td class="nw">{{ row.lastSent ? row.lastSent|slice(0, 16) : '–' }}</td>
+                  <td class="r">{{ ui.n(row.sent, nf) }}</td>
+                  <td class="nw">{{ ui.meter(row.clickRate, maxRate) }}{{ ui.p(row.clickRate, nf) }}</td>
+                  <td class="r">{{ ui.p(row.unsubscribedRate, nf) }}</td>
+                  <td class="r">{{ ui.p(row.invalidRate, nf) }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    {% endif %}
+
+    {# ---- when and where people click --------------------------------------------------------- #}
+    {% set heat = r.heatmap %}
+    {% if heat is not null or r.links|length > 0 %}
+      <div class="emd-split">
+
+        {% if heat is not null %}
+          <section>
+            <div class="emd-title">{{ translate('When people click') }}</div>
+            <div class="emd-note">{{ translate('Clicks by weekday and hour, in the time zone {{ tz }}.', {'tz': viewParams.timezone}) }}</div>
+
+            {% if heat.enough %}
+              <div class="emd-heat-lead">
+                {{ translate('Most clicks come on {{ day }} ({{ dayShare }}) and around {{ hour }}:00 ({{ hourShare }}).', {
+                  'day': translate(heat.bestDayName),
+                  'dayShare': (heat.bestDayShare * 100)|number_format(0, nf.decimals, nf.thousands) ~ ' %',
+                  'hour': '%02d'|format(heat.bestHour),
+                  'hourShare': (heat.bestHourShare * 100)|number_format(0, nf.decimals, nf.thousands) ~ ' %'
+                }) }}
+              </div>
+
+              <div class="emd-heat-grid" role="img" aria-label="{{ translate('Clicks by weekday and hour') }}">
+                <span></span>
+                {% for h in 0..23 %}<span class="emd-heat-h">{% if h % 3 == 0 %}{{ '%02d'|format(h) }}{% endif %}</span>{% endfor %}
+                {% for d in 0..6 %}
+                  <span class="emd-heat-d">{{ translate(viewParams.dayNames[d])|slice(0, 3) }}</span>
+                  {% for h in 0..23 %}
+                    {% set cell = heat.cells[d][h] %}
+                    <span class="emd-cell" title="{{ translate(viewParams.dayNames[d]) }} {{ '%02d'|format(h) }}:00, {{ cell.n }} {{ translate('clicks') }}">{% if cell.n > 0 %}<i style="opacity: {{ cell.alpha }}"></i>{% endif %}</span>
+                  {% endfor %}
+                {% endfor %}
+              </div>
+              <div class="emd-legend"><span>{{ translate('Fewer clicks') }}</span><span class="emd-legend-scale"></span><span>{{ translate('More clicks') }}</span></div>
+            {% else %}
+              <div class="emd-note">{{ translate('There are not enough clicks yet to show a pattern. The grid appears once there are at least {{ n }} clicks from people.', {'n': heat.minClicks}) }}</div>
+            {% endif %}
+          </section>
+        {% endif %}
+
+        <section>
+          <div class="emd-title">{{ translate('Most clicked links') }}</div>
+          <div class="emd-note">{{ translate('Addresses without tracking parameters, so the same page is counted once across emails.') }}</div>
+          {% if r.links|length > 0 %}
+            <ul class="emd-links">
+              {% for link in r.links %}
+                <li>
+                  <span class="emd-link-url" title="{{ link.url }}">{{ link.url }}</span>
+                  <span class="emd-link-count">{{ link.uniqueClicks|number_format(0, nf.decimals, nf.thousands) }}
+                    <span class="emd-muted" style="font-weight: 400">{{ translate('people') }}</span></span>
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <div class="emd-note">{{ translate('No clicks from people in this period.') }}</div>
+          {% endif %}
+        </section>
+
+      </div>
+    {% endif %}
+
+    {# ---- how it is counted -------------------------------------------------------------------- #}
+    <details class="emd-foot">
+      <summary>{{ translate('How these numbers are counted') }}</summary>
+      {% if r.quality is not null and r.quality.total > 0 %}
+        <p>{{ translate('{{ excluded }} of {{ total }} recorded clicks ({{ share }}) were left out of every click figure because they look automated.', {
+          'excluded': r.quality.excluded|number_format(0, nf.decimals, nf.thousands),
+          'total': r.quality.total|number_format(0, nf.decimals, nf.thousands),
+          'share': (r.quality.excludedShare * 100)|number_format(0, nf.decimals, nf.thousands) ~ ' %'
+        }) }}</p>
+      {% endif %}
+      <ul>
+        <li>{{ translate('Sent means the mail has left the sending queue and has a send time. Mails still in the queue are shown separately.') }}</li>
+        <li>{{ translate('Click rate is the number of sent mails that got at least one click from a person, divided by the number of mails sent in the period. A recipient is counted once per email.') }}</li>
+        <li>{{ translate('A click counts as coming from a person unless its bot score is above {{ score }}, or the same recipient opened {{ links }} or more different links of one email within {{ seconds }} seconds, which is how mail security scanners behave.', {
+          'score': viewParams.humanClickRule.maxBotScore,
+          'links': viewParams.humanClickRule.scannerLinks,
+          'seconds': viewParams.humanClickRule.scannerSeconds
+        }) }}</li>
+        <li>{{ translate('Unsubscribed and invalid show how many of the recipients reached in the period are flagged at the moment you open this page. Statuses have no date, so they cannot be limited to a period.') }}</li>
+        <li>{{ translate('Rates look at mails sent in the period. Charts, top links and the click grid look at clicks made in the period.') }}</li>
+      </ul>
+    </details>
+
+  {% endif %}
+
+</div>

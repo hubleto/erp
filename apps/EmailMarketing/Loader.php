@@ -29,6 +29,7 @@ class Loader extends \Hubleto\Erp\App
       '/^email-marketing\/api\/launch\/?$/' => Controllers\Api\Launch::class,
 
       '/^email-marketing\/?$/' => Controllers\Home::class,
+      '/^email-marketing\/analytics\/?$/' => Controllers\Analytics::class,
 
       '/^email-marketing\/campaigns(\/(?<recordId>\d+))?\/?$/' => Controllers\Campaigns::class,
       '/^email-marketing\/campaigns\/add?\/?$/' => ['controller' => Controllers\Campaigns::class, 'vars' => [ 'recordId' => -1 ]],

@@ -37,7 +37,7 @@ class Category extends \Hubleto\Erp\Model
   {
     $description = parent::describeTable();
     $description->ui["addButtonText"] = $this->translate("Add product category");
-    $description->ui["dataView"] = 'tree';
+    $description->ui["view"] = 'tree';
     $description->show(['header', 'fulltextSearch', 'columnSearch', 'moreActionsButton']);
     $description->hide(['footer']);
     return $description;

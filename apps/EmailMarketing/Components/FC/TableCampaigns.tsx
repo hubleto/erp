@@ -46,7 +46,7 @@ const TableCampaigns = (props: TableProps) => {
         <span className='text flex-col gap-2 items-start w-full'>
           <div className='flex gap-2 justify-between w-full'>
             <div className='font-bold'>{title}</div>
-            <div>{TAGS ? TAGS.map((tag, key) => {
+            <div className='flex gap-2'>{TAGS ? TAGS.map((tag, key) => {
               return <div key={key} className="text-nowrap mr-2 text-sm">
                 <i style={{color: tag.TAG?.color}} className="fas fa-tag mr-2"></i>
                 {tag.TAG?.name}

@@ -38,7 +38,7 @@ class SentEmails extends \Hubleto\Framework\Controllers\CrudController
     array $orderBy = [],
     int $itemsPerPage = 15,
     int $page = 0,
-    string $dataView = ''
+    string $view = ''
   ): array
   {
     /** @var Recipient */

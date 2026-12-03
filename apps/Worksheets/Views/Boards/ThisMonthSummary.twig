@@ -1,0 +1,15 @@
+{% set s = viewParams.summary %}
+{% if s and s|length > 0 %}
+  <table class="table-default dense mt-2">
+    <tbody>
+      {% for data in viewParams.summary %}
+        <tr>
+          <td class="text-nowrap">{{ data.WORKER.email }}</td>
+          <td class="text-right text-nowrap">{{ data.worked_hours_total }} h</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  {{ translate('No summary available.') }}
+{% endif %}

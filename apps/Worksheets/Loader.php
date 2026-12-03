@@ -24,6 +24,7 @@ class Loader extends \Hubleto\Erp\App
       '/^worksheets\/boards\/quota\/?$/' => Controllers\Boards\Quota::class,
       '/^worksheets\/boards\/work-table\/?$/' => Controllers\Boards\WorkTable::class,
       '/^worksheets\/boards\/hours-by-month\/?$/' => Controllers\Boards\HoursByMonth::class,
+      '/^worksheets\/boards\/this-month-summary\/?$/' => Controllers\Boards\ThisMonthSummary::class,
       '/^worksheets\/boards\/my-tasks\/?$/' => Controllers\Boards\MyTasks::class,
       '/^worksheets\/boards\/pinned-tasks\/?$/' => Controllers\Boards\PinnedTask::class,
       '/^worksheets\/boards\/latest-tasks\/?$/' => Controllers\Boards\LatestWorkedTasks::class,
@@ -45,7 +46,12 @@ class Loader extends \Hubleto\Erp\App
         'worksheets/boards/monthly-summary',
         Controllers\Boards\MonthlySummary::class,
       );
-
+      $dashboardsApp->addBoard(
+        $this,
+        $this->translate('This month summary'),
+        'worksheets/boards/this-month-summary',
+        Controllers\Boards\ThisMonthSummary::class,
+      );
       $dashboardsApp->addBoard(
         $this,
         $this->translate('Quota for today'),

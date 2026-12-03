@@ -13,6 +13,7 @@ const TableCampaigns = (props: TableProps) => {
     model={parentApp + '/Models/Campaign'}
     baseUrlSlug='email-marketing/campaigns'
     formModalProps={{type: 'right wide'}}
+    view='cards'
     getRowClassName={(table: TableMeta, rowData: any): string => {
       return rowData.is_closed ? 'bg-slate-300' : table.getDefaultRowClassName(rowData);
     }}
@@ -28,6 +29,42 @@ const TableCampaigns = (props: TableProps) => {
     }}
     renderForm={(table: TableMeta): React.JSX.Element => {
       return <FormCampaign {...table.getDefaultFormProps()}/>;
+    }}
+    renderCard={(table: TableMeta, record: any, cardIndex: number): React.JSX.Element => {
+      const title = record.title ?? '';
+      const targetAudience = record.target_audience ?? '';
+      const goal = record.goal ?? '';
+      const SCHEDULES = record.SCHEDULES ?? [];
+      const TAGS = record.TAGS ?? [];
+      const isClosed = record.is_closed ?? false;
+
+      return <button
+        key={cardIndex}
+        className={'btn btn-transparent items-start w-full flex-dyn justify-between p-4 md:w-1/2 ' + (isClosed ? 'bg-gray-100 striped-45' : '')}
+        onClick={() => { table.openForm(record.id); }}
+      >
+        <span className='text flex-col gap-2 items-start'>
+          <div className='flex gap-2 justify-between w-full'>
+            <div className='font-bold'>{title}</div>
+            <div>{TAGS ? TAGS.map((tag, key) => {
+              return <div key={key} className="text-nowrap mr-2 text-sm">
+                <i style={{color: tag.TAG?.color}} className="fas fa-tag mr-2"></i>
+                {tag.TAG?.name}
+              </div>;
+            }) : null}</div>
+          </div>
+          <div className='text-xs'>
+            <div>{targetAudience}</div>
+            <div>{goal}</div>
+          </div>
+          {SCHEDULES ? SCHEDULES.map((schedule, key) => {
+            return <div key={key} className='text-xs flex gap-2 items-center'>
+              <i className='fas fa-envelope'></i>
+              {schedule.EMAIL?.mail_subject}
+            </div>;
+          }) : null}
+        </span>
+      </button>;
     }}
     {...props}
   ></Table>

@@ -167,7 +167,7 @@ class Campaign extends \Hubleto\Erp\Model
   public function getRelationsIncludedInLoadTableData(): array|null
   {
     $recordId = $this->router()->urlParamAsInteger('recordId');
-    $relations = ['TAGS', 'TAGS.TAG'];
+    $relations = ['TAGS', 'TAGS.TAG', 'SCHEDULES', 'SCHEDULES.EMAIL'];
     if ($recordId > 0) $relations[] = ['EMAILS'];
     return $relations;
   }

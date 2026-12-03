@@ -4,7 +4,7 @@
     <tbody>
       {% for data in viewParams.summary %}
         <tr>
-          <td class="text-nowrap">{{ data.WORKER.email }}</td>
+          <td class="text-nowrap">{{ data.WORKER.nick ?? data.WORKER.email }}</td>
           <td class="text-right text-nowrap">{{ data.worked_hours_total }} h</td>
         </tr>
       {% endfor %}

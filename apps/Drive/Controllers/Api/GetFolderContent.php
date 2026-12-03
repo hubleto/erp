@@ -10,6 +10,7 @@ class GetFolderContent extends \Hubleto\Erp\Controllers\ApiController
   public function renderJson(): array
   {
     $folderUid = $this->router()->urlParamAsString('folderUid');
+    $search = $this->router()->urlParamAsString('search');
 
     $mFolder = $this->getModel(Folder::class);
     $mFile = $this->getModel(File::class);
@@ -23,7 +24,7 @@ class GetFolderContent extends \Hubleto\Erp\Controllers\ApiController
         'name' => 'ROOT'
       ];
       $subFolders = $mFolder->record->whereNull('id_parent_folder')->get()?->toArray();
-      $files = $mFile->record->whereNull('id_folder')->get()?->toArray();
+      $files = $mFile->record->whereLike('name', '%' . $search . '%')->whereNull('id_folder')->get()?->toArray();
     } else {
       $folder = $mFolder->record->with('PARENT_FOLDER')->where('uid', $folderUid)->first()?->toArray();
       $subFolders = $mFolder->record
@@ -34,7 +35,7 @@ class GetFolderContent extends \Hubleto\Erp\Controllers\ApiController
         ->get()
         ?->toArray()
       ;
-      $files = $mFile->record->where('id_folder', $folder['id'] ?? 0)->get()?->toArray();
+      $files = $mFile->record->whereLike('name', '%' . $search . '%')->where('id_folder', $folder['id'] ?? 0)->get()?->toArray();
     }
 
     return [

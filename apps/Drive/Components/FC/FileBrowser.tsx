@@ -24,6 +24,7 @@ const T = new Translator(parentApp + '/Loader', 'Components/' + componentName);
 
 const FileBrowser = (props: FileBrowserProps) => {
 
+  const [searchString, setSearchString] = useState('');
   const [folderUid, setFolderUid] = useState('');
   const [folderContent, setFolderContent] = useState(null);
   const [path, setPath] = useState(props.path ?? []);
@@ -34,19 +35,19 @@ const FileBrowser = (props: FileBrowserProps) => {
   useEffect(() => {
     setPath([]);
     setShowFolderProperties(0);
-    loadData();
   }, [])
 
-  useEffect(() => { loadData() }, [path]);
+  useEffect(() => { loadData() }, [folderUid, searchString]);
 
   const loadData = (): void => {
     setFolderContent(null);
-    request.get(
-      '',
+    request.post(
+      'drive/api/get-folder-content',
       {
-        route: 'drive/api/get-folder-content',
-        folderUid: folderUid
+        folderUid: folderUid,
+        search: searchString,
       },
+      {},
       (folderContent: any) => {
         setFolderContent(folderContent);
       }
@@ -64,6 +65,7 @@ const FileBrowser = (props: FileBrowserProps) => {
     window.history.pushState(newState, "", '?folderUid=' + newFolderUid);
     setFolderUid(newFolderUid);
     setPath(newPath);
+    setShowFileProperties(0);
     setShowFolderProperties(0);
   }
 
@@ -104,6 +106,18 @@ const FileBrowser = (props: FileBrowserProps) => {
               </span>
             </button>;
           })}
+          <button
+            className="btn btn-transparent text-xl dark:bg-blue-900 dark:text-blue-100 dark:border-blue-900"
+            onClick={() => { changeFolder('', []); }}
+          >
+            <input
+              type='text'
+              placeholder='Search...'
+              onChange={(e) => {
+                setSearchString(e.currentTarget.value);
+              }}
+            ></input>
+          </button>
         </div>
         {props.mode == 'select-file' || props.mode == 'select-folder' ? null :
           <div className='flex-dyn gap-2'>
@@ -227,7 +241,6 @@ const FileBrowser = (props: FileBrowserProps) => {
               uploadButtonClass="btn-square text-2xl p-16 btn-primary-outline"
               onChange={() => {
                 setShowFileUpload(false);
-                loadData();
               }}
             />
           </div>

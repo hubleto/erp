@@ -38,12 +38,12 @@ const TableCampaigns = (props: TableProps) => {
       const TAGS = record.TAGS ?? [];
       const isClosed = record.is_closed ?? false;
 
-      return <button
+      return <div className='md:w-1/2 p-2'><button
         key={cardIndex}
-        className={'btn btn-transparent items-start w-full flex-dyn justify-between p-4 md:w-1/2 ' + (isClosed ? 'bg-gray-100 striped-45' : '')}
+        className={'btn btn-transparent items-start w-full justify-between flex-dyn p-4 ' + (isClosed ? 'bg-gray-100 striped-45' : '')}
         onClick={() => { table.openForm(record.id); }}
       >
-        <span className='text flex-col gap-2 items-start'>
+        <span className='text flex-col gap-2 items-start w-full'>
           <div className='flex gap-2 justify-between w-full'>
             <div className='font-bold'>{title}</div>
             <div>{TAGS ? TAGS.map((tag, key) => {
@@ -64,7 +64,7 @@ const TableCampaigns = (props: TableProps) => {
             </div>;
           }) : null}
         </span>
-      </button>;
+      </button></div>;
     }}
     {...props}
   ></Table>

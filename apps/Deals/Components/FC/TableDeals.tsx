@@ -42,7 +42,7 @@ const TableDeals = (props: TableDealsProps) => {
             <div>{record.MANAGER?.nick ?? (record.MANAGER?.email ?? <div class="text-red-800 text-xs">?</div>)}</div>
           </div>
           <div className='m-4'>
-            <div className="">{record.CUSTOMER?.name}</div>
+            <div className="">{record.CUSTOMER?.name ?? <div className='badge badge-danger'>Unknown customer</div>}</div>
             <div className="text-lg font-bold">{record.identifier} {record.title}</div>
           </div>
           {!record.virt_next_activity_date ?

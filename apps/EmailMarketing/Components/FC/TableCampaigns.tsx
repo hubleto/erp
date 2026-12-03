@@ -56,8 +56,8 @@ const TableCampaigns = (props: TableProps) => {
           </div>
           <div className='text-xs'>
             <div>{type == 1 ?
-              <div className='bg-lime-50 text-slate-700'>Nurturing</div>
-              : <div className='bg-yellow-50 text-slate-700'>Newsletter</div>
+              <span className='bg-lime-50 text-slate-700'>Nurturing</span>
+              : <span className='bg-yellow-50 text-slate-700'>Newsletter</span>
             }</div>
             <div>{targetAudience}</div>
             <div>{goal}</div>

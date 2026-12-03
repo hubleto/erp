@@ -16,12 +16,12 @@ const TabDefault = (props: FormFileProps) => {
   const form = React.useContext(FormMetaContext);
   const uid: string = useRecordField('uid', '');
   const FOLDER: any = useRecordField('FOLDER', {});
-  const downloadUrl = globalThis.hubleto.config.projectUrl + '/drive/download?fl=' + (FOLDER.uid ?? '') + '&fl=' + uid;
+  const downloadUrl = globalThis.hubleto.config.projectUrl + '/drive/download?f=' + (FOLDER.uid ?? '') + ':' + uid;
 
   return <div className='flex gap-2 h-full'>
     <div className='flex-1'>
       <Input field='id_folder' />
-      <Input field='file' customInputProps={{disableHubletoDrive: true}} />
+      <Input field='path' customInputProps={{disableHubletoDrive: true}} />
       <Input field='is_public' />
       <div className='mt-16 text-center'>
         <a

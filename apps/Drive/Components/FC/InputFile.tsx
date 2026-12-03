@@ -7,6 +7,7 @@ import FileBrowser from './FileBrowser';
 import request from '@hubleto/react-ui/core/Request';
 import Spinner from '@hubleto/react-ui/components/fc/Spinner';
 import LoaderBar from '@hubleto/react-ui/components/fc/LoaderBar';
+import FormFile from './FormFile';
 
 export interface FileInputProps extends InputProps {
   acceptType?: Array<string>,
@@ -19,48 +20,20 @@ const componentName = 'InputFile'; // must be the same as the exported const
 const parentApp = 'Hubleto/App/Community/Drive';
 const T = new Translator(parentApp + '/Loader', 'Components/' + componentName);
 
-const getFileUrl = (input: any): string => {
-  if (input.value) {
-    if (input.value.fileData) {
-      return input.value.fileData;
-    } else {
-      return globalThis.hubleto.config.uploadUrl + '/' + input.value;
-    }
-  } else {
-    return '';
-  }
-}
-
-const getFileName = (input: any): string => {
-  let filename = '';
-  if (input.value.fileName) {
-    filename = input.value.fileName;
-  } else if (input.value) {
-    filename = input.value;
-  }
-  return filename.split(/[\/]/).pop();
-}
-
-const getFileSize = (input: any): number => {
-  if (input.value.fileSize) {
-    return input.value.fileSize;
-  } else {
-    return 0;
-  }
-}
-
 export const ValueComponent = (props: FileInputProps) => {
   const input = React.useContext(InputMetaContext);
 
   const [fileInfo, setFileInfo] = useState(null);
+  const [showFileProperties, setShowFileProperties] = useState(false);
 
-  useEffect(() => { loadFileInfo(); }, [])
+  useEffect(() => { loadFileInfo(); }, [input.value]);
 
   const loadFileInfo = (): void => {
+    setFileInfo(null);
     request.post(
       'drive/api/get-file-info',
       {
-        file: input.value
+        path: input.value
       },
       {},
       (fileInfo: any) => {
@@ -69,34 +42,39 @@ export const ValueComponent = (props: FileInputProps) => {
     );
   }
 
-  return <a
-    href={fileInfo?.downloadUrl ?? '#'}
-    target='_blank'
-    onClick={(e) => { e.stopPropagation(); }}
-    className="btn btn-primary-outline btn-small"
-  >
-    {fileInfo ? 
-      <span className="text flex-col">
-        <div>{fileInfo.name}</div>
-        <div>{fileInfo.mimeType} {Math.round((fileInfo.size ?? 0) * 100 / 1024) / 100} kB</div>
-      </span>
-    : <LoaderBar />}
-  </a>;
+  return <>
+    <button
+      onClick={() => setShowFileProperties(fileInfo.id)}
+      className="btn btn-primary-outline btn-small"
+    >
+      {fileInfo ? 
+        <span className="text gap-2">
+          <div>{fileInfo.name}</div>
+          <div className='text-xs text-gray-600'>{fileInfo.mimeType} {Math.round((fileInfo.size ?? 0) * 100 / 1024) / 100} kB</div>
+        </span>
+      : <div className='p-1'><Spinner size='xs' /></div>}
+    </button>
+    {showFileProperties ?
+      <Modal uid='upload_file_modal' type='right'>
+        <FormFile
+          id={showFileProperties}
+          onClose={() => { setShowFileProperties(0); }}
+        />
+      </Modal>
+    : null}
+  </>;
 }
 
 export const InputComponent = (props: FileInputProps) => {
   const input = React.useContext(InputMetaContext);
+  const hasValue = input.value != null && input.value != '';
 
   const [uploadedFile, setUploadedFile] = useState(null);
+  const [showUploadButtons, setShowUploadButtons] = useState(!hasValue);
   const [selectedFolderUid, setSelectedFolderUid] = useState(props.uploadFolderUid);
   const [selectFolder, setSelectFolder] = useState(false);
   const [selectFile, setSelectFile] = useState(false);
   const [uploadingFile, setUploadingFile] = useState(false);
-
-  const onFileChange = (input: any, files: Array<any>) => {
-    setUploadedFile(files[0]);
-    if (selectedFolderUid === null) setSelectFolder(true);
-  };
 
   useEffect(() => {
     if (uploadedFile && selectedFolderUid !== null) {
@@ -122,94 +100,106 @@ export const InputComponent = (props: FileInputProps) => {
           setUploadedFile(null);
           setSelectedFolderUid('');
           setSelectFolder(false);
-          input.changeValue(newValue);
+          input.changeValue(result.filePath);
         }
       )
     }
   }, [uploadedFile, selectedFolderUid])
 
-  return uploadingFile ? <div className='block text-center m-4'><Spinner /></div> : <div className='flex flex-col gap-2'>
-    {input.value ? <ValueComponent {...props} /> : null}
-    {input.readonly ? null : <>
-      <ImageUploading
-        value={input.value && input.value.fileData != null
-          ? [input.value]
-          : []
-        }
-        onChange={(files: Array<ImageType>, addUpdateIndex: any) => onFileChange(input, files)}
-        maxNumber={1}
-        dataURLKey="fileData"
-        acceptType={props.acceptType ?? []}
-        allowNonImageType={true}
+  const uploadButtons = <>
+    <ImageUploading
+      value={input.value && input.value.fileData != null
+        ? [input.value]
+        : []
+      }
+      onChange={(files: Array<ImageType>, addUpdateIndex: any) => {
+        setSelectedFolderUid(null);
+        setUploadedFile(files[0]);
+        setSelectFolder(true);
+      }}
+      maxNumber={1}
+      dataURLKey="fileData"
+      acceptType={props.acceptType ?? []}
+      allowNonImageType={true}
+    >
+      {({
+        imageList,
+        onImageUpload,
+        onImageUpdate,
+        onImageRemove,
+        isDragging,
+        dragProps,
+      }) => (
+        <div className="upload__image-wrapper">
+          <button
+            className={"btn btn-small btn-transparent " + (props.uploadButtonClass ?? "")}
+            style={isDragging ? { color: 'red' } : undefined}
+            onClick={onImageUpload}
+            {...dragProps}
+          >
+            <span className="icon"><i className="fas fa-upload"></i></span>
+            <span className="text">{T.translate('Upload from your computer')}</span>
+          </button>
+        </div>
+      )}
+    </ImageUploading>
+    {props.disableHubletoDrive ? null : <div>
+      <button
+        className="btn btn-small btn-transparent"
+        onClick={() => { setSelectFile(true); }}
       >
-        {({
-          imageList,
-          onImageUpload,
-          onImageUpdate,
-          onImageRemove,
-          isDragging,
-          dragProps,
-        }) => (
-          <div className="upload__image-wrapper">
-            <button
-              className={"btn btn-small btn-transparent " + (props.uploadButtonClass ?? "")}
-              style={isDragging ? { color: 'red' } : undefined}
-              onClick={onImageUpload}
-              {...dragProps}
-            >
-              <span className="icon"><i className="fas fa-upload"></i></span>
-              <span className="text">{T.translate('Upload from your computer')}</span>
-            </button>
-          </div>
-        )}
-      </ImageUploading>
-      {props.disableHubletoDrive ? null : <>
-        <button
-          className="btn btn-small btn-transparent"
-          onClick={() => { setSelectFile(true); }}
-        >
-          <span className="icon"><i className="fas fa-database"></i></span>
-          <span className="text">{T.translate('Find on Hubleto drive')}</span>
-        </button>
-      </>}
-      {selectFolder ?
-        <Modal
-          uid='select_folder_modal'
-          isOpen={true}
-          type='centered'
-        >
-          <FileBrowser
-            mode='select-folder'
-            onFolderSelected={(folderUid: string) => {
-              setSelectedFolderUid(folderUid);
-              console.log('selected folder', folderUid);
-            }}
-          />
-        </Modal>
-      : null}
-      {selectFile ? 
-        <Modal
-          uid='select_file_modal'
-          isOpen={true}
-          type='centered'
-        >
-          <FileBrowser
-            mode='select-file'
-            onFileSelected={(file) => {
-              // const newValue = {
-              //   changed: true,
-              //   fileName: file ? file.file.name : null,
-              //   fileData: file ? file.fileData : null,
-              //   fileSize: file ? (parseInt(file.file.size) ?? 0) : null,
-              // };
+        <span className="icon"><i className="fas fa-database"></i></span>
+        <span className="text">{T.translate('Find on Hubleto drive')}</span>
+      </button>
+    </div>}
+  </>;
 
-              // input.changeValue(newValue);
-              console.log('selected file', file);
-            }}
-          />
-        </Modal>
-      : null}
-    </>}
+  return uploadingFile ? <div className='block text-center m-4'><Spinner /></div> : <div className='flex-dyn gap-2'>
+    {hasValue ? <ValueComponent {...props} /> : null}
+    {input.readonly ? null : (showUploadButtons ? uploadButtons :
+      <button
+        className='btn btn-transparent'
+        onClick={() => setShowUploadButtons(true)}
+      >
+        <span className='icon'><i className='fas fa-ellipsis'></i></span>
+      </button>
+    )}
+    {selectFolder ?
+      <Modal
+        uid='select_folder_modal'
+        type='centered'
+        title={<div className='flex gap-2 items-center'><i className='fas fa-database'></i><span>Select folder</span></div>}
+        renderHeader={true}
+        renderCloseButton={true}
+        onClose={() => setSelectFolder(false)}
+      >
+        <FileBrowser
+          mode='select-folder'
+          onFolderSelected={(folderUid: string) => {
+            setSelectedFolderUid(folderUid);
+            setSelectFolder(false);
+          }}
+        />
+      </Modal>
+    : null}
+    {selectFile ? 
+      <Modal
+        uid='select_file_modal'
+        type='centered'
+        title={<div className='flex gap-2 items-center'><i className='fas fa-database'></i><span>Select file</span></div>}
+        renderHeader={true}
+        renderCloseButton={true}
+        onClose={() => setSelectFile(false)}
+      >
+        <FileBrowser
+          mode='select-file'
+          onFileSelected={(file) => {
+            input.changeValue(file.path);
+            setSelectFile(false);
+          }}
+        />
+      </Modal>
+    : null}
   </div>;
 };
 

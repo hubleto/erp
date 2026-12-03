@@ -27,7 +27,7 @@ class File extends \Hubleto\Erp\Model
       'id_folder' => (new Lookup($this, $this->translate("Folder"), Folder::class))->setReadonly(true)->setDefaultValue($this->router()->urlParamAsInteger('idFolder'))->setDefaultVisible(),
       'name' => (new Varchar($this, $this->translate('File name')))->setRequired()->setDefaultVisible(),
       'mimetype' => (new Varchar($this, $this->translate('Mime type')))->setDefaultVisible(),
-      'file' => (new ColumnFile($this, $this->translate('File')))->setReadonly()->setDefaultVisible(),
+      'path' => (new ColumnFile($this, $this->translate('Path')))->setReadonly()->setDefaultVisible(),
       'info' => (new Json($this, $this->translate('File info'))),
       'is_public' => (new Boolean($this, $this->translate('Public')))->setDefaultVisible(),
     ]);

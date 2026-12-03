@@ -18,7 +18,7 @@ class File_0001 extends Migration
         `id_folder` int(8) NULL default NULL,
         `name` varchar(255),
         `mimetype` varchar(255),
-        `file` varchar(255),
+        `path` text,
         `info` text,
         `is_public` int(1),
         index `id` (`id`),

@@ -12,7 +12,7 @@ class DocumentsApp extends App {
     globalThis.hubleto.registerReactComponent('DriveFileBrowser', FileBrowser);
     globalThis.hubleto.registerReactComponent('DocumentsTableFiles', TableFiles);
 
-    InputCustomizer.setFactory('file', (inputProps: any) => <FileInput {...inputProps} />);
+    InputCustomizer.setRendererForType('file', (inputProps: any) => <FileInput {...inputProps} />);
   }
 }
 

@@ -37,11 +37,12 @@ class UploadFile extends \Hubleto\Erp\Controllers\ApiController
     if (!is_dir($uploadPath)) mkdir($uploadPath, 0775);
 
     $fileUid = Helper::generateUuidV4();
+    $filePath = $folderUid . '/' . $fileUid;
     $file = $mFile->record->recordCreate([
       'uid' => $fileUid,
       'id_folder' => $idFolder,
       'name' => $fileName,
-      'file' => $folderUid . '/' . $fileUid,
+      'path' => $filePath,
     ]);
 
     @file_put_contents($uploadPath . DIRECTORY_SEPARATOR . $fileUid, $fileData);
@@ -49,6 +50,7 @@ class UploadFile extends \Hubleto\Erp\Controllers\ApiController
     return [
       "folderUid" => $folderUid,
       "file" => $file,
+      "filePath" => $filePath,
       "fileName" => $fileName,
       "fileSize" => strlen($fileData),
       "success" => true,

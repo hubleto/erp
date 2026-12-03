@@ -13,8 +13,7 @@ class Download extends \Hubleto\Erp\Controller
 
   public function render(): string
   {
-    $folderUid = $this->router()->urlParamAsString('fd');
-    $fileUid = $this->router()->urlParamAsString('fl');
+    list($folderUid, $fileUid) = explode(":", $this->router()->urlParamAsString('f'));
 
     /** @var Folder */
     $mFolder = $this->getModel(Folder::class);
@@ -25,14 +24,14 @@ class Download extends \Hubleto\Erp\Controller
     $folder = $mFolder->record->where('uid', $folderUid)->first();
     $file = $mFile->record->where('uid', $fileUid)->first();
 
-    $filePath = $this->env()->uploadFolder . DIRECTORY_SEPARATOR . $file?->file;
+    $filePath = $this->env()->uploadFolder . DIRECTORY_SEPARATOR . $file?->path;
 
     if (
       false
       || (!empty($folderUid) && !$folder)
       || !$file
       || (!empty($folderUid) && $file->id_folder != $folder->id)
-      || empty($file->file)
+      || empty($file->path)
       || !file_exists($filePath)
       || ($this->authProvider()->getUserId() <= 0 && !$file->is_public)
     ) {

@@ -37,6 +37,7 @@ const TableCampaigns = (props: TableProps) => {
       const SCHEDULES = record.SCHEDULES ?? [];
       const TAGS = record.TAGS ?? [];
       const isClosed = record.is_closed ?? false;
+      const type = record.type ?? 1;
 
       return <div className='md:w-1/2 p-2'><button
         key={cardIndex}
@@ -54,14 +55,19 @@ const TableCampaigns = (props: TableProps) => {
             }) : null}</div>
           </div>
           <div className='text-xs'>
+            <div>{type == 1 ? 'Nurturing' : 'Newsletter'}</div>
             <div>{targetAudience}</div>
             <div>{goal}</div>
           </div>
           <div>
             {SCHEDULES ? SCHEDULES.map((schedule, key) => {
-              return <div key={key} className='text-xs flex gap-2 items-center'>
+              const E = schedule.EMAIL;
+              return <div
+                key={key}
+                className={'text-xs flex gap-2 items-center ' + (E?.is_closed ? 'line-through' : '')}
+              >
                 <i className='fas fa-envelope'></i>
-                {schedule.EMAIL?.mail_subject}
+                {E?.mail_subject}
               </div>;
             }) : null}
           </div>

@@ -25,7 +25,7 @@ use Hubleto\Framework\Model;
  *   apps: string,
  *   ROLES: array<mixed>,
  *   TEAMS: array<mixed>,
- *   DEFAULT_COMPANY: array<mixed>,
+ *   ACTIVE_COMPANY: array<mixed>,
  * }
  *
  * @property \Hubleto\Erp\Loader $main
@@ -86,8 +86,21 @@ class AuthProvider extends \Hubleto\Framework\Services\AuthProvider
    */
   public function normalizeUserProfile(array $user): array
   {
-    $apps = @json_decode($user['apps'] ?? '');
+    $idActiveCompany = $user['id_active_company'] ?? 0;
+
+    $apps = @json_decode($user['apps'] ?? '', true);
     if (!is_array($apps)) $apps = [];
+
+    if (!empty($apps['companies']) && is_array($apps['companies'][$idActiveCompany])) {
+      $apps = $apps['companies'][$idActiveCompany];
+    }
+
+    $permissions = @json_decode($user['permissions'] ?? '', true);
+    if (!is_array($permissions)) $permissions = [];
+
+    if (!empty($permissions['companies']) && is_array($permissions['companies'][$idActiveCompany])) {
+      $permissions = $permissions['companies'][$idActiveCompany];
+    }
 
     return [
       'id' => (int) ($user['id'] ?? 0),
@@ -96,19 +109,21 @@ class AuthProvider extends \Hubleto\Framework\Services\AuthProvider
       'email' => (string) ($user['email'] ?? ''),
       'first_name' => (string) ($user['first_name'] ?? ''),
       'last_name' => (string) ($user['last_name'] ?? ''),
+      'id_active_company' => (int) ($user['id_active_company'] ?? 0),
       'is_active' => (bool) ($user['is_active'] ?? false),
       'force_signout' => (bool) ($user['force_signout'] ?? false),
       'language' => (string) ($user['language'] ?? false),
       'timezone' => (string) ($user['timezone'] ?? false),
       'position' => (string) ($user['position'] ?? false),
       'photo' => (string) ($user['photo'] ?? false),
-      'permissions' => (string) ($user['permissions'] ?? false),
+      'permissions' => (string) ($user['permissions'] ?? ''),
       'apps' => (string) ($user['apps'] ?? ''),
       'password_last_change' => (string) ($user['password_last_change'] ?? ''),
       'APPS' => (array) $apps,
+      'PERMISSIONS' => (array) $permissions,
       'ROLES' => (array) ($user['ROLES'] ?? []),
       'TEAMS' => (array) ($user['TEAMS'] ?? []),
-      'DEFAULT_COMPANY' => (array) ($user['DEFAULT_COMPANY'] ?? []),
+      'ACTIVE_COMPANY' => (array) ($user['ACTIVE_COMPANY'] ?? []),
     ];
   }
 
@@ -126,7 +141,7 @@ class AuthProvider extends \Hubleto\Framework\Services\AuthProvider
       ->where($mUser->table . '.id', $this->getUserId())
       ->with('ROLES')
       ->with('TEAMS')
-      ->with('DEFAULT_COMPANY')
+      ->with('ACTIVE_COMPANY')
       ->first()
       ->toArray();
 
@@ -147,11 +162,17 @@ class AuthProvider extends \Hubleto\Framework\Services\AuthProvider
    */
   public function getUserPermissions(): array
   {
-    $tmp = $this->getUserFromDatabase();
-    $userPermissions = @json_decode($tmp['permissions'] ?? '', true);
+    $user = $this->getUserFromDatabase();
+    $idActiveCompany = $user['id_active_company'] ?? 0;
+
+    $userPermissions = @json_decode($user['permissions'] ?? '', true);
     if (!is_array($userPermissions)) $userPermissions = [];
 
-    $role = $tmp['ROLES'][0] ?? null;
+    if (!empty($permissions['companies']) && is_array($permissions['companies'][$idActiveCompany])) {
+      $permissions = $permissions['companies'][$idActiveCompany];
+    }
+
+    $role = $user['ROLES'][0] ?? null;
     if ($role !== null) {
       $rolePermissions = @json_decode($role['permissions'] ?? '', true);
     } else {
@@ -181,6 +202,20 @@ class AuthProvider extends \Hubleto\Framework\Services\AuthProvider
       }
     }
     return false;
+  }
+
+  /**
+   * [Description for isWithinCompany]
+   *
+   * @param int $idCompany
+   * 
+   * @return bool
+   * 
+   */
+  public function isWithinCompany(int $idCompany): bool
+  {
+    $user = $this->getUser();
+    return $user['id_active_company'] == $idCompany;
   }
 
   /**

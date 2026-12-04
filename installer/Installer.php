@@ -202,7 +202,7 @@ class Installer extends \Hubleto\Erp\Core
       'password' => $this->adminPassword == '' ? '' : $mUser->encryptPassword($this->adminPassword),
       'email' => $this->adminEmail,
       'is_active' => true,
-      'id_default_company' => $idCompany,
+      'id_active_company' => $idCompany,
       'language' => $this->language,
     ])['id'];
 

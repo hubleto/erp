@@ -66,10 +66,10 @@
     </div>
 
     <div class="p-2 w-full mb-2 flex flex-col gap-2 dark:text-white">
-      {% if user.DEFAULT_COMPANY.logo != '' %}
+      {% if user.ACTIVE_COMPANY.logo != '' %}
         <div class="my-8 text-center">
           <img
-            src="{{ config.uploadUrl }}/{{ user.DEFAULT_COMPANY.logo }}"
+            src="{{ config.uploadUrl }}/{{ user.ACTIVE_COMPANY.logo }}"
             class="max-h-32 max-w-32 m-auto"
           />
         </div>
@@ -88,7 +88,7 @@
         <div>
           <b>{{ user.first_name }} {{ user.last_name }}</b>
         </div>
-        <div><b>{{ user.DEFAULT_COMPANY.name }}</b></div>
+        <div><b>{{ user.ACTIVE_COMPANY.name }}</b></div>
         {% if user.position %} <div class="badge">{{ user.position }}</div> {% endif %}
         <div class="mt-2">{{ user.email }}</div>
         <div class="mt-2">

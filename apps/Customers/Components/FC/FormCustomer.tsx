@@ -129,6 +129,7 @@ const FormCustomer = (props: FormCustomerProps) => {
         <Input field='id_owner' renderOnlyInputField />
         <Input field='id_manager' renderOnlyInputField />
         <Input field='shared_with' renderOnlyInputField />
+        <Input field='id_company' readonly={false} renderOnlyInputField />
       </div>
     }}
     onBeforeSaveRecord={(form: FormMeta, record: any) => {

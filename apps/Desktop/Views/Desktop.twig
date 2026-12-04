@@ -39,7 +39,7 @@
   <meta name='og:image' content='{{ hubleto.env().assetsUrl }}/images/logo-hubleto.png'>
   <meta name='og:title' content='Hubleto | Business Application Hub'>
   <link rel='shortcut icon' href='{{ logoUrl }}'>
-  <title>{{ user.DEFAULT_COMPANY.name }} | {{ config.appTitle ?? "Hubleto | Business Application Hub" }}</title>
+  <title>{{ user.ACTIVE_COMPANY.name }} | {{ config.appTitle ?? "Hubleto | Business Application Hub" }}</title>
 
   <script>
     globalThis.config = {
@@ -68,9 +68,9 @@
   <link rel="stylesheet" type="text/css" href="{{ hubleto.env().assetsUrl }}/css/fontawesome-6.6.css">
   <link rel="stylesheet" type="text/css" href="{{ hubleto.env().assetsThemesUrl }}/{{ viewParams.uiTheme }}.css">
 
-  {% if user.DEFAULT_COMPANY.brand_color_primary != '' %}
+  {% if user.ACTIVE_COMPANY.brand_color_primary != '' %}
     <style>
-      :root { --color-primary: {{ user.DEFAULT_COMPANY.brand_color_primary }} !important; }
+      :root { --color-primary: {{ user.ACTIVE_COMPANY.brand_color_primary }} !important; }
     </style>
   {% endif %}
   
@@ -277,7 +277,7 @@
                   <div class="text-center text-white text-lg p-2">
                     {{ user.first_name }} {{ user.last_name }}<br/>
                     {{ user.email }}<br/>
-                    {{ user.DEFAULT_COMPANY.name }}
+                    {{ user.ACTIVE_COMPANY.name }}
                   </div>
                   <a class="btn btn-white btn-list-item p-2" href="{{ config.projectUrl }}/settings/about-me">
                     <span class="icon"><i class='fas fa-user-tie'></i></span>
@@ -326,9 +326,29 @@
     <div class="app-desktop">
       <aside class="app-sidebar">
         <div class="first-sidebar">
-          <div class="app-main-title app-home-button"><a href="{{ config.projectUrl }}/">
-            <span class="text">{{ user.DEFAULT_COMPANY.name }}</span>
-          </a></div>
+          <div class="app-main-title app-home-button">
+            <a href="{{ config.projectUrl }}/">
+              <span class="text">{{ user.ACTIVE_COMPANY.name }}</span>
+            </a>
+            {% if viewParams.companies|length > 1 %}
+              <button class="btn btn-transparent btn-dropdown">
+                <span class="icon"><i class="fas fa-chevron-down"></i></span>
+                <div class="menu"><div class="bg-primary/10 p-8">
+                  <div class="text-2xl text-primary mb-4 flex gap-4 justify-center">
+                    <div><i class="fas fa-shuffle"></i></div>
+                    <div>Switch company</div>
+                  </div>
+                  <div class="flex flex-col p-2 gap-2">
+                    {% for c in viewParams.companies %}
+                      <a href="{{ config.projectUrl }}/?set-company={{ c.id }}" class="btn btn-white">
+                        <span class="text">{{ c.name }}</span>
+                      </a>
+                    {% endfor %}
+                  </div>
+                </div></div>
+              </button>
+            {% endif %}
+          </div>
           <div class="app-loader-bar"></div>
           <div class="app-buttons">
             {% for app in hubleto.appManager().getEnabledApps() %}
@@ -410,10 +430,10 @@
             {% endif %}
           </div>
           <div class='app-release-info'>
-            {% if user.DEFAULT_COMPANY.logo != '' %}
+            {% if user.ACTIVE_COMPANY.logo != '' %}
               <div class="m-4">
                 <img
-                  src="{{ config.uploadUrl }}/{{ user.DEFAULT_COMPANY.logo }}"
+                  src="{{ config.uploadUrl }}/{{ user.ACTIVE_COMPANY.logo }}"
                   class="max-h-4 m-auto"
                 />
               </div>

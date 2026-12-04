@@ -126,7 +126,7 @@ class User extends UserModel implements UserModelInterface
       'photo' => (new Image($this, $this->translate('Photo'))),
       'language' => (new Varchar($this, $this->translate('Language')))->setEnumValues(self::ENUM_LANGUAGES)->setRequired(),
       'timezone' => (new Varchar($this, $this->translate('Timezone')))->setPredefinedValues($this->locale()->getTimezones()),
-      'id_default_company' => (new Lookup($this, $this->translate("Default company"), Company::class)),
+      'id_active_company' => (new Lookup($this, $this->translate("Active company"), Company::class)),
       'apps' => (new Json($this, $this->translate('Apps'))),
       'permissions' => (new Json($this, $this->translate('Permissions'))),
       'password_last_change' => new DateTime($this, $this->translate('Password last change')),
@@ -161,7 +161,7 @@ class User extends UserModel implements UserModelInterface
       'nick' => $description->columns['nick'],
       'email' => $description->columns['email'],
       'language' => $description->columns['language'],
-      'id_default_company' => $description->columns['id_default_company'],
+      'id_active_company' => $description->columns['id_active_company'],
       'is_active' => $description->columns['is_active'],
       'roles' => (new Varchar($this, $this->translate('Roles'))),
       'teams' => (new Varchar($this, $this->translate('Teams'))),
@@ -216,7 +216,7 @@ class User extends UserModel implements UserModelInterface
     $user = $this->record
       ->with('ROLES')
       ->with('TEAMS')
-      ->with('DEFAULT_COMPANY')
+      ->with('ACTIVE_COMPANY')
       ->where('id', $idUser)
       ->where('is_active', '<>', 0)
       ->first()

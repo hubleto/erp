@@ -74,10 +74,12 @@ class Model extends \Hubleto\Framework\Model
     $hasIdOwner = isset($record['id_owner']);
     $hasIdManager = isset($record['id_manager']);
     $hasIdTeam = isset($record['id_team']);
+    $hasIdCompany = isset($record['id_company']);
 
     $idOwner = $record['id_owner'] ?? 0;
     $idManager = $record['id_manager'] ?? 0;
     $idTeam = $record['id_team'] ?? 0;
+    $idCompany = $record['id_company'] ?? 0;
     $sharedWith = @json_decode($record['shared_with'] ?? '', true);
 
     if (!is_array($sharedWith)) $sharedWith = [];
@@ -88,32 +90,38 @@ class Model extends \Hubleto\Framework\Model
     $isOwner = $hasIdOwner ? $idOwner > 0 && $idOwner == $idUser : true;
     $isManager = $hasIdManager ? $idManager > 0 && $idManager == $idUser : true;
     $isTeamMember = $hasIdTeam ? $idTeam > 0 && $authProvider->isTeamMember($idTeam) : true;
+    $isWithinCompany = $hasIdCompany ? $idCompany > 0 && $authProvider->isWithinCompany($idCompany) : true;
+
+    $shouldBeWithinCompany = $hasIdCompany && $idCompany > 0;
 
     // enable permissions by certain criteria
-
-    if ($permissions['recordsRead'] == 'owned') {
-      $canRead = $isOwner;
-    } elseif ($permissions['recordsRead'] == 'owned-and-managed') {
-      $canRead = $isOwner || $isManager;
-    } else if ($permissions['recordsRead'] == 'owned-managed-and-team') {
-      $canRead = $isOwner || $isManager || $isTeamMember;
+    if ($shouldBeWithinCompany && !$isWithinCompany) {
     } else {
-      $canRead = true;
-    }
 
-    if ($permissions['recordsModify'] == 'owned') {
-      $canModify = $isOwner;
-    } elseif ($permissions['recordsModify'] == 'owned-and-managed') {
-      $canModify = $isOwner || $isManager;
-    } else if ($permissions['recordsModify'] == 'owned-managed-and-team') {
-      $canModify = $isOwner || $isManager || $isTeamMember;
-    } else {
-      $canModify = true;
-    }
+      if ($permissions['recordsRead'] == 'owned') {
+        $canRead = $isOwner;
+      } elseif ($permissions['recordsRead'] == 'owned-and-managed') {
+        $canRead = $isOwner || $isManager;
+      } else if ($permissions['recordsRead'] == 'owned-managed-and-team') {
+        $canRead = $isOwner || $isManager || $isTeamMember;
+      } else {
+        $canRead = true;
+      }
 
-    if (isset($sharedWith[$idUser])) {
-      $canRead = ($sharedWith[$idUser] == 'read' || $sharedWith[$idUser] == 'modify');
-      $canModify = $sharedWith[$idUser] == 'modify';
+      if ($permissions['recordsModify'] == 'owned') {
+        $canModify = $isOwner;
+      } elseif ($permissions['recordsModify'] == 'owned-and-managed') {
+        $canModify = $isOwner || $isManager;
+      } else if ($permissions['recordsModify'] == 'owned-managed-and-team') {
+        $canModify = $isOwner || $isManager || $isTeamMember;
+      } else {
+        $canModify = true;
+      }
+
+      if (isset($sharedWith[$idUser])) {
+        $canRead = ($sharedWith[$idUser] == 'read' || $sharedWith[$idUser] == 'modify');
+        $canModify = $sharedWith[$idUser] == 'modify';
+      }
     }
 
     $permissions = [true, $canRead, $canModify, $canModify];

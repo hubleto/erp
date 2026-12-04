@@ -488,10 +488,10 @@ class Deal extends \Hubleto\Erp\Model
     unset($vars['PROFILE']['TEMPLATE']);
     unset($vars['OWNER']['ROLES']);
     unset($vars['OWNER']['TEAMS']);
-    unset($vars['OWNER']['DEFAULT_COMPANY']);
+    unset($vars['OWNER']['ACTIVE_COMPANY']);
     unset($vars['MANAGER']['ROLES']);
     unset($vars['MANAGER']['TEAMS']);
-    unset($vars['MANAGER']['DEFAULT_COMPANY']);
+    unset($vars['MANAGER']['ACTIVE_COMPANY']);
     unset($vars['WORKFLOW']);
     unset($vars['WORKFLOW_STEP']);
     unset($vars['TEMPLATE']);
@@ -514,7 +514,7 @@ class Deal extends \Hubleto\Erp\Model
       <html>
       <head>
         <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
-        <title>{{ translate("Ponuka") }} {{ user.DEFAULT_COMPANY.name }} {{ number }}</title>
+        <title>{{ translate("Ponuka") }} {{ user.ACTIVE_COMPANY.name }} {{ number }}</title>
         <style>
           {% if PDF_EXPORT %}
             * { font-family: Dejavu Sans !important; line-height: 0.95em; font-size: 10pt; }
@@ -551,17 +551,17 @@ class Deal extends \Hubleto\Erp\Model
               <div>
                 <b>{{ translate("SUPPLIER") }}</b><br/>
                 <br/>
-                <b>{{ user.DEFAULT_COMPANY.name }}</b><br/>
-                {{ user.DEFAULT_COMPANY.street_1 }}<br/>
-                {% if user.DEFAULT_COMPANY.street_2 %} {{ user.DEFAULT_COMPANY.street_2 }}<br/> {% endif %}
-                {{ user.DEFAULT_COMPANY.zip }} {{ user.DEFAULT_COMPANY.city }}<br/>
-                {% if user.DEFAULT_COMPANY.country %} {{ user.DEFAULT_COMPANY.country }}<br/> {% endif %}
+                <b>{{ user.ACTIVE_COMPANY.name }}</b><br/>
+                {{ user.ACTIVE_COMPANY.street_1 }}<br/>
+                {% if user.ACTIVE_COMPANY.street_2 %} {{ user.ACTIVE_COMPANY.street_2 }}<br/> {% endif %}
+                {{ user.ACTIVE_COMPANY.zip }} {{ user.ACTIVE_COMPANY.city }}<br/>
+                {% if user.ACTIVE_COMPANY.country %} {{ user.ACTIVE_COMPANY.country }}<br/> {% endif %}
                 <br/>
-                {% if user.DEFAULT_COMPANY.company_id %} IČO: {{ user.DEFAULT_COMPANY.company_id }}<br/> {% endif %}
-                {% if user.DEFAULT_COMPANY.tax_id %} DIČ: {{ user.DEFAULT_COMPANY.tax_id }}<br/> {% endif %}
-                {% if user.DEFAULT_COMPANY.vat_id %} IČDPH: {{ user.DEFAULT_COMPANY.vat_id }}<br/> {% endif %}
+                {% if user.ACTIVE_COMPANY.company_id %} IČO: {{ user.ACTIVE_COMPANY.company_id }}<br/> {% endif %}
+                {% if user.ACTIVE_COMPANY.tax_id %} DIČ: {{ user.ACTIVE_COMPANY.tax_id }}<br/> {% endif %}
+                {% if user.ACTIVE_COMPANY.vat_id %} IČDPH: {{ user.ACTIVE_COMPANY.vat_id }}<br/> {% endif %}
                 <br/>
-                {{ user.DEFAULT_COMPANY.business_register }}<br/>
+                {{ user.ACTIVE_COMPANY.business_register }}<br/>
               </div>
             </div>
           </div>

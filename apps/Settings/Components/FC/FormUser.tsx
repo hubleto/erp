@@ -17,22 +17,26 @@ const T = new Translator(parentApp + '/Loader', 'Components/' + componentName);
 /** TabDefault */
 const TabDefault = (props: FormUserProps) => {
 
-  const [appsInfo, setAppsInfo] = useState(null);
-
-  useEffect(() => {
-    request.get(
-      'api/get-apps-info',
-      {},
-      (appsInfo: any) => { setAppsInfo(appsInfo); }
-    );
-  }, [])
-
   const form = React.useContext(FormMetaContext);
-  const type: any = useRecordField('type');
-  const photo: any = useRecordField('photo');
+  const photo: any = useRecordField('photo', '');
   const appsRaw: any = useRecordField('apps');
   const permissionsRaw: any = useRecordField('permissions');
   const isAdministrator = globalThis.hubleto.userHasRole(1);
+
+  const [appsInfo, setAppsInfo] = useState(null);
+  const [companies, setCompanies] = useState([]);
+  const [idCompany, setIdCompany] = useState(0);
+
+  useEffect(() => {
+    request.get(
+      'api/get-info-for-form-user',
+      {},
+      (result: any) => {
+        setAppsInfo(result.apps ?? []);
+        setCompanies(result.companies ?? []);
+      }
+    );
+  }, [])
 
   let permissions: any = {};
   let apps: any = [];
@@ -49,10 +53,15 @@ const TabDefault = (props: FormUserProps) => {
   try {
     apps = JSON.parse(appsRaw);
   } catch (ex) {
-    apps = [];
+    apps = {};
   }
 
-  if (!apps) apps = [];
+  if (!apps) apps = {};
+  if (!apps.companies) apps.companies = {};
+  if (!apps.companies[idCompany]) apps.companies[idCompany] = [];
+
+  console.log('appsRaw', appsRaw);
+  console.log('permissionsRaw', permissionsRaw);
 
   return <>
     <div className='w-full flex flex-col gap-2'>
@@ -91,7 +100,7 @@ const TabDefault = (props: FormUserProps) => {
               <Input field='phone_2' />
               <Input field='language' />
               <Input field='timezone' />
-              <Input field='id_default_company' readonly={!isAdministrator} />
+              <Input field='id_active_company' readonly={!isAdministrator} />
 
               <Divider>{T.translate('Access to Hubleto')}</Divider>
               <Input field='is_active' customInputProps={{
@@ -115,80 +124,100 @@ const TabDefault = (props: FormUserProps) => {
               }
             </div>
             <div className="flex-1 md:flex-row">
-              <Divider>{T.translate('Permissions for records')}</Divider>
               <div className='list'>
-                <div className='list-item'><div className='flex gap-2 justify-between p-1'>
-                  <div>{T.translate('Reading')}</div>
-                  <div>
-                    <select
-                      onChange={(event) => {
-                        permissions.recordsRead = event.currentTarget.value;
-                        form.changeRecord({permissions: JSON.stringify(permissions)});
-                      }}
-                      disabled={!isAdministrator}
-                      value={permissions.recordsRead ?? 'owned'}
-                    >
-                      <option value='owned'>{T.translate('Can read only owned records')}</option>
-                      <option value='owned-and-managed'>{T.translate('Can read only owned and managed records')}</option>
-                      <option value='all'>{T.translate('Can read all records')}</option>
-                    </select>
-                  </div>
-                </div></div>
-                <div className='list-item'><div className='flex gap-2 justify-between p-1'>
-                  <div>{T.translate('Modifying')}</div>
-                  <div>
-                    <select
-                      onChange={(event) => {
-                        permissions.recordsModify = event.currentTarget.value;
-                        form.changeRecord({permissions: JSON.stringify(permissions)});
-                      }}
-                      disabled={!isAdministrator}
-                      value={permissions.recordsModify ?? 'owned'}
-                    >
-                      <option value='owned'>{T.translate('Can modify only owned records')}</option>
-                      <option value='owned-and-managed'>{T.translate('Can modify only owned and managed records')}</option>
-                      <option value='all'>{T.translate('Can modify all records')}</option>
-                    </select>
-                  </div>
-                </div></div>
+                {companies ? companies.map((company, key) => {
+                  return <button
+                    className={'btn btn-list-item ' + (company.id == idCompany ? 'btn-primary' : 'btn-transparent')}
+                    key={key}
+                    onClick={() => setIdCompany(company.id)}
+                  >
+                    <span className='text'>{company.name}</span>
+                  </button>
+                }) : null}
               </div>
-              <Divider>{T.translate('Access to apps')}</Divider>
-              <div className="list">
-                {appsInfo ? <>
-                  {Object.keys(appsInfo).map((appNamespace: any) => {
-                    const app = appsInfo[appNamespace];
-                    const permitted = app.permittedForAllUsers || apps.includes(appNamespace);
-                    return <button
-                      key={appNamespace}
-                      className={
-                        "btn btn-small btn-list-item "
-                        + (app.permittedForAllUsers ? "btn-disabled" : (permitted ? "btn-primary-outline" : "btn-transparent"))
-                      }
-                      onClick={() => {
-                        if (!isAdministrator) return;
-                        if (!app.permittedForAllUsers) {
-                          if (apps.includes(appNamespace)) {
-                            let appsNew = [];
-                            for (let i in apps) {
-                              if (apps[i] != appNamespace) appsNew.push(apps[i]);
-                            }
-                            apps = appsNew;
-                          } else {
-                            apps.push(appNamespace);
-                          }
+              {idCompany > 0 ? <>
+                <Divider>{T.translate('Permissions for records')}</Divider>
+                <div className='list'>
+                  <div className='list-item'><div className='flex gap-2 justify-between p-1'>
+                    <div>{T.translate('Reading')}</div>
+                    <div>
+                      <select
+                        onChange={(event) => {
+                          permissions.recordsRead = event.currentTarget.value;
+                          form.changeRecord({permissions: JSON.stringify(permissions)});
+                        }}
+                        disabled={!isAdministrator}
+                        value={permissions.recordsRead ?? 'owned'}
+                      >
+                        <option value='owned'>{T.translate('Can read only owned records')}</option>
+                        <option value='owned-and-managed'>{T.translate('Can read only owned and managed records')}</option>
+                        <option value='all'>{T.translate('Can read all records')}</option>
+                      </select>
+                    </div>
+                  </div></div>
+                  <div className='list-item'><div className='flex gap-2 justify-between p-1'>
+                    <div>{T.translate('Modifying')}</div>
+                    <div>
+                      <select
+                        onChange={(event) => {
+                          permissions.recordsModify = event.currentTarget.value;
+                          form.changeRecord({permissions: JSON.stringify(permissions)});
+                        }}
+                        disabled={!isAdministrator}
+                        value={permissions.recordsModify ?? 'owned'}
+                      >
+                        <option value='owned'>{T.translate('Can modify only owned records')}</option>
+                        <option value='owned-and-managed'>{T.translate('Can modify only owned and managed records')}</option>
+                        <option value='all'>{T.translate('Can modify all records')}</option>
+                      </select>
+                    </div>
+                  </div></div>
+                </div>
+                <Divider>{T.translate('Access to apps')}</Divider>
+                <div className='h-64 overflow'>
+                  <div className="list">
+                    {appsInfo ? <>
+                      {Object.keys(appsInfo).map((appNamespace: any) => {
+                        const app = appsInfo[appNamespace];
+                        const permitted = app.permittedForAllUsers || apps.companies[idCompany].includes(appNamespace);
 
-                          form.changeRecord({apps: JSON.stringify(apps)});
-                        }
-                      }}
-                    >
-                      <span className="icon"><i className={"fas fa-" + (permitted ? "square-check" : "square")}></i></span>
-                      <span className="text">
-                        {app.manifest.name}
-                      </span>
-                    </button>
-                  })}
-                </> : null}
-              </div>
+                        return <button
+                          key={appNamespace}
+                          className={
+                            "btn btn-small btn-list-item "
+                            + (app.permittedForAllUsers ? "btn-disabled" : (permitted ? "btn-primary-outline" : "btn-transparent"))
+                          }
+                          onClick={() => {
+                            if (!isAdministrator) return;
+                            if (!app.permittedForAllUsers) {
+                              if (apps.companies[idCompany].includes(appNamespace)) {
+                                let appsNew = [];
+                                for (let i in apps) {
+                                  if (apps.companies[idCompany][i] != appNamespace) {
+                                    appsNew.push(apps.companies[idCompany][i]);
+                                  }
+                                }
+                                apps.companies[idCompany] = appsNew;
+                              } else {
+                                apps.companies[idCompany].push(appNamespace);
+                              }
+
+                              form.changeRecord({apps: JSON.stringify(apps)});
+                            }
+                          }}
+                        >
+                          <span className="icon"><i className={"fas fa-" + (permitted ? "square-check" : "square")}></i></span>
+                          <span className="text">
+                            {app.manifest.name}
+                          </span>
+                        </button>
+                      })}
+                    </> : null}
+                  </div>
+                </div>
+              </> : <div className='alert alert-info mt-2'>
+                Select company for which you want to configure user's permissions.
+              </div>}
             </div>
           </div>
         </div>

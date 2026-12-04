@@ -147,10 +147,7 @@ class CommandInit extends \Hubleto\Erp\Cli\Agent\Command
     ];
 
     foreach ($copies as [$source, $destination]) {
-      // Remove previous destination to avoid stale files
-      if (file_exists($destination) || is_link($destination)) {
-        throw new \Exception("Directory already exists: {$destination}");
-      }
+      if (file_exists($destination) || is_link($destination)) continue;
       $this->copyDirectory($source, $destination);
     }
   }

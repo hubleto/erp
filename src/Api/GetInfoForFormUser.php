@@ -2,7 +2,9 @@
 
 namespace Hubleto\Erp\Api;
 
-class GetAppsInfo extends \Hubleto\Erp\Controllers\ApiController
+use Hubleto\App\Community\Settings\Models\Company;
+
+class GetInfoForFormUser extends \Hubleto\Erp\Controllers\ApiController
 {
 
   public bool $permittedForAllUsers = true;
@@ -17,7 +19,13 @@ class GetAppsInfo extends \Hubleto\Erp\Controllers\ApiController
       ];
     }
 
-    return $appsInfo;
+    $mCompany = $this->getModel(Company::class);
+    $companies = $mCompany->record->get();
+
+    return [
+      "apps" => $appsInfo,
+      "companies" => $companies,
+    ];
   }
 
 }

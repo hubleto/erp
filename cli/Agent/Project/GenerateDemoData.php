@@ -27,6 +27,7 @@ class GenerateDemoData extends \Hubleto\Erp\Cli\Agent\Command
     $mUserHasRole = $this->getService(UserHasRole::class);
 
     $mCompany->record->where('id', 1)->update([
+      'name' => 'Demo Company 1',
       'tax_id' => '588230975',
       'vat_id' => 'US588230975',
       'street_1' => '1574 Copperhead Road',
@@ -35,6 +36,18 @@ class GenerateDemoData extends \Hubleto\Erp\Cli\Agent\Command
       'city' => 'Hartford',
       'region' => 'Connecticut',
       'country' => 'US',
+    ]);
+
+    $mCompany->record->recordCreate([
+      'name' => 'Demo Company 2',
+      'tax_id' => '12345678',
+      'vat_id' => 'DE12345678',
+      'street_1' => 'Some Road A/123',
+      'street_2' => '',
+      'zip' => '99999999',
+      'city' => 'Munchen',
+      'region' => 'Bavaria',
+      'country' => 'DE',
     ]);
 
     $idCompany = 1; // plati za predpokladu, ze tento command sa spusta hned po CommandInit
@@ -47,7 +60,7 @@ class GenerateDemoData extends \Hubleto\Erp\Cli\Agent\Command
       "last_name" => "Manstall",
       "nick" => $this->translate("Chief Officer"),
       "email" => "chief@hubleto.eu",
-      "id_default_company" => $idCompany,
+      "id_active_company" => $idCompany,
       "is_active" => true,
       "login" => "chief",
       "password" => password_hash("chief", PASSWORD_DEFAULT),
@@ -59,7 +72,7 @@ class GenerateDemoData extends \Hubleto\Erp\Cli\Agent\Command
       "last_name" => "Stobs",
       "nick" => $this->translate("Manager"),
       "email" => "manager@hubleto.eu",
-      "id_default_company" => $idCompany,
+      "id_active_company" => $idCompany,
       "is_active" => true,
       "login" => "manager",
       "password" => password_hash("manager", PASSWORD_DEFAULT),
@@ -71,7 +84,7 @@ class GenerateDemoData extends \Hubleto\Erp\Cli\Agent\Command
       "last_name" => "Debian",
       "nick" => $this->translate("Employee"),
       "email" => "employee@hubleto.eu",
-      "id_default_company" => $idCompany,
+      "id_active_company" => $idCompany,
       "is_active" => true,
       "login" => "employee",
       "password" => password_hash("employee", PASSWORD_DEFAULT),
@@ -83,7 +96,7 @@ class GenerateDemoData extends \Hubleto\Erp\Cli\Agent\Command
       "last_name" => "Gracer",
       "nick" => $this->translate("Assistant"),
       "email" => "assistant@hubleto.eu",
-      "id_default_company" => $idCompany,
+      "id_active_company" => $idCompany,
       "is_active" => false,
       "login" => "assistant",
       "password" => password_hash("assistant", PASSWORD_DEFAULT),
@@ -95,7 +108,7 @@ class GenerateDemoData extends \Hubleto\Erp\Cli\Agent\Command
       "last_name" => "Charlin",
       "nick" => $this->translate("External"),
       "email" => "external@hubleto.eu",
-      "id_default_company" => $idCompany,
+      "id_active_company" => $idCompany,
       "is_active" => false,
       "login" => "external",
       "password" => password_hash("external", PASSWORD_DEFAULT),

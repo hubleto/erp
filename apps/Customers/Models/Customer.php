@@ -13,6 +13,7 @@ use Hubleto\App\Community\Auth\Models\User;
 use Hubleto\App\Community\Contacts\Models\Contact;
 use Hubleto\App\Community\Deals\Models\Deal;
 use Hubleto\App\Community\Leads\Models\Lead;
+use Hubleto\App\Community\Settings\Models\Company;
 use Hubleto\App\Community\Settings\Models\Country;
 use Hubleto\Framework\Db\Column\Virtual;
 use Hubleto\Framework\Description\Input;
@@ -34,6 +35,7 @@ class Customer extends Model
     'COUNTRY' => [ self::HAS_ONE, Country::class, 'id', 'id_country' ],
     'OWNER' => [ self::BELONGS_TO, User::class, 'id_owner', 'id' ],
     'MANAGER' => [ self::BELONGS_TO, User::class, 'id_manager', 'id' ],
+    'COMPANY' => [ self::BELONGS_TO, Company::class, 'id_company', 'id' ],
     'ACTIVITIES' => [ self::HAS_MANY, CustomerActivity::class, 'id_customer', 'id' ],
     'DOCUMENTS' => [ self::HAS_MANY, CustomerDocument::class, 'id_customer', 'id'],
     'TAGS' => [ self::HAS_MANY, CustomerTag::class, 'id_customer', 'id' ],
@@ -60,6 +62,7 @@ class Customer extends Model
       'is_active' => (new Boolean($this, $this->translate('Active')))->setDefaultValue(false)->setDefaultVisible()->setDefaultValue(1)->setYesText($this->translate('Active'))->setNoText(''),
       'id_owner' => (new Lookup($this, $this->translate('Owner'), User::class))->setReactComponent('InputUserSelect')->setRequired()->setDefaultValue($this->authProvider()->getUserId())->setDefaultVisible(),
       'id_manager' => new Lookup($this, $this->translate('Manager'), User::class)->setReactComponent('InputUserSelect')->setRequired()->setDefaultValue($this->authProvider()->getUserId())->setDefaultVisible(),
+      'id_company' => new Lookup($this, $this->translate('Company'), Company::class)->setDefaultValue($this->authProvider()->getUser()['id_active_company']),
       'shared_with' => new Json($this, $this->translate('Shared with'))->setReactComponent('InputSharedWith')->setTableCellRenderer('TableCellRendererSharedWith'),
       'shared_folder' => new Varchar($this, $this->translate("Shared folder (online document storage)"))->setCssClass('text-violet-800'),
       'virt_tags' => (new Virtual($this, $this->translate('Tags')))->setDefaultVisible()

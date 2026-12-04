@@ -260,7 +260,7 @@ class PermissionsManager extends \Hubleto\Framework\Services\PermissionsManager
     }
 
     $user = $this->authProvider()->getUser();
-    $userApps = @json_decode($user['apps'], true);
+    $userApps = $user['APPS'];//@json_decode($user['apps'], true);
 
     return is_array($userApps) && in_array($app->namespace, $userApps);
   }

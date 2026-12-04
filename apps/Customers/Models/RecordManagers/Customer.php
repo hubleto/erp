@@ -7,6 +7,7 @@ use Hubleto\App\Community\Auth\Models\RecordManagers\User;
 use Hubleto\App\Community\Contacts\Models\RecordManagers\Contact;
 use Hubleto\App\Community\Deals\Models\RecordManagers\Deal;
 use Hubleto\App\Community\Leads\Models\RecordManagers\Lead;
+use Hubleto\App\Community\Settings\Models\RecordManagers\Company;
 use Hubleto\App\Community\Settings\Models\RecordManagers\Country;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -69,6 +70,12 @@ class Customer extends \Hubleto\Erp\RecordManager
   public function MANAGER(): BelongsTo
   {
     return $this->belongsTo(User::class, 'id_manager', 'id');
+  }
+
+  /** @return BelongsTo<User, covariant Customer> */
+  public function COMPANY(): BelongsTo
+  {
+    return $this->belongsTo(Company::class, 'id_company', 'id');
   }
 
   public function prepareReadQuery(mixed $query = null, int $level = 0, array|null $includeRelations = null): mixed

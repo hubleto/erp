@@ -73,8 +73,9 @@ class Loader extends \Hubleto\Framework\Loader
 
       date_default_timezone_set($this->locale()->getTimezone());
 
-      // set user language
+      // set user language and active company
       $setLanguage = $this->router()->urlParamAsString('set-language');
+      $setCompany = $this->router()->urlParamAsInteger('set-company');
       $authProvider = $this->authProvider();
 
       if (
@@ -94,6 +95,19 @@ class Loader extends \Hubleto\Framework\Loader
         $this->router()->redirectTo('');
       }
 
+      if ($setCompany > 0) {
+        $mCompany = $this->getModel(\Hubleto\App\Community\Settings\Models\Company::class);
+        $company = $mCompany->record->where('id', $setCompany)->first();
+
+        if ($company) {
+          $mUser = $this->getModel(\Hubleto\App\Community\Auth\Models\User::class);
+          $mUser->record
+            ->where('id', $authProvider->getUserId())
+            ->update(['id_active_company' => $setCompany])
+          ;
+        }
+      }
+
       if ($authProvider->isUserInSession()) {
         $authProvider->updateUserInSession($authProvider->getUserFromDatabase());
       }
@@ -104,7 +118,7 @@ class Loader extends \Hubleto\Framework\Loader
 
       // add core routes
       $this->router()->get([
-        '/^api\/get-apps-info\/?$/' => Api\GetAppsInfo::class,
+        '/^api\/get-info-for-form-user\/?$/' => Api\GetInfoForFormUser::class,
         '/^api\/get-users\/?$/' => Api\GetUsers::class,
         '/^api\/get-locale\/?$/' => Api\GetLocale::class,
         '/^api\/log-javascript-error\/?$/' => Api\LogJavascriptError::class,

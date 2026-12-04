@@ -35,6 +35,10 @@
         <span class="icon"><i class="fas fa-puzzle-piece"></i></span>
         <span class="text">{{ translate('Apps') }}</span>
       </a>
+      <a class="btn btn-primary-outline w-full mt-2" href="{{ config.projectUrl }}/settings/companies">
+        <span class="icon"><i class='fas fa-warehouse'></i></span>
+        <span class="text">{{ translate('Companies') }}</span>
+      </a>
       {% if hubleto.appManager().isAppInstalled('Hubleto\\App\\Enterprise\\Cloud') %}
         <a class="btn btn-primary-outline w-full mt-2" href="{{ config.projectUrl }}/cloud">
           <span class="icon"><i class='fas fa-cloud'></i></span>

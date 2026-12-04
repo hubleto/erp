@@ -27,9 +27,9 @@ class User extends \Hubleto\Erp\RecordManager
   ];
 
   /** @return BelongsTo<Company, covariant User> */
-  public function DEFAULT_COMPANY(): BelongsTo
+  public function ACTIVE_COMPANY(): BelongsTo
   {
-    return $this->belongsTo(Company::class, 'id_default_company', 'id');
+    return $this->belongsTo(Company::class, 'id_active_company', 'id');
   }
 
   /** @return BelongsToMany<UserRole, covariant User> */
@@ -67,7 +67,7 @@ class User extends \Hubleto\Erp\RecordManager
   public function prepareReadQuery(mixed $query = null, int $level = 0, array|null $includeRelations = null): mixed
   {
     $query = parent::prepareReadQuery($query, $level, $includeRelations);
-    $query = $query->with('ROLES')->with('TEAMS')->with('DEFAULT_COMPANY');
+    $query = $query->with('ROLES')->with('TEAMS')->with('ACTIVE_COMPANY');
     return $query;
   }
 

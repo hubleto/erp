@@ -5,6 +5,8 @@ namespace Hubleto\App\Community\Desktop\Controllers;
 
 use Hubleto\App\Community\Desktop\Loader;
 use Hubleto\App\Community\Desktop\Services\Sidebar;
+use Hubleto\App\Community\Settings\Models\Company;
+
 // use Hubleto\App\Community\Notifications\Counter;
 
 class Desktop extends \Hubleto\Erp\Controller
@@ -42,6 +44,10 @@ class Desktop extends \Hubleto\Erp\Controller
       $sidebarGroups[$gUrlSlug]['isCollapsed'] = $sidebarGroupsCollapsed[$gUrlSlug] ?? false;
     } 
 
+    $mCompany = $this->getModel(Company::class);
+    $companies = $mCompany->record->get();
+
+    $this->viewParams['companies'] = $companies;
     $this->viewParams['appsInSidebar'] = $appsInSidebar;
     $this->viewParams['activatedApp'] = $activatedApp;
     $this->viewParams['activatedSidebarGroup'] = $activatedSidebarGroup;

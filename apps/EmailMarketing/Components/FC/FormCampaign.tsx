@@ -56,10 +56,10 @@ const TabDefault = (props: FormCampaignProps) => {
       </div>
       <div className='grow flex flex-col gap-2'>
         {form.id <= 0 ? null : <>
-          <div className='card'>
+          {/* <div className='card'>
             <div className='card-body'>
-              {/* <div>Campaign has <b>{RECIPIENTS.length}</b> recipients.</div> */}
-              {/* {SCHEDULES ? SCHEDULES.map((s) => {
+              <div>Campaign has <b>{RECIPIENTS.length}</b> recipients.</div>
+              {SCHEDULES ? SCHEDULES.map((s) => {
                 if (s.RECIPIENTS && s.RECIPIENTS.length < RECIPIENTS.length) {
                   const EMAIL = s.EMAIL;
 
@@ -70,9 +70,9 @@ const TabDefault = (props: FormCampaignProps) => {
                     Email <i>{EMAIL.mail_subject}</i> has only {s.RECIPIENTS.length} recipients and needs to be launched.
                   </div>
                 }
-              }) : null} */}
+              }) : null}
             </div>
-          </div>
+          </div> */}
           <div>
             <TableCampaignsSchedules
               tag='table_campaign_schedules'

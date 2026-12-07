@@ -83,7 +83,7 @@ const TabDefault = (props: FormCampaignScheduleProps) => {
       </div>
     }
     {showFormEmail ? 
-      <Modal type='centered large'>
+      <Modal type='right wider'>
         <FormEmail id={EMAIL.id} onClose={() => setShowFormEmail(false)}></FormEmail>
       </Modal>
     : null}

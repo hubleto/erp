@@ -7,6 +7,7 @@ use Hubleto\App\Community\Settings\Models\Team;
 use Hubleto\App\Community\HrEmployees\Models\EmploymentType;
 use Hubleto\App\Community\HrEmployees\Models\EmploymentStatus;
 use Hubleto\App\Community\HrEmployees\Models\WorkLocation;
+use Hubleto\App\Community\Settings\Models\Company;
 use Hubleto\App\Community\Workflow\Models\Workflow as WorkflowModel;
 use Hubleto\App\Community\Workflow\Models\WorkflowStep;
 use Hubleto\Framework\Db\Column\Date;
@@ -25,6 +26,7 @@ class Employee extends \Hubleto\Erp\Model
     'USER' => [self::BELONGS_TO, User::class, 'id_user', 'id'],
     'TEAM' => [self::BELONGS_TO, Team::class, 'id_team', 'id'],
     'MANAGER' => [self::BELONGS_TO, User::class, 'id_manager', 'id'],
+    'COMPANY' => [ self::BELONGS_TO, Company::class, 'id_company', 'id' ],
     'EMPLOYMENT_TYPE' => [self::BELONGS_TO, EmploymentType::class, 'id_employment_type', 'id'],
     'EMPLOYMENT_STATUS' => [self::BELONGS_TO, EmploymentStatus::class, 'id_employment_status', 'id'],
     'WORK_LOCATION' => [self::BELONGS_TO, WorkLocation::class, 'id_work_location', 'id'],
@@ -42,6 +44,7 @@ class Employee extends \Hubleto\Erp\Model
       'job_title' => (new Varchar($this, $this->translate('Job title')))->setDefaultVisible(),
       'id_team' => (new Lookup($this, $this->translate('Team'), Team::class))->setDefaultVisible(),
       'id_manager' => (new Lookup($this, $this->translate('Manager'), User::class))->setReactComponent('InputUserSelect'),
+      'id_company' => new Lookup($this, $this->translate('Company'), Company::class)->setRequired()->setDefaultValue($this->authProvider()->getUser()['id_active_company']),
       'id_employment_type' => (new Lookup($this, $this->translate('Employment type'), EmploymentType::class))->setDefaultVisible()->setRequired(),
       'id_employment_status' => (new Lookup($this, $this->translate('Employment status'), EmploymentStatus::class))->setDefaultVisible()->setRequired(),
       'date_hired' => (new Date($this, $this->translate('Hire date')))->setDefaultVisible()->setRequired(),

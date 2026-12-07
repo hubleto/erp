@@ -251,6 +251,7 @@ class GenerateDemoData extends \Hubleto\Erp\Cli\Agent\Command
         "is_active" => rand(0, 1),
         "id_owner" => rand(1, 4),
         "id_manager" => rand(1, 4),
+        "id_company" => 1,
         "date_created" => date("Y-m-d", rand(1722456000, strtotime("now"))),
       ])['id'];
 
@@ -538,6 +539,7 @@ class GenerateDemoData extends \Hubleto\Erp\Cli\Agent\Command
         "id_currency" => 1,
         "date_expected_close" => $leadDateClose,
         "id_owner" => rand(1, 4),
+        "id_company" => 1,
         "source_channel" => rand(1, 7),
         "status" => (rand(0, 10) == 5 ? $mLead::STATUS_CLOSED : $mLead::STATUS_CONTACTED),
         "date_created" => $leadDateCreated,
@@ -617,6 +619,7 @@ class GenerateDemoData extends \Hubleto\Erp\Cli\Agent\Command
         "id_currency" => $lead->id_currency,
         "date_expected_close" => $dealDateClose,
         "id_owner" => $lead->id_owner,
+        "id_company" => 1,
         "source_channel" => $lead->source_channel,
         "id_workflow" => $workflow['id'],
         "id_workflow_step" => $pStep['id'],

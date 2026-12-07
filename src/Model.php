@@ -92,7 +92,7 @@ class Model extends \Hubleto\Framework\Model
     $isTeamMember = $hasIdTeam ? $idTeam > 0 && $authProvider->isTeamMember($idTeam) : true;
     $isWithinCompany = $hasIdCompany ? $idCompany > 0 && $authProvider->isWithinCompany($idCompany) : true;
 
-    $shouldBeWithinCompany = $hasIdCompany && $idCompany > 0;
+    $shouldBeWithinCompany = $hasIdCompany;
 
     // enable permissions by certain criteria
     if ($shouldBeWithinCompany && !$isWithinCompany) {

@@ -31,6 +31,7 @@ use Hubleto\App\Community\Invoices\Models\Dto\Invoice as InvoiceDto;
 use Hubleto\App\Community\Auth\Models\User;
 use Hubleto\App\Community\Products\Services\PriceCalculator;
 use Hubleto\App\Community\Settings\Controllers\CurrencyRates;
+use Hubleto\App\Community\Settings\Models\Company;
 use Hubleto\App\Community\Suppliers\Models\Supplier;
 use Hubleto\Erp\Interfaces\PriceCalculatorInterface;
 
@@ -50,6 +51,7 @@ class Order extends \Hubleto\Erp\Model
     'SUPPLIER' => [ self::HAS_ONE, Supplier::class, 'id', 'id_supplier'],
     'OWNER' => [ self::BELONGS_TO, User::class, 'id_owner', 'id'],
     'MANAGER' => [ self::BELONGS_TO, User::class, 'id_manager', 'id'],
+    'COMPANY' => [ self::BELONGS_TO, Company::class, 'id_company', 'id' ],
     'CURRENCY' => [ self::HAS_ONE, Currency::class, 'id', 'id_currency'],
     'WORKFLOW' => [ self::HAS_ONE, Workflow::class, 'id', 'id_workflow'],
     'WORKFLOW_STEP' => [ self::HAS_ONE, WorkflowStep::class, 'id', 'id_workflow_step'],
@@ -88,7 +90,8 @@ class Order extends \Hubleto\Erp\Model
       'id_supplier' => (new Lookup($this, $this->translate('Supplier'), Supplier::class))->setDefaultVisible()->setIcon(self::COLUMN_ID_SUPPLIER_DEFAULT_ICON),
       'id_owner' => (new Lookup($this, $this->translate('Owner'), User::class))->setReactComponent('InputUserSelect')->setDefaultValue($this->authProvider()->getUserId()),
       'id_manager' => (new Lookup($this, $this->translate('Manager'), User::class))->setReactComponent('InputUserSelect')->setDefaultValue($this->authProvider()->getUserId()),
-      'shared_with' => new Json($this, $this->translate('Shared with'), User::class)->setReactComponent('InputSharedWith')->setTableCellRenderer('TableCellRendererSharedWith'),
+      'id_company' => new Lookup($this, $this->translate('Company'), Company::class)->setRequired()->setDefaultValue($this->authProvider()->getUser()['id_active_company']),
+      'shared_with' => new Json($this, $this->translate('Shared with'))->setReactComponent('InputSharedWith')->setTableCellRenderer('TableCellRendererSharedWith'),
       'id_workflow' => (new Lookup($this, $this->translate('Workflow'), Workflow::class))->setReadonly(),
       'id_workflow_step' => (new Lookup($this, $this->translate('Workflow step'), WorkflowStep::class))->setDefaultVisible()->setReadonly(),
       'price_excl_vat' => (new Decimal($this, $this->translate('Price excl. VAT')))->setDefaultValue(0)->setDefaultVisible(),

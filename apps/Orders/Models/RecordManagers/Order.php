@@ -8,6 +8,7 @@ use Hubleto\App\Community\Customers\Models\RecordManagers\Customer;
 use Hubleto\App\Community\Documents\Models\RecordManagers\Template;
 use Hubleto\App\Community\Documents\Models\RecordManagers\Document;
 use Hubleto\App\Community\Projects\Models\RecordManagers\ProjectOrder;
+use Hubleto\App\Community\Settings\Models\RecordManagers\Company;
 use Hubleto\App\Community\Settings\Models\RecordManagers\Currency;
 use Hubleto\App\Community\Suppliers\Models\RecordManagers\Supplier;
 use Hubleto\App\Community\Workflow\Models\RecordManagers\Workflow;
@@ -30,6 +31,12 @@ class Order extends \Hubleto\Erp\RecordManager
   public function MANAGER(): BelongsTo
   {
     return $this->belongsTo(User::class, 'id_manager', 'id');
+  }
+
+  /** @return BelongsTo<User, covariant Customer> */
+  public function COMPANY(): BelongsTo
+  {
+    return $this->belongsTo(Company::class, 'id_company', 'id');
   }
 
   /** @return HasMany<OrderActivity, covariant Deal> */

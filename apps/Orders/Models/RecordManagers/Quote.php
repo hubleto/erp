@@ -5,6 +5,7 @@ namespace Hubleto\App\Community\Orders\Models\RecordManagers;
 use Hubleto\App\Community\Invoices\Models\RecordManagers\Item;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Hubleto\App\Community\Auth\Models\RecordManagers\User;
+use Hubleto\App\Community\Settings\Models\RecordManagers\Company;
 
 class Quote extends \Hubleto\Erp\RecordManager
 {
@@ -32,6 +33,12 @@ class Quote extends \Hubleto\Erp\RecordManager
   public function MANAGER(): BelongsTo
   {
     return $this->belongsTo(User::class, 'id_manager', 'id');
+  }
+
+  /** @return BelongsTo<User, covariant Customer> */
+  public function COMPANY(): BelongsTo
+  {
+    return $this->belongsTo(Company::class, 'id_company', 'id');
   }
 
   /**

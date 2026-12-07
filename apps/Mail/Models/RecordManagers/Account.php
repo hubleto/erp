@@ -5,6 +5,7 @@ namespace Hubleto\App\Community\Mail\Models\RecordManagers;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Hubleto\App\Community\Auth\Models\RecordManagers\User;
+use Hubleto\App\Community\Settings\Models\RecordManagers\Company;
 
 class Account extends \Hubleto\Erp\RecordManager
 {
@@ -20,6 +21,12 @@ class Account extends \Hubleto\Erp\RecordManager
   public function MANAGER(): BelongsTo
   {
     return $this->belongsTo(User::class, 'id_manager', 'id');
+  }
+
+  /** @return BelongsTo<User, covariant Customer> */
+  public function COMPANY(): BelongsTo
+  {
+    return $this->belongsTo(Company::class, 'id_company', 'id');
   }
 
   /** @return HasMany<DealTask, covariant Deal> */

@@ -208,6 +208,9 @@ class Loader extends \Hubleto\Erp\App
         'id_currency' => 1,
         'date_order' => date('Y-m-d', strtotime('-' . rand(0, 10) . ' days')),
         'id_template' => $idTemplate,
+        'id_owner' => 1,
+        'id_manager' => 1,
+        'id_company' => 1,
       ])['id'];
 
       $mHistory->record->recordCreate([ 'id_order' => $idOrder, 'short_description' => $this->translate('Order created'), 'date_time' => date('Y-m-d H:i:s') ]);

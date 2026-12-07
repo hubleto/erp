@@ -314,6 +314,7 @@ class Loader extends \Hubleto\Erp\App
     }
 
     $wholesale = $mPriceList->record->recordCreate([
+      'id_company' => 1,
       'code' => 'WHOLESALE', 'name' => $this->translate('Wholesale prices'), 'type' => Models\PriceList::TYPE_SALES,
       'status' => Models\PriceList::STATUS_ACTIVE, 'basis' => Models\PriceList::BASIS_PARENT_LIST,
       'id_parent_price_list' => (int) $retail->id, 'derive_method' => Models\PriceList::DERIVE_PERCENT_OFF, 'derive_value' => 15,
@@ -321,6 +322,7 @@ class Loader extends \Hubleto\Erp\App
     ]);
 
     $vip = $mPriceList->record->recordCreate([
+      'id_company' => 1,
       'code' => 'VIP', 'name' => $this->translate('VIP customers'), 'type' => Models\PriceList::TYPE_SALES,
       'status' => Models\PriceList::STATUS_ACTIVE, 'basis' => Models\PriceList::BASIS_PARENT_LIST,
       'id_parent_price_list' => (int) $retail->id, 'derive_method' => Models\PriceList::DERIVE_PERCENT_OFF, 'derive_value' => 25,
@@ -328,6 +330,7 @@ class Loader extends \Hubleto\Erp\App
     ]);
 
     $promo = $mPriceList->record->recordCreate([
+      'id_company' => 1,
       'code' => 'PROMO', 'name' => $this->translate('Autumn promotion'), 'type' => Models\PriceList::TYPE_SALES,
       'status' => Models\PriceList::STATUS_DRAFT, 'basis' => Models\PriceList::BASIS_PRODUCT_SALES_PRICE,
       'valid_from' => date('Y-m-d'), 'valid_to' => date('Y-m-d', strtotime('+30 days')), 'id_currency' => $idCurrency,

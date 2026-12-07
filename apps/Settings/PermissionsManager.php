@@ -208,7 +208,7 @@ class PermissionsManager extends \Hubleto\Framework\Services\PermissionsManager
       if (!$granted && str_starts_with($permission, 'Hubleto/App')) {
         $appsEnabled = $authProvider->getUserFromSession()['APPS'];
         foreach ($appsEnabled as $app) {
-          if (str_starts_with($permission, str_replace('\\', '/', $app))) {
+          if (str_starts_with($permission, str_replace('\\', '/', $app ?? ''))) {
             $granted = true;
             break;
           }

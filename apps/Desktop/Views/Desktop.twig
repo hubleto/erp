@@ -331,16 +331,17 @@
               <span class="text">{{ user.ACTIVE_COMPANY.name }}</span>
             </a>
             {% if viewParams.companies|length > 1 %}
-              <button class="btn btn-transparent btn-dropdown">
-                <span class="icon"><i class="fas fa-chevron-down"></i></span>
-                <div class="menu"><div class="bg-primary/10 p-8">
+              <button class="btn btn-transparent btn-dropdown ml-1">
+                <span class="icon text-primary"><i class="fas fa-shuffle"></i></span>
+                <div class="menu"><div class="bg-primary/10 p-12">
                   <div class="text-2xl text-primary mb-4 flex gap-4 justify-center">
                     <div><i class="fas fa-shuffle"></i></div>
                     <div>Switch company</div>
                   </div>
-                  <div class="flex flex-col p-2 gap-2">
+                  <div class="flex flex-col p-2 gap-4">
                     {% for c in viewParams.companies %}
-                      <a href="{{ config.projectUrl }}/?set-company={{ c.id }}" class="btn btn-white">
+                      <a href="{{ config.projectUrl }}/?set-company={{ c.id }}" class="btn btn-white btn-square">
+                        <span class="icon"><i class="fas fa-warehouse"></i></span>
                         <span class="text">{{ c.name }}</span>
                       </a>
                     {% endfor %}

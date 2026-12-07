@@ -33,6 +33,7 @@ use Hubleto\Framework\Helper;
 use Hubleto\App\Community\Documents\Models\Template;
 use Hubleto\App\Community\Documents\Models\Document;
 use Hubleto\App\Community\Products\Services\PriceCalculator;
+use Hubleto\App\Community\Settings\Models\Company;
 use Hubleto\Erp\Interfaces\PriceCalculatorInterface;
 
 class Deal extends \Hubleto\Erp\Model
@@ -67,6 +68,7 @@ class Deal extends \Hubleto\Erp\Model
     'CUSTOMER' => [ self::BELONGS_TO, Customer::class, 'id_customer', 'id' ],
     'OWNER' => [ self::BELONGS_TO, User::class, 'id_owner', 'id'],
     'MANAGER' => [ self::BELONGS_TO, User::class, 'id_manager', 'id'],
+    'COMPANY' => [ self::BELONGS_TO, Company::class, 'id_company', 'id' ],
     'CONTACT' => [ self::HAS_ONE, Contact::class, 'id', 'id_contact'],
     'WORKFLOW' => [ self::HAS_ONE, Workflow::class, 'id', 'id_workflow'],
     'WORKFLOW_STEP' => [ self::HAS_ONE, WorkflowStep::class, 'id', 'id_workflow_step'],
@@ -108,6 +110,7 @@ class Deal extends \Hubleto\Erp\Model
       'date_expected_close' => (new Date($this, $this->translate('Expected close date'))),
       'id_owner' => (new Lookup($this, $this->translate('Owner'), User::class))->setReactComponent('InputUserSelect')->setDefaultValue($this->authProvider()->getUserId()),
       'id_manager' => (new Lookup($this, $this->translate('Manager'), User::class))->setReactComponent('InputUserSelect')->setDefaultValue($this->authProvider()->getUserId()),
+      'id_company' => new Lookup($this, $this->translate('Company'), Company::class)->setRequired()->setDefaultValue($this->authProvider()->getUser()['id_active_company']),
       'shared_with' => new Json($this, $this->translate('Shared with'))->setReactComponent('InputSharedWith')->setTableCellRenderer('TableCellRendererSharedWith'),
       'id_template_quotation' => (new Lookup($this, $this->translate('Template for quotation'), Template::class)),
       'customer_order_number' => (new Varchar($this, $this->translate('Customer\'s order number')))->setDefaultVisible(),

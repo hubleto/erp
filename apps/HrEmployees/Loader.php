@@ -103,6 +103,7 @@ class Loader extends \Hubleto\Erp\App
         'job_title' => $user->position ?: $this->translate($index === 0 ? 'People Operations Manager' : 'People Operations Specialist'),
         'id_team' => $team?->id,
         'id_manager' => $user->id == $managerId ? null : $managerId,
+        'id_company' => 1,
         'id_employment_type' => $employmentType->id,
         'id_employment_status' => $employmentStatus->id,
         'date_hired' => date('Y-m-d', strtotime('-' . (24 + $index) . ' months')),

@@ -12,6 +12,7 @@ use Hubleto\Framework\Db\Column\Lookup;
 use Hubleto\App\Community\Auth\Models\User;
 
 use Hubleto\App\Community\Crypto\KeyManager;
+use Hubleto\App\Community\Settings\Models\Company;
 
 class Account extends \Hubleto\Erp\Model
 {
@@ -25,6 +26,7 @@ class Account extends \Hubleto\Erp\Model
   public array $relations = [
     'OWNER' => [ self::BELONGS_TO, User::class, 'id_owner', 'id'],
     'MANAGER' => [ self::BELONGS_TO, User::class, 'id_manager', 'id'],
+    'COMPANY' => [ self::BELONGS_TO, Company::class, 'id_company', 'id' ],
     'MAILBOXES' => [ self::HAS_MANY, Mailbox::class, 'id_account', 'id'],
   ];
 
@@ -35,6 +37,7 @@ class Account extends \Hubleto\Erp\Model
       'color' => (new Color($this, $this->translate('Color'))),
       'id_owner' => (new Lookup($this, $this->translate('Owner'), User::class))->setReactComponent('InputUserSelect')->setDefaultValue($this->authProvider()->getUserId()),
       'id_manager' => (new Lookup($this, $this->translate('Manager'), User::class))->setReactComponent('InputUserSelect')->setDefaultValue($this->authProvider()->getUserId()),
+      'id_company' => new Lookup($this, $this->translate('Company'), Company::class)->setRequired()->setDefaultValue($this->authProvider()->getUser()['id_active_company']),
       'sender_email' => (new Varchar($this, $this->translate('Sender email address'))),
       'sender_name' => (new Varchar($this, $this->translate('Sender name'))),
       'max_attachment_size' => (new Decimal($this, $this->translate('Max. attachment size')))->setUnit("MB"),

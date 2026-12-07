@@ -22,6 +22,12 @@ class Team extends \Hubleto\Erp\RecordManager
     return $this->hasMany(TeamMember::class, 'id_team', 'id');
   }
 
+  /** @return BelongsTo<User, covariant Customer> */
+  public function COMPANY(): BelongsTo
+  {
+    return $this->belongsTo(Company::class, 'id_company', 'id');
+  }
+
   public function prepareReadQuery(mixed $query = null, int $level = 0, array|null $includeRelations = null): mixed
   {
     $query = parent::prepareReadQuery($query, $level, $includeRelations);

@@ -8,6 +8,7 @@ use Hubleto\App\Community\Workflow\Models\Workflow;
 use Hubleto\App\Community\Workflow\Models\WorkflowStep;
 use Hubleto\App\Community\PriceLists\Loader as PriceListApp;
 use Hubleto\App\Community\PriceLists\Services\HistoryWriter;
+use Hubleto\App\Community\Settings\Models\Company;
 use Hubleto\Framework\Db\Column\Boolean;
 use Hubleto\Framework\Db\Column\Date;
 use Hubleto\Framework\Db\Column\Decimal;
@@ -54,6 +55,7 @@ class PriceList extends \Hubleto\Erp\Model
     'WORKFLOW_STEP' => [ self::BELONGS_TO, WorkflowStep::class, 'id_workflow_step', 'id' ],
     'OWNER' => [ self::BELONGS_TO, User::class, 'id_owner', 'id' ],
     'MANAGER' => [ self::BELONGS_TO, User::class, 'id_manager', 'id' ],
+    'COMPANY' => [ self::BELONGS_TO, Company::class, 'id_company', 'id' ],
     'ITEMS' => [ self::HAS_MANY, Item::class, 'id_price_list', 'id' ],
     'ASSIGNMENTS' => [ self::HAS_MANY, Assignment::class, 'id_price_list', 'id' ],
     'RULES' => [ self::HAS_MANY, Rule::class, 'id_price_list', 'id' ],
@@ -92,6 +94,7 @@ class PriceList extends \Hubleto\Erp\Model
       'id_workflow_step' => (new Lookup($this, $this->translate('Workflow step'), WorkflowStep::class))->setFkOnDelete('SET NULL')->setReadonly()->setDefaultVisible(),
       'id_owner' => (new Lookup($this, $this->translate('Owner'), User::class))->setFkOnDelete('SET NULL')->setDefaultVisible()->setDefaultValue($this->authProvider()->getUserId())->setReactComponent('InputUserSelect'),
       'id_manager' => (new Lookup($this, $this->translate('Manager'), User::class))->setFkOnDelete('SET NULL')->setDefaultValue($this->authProvider()->getUserId())->setReactComponent('InputUserSelect'),
+      'id_company' => new Lookup($this, $this->translate('Company'), Company::class)->setRequired()->setDefaultValue($this->authProvider()->getUser()['id_active_company']),
       'shared_with' => (new Json($this, $this->translate('Shared with')))->setReactComponent('InputSharedWith')->setTableCellRenderer('TableCellRendererSharedWith'),
       'note' => (new Text($this, $this->translate('Note'))),
     ]);

@@ -15,6 +15,11 @@ class Team extends \Hubleto\Erp\Model
   public string $recordManagerClass = RecordManagers\Team::class;
   public ?string $lookupSqlValue = '{%TABLE%}.name';
 
+  public array $relations = [
+    'MANAGER' => [ self::BELONGS_TO, User::class, 'id_manager', 'id' ],
+    'COMPANY' => [ self::BELONGS_TO, Company::class, 'id_company', 'id' ],
+  ];
+
   public function describeColumns(): array
   {
     return array_merge(parent::describeColumns(), [
@@ -22,6 +27,7 @@ class Team extends \Hubleto\Erp\Model
       'color' => (new Color($this, $this->translate("Team color"))),
       'description' => (new Text($this, $this->translate("Description"))),
       'id_manager' => (new Lookup($this, $this->translate("Manager"), User::class))->setReactComponent('InputUserSelect')->setRequired(),
+      'id_company' => new Lookup($this, $this->translate('Company'), Company::class)->setRequired()->setDefaultValue($this->authProvider()->getUser()['id_active_company']),
     ]);
   }
 

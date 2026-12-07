@@ -11,6 +11,7 @@ use Hubleto\Framework\Db\Column\Varchar;
 use Hubleto\App\Community\Invoices\Models\Item;
 use Hubleto\App\Community\Orders\Models\Order;
 use Hubleto\App\Community\Auth\Models\User;
+use Hubleto\App\Community\Settings\Models\Company;
 use Hubleto\Framework\Db\Column\Integer;
 
 class Quote extends \Hubleto\Erp\Model
@@ -26,6 +27,7 @@ class Quote extends \Hubleto\Erp\Model
     'APPROVED_BY' => [ self::BELONGS_TO, User::class, 'id_approved_by', 'id'],
     'OWNER' => [ self::BELONGS_TO, User::class, 'id_owner', 'id'],
     'MANAGER' => [ self::BELONGS_TO, User::class, 'id_manager', 'id' ],
+    'COMPANY' => [ self::BELONGS_TO, Company::class, 'id_company', 'id' ],
   ];
 
   /**
@@ -62,6 +64,7 @@ class Quote extends \Hubleto\Erp\Model
       'notes_document_5' => (new Text($this, $this->translate('Notes for document #5'))),
       'id_owner' => (new Lookup($this, $this->translate('Owner'), User::class))->setReactComponent('InputUserSelect')->setDefaultVisible()->setDefaultValue($this->authProvider()->getUserId()),
       'id_manager' => (new Lookup($this, $this->translate('Manager'), User::class))->setReactComponent('InputUserSelect')->setDefaultVisible()->setDefaultValue($this->authProvider()->getUserId())->setDefaultVisible(),
+      'id_company' => new Lookup($this, $this->translate('Company'), Company::class)->setRequired()->setDefaultValue($this->authProvider()->getUser()['id_active_company']),
     ]);
   }
 

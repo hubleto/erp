@@ -9,6 +9,7 @@ use Hubleto\App\Community\Customers\Models\RecordManagers\Customer;
 use Hubleto\App\Community\Documents\Models\RecordManagers\Template;
 use Hubleto\App\Community\Documents\Models\RecordManagers\Document;
 use Hubleto\App\Community\Leads\Models\RecordManagers\Lead;
+use Hubleto\App\Community\Settings\Models\RecordManagers\Company;
 use Hubleto\App\Community\Settings\Models\RecordManagers\Currency;
 use Hubleto\App\Community\Workflow\Models\RecordManagers\Workflow;
 use Hubleto\App\Community\Workflow\Models\RecordManagers\WorkflowStep;
@@ -54,6 +55,12 @@ class Deal extends \Hubleto\Erp\RecordManager
   public function MANAGER(): BelongsTo
   {
     return $this->belongsTo(User::class, 'id_manager', 'id');
+  }
+
+  /** @return BelongsTo<User, covariant Customer> */
+  public function COMPANY(): BelongsTo
+  {
+    return $this->belongsTo(Company::class, 'id_company', 'id');
   }
 
   /** @return HasOne<Contact, covariant Deal> */

@@ -7,6 +7,7 @@ use Hubleto\App\Community\Settings\Models\RecordManagers\Team;
 use Hubleto\App\Community\HrEmployees\Models\RecordManagers\EmploymentType;
 use Hubleto\App\Community\HrEmployees\Models\RecordManagers\EmploymentStatus;
 use Hubleto\App\Community\HrEmployees\Models\RecordManagers\WorkLocation;
+use Hubleto\App\Community\Settings\Models\RecordManagers\Company;
 use Hubleto\App\Community\Workflow\Models\RecordManagers\Workflow;
 use Hubleto\App\Community\Workflow\Models\RecordManagers\WorkflowStep;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -29,6 +30,12 @@ class Employee extends \Hubleto\Erp\RecordManager
   public function MANAGER(): BelongsTo
   {
     return $this->belongsTo(User::class, 'id_manager', 'id');
+  }
+
+  /** @return BelongsTo<User, covariant Customer> */
+  public function COMPANY(): BelongsTo
+  {
+    return $this->belongsTo(Company::class, 'id_company', 'id');
   }
 
   public function EMPLOYMENT_TYPE(): BelongsTo

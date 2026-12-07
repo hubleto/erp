@@ -3,6 +3,7 @@
 namespace Hubleto\App\Community\PriceLists\Models\RecordManagers;
 
 use Hubleto\App\Community\Auth\Models\RecordManagers\User;
+use Hubleto\App\Community\Settings\Models\RecordManagers\Company;
 use Hubleto\App\Community\Settings\Models\RecordManagers\Currency;
 use Hubleto\App\Community\Workflow\Models\RecordManagers\Workflow;
 use Hubleto\App\Community\Workflow\Models\RecordManagers\WorkflowStep;
@@ -47,6 +48,12 @@ class PriceList extends \Hubleto\Erp\RecordManager
   public function MANAGER(): BelongsTo
   {
     return $this->belongsTo(User::class, 'id_manager', 'id');
+  }
+
+  /** @return BelongsTo<User, covariant Customer> */
+  public function COMPANY(): BelongsTo
+  {
+    return $this->belongsTo(Company::class, 'id_company', 'id');
   }
 
   /** @return HasMany<Item, covariant PriceList> */

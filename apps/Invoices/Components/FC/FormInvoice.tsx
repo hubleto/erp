@@ -18,6 +18,7 @@ import ModalHeader from '@hubleto/react-ui/components/fc/ModalComponents/Header'
 import LoaderBar from '@hubleto/react-ui/components/fc/LoaderBar';
 import moment from "moment";
 import Spinner from '@hubleto/react-ui/components/fc/Spinner';
+import FormPayment from './FormPayment';
 
 export interface FormInvoiceProps extends FormProps {}
 
@@ -118,6 +119,7 @@ const TabDefault = (props: FormInvoiceProps) => {
   const form = React.useContext(FormMetaContext);
 
   const [linkExistingItem, setLinkExistingItem] = useState(false);
+  const [addPayment, setAddPayment] = useState(false);
 
   const idCustomer: number = useRecordField('id_customer', 0);
   const idSupplier: number = useRecordField('id_supplier', 0);
@@ -476,6 +478,13 @@ const TabDefault = (props: FormInvoiceProps) => {
             <div className='text-sm mt-2'>
               <b>{globalThis.hubleto.formatCurrency(totalPayments, currencyIsoCode)}</b>
               <span className='ml-2'>{T.translate('paid')}</span>
+              <button
+                className='btn btn-transparent btn-small ml-2'
+                onClick={() => setAddPayment(true)}
+              >
+                <span className='icon'><i className='fas fa-plus'></i></span>
+                <span className='text'>Add payment</span>
+              </button>
             </div>
           </div>
           <div className={'border-t-4 border-t-blue-400 grow ' + (dateDelivery ? '' : 'bg-gradient-to-b from-red-50 to-white')}>
@@ -500,12 +509,31 @@ const TabDefault = (props: FormInvoiceProps) => {
           </div>
         </div>
       </div>
+      {addPayment ? <>
+        <Modal
+          uid={props.uid + '_modal_link_prepared_item'}
+          type='centered'
+        >
+          <FormPayment
+            id={-1}
+            idInvoice={form.id}
+            onClose={() => {
+              setAddPayment(false);
+              form.reload();
+            }}
+            onAfterSaveRecord={() => {
+              setAddPayment(false);
+              form.reload();
+            }}
+          />
+        </Modal>
+      </> : null}
       {linkExistingItem ? <>
         <Modal
           uid={props.uid + '_modal_link_prepared_item'}
-          isOpen={true}
+          // isOpen={true}
           type='centered'
-          showHeader={true}
+          // renderHeader={true}
           title={<>
             <h2>{T.translate('Link existing item')}</h2>
           </>}

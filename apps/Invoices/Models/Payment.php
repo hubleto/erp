@@ -52,6 +52,22 @@ class Payment extends \Hubleto\Erp\Model
   }
 
   /**
+   * [Description for describeForm]
+   *
+   * @return \Hubleto\Framework\Description\Form
+   * 
+   */
+  public function describeForm(): \Hubleto\Framework\Description\Form
+  {
+    $idInvoice = $this->router()->urlParamAsInteger('idInvoice', 0);
+
+    $description = parent::describeForm();
+    $description->defaultValues = ['id_invoice' => $idInvoice];
+
+    return $description;
+  }
+
+  /**
    * [Description for onAfterCreate]
    *
    * @param array $savedRecord

@@ -4,7 +4,9 @@ import { type FormProps } from '@hubleto/react-ui/components/fc/FormInterfaces';
 import Form, { FormMetaContext } from '@hubleto/react-ui/components/fc/Form';
 import Input from '@hubleto/react-ui/components/fc/FormComponents/Input';
 
-export interface FormPaymentProps extends FormProps {}
+export interface FormPaymentProps extends FormProps {
+  idInvoice?: number
+}
 
 const componentName = 'FormPayment'; // must be the same as the exported const
 const parentApp = 'Hubleto/App/Community/Invoices';
@@ -16,7 +18,7 @@ const TabDefault = (props: FormPaymentProps) => {
   return <>
     <Input field='id_invoice' />
     <Input field='date_payment' />
-    <Input field='amount' />
+    <Input field='amount' customInputProps={{cssClass: 'text-[2em] border border-primary p-1 shadow rounded'}} />
     <Input field='is_advance_payment' />
   </>;
 }
@@ -27,6 +29,7 @@ const FormPayment = (props: FormPaymentProps) => {
     componentName={componentName}
     parentApp={parentApp}
     model={parentApp + '/Models/Payment'}
+    endpointParams={{idInvoice: props.idInvoice}}
     urlSlug='invoices/payments'
     title={{fields: ['date', 'amount'], sub: T.translate('Payment')}}
     tabs={{default: {content: () => <TabDefault {...props} />}}}

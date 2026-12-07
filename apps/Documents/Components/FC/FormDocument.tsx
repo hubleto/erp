@@ -74,7 +74,7 @@ const FormDocument = (props: FormDocumentProps) => {
     endpointParams={{}}
     onAfterFormInitialized={(form: any) => {}}
     title={{field: 'name', sub: T.translate('Document')}}
-    tabs={{default: {content: () => <TabDefault {...props} />}}}
+    tabs={{default: {title: <b>{T.translate('Document')}</b>, content: () => <TabDefault {...props} />}}}
     {...props}
   ></Form>;
 }

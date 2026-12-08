@@ -108,6 +108,7 @@ class Loader extends \Hubleto\Erp\App
       ' . $this->secondSidebarTitle() . '
       <div class="app-sidebar-buttons">
         ' . $this->secondSidebarButton('email-marketing/campaigns', 'fas fa-users-viewfinder', 'Campaigns') . '
+        ' . $this->secondSidebarButton('email-marketing/analytics', 'fas fa-chart-line', 'Analytics') . '
         ' . $this->secondSidebarButton('email-marketing/emails', 'fas fa-envelope', 'Emails') . '
         ' . $this->secondSidebarButton('email-marketing/emails/sent', 'fas fa-arrow-right-from-bracket', 'Sent') . '
         ' . $this->secondSidebarButton('email-marketing/emails/clicks', 'fas fa-hand-pointer', 'Clicks') . '

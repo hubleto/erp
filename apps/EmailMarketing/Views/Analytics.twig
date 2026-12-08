@@ -43,6 +43,7 @@
 
 {% set r = viewParams.report %}
 {% set nf = viewParams.numberFormat %}
+{% set appBase = config.projectUrl ~ '/email-marketing' %}
 {% set base = config.projectUrl ~ '/email-marketing/analytics' %}
 {% set o = r.overview %}
 {% set periodNames = {
@@ -257,7 +258,7 @@
                       <a href="{{ base }}?days={{ r.days }}&amp;idCampaign={{ row.id }}"><b>{{ row.title }}</b></a>
                       <small>
                         {% if row.typeName or row.is_closed %}<span>{{ row.typeName ? translate(row.typeName) : '' }}{% if row.is_closed %}{{ row.typeName ? ' (' ~ translate('closed') ~ ')' : translate('closed') }}{% endif %}</span>{% endif %}
-                        <a href="{{ base }}/campaigns/{{ row.id }}">{{ translate('Open campaign record') }}</a>
+                        <a href="{{ appBase }}/campaigns/{{ row.id }}">{{ translate('Open campaign record') }}</a>
                       </small>
                     {% else %}
                       <span class="emd-muted">{{ translate('Not in a campaign') }}</span>

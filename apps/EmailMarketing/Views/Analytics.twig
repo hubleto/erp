@@ -43,7 +43,7 @@
 
 {% set r = viewParams.report %}
 {% set nf = viewParams.numberFormat %}
-{% set base = config.projectUrl ~ '/email-marketing' %}
+{% set base = config.projectUrl ~ '/email-marketing/analytics' %}
 {% set o = r.overview %}
 {% set periodNames = {
   7: translate('Last 7 days'),
@@ -200,11 +200,6 @@
         <div class="emd-kpi-label">{{ translate('Unsubscribed') }}</div>
         <div class="emd-kpi-value">{{ ui.p(o.unsubscribedRate, nf) }}</div>
         <div class="emd-kpi-sub">{{ translate('{{ n }} of {{ total }} recipients', {'n': o.unsubscribed|number_format(0, nf.decimals, nf.thousands), 'total': o.reached|number_format(0, nf.decimals, nf.thousands)}) }}</div>
-      </div>
-      <div class="emd-kpi">
-        <div class="emd-kpi-label">{{ translate('Invalid addresses') }}</div>
-        <div class="emd-kpi-value">{{ ui.p(o.invalidRate, nf) }}</div>
-        <div class="emd-kpi-sub">{{ translate('{{ n }} of {{ total }} recipients', {'n': o.invalid|number_format(0, nf.decimals, nf.thousands), 'total': o.reached|number_format(0, nf.decimals, nf.thousands)}) }}</div>
       </div>
       <div class="emd-kpi">
         <div class="emd-kpi-label">{{ translate('Waiting to be sent') }}</div>

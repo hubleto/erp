@@ -180,7 +180,7 @@
       {% if o.queued > 0 %}
         <p>{{ translate('{{ n }} mails are waiting in the queue.', {'n': o.queued}) }}</p>
       {% endif %}
-      <p><a href="{{ base }}/emails">{{ translate('Go to emails') }}</a></p>
+      <p><a href="{{ appBase }}/emails" target="_blank">{{ translate('Go to emails') }}</a></p>
     </div>
 
   {% elseif o is not null %}
@@ -258,7 +258,7 @@
                       <a href="{{ base }}?days={{ r.days }}&amp;idCampaign={{ row.id }}"><b>{{ row.title }}</b></a>
                       <small>
                         {% if row.typeName or row.is_closed %}<span>{{ row.typeName ? translate(row.typeName) : '' }}{% if row.is_closed %}{{ row.typeName ? ' (' ~ translate('closed') ~ ')' : translate('closed') }}{% endif %}</span>{% endif %}
-                        <a href="{{ appBase }}/campaigns/{{ row.id }}">{{ translate('Open campaign record') }}</a>
+                        <a href="{{ appBase }}/campaigns/{{ row.id }}" target="_blank">{{ translate('Open campaign record') }}</a>
                       </small>
                     {% else %}
                       <span class="emd-muted">{{ translate('Not in a campaign') }}</span>
@@ -302,7 +302,7 @@
                   <tr>
                     <td class="nw">{{ translate('Day {{ n }}', {'n': row.day}) }}</td>
                     <td class="sub">
-                      <a href="{{ base }}/emails/{{ row.idEmail }}"><b>{{ row.subject ?: row.title }}</b></a>
+                      <a href="{{ appBase }}/emails/{{ row.idEmail }}" target="_blank"><b>{{ row.subject ?: row.title }}</b></a>
                       {% if row.title and row.subject and row.title != row.subject %}<small>{{ row.title }}</small>{% endif %}
                     </td>
                     <td class="r">{{ ui.n(row.scheduled, nf) }}</td>
@@ -345,7 +345,7 @@
               {% for row in r.emails %}
                 <tr>
                   <td class="sub">
-                    <a href="{{ base }}/emails/{{ row.id }}"><b>{{ row.subject ?: row.title ?: ('#' ~ row.id) }}</b></a>
+                    <a href="{{ appBase }}/emails/{{ row.id }}?tab=clicks" target="_blank"><b>{{ row.subject ?: row.title ?: ('#' ~ row.id) }}</b></a>
                     <small>{% if row.idCampaign > 0 %}{{ row.campaignTitle }}{% else %}{{ translate('Not in a campaign') }}{% endif %}</small>
                   </td>
                   <td class="nw">{{ row.lastSent ? row.lastSent|slice(0, 16) : '–' }}</td>

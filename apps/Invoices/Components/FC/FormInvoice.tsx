@@ -180,10 +180,10 @@ const TabDefault = (props: FormInvoiceProps) => {
               }}
             >
               <span className='icon'><i className='fas fa-bolt'></i></span>
-              <span className='text'>{T.translate('Publish invoice')}</span>
+              <span className='text'>{T.translate('Issue invoice')}</span>
             </button>
             <i className='fas fa-triangle-exclamation'></i>
-            {T.translate('This is draft invoice without number. Number will be generated automatically once published. You may also type custom invoice number.')}<br/>
+            {T.translate('This is draft invoice without number. Number will be generated automatically once issued. You may also type custom invoice number.')}<br/>
           </div> : null}
             <div className='flex-dyn gap-2'>
               <div className='grow flex-1'>
@@ -777,7 +777,7 @@ const TabEmail = (props: FormInvoiceProps) => {
         }
       </div>
     </div> : <div className='flex flex-col gap-2'>
-      {number ? null : <div className='alert alert-danger'>{T.translate('Invoice was not published yet.')}</div>}
+      {number ? null : <div className='alert alert-danger'>{T.translate('Invoice was not issued yet.')}</div>}
       {pdf ? null : <div className='alert alert-danger'>{T.translate('PDF version of the invoice was not generated yet.')}</div>}
     </div>}
   </>;

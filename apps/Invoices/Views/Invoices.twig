@@ -1,17 +1,50 @@
 {% if viewParams.recordId <= 0 and viewParams.filters.fInboundOutbound == '' %}
-  <div class="flex gap-2 flex-wrap flex-col m-auto card mt-24">
-    <div class="card-header">
-      <h1 class="app-main-title">{{ translate('Invoices') }}</h1>
+  <div class="flex-dyn m-auto mt-24">
+    <div class="card">
+      <div class="card-header">
+        <h1 class="app-main-title">{{ translate('Outbound') }}</h1>
+      </div>
+      <div class="card-body flex flex-col gap-2">
+        <a href="?filters[fInboundOutbound]=2&filters[fDraft]=1" class="btn btn-transparent">
+          <span class="icon"><i class="fas fa-pencil"></i></span>
+          <span class="text">{{ translate("Draft") }}</span>
+        </a>
+        <a href="?filters[fInboundOutbound]=2&filters[fDraft]=2" class="btn btn-transparent">
+          <span class="icon"><i class="fas fa-receipt"></i></span>
+          <span class="text">{{ translate("Issued") }}</span>
+        </a>
+        <a href="?filters[fInboundOutbound]=2&filters[fDraft]=2&filters[fSent]=2" class="btn btn-transparent">
+          <span class="icon"><i class="fas fa-envelope"></i></span>
+          <span class="text">{{ translate("Not sent") }}</span>
+        </a>
+        <a href="?filters[fInboundOutbound]=2&filters[fDraft]=2&filters[fSent]=1&filters[fPaid]=2" class="btn btn-transparent">
+          <span class="icon"><i class="fas fa-euro-sign"></i></span>
+          <span class="text">{{ translate("Not paid") }}</span>
+        </a>
+      </div>
     </div>
-    <div class="card-body flex-dyn justify-items-center">
-      <a href="?filters[fInboundOutbound]=1" class="btn btn-square btn-large btn-transparent">
-        <span class="icon"><i class="fas fa-arrow-right-to-bracket"></i></span>
-        <span class="text">{{ translate("Inbound") }}</span>
-      </a>
-      <a href="?filters[fInboundOutbound]=2" class="btn btn-square btn-large btn-transparent">
-        <span class="icon"><i class="fas fa-arrow-right-from-bracket"></i></span>
-        <span class="text">{{ translate("Outbound") }}</span>
-      </a>
+    <div class="card">
+      <div class="card-header">
+        <h1 class="app-main-title">{{ translate('Inbound') }}</h1>
+      </div>
+      <div class="card-body flex flex-col gap-2">
+        <a href="?filters[fInboundOutbound]=1&filters[fDraft]=1" class="btn btn-transparent">
+          <span class="icon"><i class="fas fa-pencil"></i></span>
+          <span class="text">{{ translate("Draft") }}</span>
+        </a>
+        <a href="?filters[fInboundOutbound]=1&filters[fDraft]=2" class="btn btn-transparent">
+          <span class="icon"><i class="fas fa-receipt"></i></span>
+          <span class="text">{{ translate("Issued") }}</span>
+        </a>
+        <a href="?filters[fInboundOutbound]=1&filters[fDraft]=2&filters[fSent]=2" class="btn btn-transparent">
+          <span class="icon"><i class="fas fa-envelope"></i></span>
+          <span class="text">{{ translate("Not sent") }}</span>
+        </a>
+        <a href="?filters[fInboundOutbound]=1&filters[fDraft]=2&filters[fSent]=1&filters[fPaid]=2" class="btn btn-transparent">
+          <span class="icon"><i class="fas fa-euro-sign"></i></span>
+          <span class="text">{{ translate("Not paid") }}</span>
+        </a>
+      </div>
     </div>
   </div>
 {% else %}

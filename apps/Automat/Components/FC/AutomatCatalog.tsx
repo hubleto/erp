@@ -20,6 +20,7 @@ export const CLASS_LOG_MESSAGE = NS + 'Actions\\LogMessage';
 export const CLASS_SEND_EMAIL_TO_ADMINISTRATOR = NS + 'Actions\\SendEmailToAdministrator';
 export const CLASS_CREATE_NOTIFICATION = NS + 'Actions\\CreateNotification';
 export const CLASS_CREATE_TASK = NS + 'Actions\\CreateTask';
+export const CLASS_ADD_CALENDAR_EVENT = NS + 'Actions\\AddCalendarEvent';
 
 export const TRIGGER_ON_MODEL_AFTER_UPDATE = 'onModelAfterUpdate';
 export const TRIGGER_ON_AFTER_USER_SIGN_IN = 'onAfterUserSignIn';
@@ -32,8 +33,9 @@ export interface ArgumentDefinition {
   /**
    * 'field' = field (column) of the record. Rendered as a select when the list of fields is known
    * (record model is selected or trigger provides a fixed set of fields), otherwise as a text input.
+   * 'user' = ID of a user, selected from active users. Empty = the user who triggered the automat.
    */
-  type?: 'text' | 'select' | 'field',
+  type?: 'text' | 'select' | 'field' | 'user',
   /** For type 'field': 'all' includes fields of related records (CUSTOMER.name), 'own' does not. */
   fieldScope?: 'all' | 'own',
   options?: { [value: string]: string },
@@ -98,6 +100,18 @@ export const OPERATORS: { [value: string]: string } = {
 };
 
 const show = (v: any): string => (v === undefined || v === null || v === '' ? '?' : String(v));
+
+/**
+ * Label of a user argument (type 'user'). Uses the cache of users loaded by user inputs (globalThis.hubleto.users).
+ * Empty value = the user who triggered the automat.
+ */
+export const userLabel = (idUser: any, t: (s: string) => string): string => {
+  if (idUser === undefined || idUser === null || idUser === '' || idUser == 0) return t('the user who triggered the automat');
+  const user = (globalThis as any).hubleto?.users?.[idUser];
+  if (!user) return t('user') + ' #' + idUser;
+  const name = ((user.first_name ?? '') + ' ' + (user.last_name ?? '')).trim();
+  return name || user.nick || user.email || (t('user') + ' #' + idUser);
+};
 
 export const EVALUATORS: Array<BlockDefinition> = [
   {
@@ -203,15 +217,35 @@ export const ACTIONS: Array<BlockDefinition> = [
     className: CLASS_CREATE_TASK,
     title: 'Create a task',
     icon: 'fas fa-list-check',
-    description: 'Creates a task in the Tasks app and assigns it to the user who saved the record '
-      + '(for the sign-in trigger: to the user who signed in). A link to the saved record is added to the description of the task.',
+    description: 'Creates a task in the Tasks app. Developer and tester are the user who triggered the automat '
+      + '(saved the record or signed in), unless you select other users. A link to the saved record is added to the description of the task.',
     arguments: [
       { name: 'title', title: 'Title', placeholder: 'e.g. Prepare the contract', hint: 'Optional. Default is "Follow up: <name of the automat>".' },
       { name: 'description', title: 'Description', placeholder: 'e.g. Send the contract to the customer.' },
-      { name: 'deadlineInDays', title: 'Deadline in days', placeholder: 'e.g. 3', hint: 'Optional. Number of days from today. Default is 0 (today).' },
+      { name: 'deadlineInDays', title: 'Deadline in days', placeholder: '7', hint: 'Optional. Number of days from today. Default is 7.' },
+      { name: 'idDeveloper', title: 'Developer', type: 'user', hint: 'Optional. Default is the user who triggered the automat.' },
+      { name: 'idTester', title: 'Tester', type: 'user', hint: 'Optional. Default is the user who triggered the automat.' },
     ],
-    summary: (a, t) => t('create a task') + (a.title ? ' "' + a.title + '"' : '') + ' ' + t('for the user who saved the record')
-      + (a.deadlineInDays ? ', ' + t('deadline in') + ' ' + a.deadlineInDays + ' ' + t('days') : ''),
+    summary: (a, t) => t('create a task') + (a.title ? ' "' + a.title + '"' : '')
+      + ' ' + t('for') + ' ' + userLabel(a.idDeveloper, t)
+      + ', ' + t('tested by') + ' ' + userLabel(a.idTester, t)
+      + ', ' + t('deadline in') + ' ' + (a.deadlineInDays === undefined || a.deadlineInDays === '' ? '7' : a.deadlineInDays) + ' ' + t('days'),
+  },
+  {
+    className: CLASS_ADD_CALENDAR_EVENT,
+    title: 'Add a calendar event',
+    icon: 'fas fa-calendar-plus',
+    description: 'Adds an all-day event to the calendar (Calendar app). The responsible user is the user who triggered the automat '
+      + '(saved the record or signed in), unless you select another user. A link to the saved record is added to the description of the event.',
+    arguments: [
+      { name: 'subject', title: 'Subject', placeholder: 'e.g. Call the customer', hint: 'Optional. Default is "Follow up: <name of the automat>".' },
+      { name: 'description', title: 'Description', placeholder: 'e.g. Ask about the offer.' },
+      { name: 'daysFromNow', title: 'Days from now', placeholder: '0', hint: 'Optional. Number of days from today to the day of the event. Default is 0 (today).' },
+      { name: 'idResponsible', title: 'Responsible', type: 'user', hint: 'Optional. Default is the user who triggered the automat.' },
+    ],
+    summary: (a, t) => t('add calendar event') + (a.subject ? ' "' + a.subject + '"' : '')
+      + ' ' + t('for') + ' ' + userLabel(a.idResponsible, t)
+      + ', ' + (!a.daysFromNow || a.daysFromNow == '0' ? t('today') : t('in') + ' ' + a.daysFromNow + ' ' + t('days')),
   },
 ];
 

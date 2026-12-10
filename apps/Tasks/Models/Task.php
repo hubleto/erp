@@ -6,16 +6,11 @@ namespace Hubleto\App\Community\Tasks\Models;
 use Hubleto\App\Community\Deals\Models\DealTask;
 use Hubleto\App\Community\Projects\Models\ProjectTask;
 use Hubleto\Framework\Db\Column\Boolean;
-use Hubleto\Framework\Db\Column\Color;
 use Hubleto\Framework\Db\Column\Decimal;
 use Hubleto\Framework\Db\Column\Date;
 use Hubleto\Framework\Db\Column\DateTime;
-use Hubleto\Framework\Db\Column\File;
-use Hubleto\Framework\Db\Column\Image;
 use Hubleto\Framework\Db\Column\Integer;
-use Hubleto\Framework\Db\Column\Json;
 use Hubleto\Framework\Db\Column\Lookup;
-use Hubleto\Framework\Db\Column\Password;
 use Hubleto\Framework\Db\Column\Text;
 use Hubleto\Framework\Db\Column\Varchar;
 use Hubleto\Framework\Db\Column\Virtual;
@@ -94,7 +89,7 @@ class Task extends \Hubleto\Erp\Model
       'id_developer' => (new Lookup($this, $this->translate('Developer'), User::class))->setReactComponent('InputUserSelect')->setDefaultVisible()->setRequired()
         ->setDefaultValue($this->authProvider()->getUserId())
       ,
-      'id_tester' => (new Lookup($this, $this->translate('Tester'), User::class))->setReactComponent('InputUserSelect')->setDefaultVisible()->setRequired()
+      'id_tester' => (new Lookup($this, $this->translate('Tester'), User::class))->setReactComponent('InputUserSelect')->setDefaultVisible()
         ->setDefaultValue($this->authProvider()->getUserId())
       ,
       'priority' => (new Integer($this, $this->translate('Priority')))->setEnumValues([1 => '1', 2 => '2', 3 => '3', 4 => '4', 5 => '5']),

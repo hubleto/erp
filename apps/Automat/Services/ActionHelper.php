@@ -37,6 +37,43 @@ class ActionHelper extends Core
   }
 
   /**
+   * Returns the ID of the user who triggered the automat (saved the record or signed in), or 0.
+   */
+  public function triggeringUserId(): int
+  {
+    return (int) $this->authProvider()->getUserId();
+  }
+
+  /**
+   * Returns the user ID from the argument. If the argument is empty, returns the user who triggered the automat.
+   */
+  public function userArgument(array $arguments, string $name): int
+  {
+    $idUser = $this->intArgument($arguments, $name);
+    return $idUser > 0 ? $idUser : $this->triggeringUserId();
+  }
+
+  /**
+   * Returns the date (Y-m-d) which is given number of days from today.
+   * The number of days is read from the argument; $default is used if it is empty. Negative values are treated as 0.
+   */
+  public function dateFromNowArgument(array $arguments, string $name, int $default = 0): string
+  {
+    $days = max(0, $this->intArgument($arguments, $name, $default));
+    return date('Y-m-d', strtotime('+' . $days . ' days'));
+  }
+
+  /**
+   * Appends a link to the saved record to the text (e.g. a description of a created task).
+   */
+  public function appendRecordLink(string $text, array $arguments): string
+  {
+    $recordUrl = $this->updatedRecordUrl($arguments);
+    if ($recordUrl == '') return $text;
+    return trim($text . "\n\n" . $this->translate('Related record') . ': ' . $recordUrl);
+  }
+
+  /**
    * Returns the name of the automat which is executing the action.
    */
   public function automatName(array $arguments): string

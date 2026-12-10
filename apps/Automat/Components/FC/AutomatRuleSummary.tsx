@@ -5,6 +5,7 @@ import {
   TRIGGER_ON_MODEL_AFTER_UPDATE, TRIGGER_ON_AFTER_USER_SIGN_IN,
   summarizeItem,
 } from './AutomatCatalog';
+import { useAutomatActions } from './useAutomatActions';
 
 const componentName = 'AutomatRuleSummary';
 const parentApp = 'Hubleto/App/Community/Automat';
@@ -51,6 +52,8 @@ const AutomatRuleSummary = (props: {
   /** true / false = show whether the automat is enabled. Not set = do not show (e.g. for examples). */
   enabled?: boolean,
 }) => {
+  useAutomatActions(); // re-render when actions are loaded, so that they are summarized properly
+
   const line = (label: string, badgeClass: string, content: any) => <div className='flex gap-2 items-start'>
     <span className={'badge ' + badgeClass + ' shrink-0 w-[5em] justify-center'}>{label}</span>
     <div className='grow'>{content}</div>

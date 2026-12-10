@@ -8,19 +8,15 @@
  *   - onAfterUserSignIn: `user` = profile from AuthProvider::normalizeUserProfile() (also passed
  *     as `updatedRecord`, with `updatedModel` = User), `signIn` = { datetime, ip, userAgent }
  *   - always: `automat` = { id, name, trigger }
+ *
+ * Conditions (evaluators) are defined below. Actions are provided by apps (Extendibles/AutomatActions.php)
+ * and loaded from the `automats/api/get-actions` API, see useAutomatActions.tsx.
  */
 
 const NS = 'Hubleto\\App\\Community\\Automat\\Automats\\';
 
 export const CLASS_RECORD_COMPARE = NS + 'Evaluators\\RecordCompare';
 export const CLASS_WORKFLOW_COMPARE = NS + 'Evaluators\\WorkflowCompare';
-export const CLASS_UPDATE_RECORD = NS + 'Actions\\UpdateRecord';
-export const CLASS_SET_WORKFLOW = NS + 'Actions\\SetWorkflow';
-export const CLASS_LOG_MESSAGE = NS + 'Actions\\LogMessage';
-export const CLASS_SEND_EMAIL_TO_ADMINISTRATOR = NS + 'Actions\\SendEmailToAdministrator';
-export const CLASS_CREATE_NOTIFICATION = NS + 'Actions\\CreateNotification';
-export const CLASS_CREATE_TASK = NS + 'Actions\\CreateTask';
-export const CLASS_ADD_CALENDAR_EVENT = NS + 'Actions\\AddCalendarEvent';
 
 export const TRIGGER_ON_MODEL_AFTER_UPDATE = 'onModelAfterUpdate';
 export const TRIGGER_ON_AFTER_USER_SIGN_IN = 'onAfterUserSignIn';
@@ -38,22 +34,29 @@ export interface ArgumentDefinition {
   type?: 'text' | 'select' | 'field' | 'user',
   /** For type 'field': 'all' includes fields of related records (CUSTOMER.name), 'own' does not. */
   fieldScope?: 'all' | 'own',
-  options?: { [value: string]: string },
-  defaultValue?: string,
+  options?: { [value: string]: string } | null,
+  defaultValue?: string | null,
+  /** Shown in the summary when the argument is empty. */
+  emptyText?: string | null,
   placeholder?: string,
   hint?: string,
 }
 
 export interface BlockDefinition {
   className: string,
+  /** Name of the app which provides the block (actions only). */
+  app?: string,
   title: string,
   icon: string,
   description: string,
   arguments: Array<ArgumentDefinition>,
   /** If true, user can add any number of additional (arbitrary) arguments as key-value pairs. */
   allowExtraArguments?: boolean,
-  /** Returns a short, human readable description of the configured block. */
-  summary: (args: any, t: (s: string) => string) => string,
+  /**
+   * Short, human readable description of the configured block. Either a function, or a template
+   * where `{name}` is replaced with the value of the argument (see renderSummary()).
+   */
+  summary: string | ((args: any, t: (s: string) => string) => string),
 }
 
 /** A field (column) which can be used in "Field" arguments. */
@@ -148,110 +151,20 @@ export const EVALUATORS: Array<BlockDefinition> = [
   },
 ];
 
-export const ACTIONS: Array<BlockDefinition> = [
-  {
-    className: CLASS_UPDATE_RECORD,
-    title: 'Set a field of the saved record',
-    icon: 'fas fa-pen',
-    description: 'Writes a value into a field (database column) of the saved record, e.g. set is_closed to 1.',
-    arguments: [
-      { name: 'column', title: 'Field', type: 'field', fieldScope: 'own', placeholder: 'e.g. is_closed' },
-      { name: 'value', title: 'New value', placeholder: 'e.g. 1', hint: 'Use 1 / 0 for yes / no fields.' },
-    ],
-    summary: (a, t) => t('set field') + ' "' + show(a.column) + '" ' + t('to') + ' "' + show(a.value) + '"',
-  },
-  {
-    className: CLASS_SET_WORKFLOW,
-    title: 'Move record to a workflow step',
-    icon: 'fas fa-forward-step',
-    description: 'Moves the saved record to the step with the given tag. '
-      + 'The step is looked up in the workflow the record already uses; if there is no such step, nothing happens.',
-    arguments: [
-      { name: 'tag', title: 'Step tag', placeholder: 'e.g. order-paid' },
-    ],
-    summary: (a, t) => t('move record to workflow step') + ' "' + show(a.tag) + '"',
-  },
-  {
-    className: CLASS_LOG_MESSAGE,
-    title: 'Write a message to the log',
-    icon: 'fas fa-file-lines',
-    description: 'Writes a message to the application log. Handy for testing that an automat fires before adding real actions.',
-    arguments: [
-      { name: 'message', title: 'Message', placeholder: 'e.g. Big deal was updated' },
-    ],
-    summary: (a, t) => t('write to log') + ': "' + show(a.message) + '"',
-  },
-  {
-    className: CLASS_SEND_EMAIL_TO_ADMINISTRATOR,
-    title: 'Send email to administrator',
-    icon: 'fas fa-envelope',
-    description: 'Sends a notification email to all active users of type Administrator. '
-      + 'The email lists the arguments entered below and the data provided by the trigger in simple tables '
-      + '(the saved record, or the signed-in user and sign-in details). Requires SMTP to be configured.',
-    arguments: [
-      { name: 'subject', title: 'Subject', placeholder: 'e.g. A user signed in', hint: 'Optional. Default is "Automat notification".' },
-    ],
-    allowExtraArguments: true,
-    summary: (a, t) => t('send email to administrator') + (a.subject ? ': "' + a.subject + '"' : ''),
-  },
-  {
-    className: CLASS_CREATE_NOTIFICATION,
-    title: 'Create a notification',
-    icon: 'fas fa-bell',
-    description: 'Creates a notification in the Notifications app for a user, with a link to the saved record. '
-      + 'The notification is sent from the user who saved the record, so nobody is notified about their own changes.',
-    arguments: [
-      { name: 'recipientField', title: 'User field', type: 'field', fieldScope: 'own', defaultValue: 'id_owner', placeholder: 'e.g. id_owner, id_manager', hint: 'Field of the saved record with the user to notify.' },
-      { name: 'idRecipient', title: 'User ID', placeholder: 'e.g. 1', hint: 'Optional. Notify this user too (or instead, if "User field" is empty).' },
-      { name: 'subject', title: 'Subject', placeholder: 'e.g. Deal was won', hint: 'Optional. Default is "Automat notification".' },
-      { name: 'body', title: 'Text', placeholder: 'e.g. Please prepare the contract.', hint: 'Optional. Default is the name of the automat.' },
-    ],
-    summary: (a, t) => {
-      const to: Array<string> = [];
-      if (a.recipientField) to.push(t('user in field') + ' "' + a.recipientField + '"');
-      if (a.idRecipient) to.push(t('user') + ' #' + a.idRecipient);
-      return t('notify') + ' ' + (to.length > 0 ? to.join(' ' + t('and') + ' ') : '?') + (a.subject ? ': "' + a.subject + '"' : '');
-    },
-  },
-  {
-    className: CLASS_CREATE_TASK,
-    title: 'Create a task',
-    icon: 'fas fa-list-check',
-    description: 'Creates a task in the Tasks app. Developer and tester are the user who triggered the automat '
-      + '(saved the record or signed in), unless you select other users. A link to the saved record is added to the description of the task.',
-    arguments: [
-      { name: 'title', title: 'Title', placeholder: 'e.g. Prepare the contract', hint: 'Optional. Default is "Follow up: <name of the automat>".' },
-      { name: 'description', title: 'Description', placeholder: 'e.g. Send the contract to the customer.' },
-      { name: 'deadlineInDays', title: 'Deadline in days', placeholder: '7', hint: 'Optional. Number of days from today. Default is 7.' },
-      { name: 'idDeveloper', title: 'Developer', type: 'user', hint: 'Optional. Default is the user who triggered the automat.' },
-      { name: 'idTester', title: 'Tester', type: 'user', hint: 'Optional. Default is the user who triggered the automat.' },
-    ],
-    summary: (a, t) => t('create a task') + (a.title ? ' "' + a.title + '"' : '')
-      + ' ' + t('for') + ' ' + userLabel(a.idDeveloper, t)
-      + ', ' + t('tested by') + ' ' + userLabel(a.idTester, t)
-      + ', ' + t('deadline in') + ' ' + (a.deadlineInDays === undefined || a.deadlineInDays === '' ? '7' : a.deadlineInDays) + ' ' + t('days'),
-  },
-  {
-    className: CLASS_ADD_CALENDAR_EVENT,
-    title: 'Add a calendar event',
-    icon: 'fas fa-calendar-plus',
-    description: 'Adds an all-day event to the calendar (Calendar app). The responsible user is the user who triggered the automat '
-      + '(saved the record or signed in), unless you select another user. A link to the saved record is added to the description of the event.',
-    arguments: [
-      { name: 'subject', title: 'Subject', placeholder: 'e.g. Call the customer', hint: 'Optional. Default is "Follow up: <name of the automat>".' },
-      { name: 'description', title: 'Description', placeholder: 'e.g. Ask about the offer.' },
-      { name: 'daysFromNow', title: 'Days from now', placeholder: '0', hint: 'Optional. Number of days from today to the day of the event. Default is 0 (today).' },
-      { name: 'idResponsible', title: 'Responsible', type: 'user', hint: 'Optional. Default is the user who triggered the automat.' },
-    ],
-    summary: (a, t) => t('add calendar event') + (a.subject ? ' "' + a.subject + '"' : '')
-      + ' ' + t('for') + ' ' + userLabel(a.idResponsible, t)
-      + ', ' + (!a.daysFromNow || a.daysFromNow == '0' ? t('today') : t('in') + ' ' + a.daysFromNow + ' ' + t('days')),
-  },
-];
+/**
+ * Actions provided by apps. Filled by useAutomatActions() from the `automats/api/get-actions` API.
+ * Components which use actions (catalogFor, findBlock, summarizeItem) must call useAutomatActions(),
+ * so that they are re-rendered when the actions are loaded.
+ */
+let loadedActions: Array<BlockDefinition> = [];
+
+export const getActions = (): Array<BlockDefinition> => loadedActions;
+
+export const setActions = (actions: Array<BlockDefinition>): void => { loadedActions = actions; };
 
 export const classKeyFor = (kind: RuleKind): 'evaluator' | 'action' => (kind == 'condition' ? 'evaluator' : 'action');
 
-export const catalogFor = (kind: RuleKind): Array<BlockDefinition> => (kind == 'condition' ? EVALUATORS : ACTIONS);
+export const catalogFor = (kind: RuleKind): Array<BlockDefinition> => (kind == 'condition' ? EVALUATORS : getActions());
 
 export const findBlock = (kind: RuleKind, className: string): BlockDefinition | null => {
   return catalogFor(kind).find((b) => b.className == className) ?? null;
@@ -292,11 +205,32 @@ export const parseRuleList = (value: any): { items: Array<RuleItem>, error: stri
 
 export const serializeRuleList = (items: Array<RuleItem>): string => JSON.stringify(items, null, 2);
 
+/**
+ * Value of an argument as shown in a summary: label of a user or of a select option, or the value itself.
+ * Empty value is shown as `emptyText` of the argument (or '?').
+ */
+const formatArgumentValue = (arg: ArgumentDefinition | undefined, value: any, t: (s: string) => string): string => {
+  const isEmpty = value === undefined || value === null || value === '';
+  if (isEmpty) return arg?.emptyText ?? '?';
+  if (arg?.type == 'user') return userLabel(value, t);
+  if (arg?.type == 'select') return arg.options?.[value] ?? String(value);
+  return typeof value === 'object' ? JSON.stringify(value) : String(value);
+};
+
+/** Summary of a configured block. A template summary has `{name}` placeholders for arguments. */
+export const renderSummary = (block: BlockDefinition, args: any, t: (s: string) => string): string => {
+  if (typeof block.summary === 'function') return block.summary(args, t);
+  const template = block.summary || block.title;
+  return template.replace(/\{([A-Za-z0-9_]+)\}/g, (match: string, name: string) => {
+    return formatArgumentValue(block.arguments.find((a) => a.name == name), args?.[name], t);
+  });
+};
+
 /** Human readable one-line summary of a condition or action. */
 export const summarizeItem = (kind: RuleKind, item: RuleItem, t: (s: string) => string): string => {
   const className = item?.[classKeyFor(kind)] ?? '';
   const block = findBlock(kind, className);
-  if (block) return block.summary(argumentsOf(item), t);
+  if (block) return renderSummary(block, argumentsOf(item), t);
   const shortName = String(className).split('\\').pop();
   return (shortName ? shortName : t('(no class selected)')) + ' ' + JSON.stringify(argumentsOf(item));
 };

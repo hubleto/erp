@@ -9,6 +9,7 @@ import {
   argumentsOf, catalogFor, classKeyFor, createItem, findBlock, parseRuleList, serializeRuleList, userLabel,
 } from './AutomatCatalog';
 import { AutomatFieldsContext, useAutomatFields } from './useAutomatFields';
+import { useAutomatActions } from './useAutomatActions';
 
 const componentName = 'AutomatRuleList';
 const parentApp = 'Hubleto/App/Community/Automat';
@@ -351,7 +352,7 @@ const RuleItemCard = (props: {
         <div className='text-sm text-gray-500'>
           {kind == 'condition'
             ? t('A PHP class implementing AutomatEvaluatorInterface. Use this for conditions provided by other apps.')
-            : t('A PHP class implementing AutomatActionInterface. Use this for actions provided by other apps.')
+            : t('A PHP class implementing AutomatActionInterface. Use this for actions which are not offered in the list (apps offer their actions in Extendibles/AutomatActions.php).')
           }
         </div>
         <Field title={t('PHP class name')}>
@@ -380,9 +381,15 @@ const AutomatRuleList = (props: { kind: RuleKind, field: string }) => {
   const trigger: string = useRecordField('trigger', TRIGGER_ON_MODEL_AFTER_UPDATE) ?? TRIGGER_ON_MODEL_AFTER_UPDATE;
   const model: string = useRecordField('model', '') ?? '';
   const fields = useAutomatFields(trigger, model);
+  const actionsState = useAutomatActions();
   const readonly = !!form.readonly;
 
   const { items, error } = parseRuleList(value);
+
+  // Actions are loaded from the API. Until then, configured actions cannot be matched with their definitions.
+  if (kind == 'action' && actionsState.loading) {
+    return <div className='text-sm text-gray-500'><i className='fas fa-spinner fa-spin mr-2' />{t('Loading actions...')}</div>;
+  }
 
   const save = (newItems: Array<RuleItem>) => {
     form.changeField({ field: field }, serializeRuleList(newItems));
@@ -402,6 +409,9 @@ const AutomatRuleList = (props: { kind: RuleKind, field: string }) => {
 
   return <AutomatFieldsContext.Provider value={fields}>
     <div className='flex flex-col gap-2'>
+      {kind == 'action' && actionsState.error ? <div className='alert alert-danger'>
+        {t('Actions could not be loaded')}: {actionsState.error}
+      </div> : null}
       {items.length == 0 ? <div className='alert alert-info'>
         {kind == 'condition' ? noConditionsText : t('No actions yet. Add an action below, otherwise this automat does nothing.')}
       </div> : null}
@@ -432,7 +442,7 @@ const AutomatRuleList = (props: { kind: RuleKind, field: string }) => {
           {catalogFor(kind).map((block) => <button
             key={block.className}
             className='btn btn-add-outline'
-            title={t(block.description)}
+            title={(block.app ? block.app + ': ' : '') + t(block.description)}
             onClick={() => save([...items, createItem(kind, block)])}
           >
             <span className='icon'><i className={block.icon} /></span>

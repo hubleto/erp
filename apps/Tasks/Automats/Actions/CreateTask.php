@@ -1,6 +1,6 @@
 <?php
 
-namespace Hubleto\App\Community\Automat\Automats\Actions;
+namespace Hubleto\App\Community\Tasks\Automats\Actions;
 
 use Hubleto\App\Community\Automat\Interfaces\AutomatActionInterface;
 use Hubleto\App\Community\Automat\Services\ActionHelper;

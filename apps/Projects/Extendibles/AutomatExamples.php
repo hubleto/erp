@@ -3,7 +3,7 @@
 namespace Hubleto\App\Community\Projects\Extendibles;
 
 use Hubleto\App\Community\Automat\Automats\Actions\SendEmailToAdministrator;
-use Hubleto\App\Community\Automat\Automats\Actions\SetWorkflow;
+use Hubleto\App\Community\Workflow\Automats\Actions\SetWorkflow;
 use Hubleto\App\Community\Automat\Automats\Actions\UpdateRecord;
 use Hubleto\App\Community\Automat\Automats\Evaluators\RecordCompare;
 use Hubleto\App\Community\Automat\Automats\Evaluators\WorkflowCompare;

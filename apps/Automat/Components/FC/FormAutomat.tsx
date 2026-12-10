@@ -8,10 +8,11 @@ import { useRecordField } from '@hubleto/react-ui/components/fc/FormRecordStore'
 import AutomatRuleList from './AutomatRuleList';
 import RuleSummary, { recordModelLabel, isAutomatEnabled } from './AutomatRuleSummary';
 import {
-  type AutomatExample,
-  EVALUATORS, ACTIONS, TRIGGER_ON_MODEL_AFTER_UPDATE, TRIGGER_ON_AFTER_USER_SIGN_IN,
+  type AutomatExample, type BlockDefinition,
+  EVALUATORS, TRIGGER_ON_MODEL_AFTER_UPDATE, TRIGGER_ON_AFTER_USER_SIGN_IN,
   parseRuleList, serializeRuleList,
 } from './AutomatCatalog';
+import { useAutomatActions } from './useAutomatActions';
 
 export interface FormAutomatProps extends FormProps {}
 
@@ -231,11 +232,14 @@ const TabExamples = (props: FormAutomatProps) => {
 
 /** TabHelp */
 const TabHelp = (props: FormAutomatProps) => {
-  const blockList = (blocks: typeof EVALUATORS) => <table className='table-default dense'>
+  const actionsState = useAutomatActions();
+
+  const blockList = (blocks: Array<BlockDefinition>) => <table className='table-default dense'>
     <tbody>
       {blocks.map((b) => <tr key={b.className}>
         <td className='whitespace-nowrap'><i className={b.icon + ' mr-2'} /><b>{t(b.title)}</b></td>
         <td>{t(b.description)}</td>
+        <td className='whitespace-nowrap'>{b.app ? <span className='badge badge-info'>{b.app}</span> : null}</td>
       </tr>)}
     </tbody>
   </table>;
@@ -275,7 +279,12 @@ const TabHelp = (props: FormAutomatProps) => {
 
     <div className='card'>
       <div className='card-header'>{t('Available actions')}</div>
-      <div className='card-body'>{blockList(ACTIONS)}</div>
+      <div className='card-body flex flex-col gap-2'>
+        <div className='text-sm text-gray-500'>{t('Actions are provided by the enabled apps. Each app can add its own actions in Extendibles/AutomatActions.php.')}</div>
+        {actionsState.loading ? <div className='text-sm text-gray-500'><i className='fas fa-spinner fa-spin mr-2' />{t('Loading actions...')}</div> : null}
+        {actionsState.error ? <div className='alert alert-danger'>{t('Actions could not be loaded')}: {actionsState.error}</div> : null}
+        {blockList(actionsState.actions)}
+      </div>
     </div>
 
     <div className='card'>

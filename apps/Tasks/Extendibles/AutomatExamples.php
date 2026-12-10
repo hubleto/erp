@@ -6,6 +6,9 @@ use Hubleto\App\Community\Automat\Automats\Actions\SendEmailToAdministrator;
 use Hubleto\App\Community\Automat\Automats\Actions\UpdateRecord;
 use Hubleto\App\Community\Automat\Automats\Evaluators\RecordCompare;
 use Hubleto\App\Community\Automat\Automats\Evaluators\WorkflowCompare;
+use Hubleto\App\Community\Deals\Models\Deal;
+use Hubleto\App\Community\Leads\Models\Lead;
+use Hubleto\App\Community\Tasks\Automats\Actions\CreateTask;
 use Hubleto\App\Community\Tasks\Models\Task;
 
 /**
@@ -62,6 +65,64 @@ class AutomatExamples extends \Hubleto\Framework\Extendible
         ],
         'actions' => [
           [ 'action' => SendEmailToAdministrator::class, 'arguments' => [ 'subject' => $this->app->translate('A milestone was reached') ] ],
+        ],
+      ],
+      [
+        'name' => $this->app->translate('Prepare contracts for won deals'),
+        'title' => $this->app->translate('Create a task to prepare the contract when a deal is won'),
+        'description' => $this->app->translate(
+          'When a deal is moved to the "WON" step, it is marked as closed and a task "Prepare the contract" with a deadline in 3 days '
+          . 'is created for the user who moved the deal. Administrators are notified by email. '
+          . 'Closing the deal makes sure the task is created only once.'
+        ),
+        'trigger' => 'onModelAfterUpdate',
+        'model' => Deal::class,
+        'conditions' => [
+          [ 'evaluator' => WorkflowCompare::class, 'arguments' => [ 'tagIs' => 'deal-won' ] ],
+          [ 'evaluator' => RecordCompare::class, 'arguments' => [ 'column' => 'is_closed', 'operator' => '!=', 'value' => '1' ] ],
+        ],
+        'actions' => [
+          [ 'action' => UpdateRecord::class, 'arguments' => [ 'column' => 'is_closed', 'value' => '1' ] ],
+          [
+            'action' => CreateTask::class,
+            'arguments' => [
+              'title' => $this->app->translate('Prepare the contract'),
+              'description' => $this->app->translate('Prepare the contract for the won deal and send it to the customer.'),
+              'deadlineInDays' => '3',
+              'idDeveloper' => '',
+              'idTester' => '',
+            ],
+          ],
+          [ 'action' => SendEmailToAdministrator::class, 'arguments' => [ 'subject' => $this->app->translate('A deal was won') ] ],
+        ],
+      ],
+      [
+        'name' => $this->app->translate('Onboard new customers'),
+        'title' => $this->app->translate('Create an onboarding task when a lead becomes a customer'),
+        'description' => $this->app->translate(
+          'When a lead is moved to the "Customer" step, it is marked as closed and a task "Onboard the new customer" with a deadline in 7 days '
+          . 'is created for the user who moved the lead. Administrators are notified by email. '
+          . 'Closing the lead makes sure the task is created only once.'
+        ),
+        'trigger' => 'onModelAfterUpdate',
+        'model' => Lead::class,
+        'conditions' => [
+          [ 'evaluator' => WorkflowCompare::class, 'arguments' => [ 'tagIs' => 'lead-customer' ] ],
+          [ 'evaluator' => RecordCompare::class, 'arguments' => [ 'column' => 'is_closed', 'operator' => '!=', 'value' => '1' ] ],
+        ],
+        'actions' => [
+          [ 'action' => UpdateRecord::class, 'arguments' => [ 'column' => 'is_closed', 'value' => '1' ] ],
+          [
+            'action' => CreateTask::class,
+            'arguments' => [
+              'title' => $this->app->translate('Onboard the new customer'),
+              'description' => $this->app->translate('Welcome the customer, set up their account and plan the first meeting.'),
+              'deadlineInDays' => '7',
+              'idDeveloper' => '',
+              'idTester' => '',
+            ],
+          ],
+          [ 'action' => SendEmailToAdministrator::class, 'arguments' => [ 'subject' => $this->app->translate('A lead became a customer') ] ],
         ],
       ],
     ];

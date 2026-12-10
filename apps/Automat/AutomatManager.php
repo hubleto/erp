@@ -47,41 +47,6 @@ class AutomatManager extends \Hubleto\Erp\Core
   }
 
   /**
-   * Collects items of the given extendible (e.g. 'AutomatActions', 'AutomatExamples') from all enabled apps.
-   * Like App::collectExtendibles(), but each item is returned with the app which provides it
-   * and errors are logged.
-   *
-   * @param string $extendibleName
-   *
-   * @return array<int, array{app: \Hubleto\Framework\Interfaces\AppInterface, item: array}>
-   */
-  public function collectExtendibleItems(string $extendibleName): array
-  {
-    $result = [];
-
-    foreach ($this->appManager()->getEnabledApps() as $app) {
-      $extendibleClass = $app->namespace . '\\Extendibles\\' . $extendibleName;
-      if (!class_exists($extendibleClass)) continue;
-
-      try {
-        $extendible = $this->getService($extendibleClass);
-        if (!($extendible instanceof \Hubleto\Framework\Extendible)) continue;
-        $extendible->app = $app;
-        $items = $extendible->getItems();
-      } catch (\Throwable $e) {
-        $this->logger()->warning('Automat: loading ' . $extendibleClass . ' failed: ' . $e->getMessage());
-        continue;
-      }
-
-      foreach ($items as $item) {
-        if (is_array($item)) $result[] = ['app' => $app, 'item' => $item];
-      }
-    }
-
-    return $result;
-  }
-
-  /**
    * Decodes value of `conditions` or `actions` column.
    *
    * @param mixed $value

@@ -2,7 +2,6 @@
 
 namespace Hubleto\App\Community\Automat\Controllers\Api;
 
-use Hubleto\App\Community\Automat\AutomatManager;
 use Hubleto\App\Community\Automat\Interfaces\AutomatActionInterface;
 
 /**
@@ -20,19 +19,22 @@ class GetActions extends \Hubleto\Erp\Controllers\ApiController
 
   public function response(): array
   {
-    /** @var AutomatManager */
-    $automatManager = $this->getService(AutomatManager::class);
-
     $actions = [];
 
-    foreach ($automatManager->collectExtendibleItems('AutomatActions') as $collected) {
-      $item = $collected['item'];
+    $items = $this->appManager()->getCommunityApp('Automat')?->collectExtendibles('AutomatActions') ?? [];
+
+    foreach ($items as $item) {
+      if (!is_array($item)) continue;
 
       $className = (string) ($item['action'] ?? '');
       if (!class_exists($className) || !is_subclass_of($className, AutomatActionInterface::class)) {
-        $this->logger()->warning('Automat: action "' . $className . '" provided by ' . $collected['app']->namespace . ' does not exist or does not implement AutomatActionInterface.');
+        $this->logger()->warning('Automat: action "' . $className . '" does not exist or does not implement AutomatActionInterface.');
         continue;
       }
+
+      // App namespace = first 4 parts of the class (5 for external apps). getApp() returns only enabled apps.
+      $parts = explode('\\', trim($className, '\\'));
+      $app = $this->appManager()->getApp(implode('\\', array_slice($parts, 0, ($parts[2] ?? '') == 'External' ? 5 : 4)));
 
       $arguments = [];
       foreach ((array) ($item['arguments'] ?? []) as $argument) {
@@ -54,7 +56,7 @@ class GetActions extends \Hubleto\Erp\Controllers\ApiController
 
       $actions[] = [
         'className' => $className,
-        'app' => (string) ($collected['app']->manifest['name'] ?? ''),
+        'app' => (string) ($app?->manifest['name'] ?? ''),
         'title' => (string) ($item['title'] ?? $className),
         'icon' => (string) ($item['icon'] ?? 'fas fa-bolt'),
         'description' => (string) ($item['description'] ?? ''),

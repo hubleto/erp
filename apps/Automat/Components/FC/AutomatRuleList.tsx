@@ -5,11 +5,13 @@ import { FormMetaContext } from '@hubleto/react-ui/components/fc/Form';
 import { useRecordField } from '@hubleto/react-ui/components/fc/FormRecordStore';
 import {
   type RuleKind, type RuleItem, type BlockDefinition, type ArgumentDefinition, type FieldOption,
-  TRIGGER_ON_AFTER_USER_SIGN_IN, TRIGGER_ON_MODEL_AFTER_UPDATE,
-  argumentsOf, catalogFor, classKeyFor, createItem, findBlock, parseRuleList, serializeRuleList, userLabel,
+  TRIGGER_ON_MODEL_AFTER_UPDATE,
+  argumentsOf, catalogFor, classKeyFor, createItem, findBlock, findTrigger, parseRuleList, reservedArgumentNames,
+  serializeRuleList, userLabel,
 } from './AutomatCatalog';
 import { AutomatFieldsContext, useAutomatFields } from './useAutomatFields';
 import { useAutomatActions } from './useAutomatActions';
+import { useAutomatTriggers } from './useAutomatTriggers';
 import WorkflowStepTagInput from './WorkflowStepTagInput';
 import UserSelectInput from '@hubleto/react-ui/components/fc/Inputs/UserSelect';
 
@@ -17,9 +19,6 @@ const componentName = 'AutomatRuleList';
 const parentApp = 'Hubleto/App/Community/Automat';
 const T = new Translator(parentApp + '/Loader', 'Components/' + componentName);
 const t = (s: string) => T.translate(s);
-
-/** Argument names added by triggers. They cannot be used as names of extra arguments. */
-const RESERVED_ARGUMENTS = ['subject', 'updatedModel', 'updatedRecord', 'user', 'signIn', 'automat'];
 
 /** Labelled input in the standard Hubleto look. */
 const Field = (props: { key?: any, title: string, hint?: string, children: any }) => {
@@ -322,7 +321,8 @@ const ExtraArgumentsEditor = (props: { block: BlockDefinition, args: any, readon
   const definedNames = block.arguments.map((a) => a.name);
   const extraNames = Object.keys(args).filter((n) => !definedNames.includes(n));
 
-  const isNameTaken = (n: string) => definedNames.includes(n) || RESERVED_ARGUMENTS.includes(n) || n in args;
+  // names of arguments added by triggers (loaded by AutomatRuleList with useAutomatTriggers)
+  const isNameTaken = (n: string) => definedNames.includes(n) || reservedArgumentNames().includes(n) || n in args;
 
   /** Renames a key, keeping the order of arguments. */
   const rename = (oldName: string, newName: string) => {
@@ -539,6 +539,7 @@ const AutomatRuleList = (props: { kind: RuleKind, field: string }) => {
   const model: string = useRecordField('model', '') ?? '';
   const fields = useAutomatFields(trigger, model);
   const actionsState = useAutomatActions();
+  useAutomatTriggers(); // re-render when triggers are loaded (findTrigger, reservedArgumentNames)
   const readonly = !!form.readonly;
 
   const { items, error } = parseRuleList(value);
@@ -559,10 +560,8 @@ const AutomatRuleList = (props: { kind: RuleKind, field: string }) => {
     </div>;
   }
 
-  const noConditionsText = trigger == TRIGGER_ON_AFTER_USER_SIGN_IN
-    ? t('No conditions yet. Without conditions, the actions run every time any user signs in.')
-    : t('No conditions yet. Without conditions, the actions run every time a record of the selected record model (or of any model, if none is selected) is saved.')
-  ;
+  const noConditionsText = findTrigger(trigger)?.noConditionsText
+    || t('No conditions yet. Without conditions, the actions run every time the trigger happens.');
 
   return <AutomatFieldsContext.Provider value={fields}>
     <div className='flex flex-col gap-2'>

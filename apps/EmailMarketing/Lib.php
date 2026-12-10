@@ -233,12 +233,14 @@ class Lib extends Core
    * [Description for scheduleMissingEmailsInCampaign]
    *
    * @param int $idCampaign
-   * 
-   * @return void
-   * 
+   *
+   * @return int Number of emails scheduled to be sent.
+   *
    */
-  public static function scheduleMissingEmailsInCampaign(int $idCampaign, int $idEmail = 0): void
+  public static function scheduleMissingEmailsInCampaign(int $idCampaign, int $idEmail = 0): int
   {
+    $scheduledEmails = 0;
+
     /** @var Models\Campaign */
     $mCampaign = FrameworkCore::getServiceStatic(Models\Campaign::class);
 
@@ -255,7 +257,7 @@ class Lib extends Core
     $mMail = FrameworkCore::getServiceStatic(Mail::class);
 
     $campaign = $mCampaign->record->where('id', $idCampaign)->first();
-    if (!$campaign) return;
+    if (!$campaign) return $scheduledEmails;
 
     $campaignSchedulesQuery = $mCampaignSchedule->record
       ->where('id_campaign', $idCampaign)
@@ -277,8 +279,8 @@ class Lib extends Core
         $day = $campaignSchedule->day;
         $email = $campaignSchedule->EMAIL;
 
-        if (!$email->is_approved) return;
-        if ($email->is_closed) return;
+        if (!$email->is_approved) return $scheduledEmails;
+        if ($email->is_closed) return $scheduledEmails;
 
         $r = $mCampaignScheduleRecipient->record
           ->where('id_campaign_schedule', $campaignSchedule->id)
@@ -315,9 +317,13 @@ class Lib extends Core
             'id_recipient' => $recipient->id,
             'id_mail' => $mail['id'],
           ]);
+
+          $scheduledEmails++;
         }
       }
     }
+
+    return $scheduledEmails;
 
   }
 

@@ -61,6 +61,9 @@ class SendEmailToAdministrator extends Core implements AutomatActionInterface
       'user' => $this->translate('Signed-in user'),
       'signIn' => $this->translate('Sign-in'),
       'updatedRecord' => $this->translate('Saved record'),
+      'email' => $this->translate('Email'),
+      'newsletter' => $this->translate('Newsletter'),
+      'invoiceItem' => $this->translate('Invoice item'),
     ];
 
     // simple values go to "Details", each array gets its own table

@@ -192,4 +192,21 @@ class Activity extends \Hubleto\Erp\Model
     return parent::onBeforeUpdate($record);
   }
 
+  /**
+   * Fires `onWorksheetAdded` (a trigger of automats, see Automats/Triggers/OnWorksheetAdded.php).
+   */
+  public function onAfterCreate(array $savedRecord): array
+  {
+    $savedRecord = parent::onAfterCreate($savedRecord);
+
+    try {
+      $this->eventManager()->fire('onWorksheetAdded', [ $savedRecord ]);
+    } catch (\Throwable $e) {
+      // a failing listener must never prevent the activity from being saved
+      $this->logger()->error('onWorksheetAdded listener failed: ' . $e->getMessage());
+    }
+
+    return $savedRecord;
+  }
+
 }

@@ -2,8 +2,8 @@
 
 namespace Hubleto\App\Community\Automat\Extendibles;
 
-use Hubleto\App\Community\Automat\Automats\Actions\SendEmailToAdministrator;
-use Hubleto\App\Community\Automat\Models\Automat;
+use Hubleto\App\Community\Automat\Automats\Actions\LogMessage;
+use Hubleto\App\Community\Automat\Automats\Triggers\OnModelAfterUpdate;
 
 /**
  * Examples of automats shown in the "Examples" tab of the automat form.
@@ -11,7 +11,8 @@ use Hubleto\App\Community\Automat\Models\Automat;
  * Any app can provide its own examples by creating `Extendibles/AutomatExamples.php`
  * with the same structure. They are loaded by `automats/api/get-examples`.
  *
- * Each example: name, title, description, trigger, model (record model class, '' = any),
+ * Each example: name, title, description, trigger (see Extendibles/AutomatTriggers.php),
+ * model (record model class, '' = any),
  * conditions ([ ['evaluator' => class, 'arguments' => [...]], ... ]),
  * actions ([ ['action' => class, 'arguments' => [...]], ... ]).
  */
@@ -21,25 +22,17 @@ class AutomatExamples extends \Hubleto\Framework\Extendible
   {
     return [
       [
-        'name' => $this->app->translate('Notify administrator about sign-ins'),
-        'title' => $this->app->translate('Send an email to the administrator when a user signs in'),
+        'name' => $this->app->translate('Log saved records'),
+        'title' => $this->app->translate('Write a message to the log when any record is saved'),
         'description' => $this->app->translate(
-          'Every time a user signs in, all administrators receive an email with information about the user '
-          . '(name, login, email, type, ...) and the sign-in (time, IP address, browser). '
-          . 'The extra argument "note" shows how to add your own values to the email. '
-          . 'Add a condition (e.g. field "type" is not equal to 1) to skip sign-ins of administrators.'
+          'Every time an existing record of any model is saved, a message is written to the application log. '
+          . 'Use it to check that automats run, then select a record model and replace the action with a real one.'
         ),
-        'trigger' => Automat::TRIGGER_ON_AFTER_USER_SIGN_IN,
+        'trigger' => OnModelAfterUpdate::TRIGGER,
         'model' => '',
         'conditions' => [],
         'actions' => [
-          [
-            'action' => SendEmailToAdministrator::class,
-            'arguments' => [
-              'subject' => $this->app->translate('A user signed in'),
-              'note' => $this->app->translate('Contact the user if this sign-in is unexpected.'),
-            ],
-          ],
+          [ 'action' => LogMessage::class, 'arguments' => [ 'message' => $this->app->translate('A record was saved.') ] ],
         ],
       ],
     ];

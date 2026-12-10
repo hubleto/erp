@@ -2,6 +2,9 @@
 
 namespace Hubleto\App\Community\Automat\Controllers\Api;
 
+use Hubleto\App\Community\Automat\AutomatManager;
+use Hubleto\App\Community\Automat\Automats\Triggers\OnModelAfterUpdate;
+
 /**
  * Returns examples of automats provided by enabled apps as `Extendibles/AutomatExamples`.
  *
@@ -21,24 +24,34 @@ class GetExamples extends \Hubleto\Erp\Controllers\ApiController
 
     $items = $this->appManager()->getCommunityApp('Automat')?->collectExtendibles('AutomatExamples') ?? [];
 
+    $triggers = $this->getService(AutomatManager::class)->getTriggers();
+
     foreach ($items as $item) {
       if (!is_array($item)) continue;
 
-      // The app is derived from the record model of the example, or from its first action.
+      // Examples for triggers which are not available (their app is not enabled) are skipped.
+      $trigger = (string) ($item['trigger'] ?? OnModelAfterUpdate::TRIGGER);
+      if (!isset($triggers[$trigger])) continue;
+
+      // The app is derived from the record model of the example. Without a record model, the app of the trigger is used.
       // App namespace = first 4 parts of the class (5 for external apps). getApp() returns only enabled apps.
       // Examples for record models of apps which are not enabled are skipped.
       $model = (string) ($item['model'] ?? '');
-      $parts = explode('\\', trim($model != '' ? $model : (string) ($item['actions'][0]['action'] ?? ''), '\\'));
-      $app = $this->appManager()->getApp(implode('\\', array_slice($parts, 0, ($parts[2] ?? '') == 'External' ? 5 : 4)));
-      if ($model != '' && !$app) continue;
-      $appName = (string) ($app?->manifest['name'] ?? '');
+      if ($model != '') {
+        $parts = explode('\\', trim($model, '\\'));
+        $app = $this->appManager()->getApp(implode('\\', array_slice($parts, 0, ($parts[2] ?? '') == 'External' ? 5 : 4)));
+        if (!$app) continue;
+        $appName = (string) ($app->manifest['name'] ?? '');
+      } else {
+        $appName = $triggers[$trigger]['app'];
+      }
 
       $example = [
         'app' => $appName,
         'name' => (string) ($item['name'] ?? ''),
         'title' => (string) ($item['title'] ?? ''),
         'description' => (string) ($item['description'] ?? ''),
-        'trigger' => (string) ($item['trigger'] ?? 'onModelAfterUpdate'),
+        'trigger' => $trigger,
         'model' => (string) ($item['model'] ?? ''),
         'conditions' => is_array($item['conditions'] ?? null) ? $item['conditions'] : [],
         'actions' => is_array($item['actions'] ?? null) ? $item['actions'] : [],

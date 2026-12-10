@@ -56,6 +56,16 @@ class PrepareItemsForInvoice extends \Hubleto\Erp\Controllers\ApiController
         ;
 
         $invoiceItemsCreated++;
+
+        // `onOrderItemPreparedForInvoice`, a trigger of automats (see Automats/Triggers/OnOrderItemPreparedForInvoice.php)
+        try {
+          $this->eventManager()->fire('onOrderItemPreparedForInvoice', [
+            array_merge($orderItem->toArray(), ['id_invoice_item' => $idInvoiceItem]),
+            (int) $idInvoiceItem,
+          ]);
+        } catch (\Throwable $e) {
+          $this->logger()->error('onOrderItemPreparedForInvoice listener failed: ' . $e->getMessage());
+        }
       }
     }
 

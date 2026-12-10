@@ -23,7 +23,18 @@ class LaunchEmailInCampaign extends \Hubleto\Erp\Controllers\ApiController
     $email = $mEmail->record->where('id', $idEmail)->first();
     if (!$email) throw new \Exception("Email not found");
 
-    Lib::scheduleMissingEmailsInCampaign($idCampaign, $idEmail);
-    return ['status' => 'success'];
+    $scheduledEmails = Lib::scheduleMissingEmailsInCampaign($idCampaign, $idEmail);
+
+    // `onEmailMarketingNewsletterSent`, a trigger of automats (see Automats/Triggers/OnEmailMarketingNewsletterSent.php).
+    // Fired only for newsletters and only if some emails were sent. A failing listener must never break sending.
+    if ((int) $campaign->type == Campaign::TYPE_NEWSLETTER && $scheduledEmails > 0) {
+      try {
+        $this->eventManager()->fire('onEmailMarketingNewsletterSent', [ $campaign->toArray(), $email->toArray(), $scheduledEmails ]);
+      } catch (\Throwable $e) {
+        $this->logger()->error('onEmailMarketingNewsletterSent listener failed: ' . $e->getMessage());
+      }
+    }
+
+    return ['status' => 'success', 'scheduledEmails' => $scheduledEmails];
   }
 }

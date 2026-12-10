@@ -1,6 +1,7 @@
 import React from 'react';
 import request from '@hubleto/react-ui/core/Request';
-import { type FieldOption, TRIGGER_ON_AFTER_USER_SIGN_IN, USER_SIGN_IN_FIELDS } from './AutomatCatalog';
+import { type FieldOption } from './AutomatCatalog';
+import { useAutomatTriggers } from './useAutomatTriggers';
 
 export interface AutomatFields {
   /** Available fields, or null if they are not known (then a text input is used). */
@@ -19,24 +20,37 @@ export const AutomatFieldsContext = React.createContext<AutomatFields>(EMPTY);
 
 /**
  * Returns fields which can be used in "Field" arguments for the given trigger and record model.
- * Fields of a record model are loaded from `automats/api/get-model-fields` whenever the model changes.
+ *
+ * The fields come from the trigger: either a fixed list of fields (e.g. the signed-in user), or fields of
+ * the record model of the trigger, or (for triggers where the record model is selectable) fields of the
+ * selected record model. Fields of a record model are loaded from `automats/api/get-model-fields`.
  */
 export const useAutomatFields = (trigger: string, model: string): AutomatFields => {
+  const triggersState = useAutomatTriggers();
   const [state, setState] = React.useState<AutomatFields>(EMPTY);
 
+  const definition = triggersState.triggers.find((d) => d.trigger == trigger) ?? null;
+  const fixedFields = definition?.fields ?? null;
+  const fieldsModel = definition && !definition.recordModelSelectable ? (definition.model ?? '') : model;
+
   React.useEffect(() => {
-    if (trigger == TRIGGER_ON_AFTER_USER_SIGN_IN) {
-      setState({ fields: USER_SIGN_IN_FIELDS, loading: false, error: '' });
+    if (triggersState.loading) {
+      setState({ fields: null, loading: true, error: '' });
       return;
     }
 
-    if (!model) {
+    if (fixedFields) {
+      setState({ fields: fixedFields, loading: false, error: '' });
+      return;
+    }
+
+    if (!fieldsModel) {
       setState(EMPTY);
       return;
     }
 
-    if (fieldsCache[model]) {
-      setState({ fields: fieldsCache[model], loading: false, error: '' });
+    if (fieldsCache[fieldsModel]) {
+      setState({ fields: fieldsCache[fieldsModel], loading: false, error: '' });
       return;
     }
 
@@ -45,11 +59,11 @@ export const useAutomatFields = (trigger: string, model: string): AutomatFields 
 
     request.get(
       'automats/api/get-model-fields',
-      { model: model },
+      { model: fieldsModel },
       (data: any) => {
         if (cancelled) return;
         if (data?.status == 'success' && Array.isArray(data.fields)) {
-          fieldsCache[model] = data.fields;
+          fieldsCache[fieldsModel] = data.fields;
           setState({ fields: data.fields, loading: false, error: '' });
         } else {
           setState({ fields: null, loading: false, error: String(data?.message ?? 'Failed to load fields.') });
@@ -62,7 +76,7 @@ export const useAutomatFields = (trigger: string, model: string): AutomatFields 
     );
 
     return () => { cancelled = true; };
-  }, [trigger, model]);
+  }, [triggersState.loading, fixedFields, fieldsModel]);
 
   return state;
 };

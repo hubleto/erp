@@ -9,10 +9,12 @@ import AutomatRuleList from './AutomatRuleList';
 import RuleSummary, { recordModelLabel, isAutomatEnabled } from './AutomatRuleSummary';
 import {
   type AutomatExample, type BlockDefinition,
-  EVALUATORS, TRIGGER_ON_MODEL_AFTER_UPDATE, TRIGGER_ON_AFTER_USER_SIGN_IN,
-  parseRuleList, serializeRuleList,
+  EVALUATORS, TRIGGER_ON_MODEL_AFTER_UPDATE,
+  findTrigger, parseRuleList, serializeRuleList,
 } from './AutomatCatalog';
 import { useAutomatActions } from './useAutomatActions';
+import { useAutomatTriggers } from './useAutomatTriggers';
+import TriggerPicker from './TriggerPicker';
 
 export interface FormAutomatProps extends FormProps {}
 
@@ -53,11 +55,11 @@ const TabDefault = (props: FormAutomatProps) => {
       <b> {t('THEN')}</b> {t('the actions are executed.')}
       {' '}{t('See the "How it works" and "Examples" tabs for details.')}
     </div>
+    <TriggerPicker />
     <div className='flex-dyn gap-2'>
-      <div className='flex-3'><Input field='trigger' /></div>
+      <div className='flex-3'><Input field='description' /></div>
       <div className='flex-1'><Input field='execution_order' /></div>
     </div>
-    <Input field='description' />
     <div className='card mt-2'>
       <div className='card-header'>{t('This automat in plain words')}</div>
       <div className='card-body'>
@@ -66,7 +68,7 @@ const TabDefault = (props: FormAutomatProps) => {
           : <RuleSummary
             enabled={isEnabled}
             trigger={trigger}
-            recordModel={trigger == TRIGGER_ON_MODEL_AFTER_UPDATE ? recordModelLabel(form?.description?.inputs?.model?.enumValues, model) : ''}
+            recordModel={recordModelLabel(form?.description?.inputs?.model?.enumValues, model)}
             conditions={conditions.items}
             actions={actions.items}
           />
@@ -80,36 +82,53 @@ const TabDefault = (props: FormAutomatProps) => {
 const TabConditions = (props: FormAutomatProps) => {
   const trigger: string = useRecordField('trigger', TRIGGER_ON_MODEL_AFTER_UPDATE);
   const model: string = useRecordField('model', '');
-
-  if (trigger == TRIGGER_ON_AFTER_USER_SIGN_IN) {
-    return <div className='flex flex-col gap-2'>
-      <div className='alert alert-info'>
-        {t('Conditions decide whether the actions run for the user who has just signed in.')}
-        {' '}<b>{t('All conditions must be met')}</b>{' '}
-        {t('(they are combined with AND). Use "Field of the saved record" to check fields of the signed-in user, e.g. "type" is not equal to 1 to skip administrators.')}
-      </div>
-      <AutomatRuleList kind='condition' field='conditions' />
-      <JsonEditor field='conditions' />
-    </div>;
-  }
+  const triggersState = useAutomatTriggers();
+  const definition = findTrigger(trigger);
 
   return <div className='flex flex-col gap-2'>
     <div className='alert alert-info'>
-      {t('Conditions decide whether the actions run for the record that was just saved.')}
+      {t('Conditions decide whether the actions run when the trigger happens. They usually check fields of "the saved record" passed by the trigger.')}
       {' '}<b>{t('All conditions must be met')}</b>{' '}
       {t('(they are combined with AND). If you need OR, create a separate automat for each alternative.')}
     </div>
-    <div className='card'>
-      <div className='card-body flex flex-col gap-2'>
-        <Input field='model' />
-        {model
-          ? <div className='text-sm text-gray-500'>{t('Conditions are checked only for saved records of this model. The "Field" inputs below offer the fields of this model and of its related records.')}</div>
-          : <div className='alert alert-warning'>
-            {t('No record model is selected, so this automat is evaluated whenever a record of any model (deal, order, task, ...) is saved. Select a record model unless the conditions are generic on purpose. With a record model selected, you can also pick fields from a list.')}
-          </div>
-        }
+
+    {triggersState.loading ? <div className='text-sm text-gray-500'><i className='fas fa-spinner fa-spin mr-2' />{t('Loading triggers...')}</div> : null}
+    {!triggersState.loading && !definition ? <div className='alert alert-warning'>
+      {t('The trigger of this automat is not available. Select a trigger in the first tab.')}
+    </div> : null}
+
+    {definition ? <div className='card'>
+      <div className='card-header flex items-center gap-2'>
+        <span className='badge badge-secondary'>{t('WHEN')}</span>
+        <i className={definition.icon} />
+        <b>{definition.title}</b>
+        {definition.app ? <span className='badge badge-info text-xs'>{definition.app}</span> : null}
       </div>
-    </div>
+      <div className='card-body flex flex-col gap-2'>
+        {definition.recordModelSelectable ? <>
+          <Input field='model' />
+          {model
+            ? <div className='text-sm text-gray-500'>{t('Conditions are checked only for saved records of this model. The "Field" inputs below offer the fields of this model and of its related records.')}</div>
+            : <div className='alert alert-warning'>
+              {t('No record model is selected, so this automat is evaluated whenever a record of any model (deal, order, task, ...) is saved. Select a record model unless the conditions are generic on purpose. With a record model selected, you can also pick fields from a list.')}
+            </div>
+          }
+        </> : null}
+        {!definition.recordModelSelectable && definition.model ? <div className='text-sm'>
+          {t('The saved record is')} <b>{definition.modelLabel}</b>. {t('The "Field" inputs below offer its fields and fields of its related records.')}
+        </div> : null}
+        {definition.fields ? <div className='text-sm'>
+          {t('The "Field" inputs below offer the fields this trigger passes as the saved record.')}
+        </div> : null}
+        {definition.arguments.length > 0 ? <div className='text-sm text-gray-500'>
+          {t('Data passed by this trigger to conditions and actions')}:
+          <ul className='list-disc ml-6'>
+            {definition.arguments.map((a) => <li key={a.name}><code>{a.name}</code> - {a.description}</li>)}
+          </ul>
+        </div> : null}
+      </div>
+    </div> : null}
+
     <AutomatRuleList kind='condition' field='conditions' />
     <JsonEditor field='conditions' />
   </div>;
@@ -120,7 +139,7 @@ const TabActions = (props: FormAutomatProps) => {
   return <div className='flex flex-col gap-2'>
     <div className='alert alert-info'>
       {t('Actions are executed one after another, from top to bottom. Use the arrows to change their order.')}
-      {' '}{t('Actions working with "the saved record" change the record that was just saved (or the signed-in user, for the sign-in trigger).')}
+      {' '}{t('Actions working with "the saved record" change the saved record passed by the trigger (e.g. the record that was just saved).')}
       {' '}{t('Changes made by actions are written directly to the database and do not start other automats.')}
     </div>
     <AutomatRuleList kind='action' field='actions' />
@@ -221,7 +240,7 @@ const TabExamples = (props: FormAutomatProps) => {
         <div className='text-sm text-gray-500'>{example.description}</div>
         <RuleSummary
           trigger={example.trigger}
-          recordModel={example.trigger == TRIGGER_ON_MODEL_AFTER_UPDATE ? recordModelLabel(form?.description?.inputs?.model?.enumValues, example.model) : ''}
+          recordModel={recordModelLabel(form?.description?.inputs?.model?.enumValues, example.model)}
           conditions={example.conditions}
           actions={example.actions}
         />
@@ -233,6 +252,7 @@ const TabExamples = (props: FormAutomatProps) => {
 /** TabHelp */
 const TabHelp = (props: FormAutomatProps) => {
   const actionsState = useAutomatActions();
+  const triggersState = useAutomatTriggers();
 
   const blockList = (blocks: Array<BlockDefinition>) => <table className='table-default dense'>
     <tbody>
@@ -250,14 +270,10 @@ const TabHelp = (props: FormAutomatProps) => {
       <div className='card-body'>
         <ol className='list-decimal ml-6 flex flex-col gap-1'>
           <li>
-            <b>{t('Trigger')}</b> - {t('the event which starts the automat:')}
-            <ul className='list-disc ml-6'>
-              <li><code>onModelAfterUpdate</code> - {t('an existing record (deal, order, task, ...) is saved. Creating or deleting a record does not start automats.')}</li>
-              <li><code>onAfterUserSignIn</code> - {t('any user signs in. Conditions and actions get the profile of the user (login, name, email, type, roles, ...) and details of the sign-in (time, IP address, browser).')}</li>
-            </ul>
+            <b>{t('Trigger')}</b> - {t('the event which starts the automat (a record is saved, a user signs in, ...). Each trigger passes "the saved record" and other data to conditions and actions. See "Available triggers" below.')}
           </li>
           <li>
-            <b>{t('Record model')}</b> - {t('for "onModelAfterUpdate", only automats for the model of the saved record (e.g. Deals > Deal) and automats without a record model are taken. Set it in the Conditions tab.')}
+            <b>{t('Record model')}</b> - {t('for "A record is saved", only automats for the model of the saved record (e.g. Deals > Deal) and automats without a record model are taken. Set it in the Conditions tab. Other triggers have a fixed saved record.')}
           </li>
           <li>
             <b>{t('Order')}</b> - {t('these automats are evaluated one by one, from the lowest to the highest "Execution order".')}
@@ -269,6 +285,29 @@ const TabHelp = (props: FormAutomatProps) => {
             <b>{t('Actions')}</b> - {t('if the conditions are met, the actions are executed from top to bottom on the saved record.')}
           </li>
         </ol>
+      </div>
+    </div>
+
+    <div className='card'>
+      <div className='card-header'>{t('Available triggers')}</div>
+      <div className='card-body flex flex-col gap-2'>
+        <div className='text-sm text-gray-500'>{t('Triggers are provided by the enabled apps. Each app can add its own triggers in Extendibles/AutomatTriggers.php.')}</div>
+        {triggersState.loading ? <div className='text-sm text-gray-500'><i className='fas fa-spinner fa-spin mr-2' />{t('Loading triggers...')}</div> : null}
+        {triggersState.error ? <div className='alert alert-danger'>{t('Triggers could not be loaded')}: {triggersState.error}</div> : null}
+        <table className='table-default dense'>
+          <tbody>
+            {triggersState.triggers.map((d) => <tr key={d.trigger}>
+              <td className='whitespace-nowrap'><i className={d.icon + ' mr-2'} /><b>{d.title}</b><br/><code className='text-xs'>{d.trigger}</code></td>
+              <td>
+                {d.description}
+                {d.arguments.length > 0 ? <div className='text-xs text-gray-500 mt-1'>
+                  {d.arguments.map((a) => <div key={a.name}><code>{a.name}</code> - {a.description}</div>)}
+                </div> : null}
+              </td>
+              <td className='whitespace-nowrap'>{d.app ? <span className='badge badge-info'>{d.app}</span> : null}</td>
+            </tr>)}
+          </tbody>
+        </table>
       </div>
     </div>
 

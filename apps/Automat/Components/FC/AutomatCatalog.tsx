@@ -2,15 +2,13 @@
  * Catalog of building blocks available in automats.
  *
  * Each condition (evaluator) and action is identified by a fully qualified PHP class name.
- * The PHP side (EventListeners/WorkflowAutomat.php) instantiates the class and passes
- * `arguments` to it, together with arguments added by the trigger:
- *   - onModelAfterUpdate: `updatedModel`, `updatedRecord`
- *   - onAfterUserSignIn: `user` = profile from AuthProvider::normalizeUserProfile() (also passed
- *     as `updatedRecord`, with `updatedModel` = User), `signIn` = { datetime, ip, userAgent }
- *   - always: `automat` = { id, name, trigger }
+ * The PHP side (Services/AutomatRunner.php) instantiates the class and passes `arguments` to it,
+ * together with arguments added by the trigger: usually `updatedModel` and `updatedRecord` (the "saved record"),
+ * other data of the trigger (see `arguments` of TriggerDefinition) and always `automat` = { id, name, trigger }.
  *
- * Conditions (evaluators) are defined below. Actions are provided by apps (Extendibles/AutomatActions.php)
- * and loaded from the `automats/api/get-actions` API, see useAutomatActions.tsx.
+ * Triggers are provided by apps (Extendibles/AutomatTriggers.php) and loaded from the `automats/api/get-triggers`
+ * API, see useAutomatTriggers.tsx. Conditions (evaluators) are defined below. Actions are provided by apps
+ * (Extendibles/AutomatActions.php) and loaded from the `automats/api/get-actions` API, see useAutomatActions.tsx.
  */
 
 const NS = 'Hubleto\\App\\Community\\Automat\\Automats\\';
@@ -18,8 +16,55 @@ const NS = 'Hubleto\\App\\Community\\Automat\\Automats\\';
 export const CLASS_RECORD_COMPARE = NS + 'Evaluators\\RecordCompare';
 export const CLASS_WORKFLOW_COMPARE = NS + 'Evaluators\\WorkflowCompare';
 
+/** Default trigger of a new automat. */
 export const TRIGGER_ON_MODEL_AFTER_UPDATE = 'onModelAfterUpdate';
-export const TRIGGER_ON_AFTER_USER_SIGN_IN = 'onAfterUserSignIn';
+
+/** Trigger, as returned by the `automats/api/get-triggers` API. Texts are already translated. */
+export interface TriggerDefinition {
+  /** Name of the trigger (event), stored in the `trigger` column. */
+  trigger: string,
+  /** Name of the app which provides the trigger. */
+  app: string,
+  title: string,
+  icon: string,
+  description: string,
+  /** Text of the WHEN line in summaries. */
+  summary: string,
+  /** If true, the automat can be limited to a record model (the `model` column). */
+  recordModelSelectable: boolean,
+  /** Fixed record model of the "saved record" (fully qualified class). Empty = none. */
+  model: string,
+  /** Human readable name of `model`, e.g. "Worksheets > Activity". */
+  modelLabel: string,
+  /** Fixed fields of the "saved record", if it is not a record of a model (e.g. the signed-in user). */
+  fields: Array<FieldOption> | null,
+  /** Data passed to conditions and actions in addition to the saved record. */
+  arguments: Array<{ name: string, description: string }>,
+  /** Shown in the Conditions tab when there are no conditions. */
+  noConditionsText: string,
+}
+
+/**
+ * Triggers provided by apps. Filled by useAutomatTriggers() from the `automats/api/get-triggers` API.
+ * Components which use triggers (findTrigger, describeTrigger) must call useAutomatTriggers(),
+ * so that they are re-rendered when the triggers are loaded.
+ */
+let loadedTriggers: Array<TriggerDefinition> = [];
+
+export const getTriggers = (): Array<TriggerDefinition> => loadedTriggers;
+
+export const setTriggers = (triggers: Array<TriggerDefinition>): void => { loadedTriggers = triggers; };
+
+export const findTrigger = (trigger: string): TriggerDefinition | null => {
+  return loadedTriggers.find((d) => d.trigger == trigger) ?? null;
+};
+
+/** Argument names added by runner and triggers. They cannot be used as names of extra arguments. */
+export const reservedArgumentNames = (): Array<string> => {
+  const names = ['subject', 'updatedModel', 'updatedRecord', 'automat'];
+  loadedTriggers.forEach((d) => d.arguments.forEach((a) => { if (!names.includes(a.name)) names.push(a.name); }));
+  return names;
+};
 
 export type RuleKind = 'condition' | 'action';
 
@@ -77,26 +122,6 @@ export interface FieldOption {
   /** Model of the records the field refers to (lookup fields only). */
   lookupModel?: string,
 }
-
-/**
- * Fields of the signed-in user available for the onAfterUserSignIn trigger.
- * Keys of the profile returned by AuthProvider::normalizeUserProfile() (Auth app).
- */
-export const USER_SIGN_IN_FIELDS: Array<FieldOption> = [
-  { value: 'id', label: 'User ID (id)' },
-  { value: 'login', label: 'Login (login)' },
-  { value: 'email', label: 'Email (email)' },
-  { value: 'first_name', label: 'First name (first_name)' },
-  { value: 'last_name', label: 'Last name (last_name)' },
-  { value: 'type', label: 'Type (type): 1 = Administrator, 2 = Chief Officer, 3 = Manager, 4 = Employee, 5 = Assistant, 6 = External' },
-  { value: 'position', label: 'Position (position)' },
-  { value: 'language', label: 'Language (language)' },
-  { value: 'timezone', label: 'Timezone (timezone)' },
-  { value: 'id_active_company', label: 'Active company ID (id_active_company)' },
-  { value: 'ACTIVE_COMPANY.name', label: 'Active company > Name (ACTIVE_COMPANY.name)', relation: true },
-  { value: 'is_active', label: 'Active (is_active)' },
-  { value: 'password_last_change', label: 'Last password change (password_last_change)' },
-];
 
 export interface RuleItem {
   evaluator?: string,

@@ -3,6 +3,8 @@
 namespace Hubleto\App\Community\Automat\Models;
 
 use Hubleto\App\Community\Auth\Models\User;
+use Hubleto\App\Community\Automat\AutomatManager;
+use Hubleto\App\Community\Automat\Automats\Triggers\OnModelAfterUpdate;
 use Hubleto\Framework\Db\Column\Boolean;
 use Hubleto\Framework\Db\Column\Json;
 use Hubleto\Framework\Db\Column\Varchar;
@@ -10,14 +12,6 @@ use Hubleto\Framework\Db\Column\Integer;
 
 class Automat extends \Hubleto\Erp\Model
 {
-  const TRIGGER_ON_MODEL_AFTER_UPDATE = 'onModelAfterUpdate';
-  const TRIGGER_ON_AFTER_USER_SIGN_IN = 'onAfterUserSignIn';
-
-  const ENUM_TRIGGERS = [
-    self::TRIGGER_ON_MODEL_AFTER_UPDATE => 'onModelAfterUpdate',
-    self::TRIGGER_ON_AFTER_USER_SIGN_IN => 'onAfterUserSignIn',
-  ];
-
   public string $table = 'automats';
   public string $recordManagerClass = RecordManagers\Automat::class;
   public ?string $lookupSqlValue = '{%TABLE%}.name';
@@ -32,8 +26,9 @@ class Automat extends \Hubleto\Erp\Model
       'is_enabled' => (new Boolean($this, $this->translate('Enabled')))->setDefaultVisible()
         ->setDefaultValue(true)
         ->setHint($this->translate('Only enabled automats are run. Disable an automat to stop it without deleting it.')),
-      'trigger' => (new Varchar($this, $this->translate('Trigger')))->setRequired()->setDefaultVisible()->setEnumValues(self::ENUM_TRIGGERS)
-        ->setDefaultValue('onModelAfterUpdate')
+      // Available triggers are provided by apps (Extendibles/AutomatTriggers.php), see loadTriggers().
+      'trigger' => (new Varchar($this, $this->translate('Trigger')))->setRequired()->setDefaultVisible()
+        ->setDefaultValue(OnModelAfterUpdate::TRIGGER)
         ->setHint($this->translate('Event which starts evaluation of this automat.')),
       'model' => (new Varchar($this, $this->translate('Record model')))->setDefaultVisible()
         ->setDefaultValue('')
@@ -82,6 +77,25 @@ class Automat extends \Hubleto\Erp\Model
   }
 
   /**
+   * Fills titles of triggers provided by enabled apps into the `trigger` column.
+   * Built only when the UI is described.
+   *
+   * @return void
+   */
+  protected function loadTriggers(): void
+  {
+    $column = $this->getColumns()['trigger'] ?? null;
+    if (!$column || !empty($column->getEnumValues())) return;
+
+    $enumValues = [];
+    foreach ($this->getService(AutomatManager::class)->getTriggers() as $trigger => $definition) {
+      $enumValues[$trigger] = ($definition['app'] == '' ? '' : $definition['app'] . ' > ') . $definition['title'];
+    }
+
+    if (!empty($enumValues)) $column->setEnumValues($enumValues);
+  }
+
+  /**
    * Only administrators can create, modify and delete automats. Other users can only read them.
    */
   public function isUserAllowedToModify(): bool
@@ -108,6 +122,7 @@ class Automat extends \Hubleto\Erp\Model
   public function describeForm(): \Hubleto\Framework\Description\Form
   {
     $this->loadRecordModels();
+    $this->loadTriggers();
     $description = parent::describeForm();
 
     if (!$this->isUserAllowedToModify()) {
@@ -122,6 +137,7 @@ class Automat extends \Hubleto\Erp\Model
   public function describeTable(): \Hubleto\Framework\Description\Table
   {
     $this->loadRecordModels();
+    $this->loadTriggers();
     $description = parent::describeTable();
 
     // $description->ui['title'] = 'Automats';

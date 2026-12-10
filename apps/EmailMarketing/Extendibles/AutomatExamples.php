@@ -6,6 +6,7 @@ use Hubleto\App\Community\Automat\Automats\Actions\SendEmailToAdministrator;
 use Hubleto\App\Community\Automat\Automats\Actions\UpdateRecord;
 use Hubleto\App\Community\Automat\Automats\Evaluators\RecordCompare;
 use Hubleto\App\Community\Automat\Automats\Evaluators\WorkflowCompare;
+use Hubleto\App\Community\EmailMarketing\Automats\Triggers\OnEmailMarketingNewsletterSent;
 use Hubleto\App\Community\EmailMarketing\Models\Campaign;
 
 /**
@@ -47,6 +48,20 @@ class AutomatExamples extends \Hubleto\Framework\Extendible
         'actions' => [
           [ 'action' => UpdateRecord::class, 'arguments' => [ 'column' => 'is_closed', 'value' => '1' ] ],
           [ 'action' => SendEmailToAdministrator::class, 'arguments' => [ 'subject' => $this->app->translate('A campaign was closed') ] ],
+        ],
+      ],
+      [
+        'name' => $this->app->translate('Notify about sent newsletters'),
+        'title' => $this->app->translate('Send an email to the administrator when a newsletter is sent'),
+        'description' => $this->app->translate(
+          'Every time somebody sends an email of a newsletter campaign with the "Send to" button, administrators receive '
+          . 'an email with the campaign, the sent email (title, subject) and the number of scheduled emails.'
+        ),
+        'trigger' => OnEmailMarketingNewsletterSent::TRIGGER,
+        'model' => Campaign::class,
+        'conditions' => [],
+        'actions' => [
+          [ 'action' => SendEmailToAdministrator::class, 'arguments' => [ 'subject' => $this->app->translate('A newsletter was sent') ] ],
         ],
       ],
     ];

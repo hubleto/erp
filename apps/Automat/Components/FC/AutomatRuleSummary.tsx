@@ -2,10 +2,10 @@ import React from 'react';
 import Translator from '@hubleto/react-ui/core/Translator';
 import {
   type RuleItem, type RuleKind,
-  TRIGGER_ON_MODEL_AFTER_UPDATE, TRIGGER_ON_AFTER_USER_SIGN_IN,
-  summarizeItem,
+  findTrigger, summarizeItem,
 } from './AutomatCatalog';
 import { useAutomatActions } from './useAutomatActions';
+import { useAutomatTriggers } from './useAutomatTriggers';
 
 const componentName = 'AutomatRuleSummary';
 const parentApp = 'Hubleto/App/Community/Automat';
@@ -23,17 +23,20 @@ export const recordModelLabel = (enumValues: any, model: string): string => {
   return enumValues?.[model] ?? String(model).split('\\').pop();
 }
 
+/**
+ * Text of the WHEN line. Uses triggers loaded by useAutomatTriggers().
+ *
+ * @param trigger Name of the trigger.
+ * @param recordModel Label of the selected record model. Shown only for triggers with a selectable record model.
+ */
 export const describeTrigger = (trigger: string, recordModel: string): string => {
-  switch (trigger) {
-    case TRIGGER_ON_MODEL_AFTER_UPDATE:
-      return recordModel
-        ? t('an existing record of model') + ' "' + recordModel + '" ' + t('is saved')
-        : t('an existing record of any model is saved');
-    case TRIGGER_ON_AFTER_USER_SIGN_IN:
-      return t('any user signs in');
-    default:
-      return trigger || '?';
-  }
+  const definition = findTrigger(trigger);
+  if (!definition) return (trigger || '?') + ' (' + t('trigger not available') + ')';
+  if (!definition.recordModelSelectable) return definition.summary;
+  return definition.summary + ', ' + (recordModel
+    ? t('record model') + ' "' + recordModel + '"'
+    : t('any record model')
+  );
 }
 
 /**
@@ -53,6 +56,7 @@ const AutomatRuleSummary = (props: {
   enabled?: boolean,
 }) => {
   useAutomatActions(); // re-render when actions are loaded, so that they are summarized properly
+  const triggersState = useAutomatTriggers(); // the same for triggers
 
   const line = (label: string, badgeClass: string, content: any) => <div className='flex gap-2 items-start'>
     <span className={'badge ' + badgeClass + ' shrink-0 w-[5em] justify-center'}>{label}</span>
@@ -74,7 +78,10 @@ const AutomatRuleSummary = (props: {
         : line(t('ON'), 'badge-success', <span className='text-green-700'>{t('Enabled. This automat runs automatically.')}</span>)
     }
     <div className={'flex flex-col ' + gapClass + (disabled ? ' opacity-50' : '')}>
-      {line(t('WHEN'), 'badge-secondary', describeTrigger(props.trigger, props.recordModel))}
+      {line(t('WHEN'), 'badge-secondary', triggersState.loading
+        ? <i className='text-gray-500'>{props.trigger}</i>
+        : describeTrigger(props.trigger, props.recordModel)
+      )}
       {line(t('IF'), 'badge-info', props.conditions.length == 0
         ? <i className='text-gray-500'>{t('always (no conditions)')}</i>
         : list('condition', props.conditions, t('and'))

@@ -45,12 +45,32 @@ class PrepareItemForInvoice extends \Hubleto\Erp\Controllers\ApiController
         ->where($mOrderItem->table . '.id_order', $idOrder)
         ->update(['id_invoice_item' => $idInvoiceItem])
       ;
+
+      $this->fireItemPreparedForInvoice(array_merge($orderItem->toArray(), ['id_invoice_item' => $idInvoiceItem]), (int) $idInvoiceItem);
     }
 
     return [
       "status" => "success",
       "idInvoiceItem" => $idInvoiceItem,
     ];
+  }
+
+  /**
+   * Fires `onOrderItemPreparedForInvoice` (a trigger of automats, see Automats/Triggers/OnOrderItemPreparedForInvoice.php).
+   * A failing listener must never break preparing items for invoice.
+   *
+   * @param array $orderItem
+   * @param int $idInvoiceItem
+   *
+   * @return void
+   */
+  public function fireItemPreparedForInvoice(array $orderItem, int $idInvoiceItem): void
+  {
+    try {
+      $this->eventManager()->fire('onOrderItemPreparedForInvoice', [ $orderItem, $idInvoiceItem ]);
+    } catch (\Throwable $e) {
+      $this->logger()->error('onOrderItemPreparedForInvoice listener failed: ' . $e->getMessage());
+    }
   }
 
 }

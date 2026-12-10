@@ -27,9 +27,8 @@ const TableAutomats = (props: TableAutomatsProps) => {
       const trigger: string = record.trigger ?? TRIGGER_ON_MODEL_AFTER_UPDATE;
       const conditions = parseRuleList(record.conditions);
       const actions = parseRuleList(record.actions);
-      const recordModel = trigger == TRIGGER_ON_MODEL_AFTER_UPDATE
-        ? recordModelLabel(table.description?.columns?.model?.enumValues, record.model ?? '')
-        : '';
+      // shown only for triggers with a selectable record model, see describeTrigger()
+      const recordModel = recordModelLabel(table.description?.columns?.model?.enumValues, record.model ?? '');
 
       return <div key={cardIndex} className='p-2 w-full'><button
         className='btn btn-transparent items-start w-full h-full shadow-sm'

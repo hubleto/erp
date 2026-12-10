@@ -32,8 +32,10 @@ export interface ArgumentDefinition {
    * 'fieldValue' = value for the field selected in the argument `fieldArgument`. The input depends on
    * the type of the field (yes/no, number, date, enum values, lookup, ...).
    * 'user' = ID of a user, selected from active users. Empty = the user who triggered the automat.
+   * 'userSelect' = ID of a user, selected with the standard user selector (UserSelect). Empty = no user.
+   * 'workflowStepTag' = tag of a workflow step, selected with the workflow selector.
    */
-  type?: 'text' | 'select' | 'field' | 'fieldValue' | 'user',
+  type?: 'text' | 'select' | 'field' | 'fieldValue' | 'user' | 'userSelect' | 'workflowStepTag',
   /** For type 'field': 'all' includes fields of related records (CUSTOMER.name), 'own' does not. */
   fieldScope?: 'all' | 'own',
   /** For type 'fieldValue': name of the argument with the field. */
@@ -148,8 +150,8 @@ export const EVALUATORS: Array<BlockDefinition> = [
       + 'Works for records with a workflow (deals, orders, projects, tasks, ...). '
       + 'Step tags are set in Settings > Workflows. Fill in one or both fields.',
     arguments: [
-      { name: 'tagIs', title: 'Step tag is', placeholder: 'e.g. deal-won' },
-      { name: 'tagIsNot', title: 'Step tag is not', placeholder: 'e.g. deal-lost' },
+      { name: 'tagIs', title: 'Step tag is', type: 'workflowStepTag', placeholder: 'e.g. deal-won', hint: 'Select the step. Its tag is stored in the condition.' },
+      { name: 'tagIsNot', title: 'Step tag is not', type: 'workflowStepTag', placeholder: 'e.g. deal-lost', hint: 'Select the step. Its tag is stored in the condition.' },
     ],
     summary: (a, t) => {
       const parts: Array<string> = [];
@@ -221,7 +223,7 @@ export const serializeRuleList = (items: Array<RuleItem>): string => JSON.string
 const formatArgumentValue = (arg: ArgumentDefinition | undefined, value: any, t: (s: string) => string): string => {
   const isEmpty = value === undefined || value === null || value === '';
   if (isEmpty) return arg?.emptyText ?? '?';
-  if (arg?.type == 'user') return userLabel(value, t);
+  if (arg?.type == 'user' || arg?.type == 'userSelect') return userLabel(value, t);
   if (arg?.type == 'select') return arg.options?.[value] ?? String(value);
   return typeof value === 'object' ? JSON.stringify(value) : String(value);
 };

@@ -15,7 +15,7 @@ use Hubleto\App\Community\Automat\Interfaces\AutomatActionInterface;
 class GetActions extends \Hubleto\Erp\Controllers\ApiController
 {
 
-  const ARGUMENT_TYPES = ['text', 'select', 'field', 'fieldValue', 'user'];
+  const ARGUMENT_TYPES = ['text', 'select', 'field', 'fieldValue', 'user', 'userSelect', 'workflowStepTag'];
 
   public function response(): array
   {

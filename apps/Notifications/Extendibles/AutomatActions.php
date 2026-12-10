@@ -36,7 +36,7 @@ class AutomatActions extends \Hubleto\Framework\Extendible
           [
             'name' => 'idRecipient',
             'title' => $this->app->translate('User ID'),
-            'placeholder' => $this->app->translate('e.g. 1'),
+            'type' => 'userSelect',
             'hint' => $this->app->translate('Optional. Notify this user too (or instead, if "User field" is empty).'),
             'emptyText' => $this->app->translate('(none)'),
           ],
@@ -54,7 +54,7 @@ class AutomatActions extends \Hubleto\Framework\Extendible
             'hint' => $this->app->translate('Optional. Default is the name of the automat.'),
           ],
         ],
-        'summary' => $this->app->translate('notify the user in field "{recipientField}" and the user with ID {idRecipient}: "{subject}"'),
+        'summary' => $this->app->translate('notify the user in field "{recipientField}" and user {idRecipient}: "{subject}"'),
       ],
     ];
   }

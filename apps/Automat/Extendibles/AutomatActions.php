@@ -18,7 +18,9 @@ use Hubleto\App\Community\Automat\Automats\Actions\UpdateRecord;
  *       - type: 'text' (default), 'select' (with `options` [ value => label ]), 'field' (field of the saved record,
  *         `fieldScope` 'own' excludes fields of related records), 'fieldValue' (value for the field selected in the
  *         argument named in `fieldArgument`; the input depends on the type of the field: yes/no, number, date,
- *         enum values, lookup, ...) or 'user' (ID of a user, empty = the user who triggered the automat)
+ *         enum values, lookup, ...), 'user' (ID of a user, empty = the user who triggered the automat),
+ *         'userSelect' (ID of a user selected with the standard user selector, empty = no user) or
+ *         'workflowStepTag' (tag of a workflow step selected with the workflow selector)
  *       - defaultValue: prefilled value of a new action.
  *       - emptyText: shown in the summary when the argument is empty.
  *       - placeholder, hint

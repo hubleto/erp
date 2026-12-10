@@ -10,6 +10,8 @@ import {
 } from './AutomatCatalog';
 import { AutomatFieldsContext, useAutomatFields } from './useAutomatFields';
 import { useAutomatActions } from './useAutomatActions';
+import WorkflowStepTagInput from './WorkflowStepTagInput';
+import UserSelectInput from '@hubleto/react-ui/components/fc/Inputs/UserSelect';
 
 const componentName = 'AutomatRuleList';
 const parentApp = 'Hubleto/App/Community/Automat';
@@ -445,6 +447,16 @@ const RuleItemCard = (props: {
         return <FieldInput arg={arg} value={args[arg.name] ?? ''} readonly={readonly} onChange={(v) => setArgument(arg.name, v)} />;
       case 'user':
         return <UserInput value={args[arg.name] ?? ''} readonly={readonly} onChange={(v) => setArgument(arg.name, v)} />;
+      case 'userSelect':
+        return <UserSelectInput
+          uid={'automat_argument_' + arg.name}
+          value={args[arg.name] ? Number(args[arg.name]) : null}
+          readonly={readonly}
+          description={{ title: t(arg.title) }}
+          onChange={(input: any, value: any) => setArgument(arg.name, value ? String(value) : '')}
+        />;
+      case 'workflowStepTag':
+        return <WorkflowStepTagInput value={args[arg.name] ?? ''} readonly={readonly} onChange={(v) => setArgument(arg.name, v)} />;
       case 'fieldValue':
         return <FieldValueInput
           arg={arg}

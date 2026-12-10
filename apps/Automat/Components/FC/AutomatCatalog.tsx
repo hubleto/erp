@@ -18,6 +18,8 @@ export const CLASS_UPDATE_RECORD = NS + 'Actions\\UpdateRecord';
 export const CLASS_SET_WORKFLOW = NS + 'Actions\\SetWorkflow';
 export const CLASS_LOG_MESSAGE = NS + 'Actions\\LogMessage';
 export const CLASS_SEND_EMAIL_TO_ADMINISTRATOR = NS + 'Actions\\SendEmailToAdministrator';
+export const CLASS_CREATE_NOTIFICATION = NS + 'Actions\\CreateNotification';
+export const CLASS_CREATE_TASK = NS + 'Actions\\CreateTask';
 
 export const TRIGGER_ON_MODEL_AFTER_UPDATE = 'onModelAfterUpdate';
 export const TRIGGER_ON_AFTER_USER_SIGN_IN = 'onAfterUserSignIn';
@@ -177,6 +179,39 @@ export const ACTIONS: Array<BlockDefinition> = [
     ],
     allowExtraArguments: true,
     summary: (a, t) => t('send email to administrator') + (a.subject ? ': "' + a.subject + '"' : ''),
+  },
+  {
+    className: CLASS_CREATE_NOTIFICATION,
+    title: 'Create a notification',
+    icon: 'fas fa-bell',
+    description: 'Creates a notification in the Notifications app for a user, with a link to the saved record. '
+      + 'The notification is sent from the user who saved the record, so nobody is notified about their own changes.',
+    arguments: [
+      { name: 'recipientField', title: 'User field', type: 'field', fieldScope: 'own', defaultValue: 'id_owner', placeholder: 'e.g. id_owner, id_manager', hint: 'Field of the saved record with the user to notify.' },
+      { name: 'idRecipient', title: 'User ID', placeholder: 'e.g. 1', hint: 'Optional. Notify this user too (or instead, if "User field" is empty).' },
+      { name: 'subject', title: 'Subject', placeholder: 'e.g. Deal was won', hint: 'Optional. Default is "Automat notification".' },
+      { name: 'body', title: 'Text', placeholder: 'e.g. Please prepare the contract.', hint: 'Optional. Default is the name of the automat.' },
+    ],
+    summary: (a, t) => {
+      const to: Array<string> = [];
+      if (a.recipientField) to.push(t('user in field') + ' "' + a.recipientField + '"');
+      if (a.idRecipient) to.push(t('user') + ' #' + a.idRecipient);
+      return t('notify') + ' ' + (to.length > 0 ? to.join(' ' + t('and') + ' ') : '?') + (a.subject ? ': "' + a.subject + '"' : '');
+    },
+  },
+  {
+    className: CLASS_CREATE_TASK,
+    title: 'Create a task',
+    icon: 'fas fa-list-check',
+    description: 'Creates a task in the Tasks app and assigns it to the user who saved the record '
+      + '(for the sign-in trigger: to the user who signed in). A link to the saved record is added to the description of the task.',
+    arguments: [
+      { name: 'title', title: 'Title', placeholder: 'e.g. Prepare the contract', hint: 'Optional. Default is "Follow up: <name of the automat>".' },
+      { name: 'description', title: 'Description', placeholder: 'e.g. Send the contract to the customer.' },
+      { name: 'deadlineInDays', title: 'Deadline in days', placeholder: 'e.g. 3', hint: 'Optional. Number of days from today. Default is 0 (today).' },
+    ],
+    summary: (a, t) => t('create a task') + (a.title ? ' "' + a.title + '"' : '') + ' ' + t('for the user who saved the record')
+      + (a.deadlineInDays ? ', ' + t('deadline in') + ' ' + a.deadlineInDays + ' ' + t('days') : ''),
   },
 ];
 

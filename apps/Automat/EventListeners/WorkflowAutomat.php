@@ -10,6 +10,9 @@ use Hubleto\Framework\Interfaces\ModelInterface;
 class WorkflowAutomat extends \Hubleto\Framework\EventListener implements \Hubleto\Framework\Interfaces\EventListenerInterface
 {
 
+  /** True while automats are being evaluated and executed. See runAutomats(). */
+  private static bool $running = false;
+
   /**
    * Trigger `onModelAfterUpdate`: an existing record was saved.
    * Conditions and actions get `updatedModel` and `updatedRecord` arguments.
@@ -65,6 +68,21 @@ class WorkflowAutomat extends \Hubleto\Framework\EventListener implements \Huble
    */
   protected function runAutomats(string $trigger, string $forModel, array $context): void
   {
+    // Actions may save records using models (e.g. CreateTask), which fires events again.
+    // Events fired while automats are running are ignored, so automats cannot start each other
+    // or run in an endless loop.
+    if (self::$running) return;
+
+    self::$running = true;
+    try {
+      $this->runAutomatsNow($trigger, $forModel, $context);
+    } finally {
+      self::$running = false;
+    }
+  }
+
+  protected function runAutomatsNow(string $trigger, string $forModel, array $context): void
+  {
     try {
       $automats = AutomatManager::getAutomats($trigger, $forModel);
     } catch (\Throwable $e) {
@@ -109,7 +127,7 @@ class WorkflowAutomat extends \Hubleto\Framework\EventListener implements \Huble
           }
         }
       } catch (\Throwable $e) {
-        //
+        $this->logger()->error('Automat "' . ($automat['name'] ?? '') . '" failed: ' . $e->getMessage());
       }
 
     }

@@ -4,6 +4,7 @@ namespace Hubleto\App\Community\Automat\Automats\Actions;
 
 use Hubleto\App\Community\Auth\Models\User;
 use Hubleto\App\Community\Automat\Interfaces\AutomatActionInterface;
+use Hubleto\App\Community\Automat\Services\ActionHelper;
 use Hubleto\Erp\Core;
 
 /**
@@ -16,6 +17,9 @@ class SendEmailToAdministrator extends Core implements AutomatActionInterface
 
   public function execute(array $arguments): void
   {
+    /** @var ActionHelper */
+    $helper = $this->getService(ActionHelper::class);
+
     /** @var User */
     $mUser = $this->getModel(User::class);
 
@@ -28,12 +32,11 @@ class SendEmailToAdministrator extends Core implements AutomatActionInterface
     ;
 
     if (count($recipients) == 0) {
-      $this->logger()->warning('Automat SendEmailToAdministrator: no active administrator with an email address found.');
+      $helper->log($this, 'warning', 'no active administrator with an email address found.');
       return;
     }
 
-    $subject = trim((string) ($arguments['subject'] ?? ''));
-    if ($subject == '') $subject = $this->translate('Automat notification');
+    $subject = $helper->stringArgument($arguments, 'subject', $this->translate('Automat notification'));
 
     $body = $this->renderBody($arguments);
 
@@ -41,7 +44,7 @@ class SendEmailToAdministrator extends Core implements AutomatActionInterface
       try {
         $this->emailProvider()->sendEmail($email, $subject, $body);
       } catch (\Throwable $e) {
-        $this->logger()->error('Automat SendEmailToAdministrator: sending email to ' . $email . ' failed: ' . $e->getMessage());
+        $helper->log($this, 'error', 'sending email to ' . $email . ' failed: ' . $e->getMessage());
       }
     }
   }
@@ -64,7 +67,7 @@ class SendEmailToAdministrator extends Core implements AutomatActionInterface
       else $sections['details'][$name] = $value;
     }
 
-    $automatName = (string) ($arguments['automat']['name'] ?? '');
+    $automatName = $this->getService(ActionHelper::class)->automatName($arguments);
 
     $html = '<div style="font-family:Arial,sans-serif;font-size:14px;color:#222;">';
     $html .= '<p>' . $this->translate('Automat') . ' <b>' . htmlspecialchars($automatName) . '</b> '

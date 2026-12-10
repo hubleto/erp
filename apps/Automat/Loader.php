@@ -17,6 +17,10 @@ class Loader extends \Hubleto\Erp\App
 
     $this->router()->crud('automats', Controllers\Automats::class);
 
+    $this->router()->get([
+      '/^automats\/api\/get-model-fields\/?$/' => Controllers\Api\GetModelFields::class,
+    ]);
+
     $settingsApp = $this->appManager()->getApp(\Hubleto\App\Community\Settings\Loader::class);
     $settingsApp->addSetting($this, [
       'title' => $this->translate('Automats'),
@@ -24,10 +28,9 @@ class Loader extends \Hubleto\Erp\App
       'url' => 'automats'
     ]);
 
-    $this->eventManager()->addEventListener(
-      'onModelAfterUpdate',
-      $this->getService(EventListeners\WorkflowAutomat::class)
-    );
+    $automatListener = $this->getService(EventListeners\WorkflowAutomat::class);
+    $this->eventManager()->addEventListener(Models\Automat::TRIGGER_ON_MODEL_AFTER_UPDATE, $automatListener);
+    $this->eventManager()->addEventListener(Models\Automat::TRIGGER_ON_AFTER_USER_SIGN_IN, $automatListener);
   }
 
   /**

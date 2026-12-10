@@ -1,0 +1,95 @@
+<?php
+
+namespace Hubleto\App\Community\Automat\Automats\Actions;
+
+use Hubleto\App\Community\Auth\Models\User;
+use Hubleto\App\Community\Automat\Interfaces\AutomatActionInterface;
+use Hubleto\Erp\Core;
+
+/**
+ * Sends a notification email to all active users of type Administrator.
+ * Accepts arbitrary arguments, all of them are listed in the email.
+ * Optional argument `subject` is used as the subject of the email.
+ */
+class SendEmailToAdministrator extends Core implements AutomatActionInterface
+{
+
+  public function execute(array $arguments): void
+  {
+    /** @var User */
+    $mUser = $this->getModel(User::class);
+
+    $recipients = $mUser->record
+      ->where('type', User::TYPE_ADMINISTRATOR)
+      ->where('is_active', '<>', 0)
+      ->where('email', '<>', '')
+      ->pluck('email')
+      ->toArray()
+    ;
+
+    if (count($recipients) == 0) {
+      $this->logger()->warning('Automat SendEmailToAdministrator: no active administrator with an email address found.');
+      return;
+    }
+
+    $subject = trim((string) ($arguments['subject'] ?? ''));
+    if ($subject == '') $subject = $this->translate('Automat notification');
+
+    $body = $this->renderBody($arguments);
+
+    foreach (array_unique($recipients) as $email) {
+      try {
+        $this->emailProvider()->sendEmail($email, $subject, $body);
+      } catch (\Throwable $e) {
+        $this->logger()->error('Automat SendEmailToAdministrator: sending email to ' . $email . ' failed: ' . $e->getMessage());
+      }
+    }
+  }
+
+  public function renderBody(array $arguments): string
+  {
+    $titles = [
+      'details' => $this->translate('Details'),
+      'user' => $this->translate('Signed-in user'),
+      'signIn' => $this->translate('Sign-in'),
+      'updatedRecord' => $this->translate('Saved record'),
+    ];
+
+    // simple values go to "Details", each array gets its own table
+    $sections = ['details' => []];
+    foreach ($arguments as $name => $value) {
+      if (in_array($name, ['subject', 'automat'], true)) continue;
+      if ($name == 'updatedRecord' && isset($arguments['user'])) continue; // same as `user` for sign-in
+      if (is_array($value)) $sections[$name] = $value;
+      else $sections['details'][$name] = $value;
+    }
+
+    $automatName = (string) ($arguments['automat']['name'] ?? '');
+
+    $html = '<div style="font-family:Arial,sans-serif;font-size:14px;color:#222;">';
+    $html .= '<p>' . $this->translate('Automat') . ' <b>' . htmlspecialchars($automatName) . '</b> '
+      . $this->translate('was executed on') . ' ' . date('Y-m-d H:i:s') . '.</p>';
+
+    foreach ($sections as $name => $rows) {
+      if (empty($rows)) continue;
+
+      $html .= '<h3 style="margin:20px 0 6px 0;">' . htmlspecialchars($titles[$name] ?? $name) . '</h3>';
+      $html .= '<table cellpadding="6" style="border-collapse:collapse;font-size:13px;">';
+      foreach ($rows as $key => $value) {
+        if (is_array($value)) $value = json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        if (is_bool($value)) $value = $value ? 'yes' : 'no';
+        $html .= '<tr style="border-bottom:1px solid #ddd;">'
+          . '<td style="color:#666;vertical-align:top;">' . htmlspecialchars((string) $key) . '</td>'
+          . '<td>' . htmlspecialchars((string) $value) . '</td>'
+          . '</tr>';
+      }
+      $html .= '</table>';
+    }
+
+    $html .= '<p style="margin-top:20px;font-size:12px;color:#888;">'
+      . $this->translate('Sent automatically by Hubleto. Do not reply.') . '</p>';
+    $html .= '</div>';
+
+    return $html;
+  }
+}

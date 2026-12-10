@@ -7,7 +7,8 @@ import { useRecordField } from '@hubleto/react-ui/components/fc/FormRecordStore'
 import AutomatRuleList from './AutomatRuleList';
 import {
   type RuleItem, type RuleKind, type AutomatExample,
-  EXAMPLES, EVALUATORS, ACTIONS, parseRuleList, serializeRuleList, summarizeItem,
+  EXAMPLES, EVALUATORS, ACTIONS, TRIGGER_ON_MODEL_AFTER_UPDATE, TRIGGER_ON_AFTER_USER_SIGN_IN,
+  parseRuleList, serializeRuleList, summarizeItem,
 } from './AutomatCatalog';
 
 export interface FormAutomatProps extends FormProps {}
@@ -24,12 +25,16 @@ const recordModelLabel = (form: any, model: string): string => {
 }
 
 const describeTrigger = (trigger: string, recordModel: string): string => {
-  if (trigger == 'onModelAfterUpdate') {
-    return recordModel
-      ? t('an existing record of model') + ' "' + recordModel + '" ' + t('is saved')
-      : t('an existing record of any model is saved');
+  switch (trigger) {
+    case TRIGGER_ON_MODEL_AFTER_UPDATE:
+      return recordModel
+        ? t('an existing record of model') + ' "' + recordModel + '" ' + t('is saved')
+        : t('an existing record of any model is saved');
+    case TRIGGER_ON_AFTER_USER_SIGN_IN:
+      return t('any user signs in');
+    default:
+      return trigger || '?';
   }
-  return trigger || '?';
 }
 
 /** Plain-language WHEN / IF / THEN overview of an automat. */
@@ -70,7 +75,7 @@ const JsonEditor = (props: { field: string }) => {
 /** TabDefault */
 const TabDefault = (props: FormAutomatProps) => {
   const form = React.useContext(FormMetaContext);
-  const trigger: string = useRecordField('trigger', 'onModelAfterUpdate');
+  const trigger: string = useRecordField('trigger', TRIGGER_ON_MODEL_AFTER_UPDATE);
   const model: string = useRecordField('model', '');
   const conditions = parseRuleList(useRecordField('conditions'));
   const actions = parseRuleList(useRecordField('actions'));
@@ -78,27 +83,28 @@ const TabDefault = (props: FormAutomatProps) => {
   return <div className='flex flex-col gap-2'>
     <Input field='name' renderOnlyInputField customInputProps={{cssClass: 'text-[2em] border border-primary p-1 shadow rounded'}} />
     <div className='alert alert-info'>
-      {t('An automat changes records automatically, right after they are saved. It works in three steps:')}
+      {t('An automat does something automatically when an event happens. It works in three steps:')}
       <b> {t('WHEN')}</b> {t('something happens (trigger),')}
       <b> {t('IF')}</b> {t('all conditions are met,')}
       <b> {t('THEN')}</b> {t('the actions are executed.')}
       {' '}{t('See the "How it works" and "Examples" tabs for details.')}
     </div>
     <div className='flex-dyn gap-2'>
-      <div className='flex-2'><Input field='trigger' /></div>
-      <div className='flex-2'><Input field='model' /></div>
+      <div className='flex-3'><Input field='trigger' /></div>
       <div className='flex-1'><Input field='execution_order' /></div>
     </div>
-    {model ? null : <div className='alert alert-warning'>
-      {t('No record model is selected, so this automat is evaluated whenever a record of any model (deal, order, task, ...) is saved. Select a record model unless the conditions are generic on purpose.')}
-    </div>}
     <Input field='description' />
     <div className='card mt-2'>
       <div className='card-header'>{t('This automat in plain words')}</div>
       <div className='card-body'>
         {conditions.error || actions.error
           ? <div className='alert alert-danger'>{t('Conditions or actions contain invalid JSON. Fix them in the Conditions or Actions tab.')}</div>
-          : <RuleSummary trigger={trigger} recordModel={recordModelLabel(form, model)} conditions={conditions.items} actions={actions.items} />
+          : <RuleSummary
+            trigger={trigger}
+            recordModel={trigger == TRIGGER_ON_MODEL_AFTER_UPDATE ? recordModelLabel(form, model) : ''}
+            conditions={conditions.items}
+            actions={actions.items}
+          />
         }
       </div>
     </div>
@@ -107,12 +113,37 @@ const TabDefault = (props: FormAutomatProps) => {
 
 /** TabConditions */
 const TabConditions = (props: FormAutomatProps) => {
+  const trigger: string = useRecordField('trigger', TRIGGER_ON_MODEL_AFTER_UPDATE);
+  const model: string = useRecordField('model', '');
+
+  if (trigger == TRIGGER_ON_AFTER_USER_SIGN_IN) {
+    return <div className='flex flex-col gap-2'>
+      <div className='alert alert-info'>
+        {t('Conditions decide whether the actions run for the user who has just signed in.')}
+        {' '}<b>{t('All conditions must be met')}</b>{' '}
+        {t('(they are combined with AND). Use "Field of the saved record" to check fields of the signed-in user, e.g. "type" is not equal to 1 to skip administrators.')}
+      </div>
+      <AutomatRuleList kind='condition' field='conditions' />
+      <JsonEditor field='conditions' />
+    </div>;
+  }
+
   return <div className='flex flex-col gap-2'>
     <div className='alert alert-info'>
       {t('Conditions decide whether the actions run for the record that was just saved.')}
       {' '}<b>{t('All conditions must be met')}</b>{' '}
       {t('(they are combined with AND). If you need OR, create a separate automat for each alternative.')}
-      {' '}{t('Conditions are checked only for records of the model selected in the "Record model" field on the first tab (or for all records, if no model is selected).')}
+    </div>
+    <div className='card'>
+      <div className='card-body flex flex-col gap-2'>
+        <Input field='model' />
+        {model
+          ? <div className='text-sm text-gray-500'>{t('Conditions are checked only for saved records of this model. The "Field" inputs below offer the fields of this model and of its related records.')}</div>
+          : <div className='alert alert-warning'>
+            {t('No record model is selected, so this automat is evaluated whenever a record of any model (deal, order, task, ...) is saved. Select a record model unless the conditions are generic on purpose. With a record model selected, you can also pick fields from a list.')}
+          </div>
+        }
+      </div>
     </div>
     <AutomatRuleList kind='condition' field='conditions' />
     <JsonEditor field='conditions' />
@@ -123,7 +154,8 @@ const TabConditions = (props: FormAutomatProps) => {
 const TabActions = (props: FormAutomatProps) => {
   return <div className='flex flex-col gap-2'>
     <div className='alert alert-info'>
-      {t('Actions are executed one after another, from top to bottom, on the record that was just saved. Use the arrows to change their order.')}
+      {t('Actions are executed one after another, from top to bottom. Use the arrows to change their order.')}
+      {' '}{t('Actions working with "the saved record" change the record that was just saved (or the signed-in user, for the sign-in trigger).')}
       {' '}{t('Changes made by actions are written directly to the database and do not start other automats.')}
     </div>
     <AutomatRuleList kind='action' field='actions' />
@@ -140,12 +172,12 @@ const TabExamples = (props: FormAutomatProps) => {
 
   const applyExample = (example: AutomatExample) => {
     const hasContent = conditions.items.length > 0 || actions.items.length > 0 || !!conditions.error || !!actions.error;
-    if (hasContent && !window.confirm(t('This replaces the current name, description, record model, conditions and actions. Continue?'))) return;
+    if (hasContent && !window.confirm(t('This replaces the current name, description, trigger, record model, conditions and actions. Continue?'))) return;
 
     form.changeRecord({
       name: t(example.name),
       description: t(example.title),
-      trigger: 'onModelAfterUpdate',
+      trigger: example.trigger,
       model: example.model,
       conditions: serializeRuleList(example.conditions),
       actions: serializeRuleList(example.actions),
@@ -172,7 +204,7 @@ const TabExamples = (props: FormAutomatProps) => {
       </div>
       <div className='card-body flex flex-col gap-2'>
         <div className='text-sm text-gray-500'>{t(example.description)}</div>
-        <RuleSummary trigger='onModelAfterUpdate' recordModel={recordModelLabel(form, example.model)} conditions={example.conditions} actions={example.actions} />
+        <RuleSummary trigger={example.trigger} recordModel={recordModelLabel(form, example.model)} conditions={example.conditions} actions={example.actions} />
       </div>
     </div>)}
   </div>;
@@ -195,10 +227,14 @@ const TabHelp = (props: FormAutomatProps) => {
       <div className='card-body'>
         <ol className='list-decimal ml-6 flex flex-col gap-1'>
           <li>
-            <b>{t('Trigger')}</b> - {t('an existing record (deal, order, task, ...) is saved. Creating or deleting a record does not start automats.')}
+            <b>{t('Trigger')}</b> - {t('the event which starts the automat:')}
+            <ul className='list-disc ml-6'>
+              <li><code>onModelAfterUpdate</code> - {t('an existing record (deal, order, task, ...) is saved. Creating or deleting a record does not start automats.')}</li>
+              <li><code>onAfterUserSignIn</code> - {t('any user signs in. Conditions and actions get the profile of the user (login, name, email, type, roles, ...) and details of the sign-in (time, IP address, browser).')}</li>
+            </ul>
           </li>
           <li>
-            <b>{t('Record model')}</b> - {t('only automats for the model of the saved record (e.g. Deals > Deal) and automats without a record model are taken.')}
+            <b>{t('Record model')}</b> - {t('for "onModelAfterUpdate", only automats for the model of the saved record (e.g. Deals > Deal) and automats without a record model are taken. Set it in the Conditions tab.')}
           </li>
           <li>
             <b>{t('Order')}</b> - {t('these automats are evaluated one by one, from the lowest to the highest "Execution order".')}
@@ -227,10 +263,11 @@ const TabHelp = (props: FormAutomatProps) => {
       <div className='card-header'>{t('Tips')}</div>
       <div className='card-body'>
         <ul className='list-disc ml-6 flex flex-col gap-1'>
-          <li>{t('Fields are database column names, e.g. is_closed, price_excl_vat or id_workflow_step. You find them as column names in the table views of the given app.')}</li>
+          <li>{t('Fields are database column names, e.g. is_closed, price_excl_vat or id_workflow_step. When a record model is selected, you pick them from a list.')}</li>
           <li>{t('Yes / no fields store 1 (yes) and 0 (no).')}</li>
           <li>{t('Workflow step tags (e.g. deal-won, order-paid) are defined for each step in Settings > Workflows.')}</li>
-          <li>{t('Select a record model on the first tab. Without it, the automat is evaluated for every saved record, so its conditions must make sure it matches only the records you want.')}</li>
+          <li>{t('Select a record model in the Conditions tab. Without it, the automat is evaluated for every saved record, so its conditions must make sure it matches only the records you want.')}</li>
+          <li>{t('"Send email to administrator" requires SMTP to be configured. It is sent to all active users of type Administrator.')}</li>
           <li>{t('If a condition or action fails (e.g. the field does not exist), the automat is silently skipped. Use the "Write a message to the log" action to test that your automat fires.')}</li>
           <li>{t('Other apps can provide their own conditions and actions. Add them with the "Custom class" button.')}</li>
         </ul>

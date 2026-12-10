@@ -2,12 +2,18 @@
 
 namespace Hubleto\App\Community\Automat\EventListeners;
 
+use Hubleto\App\Community\Auth\Models\User;
 use Hubleto\App\Community\Automat\AutomatManager;
+use Hubleto\App\Community\Automat\Models\Automat;
 use Hubleto\Framework\Interfaces\ModelInterface;
 
 class WorkflowAutomat extends \Hubleto\Framework\EventListener implements \Hubleto\Framework\Interfaces\EventListenerInterface
 {
 
+  /**
+   * Trigger `onModelAfterUpdate`: an existing record was saved.
+   * Conditions and actions get `updatedModel` and `updatedRecord` arguments.
+   */
   public function onModelAfterUpdate(ModelInterface $model, array $originalRecord, array $savedRecord): void
   {
     if (!$model || !$savedRecord) return;
@@ -15,7 +21,67 @@ class WorkflowAutomat extends \Hubleto\Framework\EventListener implements \Huble
     $updatedModel = get_class($model);
 
     // only automats without record model or with record model of the updated model
-    foreach (AutomatManager::getAutomats('onModelAfterUpdate', $updatedModel) as $automat) {
+    $this->runAutomats(Automat::TRIGGER_ON_MODEL_AFTER_UPDATE, $updatedModel, [
+      'updatedModel' => $updatedModel,
+      'updatedRecord' => $savedRecord,
+    ]);
+  }
+
+  /**
+   * Trigger `onAfterUserSignIn`: a user signed in.
+   *
+   * Conditions and actions get:
+   *   - `user`: profile of the signed-in user, normalized by the auth provider (no password or tokens).
+   *     The same profile is passed as `updatedRecord` (with `updatedModel` = User), so that
+   *     "Field of the saved record" conditions can be used to check fields of the signed-in user.
+   *   - `signIn`: date and time, IP address and browser of the sign-in.
+   */
+  public function onAfterUserSignIn(array $user): void
+  {
+    if ((int) ($user['id'] ?? 0) <= 0) return;
+
+    $userProfile = $this->authProvider()->normalizeUserProfile($user);
+
+    $this->runAutomats(Automat::TRIGGER_ON_AFTER_USER_SIGN_IN, '', [
+      'updatedModel' => User::class,
+      'updatedRecord' => $userProfile,
+      'user' => $userProfile,
+      'signIn' => [
+        'datetime' => date('Y-m-d H:i:s'),
+        'ip' => (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
+        'userAgent' => (string) ($_SERVER['HTTP_USER_AGENT'] ?? ''),
+      ],
+    ]);
+  }
+
+  /**
+   * Evaluates conditions and executes actions of all automats for given trigger.
+   *
+   * @param string $trigger
+   * @param string $forModel Record model to filter automats by. Empty = no filter.
+   * @param array $context Arguments added to arguments of each condition and action.
+   *
+   * @return void
+   */
+  protected function runAutomats(string $trigger, string $forModel, array $context): void
+  {
+    try {
+      $automats = AutomatManager::getAutomats($trigger, $forModel);
+    } catch (\Throwable $e) {
+      $this->logger()->error('Automat: failed to load automats for ' . $trigger . ': ' . $e->getMessage());
+      return;
+    }
+
+    foreach ($automats as $automat) {
+
+      // the automat itself is also available to conditions and actions (e.g. for notifications)
+      $automatContext = array_merge($context, [
+        'automat' => [
+          'id' => (int) ($automat['id'] ?? 0),
+          'name' => (string) ($automat['name'] ?? ''),
+          'trigger' => $trigger,
+        ],
+      ]);
 
       try {
         $conditions = $automat['conditions'] ?? [];
@@ -25,9 +91,7 @@ class WorkflowAutomat extends \Hubleto\Framework\EventListener implements \Huble
           /** @var \Hubleto\App\Community\Automat\Interfaces\AutomatEvaluatorInterface */
           $evaluator = $this->getService($condition['evaluator'] ?? '');
 
-          $arguments = $condition['arguments'] ?? [];
-          $arguments['updatedModel'] = $updatedModel;
-          $arguments['updatedRecord'] = $savedRecord;
+          $arguments = array_merge(is_array($condition['arguments'] ?? null) ? $condition['arguments'] : [], $automatContext);
 
           $match = $evaluator->matches($arguments);
           if (!$match) break;
@@ -39,9 +103,7 @@ class WorkflowAutomat extends \Hubleto\Framework\EventListener implements \Huble
             /** @var \Hubleto\App\Community\Automat\Interfaces\AutomatActionInterface */
             $actionObject = $this->getService($action['action'] ?? '');
 
-            $arguments = $action['arguments'] ?? [];
-            $arguments['updatedModel'] = $updatedModel;
-            $arguments['updatedRecord'] = $savedRecord;
+            $arguments = array_merge(is_array($action['arguments'] ?? null) ? $action['arguments'] : [], $automatContext);
 
             $actionObject->execute($arguments);
           }

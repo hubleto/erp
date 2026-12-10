@@ -8,8 +8,12 @@ use Hubleto\Framework\Db\Column\Integer;
 
 class Automat extends \Hubleto\Erp\Model
 {
+  const TRIGGER_ON_MODEL_AFTER_UPDATE = 'onModelAfterUpdate';
+  const TRIGGER_ON_AFTER_USER_SIGN_IN = 'onAfterUserSignIn';
+
   const ENUM_TRIGGERS = [
-    'onModelAfterUpdate' => 'onModelAfterUpdate',
+    self::TRIGGER_ON_MODEL_AFTER_UPDATE => 'onModelAfterUpdate',
+    self::TRIGGER_ON_AFTER_USER_SIGN_IN => 'onAfterUserSignIn',
   ];
 
   public string $table = 'automats';

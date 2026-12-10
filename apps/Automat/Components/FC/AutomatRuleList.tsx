@@ -3,14 +3,19 @@ import Translator from '@hubleto/react-ui/core/Translator';
 import { FormMetaContext } from '@hubleto/react-ui/components/fc/Form';
 import { useRecordField } from '@hubleto/react-ui/components/fc/FormRecordStore';
 import {
-  type RuleKind, type RuleItem, type BlockDefinition,
+  type RuleKind, type RuleItem, type BlockDefinition, type ArgumentDefinition,
+  TRIGGER_ON_AFTER_USER_SIGN_IN, TRIGGER_ON_MODEL_AFTER_UPDATE,
   argumentsOf, catalogFor, classKeyFor, createItem, findBlock, parseRuleList, serializeRuleList,
 } from './AutomatCatalog';
+import { AutomatFieldsContext, useAutomatFields } from './useAutomatFields';
 
 const componentName = 'AutomatRuleList';
 const parentApp = 'Hubleto/App/Community/Automat';
 const T = new Translator(parentApp + '/Loader', 'Components/' + componentName);
 const t = (s: string) => T.translate(s);
+
+/** Argument names added by triggers. They cannot be used as names of extra arguments. */
+const RESERVED_ARGUMENTS = ['subject', 'updatedModel', 'updatedRecord', 'user', 'signIn', 'automat'];
 
 /** Labelled input in the standard Hubleto look. */
 const Field = (props: { key?: any, title: string, hint?: string, children: any }) => {
@@ -21,6 +26,144 @@ const Field = (props: { key?: any, title: string, hint?: string, children: any }
     </label>
     <div className='input-body'>{props.children}</div>
   </div>;
+}
+
+/**
+ * Input for a field (column) of the record. A select with fields of the selected record model
+ * (or of the signed-in user), or a text input if the fields are not known.
+ */
+const FieldInput = (props: { arg: ArgumentDefinition, value: string, readonly: boolean, onChange: (value: string) => void }) => {
+  const { arg, value, readonly } = props;
+  const { fields, loading, error } = React.useContext(AutomatFieldsContext);
+
+  if (fields === null) {
+    return <div className='flex flex-col gap-1 w-full'>
+      <input
+        type='text'
+        value={value ?? ''}
+        placeholder={arg.placeholder ? t(arg.placeholder) : ''}
+        disabled={readonly}
+        onChange={(e) => props.onChange(e.currentTarget.value)}
+      />
+      {loading ? <div className='text-sm text-gray-500'>{t('Loading fields...')}</div> : null}
+      {error ? <div className='text-sm text-red-600'>{t('Fields could not be loaded')}: {error}</div> : null}
+    </div>;
+  }
+
+  const options = fields.filter((f) => arg.fieldScope == 'all' || !f.relation);
+  const isKnown = !value || options.some((f) => f.value == value);
+
+  return <select
+    value={value ?? ''}
+    disabled={readonly}
+    onChange={(e) => props.onChange(e.currentTarget.value)}
+  >
+    <option value=''>{t('-- Select field --')}</option>
+    {isKnown ? null : <option value={value}>{value} ({t('not available for the selected record model')})</option>}
+    {options.map((f) => <option key={f.value} value={f.value}>{t(f.label)}</option>)}
+  </select>;
+}
+
+/** One extra (arbitrary) argument. The name is applied when the input loses focus. */
+const ExtraArgumentRow = (props: {
+  key?: any,
+  name: string,
+  value: any,
+  readonly: boolean,
+  isNameTaken: (name: string) => boolean,
+  onRename: (newName: string) => void,
+  onChange: (value: string) => void,
+  onDelete: () => void,
+}) => {
+  const [name, setName] = React.useState<string>(props.name);
+  const [error, setError] = React.useState<string>('');
+
+  return <div className='flex flex-col gap-1'>
+    <div className='flex gap-2 items-center'>
+      <input
+        type='text'
+        className='w-1/3'
+        value={name}
+        placeholder={t('name')}
+        disabled={props.readonly}
+        onChange={(e) => setName(e.currentTarget.value)}
+        onBlur={() => {
+          const newName = name.trim();
+          if (newName == props.name) { setError(''); return; }
+          if (newName == '' || props.isNameTaken(newName)) {
+            setError(t('The name must be unique and not empty. Change was not applied.'));
+            setName(props.name);
+            return;
+          }
+          setError('');
+          props.onRename(newName);
+        }}
+      />
+      <input
+        type='text'
+        className='grow'
+        value={typeof props.value === 'string' ? props.value : JSON.stringify(props.value)}
+        placeholder={t('value')}
+        disabled={props.readonly}
+        onChange={(e) => props.onChange(e.currentTarget.value)}
+      />
+      {props.readonly ? null : <button className='btn btn-transparent btn-small' title={t('Remove')} onClick={() => props.onDelete()}>
+        <span className='icon'><i className='fas fa-xmark' /></span>
+      </button>}
+    </div>
+    {error ? <div className='text-sm text-red-600'>{error}</div> : null}
+  </div>;
+}
+
+/** Editor for extra (arbitrary) arguments, i.e. arguments not defined by the block. */
+const ExtraArgumentsEditor = (props: { block: BlockDefinition, args: any, readonly: boolean, onChange: (args: any) => void }) => {
+  const { block, args, readonly } = props;
+  const definedNames = block.arguments.map((a) => a.name);
+  const extraNames = Object.keys(args).filter((n) => !definedNames.includes(n));
+
+  const isNameTaken = (n: string) => definedNames.includes(n) || RESERVED_ARGUMENTS.includes(n) || n in args;
+
+  /** Renames a key, keeping the order of arguments. */
+  const rename = (oldName: string, newName: string) => {
+    const newArgs: any = {};
+    Object.keys(args).forEach((k) => { newArgs[k == oldName ? newName : k] = args[k]; });
+    props.onChange(newArgs);
+  };
+
+  const addArgument = () => {
+    let i = extraNames.length + 1;
+    while (isNameTaken('arg' + i)) i++;
+    props.onChange({ ...args, ['arg' + i]: '' });
+  };
+
+  return <Field
+    title={t('Additional arguments')}
+    hint={t('Any number of name / value pairs. All of them are included in the email.')}
+  >
+    <div className='flex flex-col gap-1 w-full'>
+      {extraNames.length == 0 ? <div className='text-sm text-gray-500'>{t('No additional arguments.')}</div> : null}
+      {extraNames.map((n) => <ExtraArgumentRow
+        key={n}
+        name={n}
+        value={args[n]}
+        readonly={readonly}
+        isNameTaken={isNameTaken}
+        onRename={(newName) => rename(n, newName)}
+        onChange={(v) => props.onChange({ ...args, [n]: v })}
+        onDelete={() => {
+          const newArgs = { ...args };
+          delete newArgs[n];
+          props.onChange(newArgs);
+        }}
+      />)}
+      {readonly ? null : <div>
+        <button className='btn btn-add-outline btn-small' onClick={addArgument}>
+          <span className='icon'><i className='fas fa-plus' /></span>
+          <span className='text'>{t('Add argument')}</span>
+        </button>
+      </div>}
+    </div>
+  </Field>;
 }
 
 /** Editor for arguments of a class which is not in the catalog (e.g. provided by another app). */
@@ -79,6 +222,29 @@ const RuleItemCard = (props: {
     : <span className='badge badge-violet'>{index == 0 ? t('THEN') : t('AND THEN')}</span>
   ;
 
+  const renderArgumentInput = (arg: ArgumentDefinition) => {
+    switch (arg.type) {
+      case 'select':
+        return <select
+          value={args[arg.name] ?? arg.defaultValue ?? ''}
+          disabled={readonly}
+          onChange={(e) => setArgument(arg.name, e.currentTarget.value)}
+        >
+          {Object.keys(arg.options ?? {}).map((v) => <option key={v} value={v}>{v} &nbsp; ({t(arg.options?.[v] ?? v)})</option>)}
+        </select>;
+      case 'field':
+        return <FieldInput arg={arg} value={args[arg.name] ?? ''} readonly={readonly} onChange={(v) => setArgument(arg.name, v)} />;
+      default:
+        return <input
+          type='text'
+          value={args[arg.name] ?? ''}
+          placeholder={arg.placeholder ? t(arg.placeholder) : ''}
+          disabled={readonly}
+          onChange={(e) => setArgument(arg.name, e.currentTarget.value)}
+        />;
+    }
+  };
+
   return <div className='card'>
     <div className='card-header flex items-center gap-2'>
       {badge}
@@ -102,25 +268,12 @@ const RuleItemCard = (props: {
         <div className='text-sm text-gray-500'>{t(block.description)}</div>
         <div className='flex-dyn gap-2'>
           {block.arguments.map((arg) => <Field key={arg.name} title={t(arg.title)} hint={arg.hint ? t(arg.hint) : undefined}>
-            {arg.type == 'select' ?
-              <select
-                value={args[arg.name] ?? arg.defaultValue ?? ''}
-                disabled={readonly}
-                onChange={(e) => setArgument(arg.name, e.currentTarget.value)}
-              >
-                {Object.keys(arg.options ?? {}).map((v) => <option key={v} value={v}>{v} &nbsp; ({t(arg.options?.[v] ?? v)})</option>)}
-              </select>
-            :
-              <input
-                type='text'
-                value={args[arg.name] ?? ''}
-                placeholder={arg.placeholder ? t(arg.placeholder) : ''}
-                disabled={readonly}
-                onChange={(e) => setArgument(arg.name, e.currentTarget.value)}
-              />
-            }
+            {renderArgumentInput(arg)}
           </Field>)}
         </div>
+        {block.allowExtraArguments ?
+          <ExtraArgumentsEditor block={block} args={args} readonly={readonly} onChange={(a) => props.onChange({ ...item, arguments: a })} />
+        : null}
       </> : <>
         <div className='text-sm text-gray-500'>
           {kind == 'condition'
@@ -151,6 +304,9 @@ const AutomatRuleList = (props: { kind: RuleKind, field: string }) => {
   const { kind, field } = props;
   const form = React.useContext(FormMetaContext);
   const value = useRecordField(field);
+  const trigger: string = useRecordField('trigger', TRIGGER_ON_MODEL_AFTER_UPDATE) ?? TRIGGER_ON_MODEL_AFTER_UPDATE;
+  const model: string = useRecordField('model', '') ?? '';
+  const fields = useAutomatFields(trigger, model);
   const readonly = !!form.readonly;
 
   const { items, error } = parseRuleList(value);
@@ -166,57 +322,61 @@ const AutomatRuleList = (props: { kind: RuleKind, field: string }) => {
     </div>;
   }
 
-  return <div className='flex flex-col gap-2'>
-    {items.length == 0 ? <div className='alert alert-info'>
-      {kind == 'condition'
-        ? t('No conditions yet. Without conditions, the actions run every time a record of the selected record model (or of any model, if none is selected) is saved.')
-        : t('No actions yet. Add an action below, otherwise this automat does nothing.')
-      }
-    </div> : null}
+  const noConditionsText = trigger == TRIGGER_ON_AFTER_USER_SIGN_IN
+    ? t('No conditions yet. Without conditions, the actions run every time any user signs in.')
+    : t('No conditions yet. Without conditions, the actions run every time a record of the selected record model (or of any model, if none is selected) is saved.')
+  ;
 
-    {items.map((item, index) => <RuleItemCard
-      key={index}
-      kind={kind}
-      item={item}
-      index={index}
-      count={items.length}
-      readonly={readonly}
-      onChange={(newItem) => save(items.map((it, i) => (i == index ? newItem : it)))}
-      onMove={(delta) => {
-        const target = index + delta;
-        if (target < 0 || target >= items.length) return;
-        const newItems = [...items];
-        [newItems[index], newItems[target]] = [newItems[target], newItems[index]];
-        save(newItems);
-      }}
-      onDelete={() => save(items.filter((it, i) => i != index))}
-    />)}
+  return <AutomatFieldsContext.Provider value={fields}>
+    <div className='flex flex-col gap-2'>
+      {items.length == 0 ? <div className='alert alert-info'>
+        {kind == 'condition' ? noConditionsText : t('No actions yet. Add an action below, otherwise this automat does nothing.')}
+      </div> : null}
 
-    {readonly ? null : <div className='flex flex-col gap-1 mt-2'>
-      <div className='text-sm text-gray-500'>
-        {kind == 'condition' ? t('Add a condition') : t('Add an action')}:
-      </div>
-      <div className='flex gap-2 flex-wrap'>
-        {catalogFor(kind).map((block) => <button
-          key={block.className}
-          className='btn btn-add-outline'
-          title={t(block.description)}
-          onClick={() => save([...items, createItem(kind, block)])}
-        >
-          <span className='icon'><i className={block.icon} /></span>
-          <span className='text'>{t(block.title)}</span>
-        </button>)}
-        <button
-          className='btn btn-transparent'
-          title={t('Condition or action implemented by another app')}
-          onClick={() => save([...items, createItem(kind, null)])}
-        >
-          <span className='icon'><i className='fas fa-puzzle-piece' /></span>
-          <span className='text'>{t('Custom class')}</span>
-        </button>
-      </div>
-    </div>}
-  </div>;
+      {items.map((item, index) => <RuleItemCard
+        key={index}
+        kind={kind}
+        item={item}
+        index={index}
+        count={items.length}
+        readonly={readonly}
+        onChange={(newItem) => save(items.map((it, i) => (i == index ? newItem : it)))}
+        onMove={(delta) => {
+          const target = index + delta;
+          if (target < 0 || target >= items.length) return;
+          const newItems = [...items];
+          [newItems[index], newItems[target]] = [newItems[target], newItems[index]];
+          save(newItems);
+        }}
+        onDelete={() => save(items.filter((it, i) => i != index))}
+      />)}
+
+      {readonly ? null : <div className='flex flex-col gap-1 mt-2'>
+        <div className='text-sm text-gray-500'>
+          {kind == 'condition' ? t('Add a condition') : t('Add an action')}:
+        </div>
+        <div className='flex gap-2 flex-wrap'>
+          {catalogFor(kind).map((block) => <button
+            key={block.className}
+            className='btn btn-add-outline'
+            title={t(block.description)}
+            onClick={() => save([...items, createItem(kind, block)])}
+          >
+            <span className='icon'><i className={block.icon} /></span>
+            <span className='text'>{t(block.title)}</span>
+          </button>)}
+          <button
+            className='btn btn-transparent'
+            title={t('Condition or action implemented by another app')}
+            onClick={() => save([...items, createItem(kind, null)])}
+          >
+            <span className='icon'><i className='fas fa-puzzle-piece' /></span>
+            <span className='text'>{t('Custom class')}</span>
+          </button>
+        </div>
+      </div>}
+    </div>
+  </AutomatFieldsContext.Provider>;
 }
 
 export default AutomatRuleList;

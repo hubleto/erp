@@ -431,6 +431,7 @@ class AuthProvider extends \Hubleto\Framework\Services\AuthProvider
 
   /**
    * Signs in the user and discards any unfinished second step.
+   * Fires `onAfterUserSignIn` event when the user was not signed in before (not on session refresh).
    *
    * @param array $user
    *
@@ -439,8 +440,19 @@ class AuthProvider extends \Hubleto\Framework\Services\AuthProvider
    */
   public function signIn(array $user)
   {
+    $wasSignedIn = $this->isUserInSession();
+
     parent::signIn($user);
     $this->clearPendingTwoFactor();
+
+    if (!$wasSignedIn) {
+      try {
+        $this->eventManager()->fire('onAfterUserSignIn', [ $user ]);
+      } catch (\Throwable $e) {
+        // a failing listener must never prevent the user from signing in
+        $this->logger()->error('onAfterUserSignIn listener failed: ' . $e->getMessage());
+      }
+    }
   }
 
   // ---------------------------------------------------------------------------------------------

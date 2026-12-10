@@ -1,14 +1,16 @@
 import React from 'react';
 import Translator from '@hubleto/react-ui/core/Translator';
+import request from '@hubleto/react-ui/core/Request';
 import { type FormProps } from '@hubleto/react-ui/components/fc/FormInterfaces';
 import Form, { FormMetaContext } from '@hubleto/react-ui/components/fc/Form';
 import Input from '@hubleto/react-ui/components/fc/FormComponents/Input';
 import { useRecordField } from '@hubleto/react-ui/components/fc/FormRecordStore';
 import AutomatRuleList from './AutomatRuleList';
+import RuleSummary, { recordModelLabel } from './AutomatRuleSummary';
 import {
-  type RuleItem, type RuleKind, type AutomatExample,
-  EXAMPLES, EVALUATORS, ACTIONS, TRIGGER_ON_MODEL_AFTER_UPDATE, TRIGGER_ON_AFTER_USER_SIGN_IN,
-  parseRuleList, serializeRuleList, summarizeItem,
+  type AutomatExample,
+  EVALUATORS, ACTIONS, TRIGGER_ON_MODEL_AFTER_UPDATE, TRIGGER_ON_AFTER_USER_SIGN_IN,
+  parseRuleList, serializeRuleList,
 } from './AutomatCatalog';
 
 export interface FormAutomatProps extends FormProps {}
@@ -17,50 +19,6 @@ const componentName = 'FormAutomat'; // must be the same as the exported const
 const parentApp = 'Hubleto/App/Community/Automat';
 const T = new Translator(parentApp + '/Loader', 'Components/' + componentName);
 const t = (s: string) => T.translate(s);
-
-/** Human readable name of a record model (model class), e.g. "Deals > Deal". */
-const recordModelLabel = (form: any, model: string): string => {
-  if (!model) return '';
-  return form?.description?.inputs?.model?.enumValues?.[model] ?? String(model).split('\\').pop();
-}
-
-const describeTrigger = (trigger: string, recordModel: string): string => {
-  switch (trigger) {
-    case TRIGGER_ON_MODEL_AFTER_UPDATE:
-      return recordModel
-        ? t('an existing record of model') + ' "' + recordModel + '" ' + t('is saved')
-        : t('an existing record of any model is saved');
-    case TRIGGER_ON_AFTER_USER_SIGN_IN:
-      return t('any user signs in');
-    default:
-      return trigger || '?';
-  }
-}
-
-/** Plain-language WHEN / IF / THEN overview of an automat. */
-const RuleSummary = (props: { trigger: string, recordModel: string, conditions: Array<RuleItem>, actions: Array<RuleItem> }) => {
-  const line = (label: string, badgeClass: string, content: any) => <div className='flex gap-2 items-start'>
-    <span className={'badge ' + badgeClass + ' shrink-0 w-[5em] justify-center'}>{label}</span>
-    <div className='grow'>{content}</div>
-  </div>;
-
-  const list = (kind: RuleKind, items: Array<RuleItem>, joiner: string) => items.map((item, i) => <div key={i}>
-    {i > 0 ? <span className='text-gray-500 text-sm'>{joiner} </span> : null}
-    {summarizeItem(kind, item, t)}
-  </div>);
-
-  return <div className='flex flex-col gap-2'>
-    {line(t('WHEN'), 'badge-secondary', describeTrigger(props.trigger, props.recordModel))}
-    {line(t('IF'), 'badge-info', props.conditions.length == 0
-      ? <i className='text-gray-500'>{t('always (no conditions)')}</i>
-      : list('condition', props.conditions, t('and'))
-    )}
-    {line(t('THEN'), 'badge-violet', props.actions.length == 0
-      ? <i className='text-gray-500'>{t('nothing (no actions)')}</i>
-      : list('action', props.actions, t('then'))
-    )}
-  </div>;
-}
 
 /** Raw JSON editor, for advanced users and custom classes. */
 const JsonEditor = (props: { field: string }) => {
@@ -101,7 +59,7 @@ const TabDefault = (props: FormAutomatProps) => {
           ? <div className='alert alert-danger'>{t('Conditions or actions contain invalid JSON. Fix them in the Conditions or Actions tab.')}</div>
           : <RuleSummary
             trigger={trigger}
-            recordModel={trigger == TRIGGER_ON_MODEL_AFTER_UPDATE ? recordModelLabel(form, model) : ''}
+            recordModel={trigger == TRIGGER_ON_MODEL_AFTER_UPDATE ? recordModelLabel(form?.description?.inputs?.model?.enumValues, model) : ''}
             conditions={conditions.items}
             actions={actions.items}
           />
@@ -169,14 +127,48 @@ const TabExamples = (props: FormAutomatProps) => {
   const conditions = parseRuleList(useRecordField('conditions'));
   const actions = parseRuleList(useRecordField('actions'));
   const [appliedExample, setAppliedExample] = React.useState<string>('');
+  const [query, setQuery] = React.useState<string>('');
+  const [examples, setExamples] = React.useState<Array<AutomatExample>>([]);
+  const [loading, setLoading] = React.useState<boolean>(true);
+  const [error, setError] = React.useState<string>('');
+
+  // Examples are provided by apps (Extendibles/AutomatExamples). Reloaded on each change of the search query.
+  React.useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+
+    request.get(
+      'automats/api/get-examples',
+      { q: query },
+      (data: any) => {
+        if (cancelled) return;
+        if (data?.status == 'success' && Array.isArray(data.examples)) {
+          setExamples(data.examples);
+          setError('');
+        } else {
+          setExamples([]);
+          setError(String(data?.message ?? t('Failed to load examples.')));
+        }
+        setLoading(false);
+      },
+      (err: any) => {
+        if (cancelled) return;
+        setExamples([]);
+        setError(String(err?.message ?? t('Failed to load examples.')));
+        setLoading(false);
+      }
+    );
+
+    return () => { cancelled = true; };
+  }, [query]);
 
   const applyExample = (example: AutomatExample) => {
     const hasContent = conditions.items.length > 0 || actions.items.length > 0 || !!conditions.error || !!actions.error;
     if (hasContent && !window.confirm(t('This replaces the current name, description, trigger, record model, conditions and actions. Continue?'))) return;
 
     form.changeRecord({
-      name: t(example.name),
-      description: t(example.title),
+      name: example.name,
+      description: example.title,
       trigger: example.trigger,
       model: example.model,
       conditions: serializeRuleList(example.conditions),
@@ -190,12 +182,28 @@ const TabExamples = (props: FormAutomatProps) => {
       {t('Ready-made automats you can use as they are or as a starting point. Click "Use this example" to copy it into this form, then review it and click Save.')}
     </div>
     {appliedExample ? <div className='alert alert-success'>
-      {t('Example loaded')}: <b>{t(appliedExample)}</b>. {t('Review the Conditions and Actions tabs, then click Save.')}
+      {t('Example loaded')}: <b>{appliedExample}</b>. {t('Review the Conditions and Actions tabs, then click Save.')}
     </div> : null}
-    {EXAMPLES.map((example) => <div key={example.name} className='card'>
+    <div className='flex items-center gap-2'>
+      <i className='fas fa-magnifying-glass text-gray-400' />
+      <input
+        type='text'
+        className='grow'
+        value={query}
+        placeholder={t('Search examples, e.g. deal, lead, task, sign in, ...')}
+        onChange={(e) => setQuery(e.target.value)}
+      />
+      {loading ? <i className='fas fa-spinner fa-spin text-gray-400' /> : null}
+    </div>
+    {error ? <div className='alert alert-danger'>{error}</div> : null}
+    {!loading && !error && examples.length == 0 ? <div className='text-sm text-gray-500'>
+      {query == '' ? t('No examples are available.') : t('No examples match your search.')}
+    </div> : null}
+    {examples.map((example, index) => <div key={(example.app ?? '') + '-' + index + '-' + example.name} className='card'>
       <div className='card-header flex items-center gap-2'>
         <i className='fas fa-lightbulb' />
-        <b>{t(example.title)}</b>
+        <b>{example.title}</b>
+        {example.app ? <span className='badge badge-info'>{example.app}</span> : null}
         <div className='grow'></div>
         {form.readonly ? null : <button className='btn btn-add-outline btn-small' onClick={() => applyExample(example)}>
           <span className='icon'><i className='fas fa-copy' /></span>
@@ -203,8 +211,13 @@ const TabExamples = (props: FormAutomatProps) => {
         </button>}
       </div>
       <div className='card-body flex flex-col gap-2'>
-        <div className='text-sm text-gray-500'>{t(example.description)}</div>
-        <RuleSummary trigger={example.trigger} recordModel={recordModelLabel(form, example.model)} conditions={example.conditions} actions={example.actions} />
+        <div className='text-sm text-gray-500'>{example.description}</div>
+        <RuleSummary
+          trigger={example.trigger}
+          recordModel={example.trigger == TRIGGER_ON_MODEL_AFTER_UPDATE ? recordModelLabel(form?.description?.inputs?.model?.enumValues, example.model) : ''}
+          conditions={example.conditions}
+          actions={example.actions}
+        />
       </div>
     </div>)}
   </div>;

@@ -136,6 +136,7 @@ class EmailProvider extends Core implements Interfaces\EmailProviderInterface
 
       $mail->addAddress($to);
 
+      $mail->CharSet = "UTF-8";
       $mail->isHTML(true);
       $mail->Subject = $subject;
       $mail->Body = $body;

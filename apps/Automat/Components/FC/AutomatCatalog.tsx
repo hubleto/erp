@@ -232,9 +232,13 @@ export const summarizeItem = (kind: RuleKind, item: RuleItem, t: (s: string) => 
   return (shortName ? shortName : t('(no class selected)')) + ' ' + JSON.stringify(argumentsOf(item));
 };
 
-export const MODEL_DEAL = 'Hubleto\\App\\Community\\Deals\\Models\\Deal';
-
+/**
+ * Example of an automat, as returned by the `automats/api/get-examples` API.
+ * Examples are provided by apps in `Extendibles/AutomatExamples.php`. Texts are already translated.
+ */
 export interface AutomatExample {
+  /** Name of the app which provides the example. */
+  app?: string,
   trigger: string,
   /** Record model (fully qualified model class name) the example is meant for. Empty = any. */
   model: string,
@@ -244,80 +248,3 @@ export interface AutomatExample {
   conditions: Array<RuleItem>,
   actions: Array<RuleItem>,
 }
-
-export const EXAMPLES: Array<AutomatExample> = [
-  {
-    name: 'Close won deals',
-    trigger: TRIGGER_ON_MODEL_AFTER_UPDATE,
-    model: MODEL_DEAL,
-    title: 'Close a deal when it is won',
-    description: 'When a deal is moved to the "WON" step, it is automatically marked as closed.',
-    conditions: [
-      { evaluator: CLASS_WORKFLOW_COMPARE, arguments: { tagIs: 'deal-won' } },
-    ],
-    actions: [
-      { action: CLASS_UPDATE_RECORD, arguments: { column: 'is_closed', value: '1' } },
-    ],
-  },
-  {
-    name: 'Close lost deals',
-    trigger: TRIGGER_ON_MODEL_AFTER_UPDATE,
-    model: MODEL_DEAL,
-    title: 'Close a deal when it is lost',
-    description: 'When a deal is moved to the "LOST" step, it is automatically marked as closed.',
-    conditions: [
-      { evaluator: CLASS_WORKFLOW_COMPARE, arguments: { tagIs: 'deal-lost' } },
-    ],
-    actions: [
-      { action: CLASS_UPDATE_RECORD, arguments: { column: 'is_closed', value: '1' } },
-    ],
-  },
-  {
-    name: 'Move closed deals to LOST',
-    trigger: TRIGGER_ON_MODEL_AFTER_UPDATE,
-    model: MODEL_DEAL,
-    title: 'Move a deal closed without a result to the "LOST" step',
-    description: 'When somebody closes a deal which is neither won nor lost, the deal is moved to the "LOST" step. '
-      + 'Shows how several conditions are combined: all three must be met.',
-    conditions: [
-      { evaluator: CLASS_RECORD_COMPARE, arguments: { column: 'is_closed', operator: '=', value: '1' } },
-      { evaluator: CLASS_WORKFLOW_COMPARE, arguments: { tagIsNot: 'deal-won' } },
-      { evaluator: CLASS_WORKFLOW_COMPARE, arguments: { tagIsNot: 'deal-lost' } },
-    ],
-    actions: [
-      { action: CLASS_SET_WORKFLOW, arguments: { tag: 'deal-lost' } },
-    ],
-  },
-  {
-    name: 'Log big deals',
-    trigger: TRIGGER_ON_MODEL_AFTER_UPDATE,
-    model: MODEL_DEAL,
-    title: 'Log every update of a big deal in the contracting step',
-    description: 'Combines two conditions (both must be met) and only writes to the log. '
-      + 'A safe way to try how automats work.',
-    conditions: [
-      { evaluator: CLASS_WORKFLOW_COMPARE, arguments: { tagIs: 'deal-contracting' } },
-      { evaluator: CLASS_RECORD_COMPARE, arguments: { column: 'price_excl_vat', operator: '>=', value: '10000' } },
-    ],
-    actions: [
-      { action: CLASS_LOG_MESSAGE, arguments: { message: 'Big deal in contracting was updated.' } },
-    ],
-  },
-  {
-    name: 'Notify administrator about sign-ins',
-    trigger: TRIGGER_ON_AFTER_USER_SIGN_IN,
-    model: '',
-    title: 'Send an email to the administrator when a user signs in',
-    description: 'Every time a user signs in, all administrators receive an email with information '
-      + 'about the user (name, login, email, type, ...) and the sign-in (time, IP address, browser). '
-      + 'The extra argument "note" shows how to add your own values to the email. '
-      + 'Add a condition (e.g. field "type" is not equal to 1) to skip sign-ins of administrators.',
-    conditions: [],
-    actions: [
-      {
-        action: CLASS_SEND_EMAIL_TO_ADMINISTRATOR,
-        arguments: { subject: 'A user signed in', note: 'Contact the user if this sign-in is unexpected.' },
-      },
-    ],
-  },
-];

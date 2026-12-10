@@ -128,6 +128,7 @@ class EmailProvider extends \Hubleto\Erp\Core
 
       $mail->addAddress($to);
 
+      $mail->CharSet = "UTF-8";
       $mail->isHTML(true);
       $mail->Subject = $subject;
       $mail->Body = $body;

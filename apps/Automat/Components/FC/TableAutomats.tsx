@@ -3,7 +3,7 @@ import Translator from '@hubleto/react-ui/core/Translator';
 import Table from '@hubleto/react-ui/components/fc/Table';
 import { type TableMeta, type TableProps } from '@hubleto/react-ui/components/fc/TableInterfaces';
 import FormAutomat from './FormAutomat';
-import AutomatRuleSummary, { recordModelLabel } from './AutomatRuleSummary';
+import AutomatRuleSummary, { recordModelLabel, isAutomatEnabled } from './AutomatRuleSummary';
 import { TRIGGER_ON_MODEL_AFTER_UPDATE, parseRuleList } from './AutomatCatalog';
 
 interface TableAutomatsProps extends TableProps {}
@@ -46,6 +46,7 @@ const TableAutomats = (props: TableAutomatsProps) => {
             ? <div className='badge badge-danger'>{T.translate('Conditions or actions contain invalid JSON.')}</div>
             : <AutomatRuleSummary
               compact
+              enabled={isAutomatEnabled(record.is_enabled)}
               trigger={trigger}
               recordModel={recordModel}
               conditions={conditions.items}

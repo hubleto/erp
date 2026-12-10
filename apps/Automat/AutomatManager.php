@@ -8,7 +8,7 @@ class AutomatManager extends \Hubleto\Erp\Core
 {
 
   /**
-   * Returns automats for given trigger, ordered by execution order.
+   * Returns enabled automats for given trigger, ordered by execution order.
    *
    * If $forModel is given, only automats without record model and automats for this
    * record model (fully qualified model class name) are returned.
@@ -25,7 +25,10 @@ class AutomatManager extends \Hubleto\Erp\Core
     /** @var Automat */
     $mAutomat = $hubleto->getService(Automat::class);
 
-    $query = $mAutomat->record->where('trigger', $forTrigger);
+    $query = $mAutomat->record
+      ->where('trigger', $forTrigger)
+      ->where('is_enabled', 1)
+    ;
 
     if ($forModel != '') {
       $query->where(function ($q) use ($forModel) {

@@ -1,12 +1,12 @@
 import React from 'react';
 import Translator from '@hubleto/react-ui/core/Translator';
 import request from '@hubleto/react-ui/core/Request';
-import { type FormProps } from '@hubleto/react-ui/components/fc/FormInterfaces';
+import { type FormProps, type FormMeta } from '@hubleto/react-ui/components/fc/FormInterfaces';
 import Form, { FormMetaContext } from '@hubleto/react-ui/components/fc/Form';
 import Input from '@hubleto/react-ui/components/fc/FormComponents/Input';
 import { useRecordField } from '@hubleto/react-ui/components/fc/FormRecordStore';
 import AutomatRuleList from './AutomatRuleList';
-import RuleSummary, { recordModelLabel } from './AutomatRuleSummary';
+import RuleSummary, { recordModelLabel, isAutomatEnabled } from './AutomatRuleSummary';
 import {
   type AutomatExample,
   EVALUATORS, ACTIONS, TRIGGER_ON_MODEL_AFTER_UPDATE, TRIGGER_ON_AFTER_USER_SIGN_IN,
@@ -35,11 +35,16 @@ const TabDefault = (props: FormAutomatProps) => {
   const form = React.useContext(FormMetaContext);
   const trigger: string = useRecordField('trigger', TRIGGER_ON_MODEL_AFTER_UPDATE);
   const model: string = useRecordField('model', '');
+  const isEnabled = isAutomatEnabled(useRecordField('is_enabled', true));
   const conditions = parseRuleList(useRecordField('conditions'));
   const actions = parseRuleList(useRecordField('actions'));
 
   return <div className='flex flex-col gap-2'>
+    {form.permissions?.canUpdate === false ? <div className='alert alert-warning'>
+      <i className='fas fa-lock mr-2' />{t('Only administrators can create, modify and delete automats.')}
+    </div> : null}
     <Input field='name' renderOnlyInputField customInputProps={{cssClass: 'text-[2em] border border-primary p-1 shadow rounded'}} />
+    <Input field='is_enabled' />
     <div className='alert alert-info'>
       {t('An automat does something automatically when an event happens. It works in three steps:')}
       <b> {t('WHEN')}</b> {t('something happens (trigger),')}
@@ -58,6 +63,7 @@ const TabDefault = (props: FormAutomatProps) => {
         {conditions.error || actions.error
           ? <div className='alert alert-danger'>{t('Conditions or actions contain invalid JSON. Fix them in the Conditions or Actions tab.')}</div>
           : <RuleSummary
+            enabled={isEnabled}
             trigger={trigger}
             recordModel={trigger == TRIGGER_ON_MODEL_AFTER_UPDATE ? recordModelLabel(form?.description?.inputs?.model?.enumValues, model) : ''}
             conditions={conditions.items}
@@ -307,6 +313,12 @@ const FormAutomat = (props: FormAutomatProps) => {
       help: {title: T.translate('How it works'), icon: 'fas fa-circle-question', content: () => <TabHelp {...props} />},
     }}
     {...props}
+    onAfterRecordLoaded={(form: FormMeta, record: any) => {
+      // Only administrators can modify automats (see Models/Automat::getPermissions()).
+      // The Form resets `readonly` when a record is loaded, so it is set again here.
+      if (Array.isArray(record?._PERMISSIONS) && record._PERMISSIONS[2] === false) form.setReadonly(true);
+      if (props.onAfterRecordLoaded) props.onAfterRecordLoaded(form, record);
+    }}
   ></Form>;
 }
 

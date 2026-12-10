@@ -35,6 +35,12 @@ export const describeTrigger = (trigger: string, recordModel: string): string =>
   }
 }
 
+/**
+ * Value of the `is_enabled` column as boolean. The value may come as 1/0, '1'/'0' or true/false.
+ * Missing value means enabled (default of the column).
+ */
+export const isAutomatEnabled = (value: any): boolean => (value === undefined || value === null || value === '' || value == 1);
+
 /** Plain-language WHEN / IF / THEN overview of an automat. Used in the form and in table cards. */
 const AutomatRuleSummary = (props: {
   trigger: string,
@@ -42,6 +48,8 @@ const AutomatRuleSummary = (props: {
   conditions: Array<RuleItem>,
   actions: Array<RuleItem>,
   compact?: boolean,
+  /** true / false = show whether the automat is enabled. Not set = do not show (e.g. for examples). */
+  enabled?: boolean,
 }) => {
   const line = (label: string, badgeClass: string, content: any) => <div className='flex gap-2 items-start'>
     <span className={'badge ' + badgeClass + ' shrink-0 w-[5em] justify-center'}>{label}</span>
@@ -53,16 +61,26 @@ const AutomatRuleSummary = (props: {
     {summarizeItem(kind, item, t)}
   </div>);
 
-  return <div className={'flex flex-col ' + (props.compact ? 'gap-1 text-sm' : 'gap-2')}>
-    {line(t('WHEN'), 'badge-secondary', describeTrigger(props.trigger, props.recordModel))}
-    {line(t('IF'), 'badge-info', props.conditions.length == 0
-      ? <i className='text-gray-500'>{t('always (no conditions)')}</i>
-      : list('condition', props.conditions, t('and'))
-    )}
-    {line(t('THEN'), 'badge-violet', props.actions.length == 0
-      ? <i className='text-gray-500'>{t('nothing (no actions)')}</i>
-      : list('action', props.actions, t('then'))
-    )}
+  const disabled = props.enabled === false;
+  const gapClass = props.compact ? 'gap-1' : 'gap-2';
+
+  return <div className={'flex flex-col ' + gapClass + (props.compact ? ' text-sm' : '')}>
+    {props.enabled === undefined ? null
+      : disabled
+        ? line(t('OFF'), 'badge-danger', <b className='text-red-700'>{t('Disabled. This automat does not run until it is enabled.')}</b>)
+        : line(t('ON'), 'badge-success', <span className='text-green-700'>{t('Enabled. This automat runs automatically.')}</span>)
+    }
+    <div className={'flex flex-col ' + gapClass + (disabled ? ' opacity-50' : '')}>
+      {line(t('WHEN'), 'badge-secondary', describeTrigger(props.trigger, props.recordModel))}
+      {line(t('IF'), 'badge-info', props.conditions.length == 0
+        ? <i className='text-gray-500'>{t('always (no conditions)')}</i>
+        : list('condition', props.conditions, t('and'))
+      )}
+      {line(t('THEN'), 'badge-violet', props.actions.length == 0
+        ? <i className='text-gray-500'>{t('nothing (no actions)')}</i>
+        : list('action', props.actions, t('then'))
+      )}
+    </div>
   </div>;
 }
 

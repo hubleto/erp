@@ -2,6 +2,8 @@
 
 namespace Hubleto\App\Community\Automat\Models;
 
+use Hubleto\App\Community\Auth\Models\User;
+use Hubleto\Framework\Db\Column\Boolean;
 use Hubleto\Framework\Db\Column\Json;
 use Hubleto\Framework\Db\Column\Varchar;
 use Hubleto\Framework\Db\Column\Integer;
@@ -27,6 +29,9 @@ class Automat extends \Hubleto\Erp\Model
   {
     return array_merge(parent::describeColumns(), [
       'name' => (new Varchar($this, $this->translate('Name')))->setRequired()->setDefaultVisible(),
+      'is_enabled' => (new Boolean($this, $this->translate('Enabled')))->setDefaultVisible()
+        ->setDefaultValue(true)
+        ->setHint($this->translate('Only enabled automats are run. Disable an automat to stop it without deleting it.')),
       'trigger' => (new Varchar($this, $this->translate('Trigger')))->setRequired()->setDefaultVisible()->setEnumValues(self::ENUM_TRIGGERS)
         ->setDefaultValue('onModelAfterUpdate')
         ->setHint($this->translate('Event which starts evaluation of this automat.')),
@@ -76,10 +81,42 @@ class Automat extends \Hubleto\Erp\Model
     }
   }
 
+  /**
+   * Only administrators can create, modify and delete automats. Other users can only read them.
+   */
+  public function isUserAllowedToModify(): bool
+  {
+    return $this->authProvider()->getUserType() == User::TYPE_ADMINISTRATOR;
+  }
+
+  /**
+   * Record permissions [create, read, update, delete]. Checked by the record manager when saving or deleting.
+   */
+  public function getPermissions(array $record): array
+  {
+    $permissions = parent::getPermissions($record);
+
+    if (!$this->isUserAllowedToModify()) {
+      $permissions[0] = false;
+      $permissions[2] = false;
+      $permissions[3] = false;
+    }
+
+    return $permissions;
+  }
+
   public function describeForm(): \Hubleto\Framework\Description\Form
   {
     $this->loadRecordModels();
-    return parent::describeForm();
+    $description = parent::describeForm();
+
+    if (!$this->isUserAllowedToModify()) {
+      $description->permissions['canCreate'] = false;
+      $description->permissions['canUpdate'] = false;
+      $description->permissions['canDelete'] = false;
+    }
+
+    return $description;
   }
 
   public function describeTable(): \Hubleto\Framework\Description\Table
@@ -92,6 +129,12 @@ class Automat extends \Hubleto\Erp\Model
     $description->ui['showHeader'] = true;
     $description->ui['showFulltextSearch'] = true;
     $description->ui['showFooter'] = false;
+
+    if (!$this->isUserAllowedToModify()) {
+      $description->permissions['canCreate'] = false;
+      $description->permissions['canUpdate'] = false;
+      $description->permissions['canDelete'] = false;
+    }
 
     return $description;
   }

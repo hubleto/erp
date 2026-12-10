@@ -4,7 +4,7 @@ import request from '@hubleto/react-ui/core/Request';
 import { FormMetaContext } from '@hubleto/react-ui/components/fc/Form';
 import { useRecordField } from '@hubleto/react-ui/components/fc/FormRecordStore';
 import {
-  type RuleKind, type RuleItem, type BlockDefinition, type ArgumentDefinition,
+  type RuleKind, type RuleItem, type BlockDefinition, type ArgumentDefinition, type FieldOption,
   TRIGGER_ON_AFTER_USER_SIGN_IN, TRIGGER_ON_MODEL_AFTER_UPDATE,
   argumentsOf, catalogFor, classKeyFor, createItem, findBlock, parseRuleList, serializeRuleList, userLabel,
 } from './AutomatCatalog';
@@ -98,6 +98,133 @@ const UserInput = (props: { value: string, readonly: boolean, onChange: (value: 
     {isKnown ? null : <option value={value}>{t('User')} #{value} ({t('inactive or unknown')})</option>}
     {userList.map((u: any) => <option key={u.id} value={String(u.id)}>{userLabel(u.id, t)}{u.email ? ' (' + u.email + ')' : ''}</option>)}
   </select>;
+}
+
+/**
+ * Select of a record for a lookup field (e.g. a customer for id_customer), with a search.
+ * Records are loaded from `automats/api/get-lookup-options`. Empty value = no record.
+ */
+const LookupValueInput = (props: { model: string, value: string, readonly: boolean, onChange: (value: string) => void }) => {
+  const [search, setSearch] = React.useState<string>('');
+  const [options, setOptions] = React.useState<Array<{ id: number, label: string }> | null>(null);
+  const [error, setError] = React.useState<string>('');
+  const value = props.value ? String(props.value) : '';
+
+  // Reloaded on each change of the search. The current value is always included in the options.
+  React.useEffect(() => {
+    let cancelled = false;
+    request.get(
+      'automats/api/get-lookup-options',
+      { model: props.model, search: search, selected: value || 0 },
+      (data: any) => {
+        if (cancelled) return;
+        if (data?.status == 'success' && Array.isArray(data.options)) {
+          setOptions(data.options);
+          setError('');
+        } else {
+          setOptions([]);
+          setError(String(data?.message ?? 'Failed to load records.'));
+        }
+      },
+      (err: any) => {
+        if (cancelled) return;
+        setOptions([]);
+        setError(String(err?.message ?? 'Failed to load records.'));
+      }
+    );
+    return () => { cancelled = true; };
+  }, [props.model, search]);
+
+  return <div className='flex flex-col gap-1 w-full'>
+    {props.readonly ? null : <input
+      type='text'
+      value={search}
+      placeholder={t('Search records...')}
+      onChange={(e) => setSearch(e.currentTarget.value)}
+    />}
+    <select
+      value={value}
+      disabled={props.readonly || options === null}
+      onChange={(e) => props.onChange(e.currentTarget.value)}
+    >
+      <option value=''>{options === null ? t('Loading records...') : t('-- Empty (no record) --')}</option>
+      {(options ?? []).map((o) => <option key={o.id} value={String(o.id)}>{o.label || ('#' + o.id)}</option>)}
+    </select>
+    {error ? <div className='text-sm text-red-600'>{t('Records could not be loaded')}: {error}</div> : null}
+  </div>;
+}
+
+/**
+ * Input for a value of a field (argument type 'fieldValue'). The input depends on the type of the field
+ * selected in another argument: yes/no, number, date, time, color, enum values, lookup or text.
+ * Falls back to a text input when the field is unknown (fields not loaded or no record model selected).
+ */
+const FieldValueInput = (props: { arg: ArgumentDefinition, fieldName: string, value: string, readonly: boolean, onChange: (value: string) => void }) => {
+  const { arg, fieldName, readonly } = props;
+  const { fields } = React.useContext(AutomatFieldsContext);
+  const value = props.value === undefined || props.value === null ? '' : String(props.value);
+  const field: FieldOption | null = (fields ?? []).find((f) => f.value == fieldName) ?? null;
+
+  const input = (type: string, inputProps: any = {}) => <input
+    type={type}
+    value={value}
+    placeholder={arg.placeholder ? t(arg.placeholder) : ''}
+    disabled={readonly}
+    onChange={(e) => props.onChange(e.currentTarget.value)}
+    {...inputProps}
+  />;
+
+  const select = (options: { [value: string]: string }) => <select
+    value={value}
+    disabled={readonly}
+    onChange={(e) => props.onChange(e.currentTarget.value)}
+  >
+    <option value=''>{t('-- Empty --')}</option>
+    {value !== '' && !(value in options) ? <option value={value}>{value} ({t('unknown value')})</option> : null}
+    {Object.keys(options).map((v) => <option key={v} value={v}>{t(String(options[v]))}</option>)}
+  </select>;
+
+  if (!field) return input('text');
+
+  if (field.enumValues && Object.keys(field.enumValues).length > 0) return select(field.enumValues);
+
+  switch (field.type) {
+    case 'boolean':
+      return select({ '1': t('Yes'), '0': t('No') });
+    case 'int':
+    case 'year':
+      return input('number', { step: 1 });
+    case 'decimal':
+    case 'currency':
+      return input('number', { step: 'any' });
+    case 'date':
+      return input('date');
+    case 'time':
+      return input('time');
+    case 'datetime':
+      // stored as 'Y-m-d H:i:s', the input works with 'Y-m-dTH:i'
+      return <input
+        type='datetime-local'
+        value={value.replace(' ', 'T').substring(0, 16)}
+        disabled={readonly}
+        onChange={(e) => props.onChange(e.currentTarget.value ? e.currentTarget.value.replace('T', ' ') + ':00' : '')}
+      />;
+    case 'color':
+      return input('color');
+    case 'lookup':
+      return field.lookupModel
+        ? <LookupValueInput model={field.lookupModel} value={value} readonly={readonly} onChange={props.onChange} />
+        : input('number', { step: 1 });
+    case 'text':
+      return <textarea
+        value={value}
+        placeholder={arg.placeholder ? t(arg.placeholder) : ''}
+        disabled={readonly}
+        onChange={(e) => props.onChange(e.currentTarget.value)}
+      />;
+    default:
+      return input('text');
+  }
 }
 
 /**
@@ -286,7 +413,17 @@ const RuleItemCard = (props: {
   const args = argumentsOf(item);
 
   const setArgument = (name: string, value: any) => {
-    props.onChange({ ...item, arguments: { ...args, [name]: value } });
+    const newArgs = { ...args, [name]: value };
+
+    // When the field changes, values entered for the previous field (arguments of type 'fieldValue') are cleared,
+    // because they may not fit the new field (e.g. a customer ID for a yes/no field).
+    if (block && args[name] !== value) {
+      block.arguments.forEach((a) => {
+        if (a.type == 'fieldValue' && a.fieldArgument == name) newArgs[a.name] = '';
+      });
+    }
+
+    props.onChange({ ...item, arguments: newArgs });
   };
 
   const badge = kind == 'condition'
@@ -308,6 +445,14 @@ const RuleItemCard = (props: {
         return <FieldInput arg={arg} value={args[arg.name] ?? ''} readonly={readonly} onChange={(v) => setArgument(arg.name, v)} />;
       case 'user':
         return <UserInput value={args[arg.name] ?? ''} readonly={readonly} onChange={(v) => setArgument(arg.name, v)} />;
+      case 'fieldValue':
+        return <FieldValueInput
+          arg={arg}
+          fieldName={args[arg.fieldArgument ?? ''] ?? ''}
+          value={args[arg.name] ?? ''}
+          readonly={readonly}
+          onChange={(v) => setArgument(arg.name, v)}
+        />;
       default:
         return <input
           type='text'

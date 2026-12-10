@@ -29,11 +29,15 @@ export interface ArgumentDefinition {
   /**
    * 'field' = field (column) of the record. Rendered as a select when the list of fields is known
    * (record model is selected or trigger provides a fixed set of fields), otherwise as a text input.
+   * 'fieldValue' = value for the field selected in the argument `fieldArgument`. The input depends on
+   * the type of the field (yes/no, number, date, enum values, lookup, ...).
    * 'user' = ID of a user, selected from active users. Empty = the user who triggered the automat.
    */
-  type?: 'text' | 'select' | 'field' | 'user',
+  type?: 'text' | 'select' | 'field' | 'fieldValue' | 'user',
   /** For type 'field': 'all' includes fields of related records (CUSTOMER.name), 'own' does not. */
   fieldScope?: 'all' | 'own',
+  /** For type 'fieldValue': name of the argument with the field. */
+  fieldArgument?: string,
   options?: { [value: string]: string } | null,
   defaultValue?: string | null,
   /** Shown in the summary when the argument is empty. */
@@ -63,8 +67,13 @@ export interface BlockDefinition {
 export interface FieldOption {
   value: string,
   label: string,
+  /** Column type: boolean, int, decimal, varchar, text, lookup, date, datetime, ... */
   type?: string,
   relation?: boolean,
+  /** [ value => label ] if the field has a fixed list of values. */
+  enumValues?: { [value: string]: string } | null,
+  /** Model of the records the field refers to (lookup fields only). */
+  lookupModel?: string,
 }
 
 /**

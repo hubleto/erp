@@ -16,8 +16,9 @@ use Hubleto\App\Community\Automat\Automats\Actions\UpdateRecord;
  *   - arguments: list of arguments configured by the user. Each argument:
  *       - name, title
  *       - type: 'text' (default), 'select' (with `options` [ value => label ]), 'field' (field of the saved record,
- *         `fieldScope` 'own' excludes fields of related records) or 'user' (ID of a user, empty = the user who
- *         triggered the automat)
+ *         `fieldScope` 'own' excludes fields of related records), 'fieldValue' (value for the field selected in the
+ *         argument named in `fieldArgument`; the input depends on the type of the field: yes/no, number, date,
+ *         enum values, lookup, ...) or 'user' (ID of a user, empty = the user who triggered the automat)
  *       - defaultValue: prefilled value of a new action.
  *       - emptyText: shown in the summary when the argument is empty.
  *       - placeholder, hint
@@ -48,8 +49,11 @@ class AutomatActions extends \Hubleto\Framework\Extendible
           [
             'name' => 'value',
             'title' => $this->app->translate('New value'),
+            'type' => 'fieldValue',
+            'fieldArgument' => 'column',
             'placeholder' => $this->app->translate('e.g. 1'),
-            'hint' => $this->app->translate('Use 1 / 0 for yes / no fields.'),
+            'hint' => $this->app->translate('The input depends on the type of the selected field. Leave empty to clear the field.'),
+            'emptyText' => $this->app->translate('(empty)'),
           ],
         ],
         'summary' => $this->app->translate('set field "{column}" to "{value}"'),

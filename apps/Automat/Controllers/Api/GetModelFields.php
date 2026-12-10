@@ -6,7 +6,7 @@ namespace Hubleto\App\Community\Automat\Controllers\Api;
  * Returns fields (columns) of a record model, which can be used in conditions and actions.
  *
  * Request: automats/api/get-model-fields?model=Hubleto\App\Community\Deals\Models\Deal
- * Response: { status: 'success', fields: [ { value: 'is_closed', label: 'Closed', type: 'boolean', relation: false }, ... ] }
+ * Response: { status: 'success', fields: [ { value: 'is_closed', label: 'Closed', type: 'boolean', relation: false, enumValues: null, lookupModel: '' }, ... ] }
  *
  * Fields of related records (UPPERCASE relation name + dot, e.g. CUSTOMER.name) are included
  * with `relation: true`. They can be used in conditions, but not in "Set a field" actions.
@@ -49,7 +49,7 @@ class GetModelFields extends \Hubleto\Erp\Controllers\ApiController
   }
 
   /**
-   * @return array<int, array{value: string, label: string, type: string, relation: bool}>
+   * @return array<int, array{value: string, label: string, type: string, relation: bool, enumValues: array|null, lookupModel: string}>
    */
   protected function describeFields(\Hubleto\Framework\Model $model, string $valuePrefix, string $labelPrefix): array
   {
@@ -60,11 +60,16 @@ class GetModelFields extends \Hubleto\Erp\Controllers\ApiController
       if (in_array($type, ['password', 'virtual'])) continue;
 
       $title = $column->getTitle();
+      $enumValues = $column->getEnumValues();
       $fields[] = [
         'value' => $valuePrefix . $columnName,
         'label' => $labelPrefix . ($title == '' ? $columnName : $title) . ' (' . $columnName . ')',
         'type' => $type,
         'relation' => $valuePrefix != '',
+        // [ value => label ], or null if the field has no enum values. Used to offer the values in a select.
+        'enumValues' => count($enumValues) > 0 ? $enumValues : null,
+        // Model of the records the field refers to (lookup fields only).
+        'lookupModel' => $type == 'lookup' ? $column->getLookupModel() : '',
       ];
     }
 

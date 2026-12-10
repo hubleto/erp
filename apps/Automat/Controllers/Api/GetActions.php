@@ -15,7 +15,7 @@ use Hubleto\App\Community\Automat\Interfaces\AutomatActionInterface;
 class GetActions extends \Hubleto\Erp\Controllers\ApiController
 {
 
-  const ARGUMENT_TYPES = ['text', 'select', 'field', 'user'];
+  const ARGUMENT_TYPES = ['text', 'select', 'field', 'fieldValue', 'user'];
 
   public function response(): array
   {
@@ -46,6 +46,7 @@ class GetActions extends \Hubleto\Erp\Controllers\ApiController
           'title' => (string) ($argument['title'] ?? $argument['name']),
           'type' => in_array($type, self::ARGUMENT_TYPES) ? $type : 'text',
           'fieldScope' => ($argument['fieldScope'] ?? 'all') == 'own' ? 'own' : 'all',
+          'fieldArgument' => (string) ($argument['fieldArgument'] ?? ''),
           'options' => is_array($argument['options'] ?? null) ? $argument['options'] : null,
           'defaultValue' => isset($argument['defaultValue']) ? (string) $argument['defaultValue'] : null,
           'emptyText' => isset($argument['emptyText']) ? (string) $argument['emptyText'] : null,

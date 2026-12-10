@@ -21,6 +21,7 @@ class Loader extends \Hubleto\Erp\App
       '/^automats\/api\/get-model-fields\/?$/' => Controllers\Api\GetModelFields::class,
       '/^automats\/api\/get-examples\/?$/' => Controllers\Api\GetExamples::class,
       '/^automats\/api\/get-actions\/?$/' => Controllers\Api\GetActions::class,
+      '/^automats\/api\/get-lookup-options\/?$/' => Controllers\Api\GetLookupOptions::class,
     ]);
 
     $settingsApp = $this->appManager()->getApp(\Hubleto\App\Community\Settings\Loader::class);

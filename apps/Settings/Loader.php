@@ -83,6 +83,7 @@ class Loader extends \Hubleto\Erp\App
         ' . $this->secondSidebarButton('settings/update-password', 'fas fa-shield', 'Change password') . '
         <br/>
         ' . $this->secondSidebarButton('settings/users', 'fas fa-user', 'Users') . '
+        ' . $this->secondSidebarButton('settings/companies', 'fas fa-warehouse', 'Companies') . '
         ' . $this->secondSidebarButton('settings/apps', 'fas fa-puzzle-piece', 'Apps') . '
         ' . ($hasCloudApp ? $this->secondSidebarButton('cloud', 'fas fa-cloud', 'Account') : '') . '
         ' . $this->secondSidebarButton('settings/localization', 'fas fa-earth-europe', 'Localization') . '

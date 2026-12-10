@@ -1,6 +1,6 @@
 namespace: Hubleto\App\Community\Automat
 appType: community
-sidebarGroup: crm
+sidebarGroup: productivity
 rootUrlSlug: automats
 name: Automats
 icon: fas fa-robot

@@ -5,6 +5,7 @@ namespace Hubleto\Erp;
 
 use Hubleto\App\Community\Auth\AuthProvider;
 use Hubleto\App\Community\Auth\Controllers\SignIn;
+use Hubleto\App\Community\Settings\Models\Company;
 use Hubleto\App\Community\Settings\PermissionsManager;
 use Hubleto\Framework\DependencyInjection;
 
@@ -77,6 +78,12 @@ class Loader extends \Hubleto\Framework\Loader
       $setLanguage = $this->router()->urlParamAsString('set-language');
       $setCompany = $this->router()->urlParamAsInteger('set-company');
       $authProvider = $this->authProvider();
+
+      if ($this->authProvider()->getUser()['id_active_company'] <= 0) {
+        $mCompany = $this->getModel(Company::class);
+        $company = $mCompany->record->first();
+        $setCompany = $company->id ?? 0;
+      }
 
       if (
         !empty($setLanguage)

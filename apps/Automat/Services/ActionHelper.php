@@ -121,14 +121,17 @@ class ActionHelper extends Core
   /**
    * Writes values directly to the saved record in the database.
    * The query builder is used, so no events are fired and no other automats are started.
+   * Throws an exception if the model of the saved record is unknown or the record has no ID.
    *
-   * @return int Number of updated rows.
+   * @return int Number of updated rows (0 also when the values were already set).
    */
   public function updateRecord(array $arguments, array $values): int
   {
     $model = $this->updatedModel($arguments);
     $recordId = $this->updatedRecordId($arguments);
-    if (!$model || $recordId <= 0 || count($values) == 0) return 0;
+    if (!$model) throw new \Exception('unknown model of the saved record: "' . $this->updatedModelClass($arguments) . '".');
+    if ($recordId <= 0) throw new \Exception('the saved record has no ID.');
+    if (count($values) == 0) return 0;
 
     return (int) $model->record->where('id', $recordId)->update($values);
   }
@@ -146,13 +149,13 @@ class ActionHelper extends Core
   }
 
   /**
-   * Returns true if the community app is enabled. If not, writes a warning to the log.
+   * Throws an exception (= the action fails) if the community app is not enabled.
    */
-  public function requireApp(object $action, string $appShortName): bool
+  public function requireApp(string $appShortName): void
   {
-    if ($this->appManager()->getCommunityApp($appShortName)) return true;
-    $this->log($action, 'warning', 'the ' . $appShortName . ' app is not enabled, the action was skipped.');
-    return false;
+    if (!$this->appManager()->getCommunityApp($appShortName)) {
+      throw new \Exception('the ' . $appShortName . ' app is not enabled.');
+    }
   }
 
   /**

@@ -31,21 +31,26 @@ class SendEmailToAdministrator extends Core implements AutomatActionInterface
       ->toArray()
     ;
 
-    if (count($recipients) == 0) {
-      $helper->log($this, 'warning', 'no active administrator with an email address found.');
-      return;
-    }
+    if (count($recipients) == 0) throw new \Exception('no active administrator with an email address found.');
 
     $subject = $helper->stringArgument($arguments, 'subject', $this->translate('Automat notification'));
 
     $body = $this->renderBody($arguments);
 
-    foreach (array_unique($recipients) as $email) {
+    // The action succeeds if the email was sent to at least one administrator.
+    $errors = [];
+    $recipients = array_unique($recipients);
+    foreach ($recipients as $email) {
       try {
         $this->emailProvider()->sendEmail($email, $subject, $body);
       } catch (\Throwable $e) {
+        $errors[] = $email . ': ' . $e->getMessage();
         $helper->log($this, 'error', 'sending email to ' . $email . ' failed: ' . $e->getMessage());
       }
+    }
+
+    if (count($errors) == count($recipients)) {
+      throw new \Exception('the email could not be sent to any administrator (' . implode('; ', $errors) . ').');
     }
   }
 

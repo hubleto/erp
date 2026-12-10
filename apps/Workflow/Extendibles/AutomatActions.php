@@ -20,7 +20,8 @@ class AutomatActions extends \Hubleto\Framework\Extendible
         'icon' => 'fas fa-forward-step',
         'description' => $this->app->translate(
           'Moves the saved record to the step with the given tag. '
-          . 'The step is looked up in the workflow the record already uses; if there is no such step, nothing happens.'
+          . 'The step is looked up in the workflow the record already uses; if there is no such step, the action fails '
+          . 'and the following actions are skipped.'
         ),
         'arguments' => [
           [

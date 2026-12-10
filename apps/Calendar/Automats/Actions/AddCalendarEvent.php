@@ -24,12 +24,11 @@ class AddCalendarEvent extends Core implements AutomatActionInterface
     /** @var ActionHelper */
     $helper = $this->getService(ActionHelper::class);
 
-    if (!$helper->requireApp($this, 'Calendar')) return;
+    $helper->requireApp('Calendar');
 
     $idResponsible = $helper->userArgument($arguments, 'idResponsible');
     if ($idResponsible <= 0) {
-      $helper->log($this, 'warning', 'no responsible user (no user is signed in and none is set), no event was added.');
-      return;
+      throw new \Exception('no responsible user (no user is signed in and none is set).');
     }
 
     $subject = $helper->stringArgument($arguments, 'subject', $this->translate('Follow up') . ': ' . $helper->automatName($arguments));

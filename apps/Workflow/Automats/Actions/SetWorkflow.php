@@ -22,12 +22,14 @@ class SetWorkflow extends Core implements AutomatActionInterface
     $helper = $this->getService(ActionHelper::class);
 
     $tag = $helper->stringArgument($arguments, 'tag');
+    if ($tag == '') throw new \Exception('no step tag is set.');
+
     $model = $helper->updatedModel($arguments);
-    if ($tag == '' || !$model) return;
+    if (!$model) throw new \Exception('unknown model of the saved record: "' . $helper->updatedModelClass($arguments) . '".');
 
     $record = $model->record->where($model->table . '.id', $helper->updatedRecordId($arguments))->first();
     $idWorkflow = (int) ($record->id_workflow ?? 0);
-    if ($idWorkflow <= 0) return;
+    if ($idWorkflow <= 0) throw new \Exception('the saved record does not use any workflow.');
 
     /** @var WorkflowStep */
     $mWorkflowStep = $this->getModel(WorkflowStep::class);
@@ -38,9 +40,9 @@ class SetWorkflow extends Core implements AutomatActionInterface
       ->first()
     ;
 
-    if ($step) {
-      $helper->updateRecord($arguments, [ 'id_workflow_step' => $step->id ]);
-    }
+    if (!$step) throw new \Exception('the workflow of the saved record has no step with tag "' . $tag . '".');
+
+    $helper->updateRecord($arguments, [ 'id_workflow_step' => $step->id ]);
   }
 
 }

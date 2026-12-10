@@ -298,7 +298,7 @@ const TabHelp = (props: FormAutomatProps) => {
           <li>{t('"Send email to administrator" requires SMTP to be configured. It is sent to all active users of type Administrator.')}</li>
           <li>{t('"Create a notification", "Create a task" and "Add a calendar event" require the Notifications, Tasks and Calendar apps. Records they create do not start other automats.')}</li>
           <li>{t('Users in "Create a task" and "Add a calendar event" are optional. If none is selected, the user who triggered the automat (saved the record or signed in) is used.')}</li>
-          <li>{t('If a condition or action fails (e.g. the field does not exist), the automat is skipped and the error is written to the log. Use the "Write a message to the log" action to test that your automat fires.')}</li>
+          <li>{t('Every executed action is written to the log. If an action fails (e.g. the field does not exist or a required app is not enabled), the reason is written to the log as a warning and the remaining actions of the automat are skipped. Use the "Write a message to the log" action to test that your automat fires.')}</li>
           <li>{t('Other apps can provide their own conditions and actions. Add them with the "Custom class" button.')}</li>
         </ul>
       </div>

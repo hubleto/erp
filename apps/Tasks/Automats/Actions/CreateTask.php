@@ -25,14 +25,13 @@ class CreateTask extends Core implements AutomatActionInterface
     /** @var ActionHelper */
     $helper = $this->getService(ActionHelper::class);
 
-    if (!$helper->requireApp($this, 'Tasks')) return;
+    $helper->requireApp('Tasks');
 
     $idDeveloper = $helper->userArgument($arguments, 'idDeveloper');
     $idTester = $helper->userArgument($arguments, 'idTester');
 
     if ($idDeveloper <= 0 || $idTester <= 0) {
-      $helper->log($this, 'warning', 'no developer or tester (no user is signed in and none is set), no task was created.');
-      return;
+      throw new \Exception('no developer or tester (no user is signed in and none is set).');
     }
 
     $title = $helper->stringArgument($arguments, 'title', $this->translate('Follow up') . ': ' . $helper->automatName($arguments));

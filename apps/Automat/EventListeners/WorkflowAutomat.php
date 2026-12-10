@@ -4,6 +4,7 @@ namespace Hubleto\App\Community\Automat\EventListeners;
 
 use Hubleto\App\Community\Auth\Models\User;
 use Hubleto\App\Community\Automat\AutomatManager;
+use Hubleto\App\Community\Automat\Interfaces\AutomatActionInterface;
 use Hubleto\App\Community\Automat\Models\Automat;
 use Hubleto\Framework\Interfaces\ModelInterface;
 
@@ -101,6 +102,8 @@ class WorkflowAutomat extends \Hubleto\Framework\EventListener implements \Huble
         ],
       ]);
 
+      $logPrefix = 'Automat "' . ($automat['name'] ?? '') . '" (#' . ($automat['id'] ?? 0) . '): ';
+
       try {
         $conditions = $automat['conditions'] ?? [];
 
@@ -114,20 +117,39 @@ class WorkflowAutomat extends \Hubleto\Framework\EventListener implements \Huble
           $match = $evaluator->matches($arguments);
           if (!$match) break;
         }
-
-        if ($match) {
-          $actions = $automat['actions'] ?? [];
-          foreach ($actions as $action) {
-            /** @var \Hubleto\App\Community\Automat\Interfaces\AutomatActionInterface */
-            $actionObject = $this->getService($action['action'] ?? '');
-
-            $arguments = array_merge(is_array($action['arguments'] ?? null) ? $action['arguments'] : [], $automatContext);
-
-            $actionObject->execute($arguments);
-          }
-        }
       } catch (\Throwable $e) {
-        $this->logger()->error('Automat "' . ($automat['name'] ?? '') . '" failed: ' . $e->getMessage());
+        $this->logger()->error($logPrefix . 'evaluating conditions failed: ' . $e->getMessage());
+        continue;
+      }
+
+      if (!$match) continue;
+
+      // Actions are executed one by one. An action fails by throwing an exception. When an action fails,
+      // the remaining actions of the automat are skipped, so that the automat does not continue half-done.
+      $actions = $automat['actions'] ?? [];
+      foreach ($actions as $index => $action) {
+        $actionClass = (string) ($action['action'] ?? '');
+        $actionLabel = 'action ' . ($index + 1) . '/' . count($actions) . ' (' . $actionClass . ')';
+
+        try {
+          $actionObject = $this->getService($actionClass);
+          if (!($actionObject instanceof AutomatActionInterface)) {
+            throw new \Exception('the class does not implement AutomatActionInterface.');
+          }
+
+          $arguments = array_merge(is_array($action['arguments'] ?? null) ? $action['arguments'] : [], $automatContext);
+
+          $actionObject->execute($arguments);
+
+          $this->logger()->info($logPrefix . $actionLabel . ' executed successfully.');
+        } catch (\Throwable $e) {
+          $skipped = count($actions) - $index - 1;
+          $this->logger()->warning(
+            $logPrefix . $actionLabel . ' failed: ' . $e->getMessage()
+            . ($skipped > 0 ? ' Remaining ' . $skipped . ' action(s) skipped.' : '')
+          );
+          break;
+        }
       }
 
     }

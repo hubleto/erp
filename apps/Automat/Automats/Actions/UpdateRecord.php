@@ -22,10 +22,7 @@ class UpdateRecord extends Core implements AutomatActionInterface
     $helper = $this->getService(ActionHelper::class);
 
     $column = $helper->stringArgument($arguments, 'column');
-    if ($column == '') {
-      $helper->log($this, 'warning', 'no field to update (automat "' . $helper->automatName($arguments) . '").');
-      return;
-    }
+    if ($column == '') throw new \Exception('no field to update is set.');
 
     $value = $arguments['value'] ?? null;
 

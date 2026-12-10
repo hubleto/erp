@@ -27,7 +27,7 @@ class CreateNotification extends Core implements AutomatActionInterface
     /** @var ActionHelper */
     $helper = $this->getService(ActionHelper::class);
 
-    if (!$helper->requireApp($this, 'Notifications')) return;
+    $helper->requireApp('Notifications');
 
     $automatName = $helper->automatName($arguments);
     $updatedRecord = $helper->updatedRecord($arguments);
@@ -38,10 +38,7 @@ class CreateNotification extends Core implements AutomatActionInterface
     $recipients[] = $helper->intArgument($arguments, 'idRecipient');
     $recipients = array_unique(array_filter($recipients, fn($id) => $id > 0));
 
-    if (count($recipients) == 0) {
-      $helper->log($this, 'warning', 'no user to notify (automat "' . $automatName . '").');
-      return;
-    }
+    if (count($recipients) == 0) throw new \Exception('no user to notify (the user field is empty and no user ID is set).');
 
     $subject = $helper->stringArgument($arguments, 'subject', $this->translate('Automat notification'));
     $body = $helper->stringArgument($arguments, 'body', $this->translate('Created by automat') . ' "' . $automatName . '".');

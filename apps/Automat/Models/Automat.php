@@ -1,6 +1,6 @@
 <?php
 
-namespace Hubleto\App\Community\Workflow\Models;
+namespace Hubleto\App\Community\Automat\Models;
 
 use Hubleto\Framework\Db\Column\Json;
 use Hubleto\Framework\Db\Column\Varchar;
@@ -12,7 +12,7 @@ class Automat extends \Hubleto\Erp\Model
     'onModelAfterUpdate' => 'onModelAfterUpdate',
   ];
 
-  public string $table = 'workflow_automats';
+  public string $table = 'automats';
   public string $recordManagerClass = RecordManagers\Automat::class;
   public ?string $lookupSqlValue = '{%TABLE%}.name';
 
@@ -35,7 +35,7 @@ class Automat extends \Hubleto\Erp\Model
   {
     $description = parent::describeTable();
 
-    // $description->ui['title'] = 'Workflows';
+    // $description->ui['title'] = 'Automats';
     $description->ui['addButtonText'] = $this->translate('Add automat');
     $description->ui['showHeader'] = true;
     $description->ui['showFulltextSearch'] = true;

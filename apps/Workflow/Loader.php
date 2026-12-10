@@ -3,11 +3,6 @@
 namespace Hubleto\App\Community\Workflow;
 
 use Hubleto\App\Community\Deals\Models\Deal;
-use Hubleto\App\Community\Orders\Models\Order;
-use Hubleto\App\Community\Workflow\Automats\Actions\SetWorkflow;
-use Hubleto\App\Community\Workflow\Automats\Actions\UpdateRecord;
-use Hubleto\App\Community\Workflow\Automats\Evaluators\RecordCompare;
-use Hubleto\App\Community\Workflow\Automats\Evaluators\WorkflowCompare;
 use Hubleto\App\Community\Workflow\Models\WorkflowStep;
 
 class Loader extends \Hubleto\Erp\App
@@ -25,7 +20,6 @@ class Loader extends \Hubleto\Erp\App
 
     $this->router()->crud('workflow/workflows', Controllers\Workflows::class);
     $this->router()->crud('workflow/steps', Controllers\WorkflowSteps::class);
-    $this->router()->crud('workflow/automats', Controllers\Automats::class);
 
     $this->router()->get([
       '/^workflow\/api\/get-workflows\/?$/' => Controllers\Api\GetWorkflows::class,
@@ -55,11 +49,6 @@ class Loader extends \Hubleto\Erp\App
     $this->eventManager()->addEventListener(
       'onModelAfterUpdate',
       $this->getService(EventListeners\SaveWorkflowHistory::class)
-    );
-
-    $this->eventManager()->addEventListener(
-      'onModelAfterUpdate',
-      $this->getService(EventListeners\WorkflowAutomat::class)
     );
   }
 
@@ -95,7 +84,6 @@ class Loader extends \Hubleto\Erp\App
         <br/>
         ' . $this->secondSidebarButton('workflow/workflows', 'fas fa-timeline', 'Workflows') . '
         ' . $this->secondSidebarButton('workflow/steps', 'fas fa-circle-dot', 'Steps') . '
-        ' . $this->secondSidebarButton('workflow/automats', 'fas fa-robot', 'Automats') . '
       </div>
     ';
   }
@@ -114,12 +102,10 @@ class Loader extends \Hubleto\Erp\App
       $mWorkflow = $this->getModel(Models\Workflow::class);
       $mWorkflowStep = $this->getModel(Models\WorkflowStep::class);
       $mWorkflowHistory = $this->getModel(Models\WorkflowHistory::class);
-      $mAutomat = $this->getModel(Models\Automat::class);
 
       $mWorkflow->upgradeSchema();
       $mWorkflowStep->upgradeSchema();
       $mWorkflowHistory->upgradeSchema();
-      $mAutomat->upgradeSchema();
 
       $idWorkflow = $mWorkflow->record->recordCreate([ "name" => $this->translate('Email marketing'), "show_in_kanban" => 1, "order" => 1, "group" => "email-marketing" ])['id'];
       $mWorkflowStep->record->recordCreate(['id_workflow' => $idWorkflow, 'name' => $this->translate('Preparation'), 'order' => 1, 'color' => '#344556', 'tag' => 'email-marketing-preparation']);
@@ -205,54 +191,6 @@ class Loader extends \Hubleto\Erp\App
       $mWorkflowStep->record->recordCreate(['id_workflow' => $idWorkflow, 'name' => $this->translate('Manager review'), 'order' => 3, 'color' => '#3068a5', 'tag' => 'hr-performance-manager-review']);
       $mWorkflowStep->record->recordCreate(['id_workflow' => $idWorkflow, 'name' => $this->translate('Calibration'), 'order' => 4, 'color' => '#d8a082', 'tag' => 'hr-performance-calibration']);
       $mWorkflowStep->record->recordCreate(['id_workflow' => $idWorkflow, 'name' => $this->translate('Completed'), 'order' => 5, 'color' => '#008000', 'tag' => 'hr-performance-completed']);
-
-      // $mAutomat->record->recordCreate([
-      //   'name' => 'setOrderWorkflowStepToPaid',
-      //   'trigger' => 'onModelAfterUpdate',
-      //   'triggerConditions' => [ 'updatedModel' => Order::class ],
-      //   'conditions' => json_encode([
-      //     [ 'evaluator' => RecordCompare::class, 'arguments' => [ 'column' => 'is_closed', 'operator' => '=', 'value' => 1 ], ],
-      //   ]),
-      //   'actions' => json_encode([
-      //     [ 'action' => SetWorkflow::class, 'arguments' => [ 'tag' => 'order-paid' ] ],
-      //   ]),
-      // ]);
-
-      // $mAutomat->record->recordCreate([
-      //   'name' => 'setDealClosedIfWon',
-      //   'trigger' => 'onModelAfterUpdate',
-      //   'triggerConditions' => [ 'updatedModel' => Deal::class ],
-      //   'conditions' => json_encode([
-      //     [ 'evaluator' => WorkflowCompare::class, 'arguments' => [ 'tagIs' => 'deal-won' ] ],
-      //   ]),
-      //   'actions' => json_encode([
-      //     [ 'action' => UpdateRecord::class, 'arguments' => [ 'column' => 'is_closed', 'value' => 1 ] ],
-      //   ]),
-      // ]);
-
-      // $mAutomat->record->recordCreate([
-      //   'name' => 'setDealClosedIfLost',
-      //   'trigger' => 'onModelAfterUpdate',
-      //   'conditions' => json_encode([
-      //     [ 'evaluator' => WorkflowCompare::class, 'arguments' => [ 'tagIs' => 'deal-lost' ] ],
-      //   ]),
-      //   'actions' => json_encode([
-      //     [ 'action' => UpdateRecord::class, 'arguments' => [ 'column' => 'is_closed', 'value' => 1 ] ],
-      //   ]),
-      // ]);
-
-      // $mAutomat->record->recordCreate([
-      //   'name' => 'setDealClosed',
-      //   'trigger' => 'onModelAfterUpdate',
-      //   'triggerConditions' => [ 'updatedModel' => Deal::class ],
-      //   'conditions' => json_encode([
-      //     [ 'evaluator' => WorkflowCompare::class, 'arguments' => [ 'tagIsNot' => 'deal-won' ] ],
-      //     [ 'evaluator' => WorkflowCompare::class, 'arguments' => [ 'tagIsNot' => 'deal-lost' ] ],
-      //   ]),
-      //   'actions' => json_encode([
-      //     [ 'action' => UpdateRecord::class, 'arguments' => [ 'column' => 'is_closed', 'value' => 0 ] ],
-      //   ]),
-      // ]);
     }
   }
 

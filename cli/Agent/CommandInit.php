@@ -20,6 +20,7 @@ class CommandInit extends \Hubleto\Erp\Cli\Agent\Command
       \Hubleto\App\Community\Calendar\Loader::class => [ 'sidebarOrder' => 110 ],
       \Hubleto\App\Community\Dashboards\Loader::class => [ 'sidebarOrder' => 99995 ],
       \Hubleto\App\Community\Workflow\Loader::class => [ 'sidebarOrder' => 220 ],
+      \Hubleto\App\Community\Automat\Loader::class => [ 'sidebarOrder' => 221 ],
       \Hubleto\App\Community\Tasks\Loader::class => [ 'sidebarOrder' => 195 ],
       \Hubleto\App\Community\Worksheets\Loader::class => [ 'sidebarOrder' => 200 ],
     ],

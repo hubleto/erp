@@ -1,9 +1,11 @@
 <?php declare(strict_types=1);
 
-namespace Hubleto\App\Community\Workflow\EventListeners;
+namespace Hubleto\App\Community\Automat\EventListeners;
 
-use Hubleto\App\Community\Workflow\AutomatManager;
+use Hubleto\App\Community\Automat\AutomatManager;
 use Hubleto\Framework\Interfaces\ModelInterface;
+use Hubleto\App\Community\Automat\Interfaces\AutomatEvaluatorInterface;
+use Hubleto\App\Community\Automat\Interfaces\AutomatActionInterface;
 
 class WorkflowAutomat extends \Hubleto\Framework\EventListener implements \Hubleto\Framework\Interfaces\EventListenerInterface
 {
@@ -23,7 +25,7 @@ class WorkflowAutomat extends \Hubleto\Framework\EventListener implements \Huble
         ) {
           $match = true;
           foreach ($conditions as $condition) {
-            /** @var Hubleto\App\Community\Workflow\Interfaces\AutomatEvaluatorInterface */
+            /** @var AutomatEvaluatorInterface */
             $evaluator = $this->getService($condition['evaluator'] ?? '');
 
             $arguments = $condition['arguments'] ?? [];
@@ -37,7 +39,7 @@ class WorkflowAutomat extends \Hubleto\Framework\EventListener implements \Huble
           if ($match) {
             $actions = $automat['actions'] ?? [];
             foreach ($actions as $action) {
-              /** @var Hubleto\App\Community\Workflow\Interfaces\AutomatActionInterface */
+              /** @var AutomatActionInterface */
               $actionObject = $this->getService($action['action'] ?? '');
 
               $arguments = $action['arguments'] ?? [];

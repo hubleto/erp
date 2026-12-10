@@ -7,7 +7,7 @@ import Input from '@hubleto/react-ui/components/fc/FormComponents/Input';
 export interface FormAutomatProps extends FormProps {}
 
 const componentName = 'FormAutomat'; // must be the same as the exported const
-const parentApp = 'Hubleto/App/Community/Workflow';
+const parentApp = 'Hubleto/App/Community/Automat';
 const T = new Translator(parentApp + '/Loader', 'Components/' + componentName);
 
 /** TabDefault */
@@ -28,9 +28,9 @@ const FormAutomat = (props: FormAutomatProps) => {
     componentName={componentName}
     parentApp={parentApp}
     model={parentApp + '/Models/Automat'}
-    urlSlug='workflow/automats'
+    urlSlug='automats'
     endpointParams={{}}
-    title={{field: 'name', sub: T.translate('Workflow automat')}}
+    title={{field: 'name', sub: T.translate('Automat')}}
     tabs={{default: {content: () => <TabDefault {...props} />}}}
     {...props}
   ></Form>;

@@ -1,0 +1,9 @@
+namespace: Hubleto\App\Community\Automat
+appType: community
+sidebarGroup: crm
+rootUrlSlug: automats
+name: Automats
+icon: fas fa-robot
+highlight: Rule-based automation.
+tags:
+  - automation

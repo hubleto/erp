@@ -1,6 +1,6 @@
 <?php
 
-namespace Hubleto\App\Community\Workflow\Models\Migrations;
+namespace Hubleto\App\Community\Automat\Models\Migrations;
 
 use Hubleto\Framework\Migration;
 
@@ -11,8 +11,8 @@ class Automat_0001 extends Migration
   {
     $this->db->execute("
       set foreign_key_checks = 0;
-      drop table if exists `workflow_automats`;
-      create table `workflow_automats` (
+      drop table if exists `automats`;
+      create table `automats` (
         `id` int(8) primary key auto_increment,
         `name` varchar(255),
         `trigger` varchar(255),
@@ -32,7 +32,7 @@ class Automat_0001 extends Migration
   {
     $this->db->execute("
       set foreign_key_checks = 0;
-      drop table if exists `workflow_automats`;
+      drop table if exists `automats`;
       set foreign_key_checks = 1;
     ");
   }

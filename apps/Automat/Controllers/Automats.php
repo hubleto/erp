@@ -1,6 +1,6 @@
 <?php
 
-namespace Hubleto\App\Community\Workflow\Controllers;
+namespace Hubleto\App\Community\Automat\Controllers;
 
 class Automats extends \Hubleto\Erp\Controller
 {
@@ -14,6 +14,6 @@ class Automats extends \Hubleto\Erp\Controller
   public function prepareView(): void
   {
     parent::prepareView();
-    $this->setView('@Hubleto:App:Community:Workflow/Automats.twig');
+    $this->setView('@Hubleto:App:Community:Automat/Automats.twig');
   }
 }

@@ -1,6 +1,6 @@
 <?php
 
-namespace Hubleto\App\Community\Workflow\Interfaces;
+namespace Hubleto\App\Community\Automat\Interfaces;
 
 interface AutomatActionInterface
 {

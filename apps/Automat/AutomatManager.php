@@ -1,8 +1,8 @@
 <?php
 
-namespace Hubleto\App\Community\Workflow;
+namespace Hubleto\App\Community\Automat;
 
-use Hubleto\App\Community\Workflow\Models\Automat;
+use Hubleto\App\Community\Automat\Models\Automat;
 
 class AutomatManager extends \Hubleto\Erp\Core
 {

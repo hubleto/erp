@@ -1,8 +1,8 @@
 <?php
 
-namespace Hubleto\App\Community\Workflow\Automats\Actions;
+namespace Hubleto\App\Community\Automat\Automats\Actions;
 
-use Hubleto\App\Community\Workflow\Interfaces\AutomatActionInterface;
+use Hubleto\App\Community\Automat\Interfaces\AutomatActionInterface;
 use Hubleto\App\Community\Workflow\Models\WorkflowStep;
 use Hubleto\Erp\Core;
 

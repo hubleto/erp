@@ -1,8 +1,8 @@
 <?php
 
-namespace Hubleto\App\Community\Workflow\Automats\Evaluators;
+namespace Hubleto\App\Community\Automat\Automats\Evaluators;
 
-use Hubleto\App\Community\Workflow\Interfaces\AutomatEvaluatorInterface;
+use Hubleto\App\Community\Automat\Interfaces\AutomatEvaluatorInterface;
 use Hubleto\App\Community\Workflow\Models\WorkflowStep;
 use Hubleto\Erp\Core;
 
@@ -14,7 +14,7 @@ class WorkflowCompare extends Core implements AutomatEvaluatorInterface
    *
    * @param array $condition
    * 
-   * @return void
+   * @return bool
    * 
    */
   public function matches(array $condition): bool

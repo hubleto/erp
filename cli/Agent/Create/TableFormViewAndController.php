@@ -97,7 +97,11 @@ class TableFormViewAndController extends \Hubleto\Erp\Cli\Agent\Command
 
     $codeLoaderTsxLine1Inserted = $this->terminal()->insertCodeToFile($app->srcFolder . '/Loader.tsx', '//@hubleto-cli:imports', $codeLoaderTsxLine1);
     $codeLoaderTsxLine2Inserted = $this->terminal()->insertCodeToFile($app->srcFolder . '/Loader.tsx', '//@hubleto-cli:register-components', $codeLoaderTsxLine2);
-    $codeRouteInserted = $this->terminal()->insertCodeToFile($app->srcFolder . '/Loader.php', '//@hubleto-cli:routes', $codeRoute);
+    // routes are in Initializers/Routes.php, apps created before Initializers have them in Loader.php
+    $codeRouteInserted =
+      $this->terminal()->insertCodeToFile($app->srcFolder . '/Initializers/Routes.php', '//@hubleto-cli:routes', $codeRoute)
+      || $this->terminal()->insertCodeToFile($app->srcFolder . '/Loader.php', '//@hubleto-cli:routes', $codeRoute)
+    ;
     $codeButtonInserted = $this->terminal()->insertCodeToFile($app->srcFolder . '/Views/Home.twig', '{# @hubleto-cli:buttons #}', $codeButton);
 
     $this->terminal()->white("\n");
@@ -114,8 +118,8 @@ class TableFormViewAndController extends \Hubleto\Erp\Cli\Agent\Command
 
     if (!$codeRouteInserted) {
       $this->terminal()->yellow("⚠ Failed to add some code automatically\n");
-      $this->terminal()->yellow("⚠  -> Add the route in the `init()` method of {$app->srcFolder}/Loader.php\n");
-      $this->terminal()->colored("cyan", "black", "Add to Loader.php->init():\n");
+      $this->terminal()->yellow("⚠  -> Add the route in the `init()` method of {$app->srcFolder}/Initializers/Routes.php\n");
+      $this->terminal()->colored("cyan", "black", "Add to Initializers/Routes.php->init():\n");
       $this->terminal()->colored("cyan", "black", join("\n", $codeRoute) . "\n");
       $this->terminal()->yellow("\n");
     }

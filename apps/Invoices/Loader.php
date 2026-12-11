@@ -23,6 +23,8 @@ class Loader extends \Hubleto\Erp\App
     // workflows (Workflow app)
     $this->getService(Initializers\Workflows::class)->init($this);
 
+    // app menu (Desktop app)
+    $this->getService(Initializers\AppMenu::class)->init($this);
   }
 
   /**

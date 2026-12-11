@@ -11,10 +11,8 @@ class Loader extends \Hubleto\Erp\App
     // routes
     $this->getService(Initializers\Routes::class)->init($this);
 
-    $menu = $this->getService(\Hubleto\App\Community\Desktop\AppMenuManager::class);
-    if ($menu) {
-      $menu->addItem($this, 'hr-performance', $this->translate('Performance & development'), 'fas fa-chart-line');
-    }
+    // app menu (Desktop app)
+    $this->getService(Initializers\AppMenu::class)->init($this);
 
     // workflows (Workflow app)
     $this->getService(Initializers\Workflows::class)->init($this);

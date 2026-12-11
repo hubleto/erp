@@ -21,9 +21,8 @@ class Loader extends \Hubleto\Erp\App
     // boards of dashboards (Dashboards app)
     $this->getService(Initializers\Boards::class)->init($this);
 
-    $appMenu = $this->getService(\Hubleto\App\Community\Desktop\AppMenuManager::class);
-    $appMenu->addItem($this, 'worksheets', $this->translate('Worksheets'), 'fas fa-user-clock');
-    $appMenu->addItem($this, 'worksheets/activity-types', $this->translate('Activity types'), 'fas fa-table');
+    // app menu (Desktop app)
+    $this->getService(Initializers\AppMenu::class)->init($this);
 
     // triggers, actions and examples of automats (Automat app)
     $this->getService(Initializers\Automats::class)->init($this);

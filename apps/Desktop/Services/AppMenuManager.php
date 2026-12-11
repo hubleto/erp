@@ -1,6 +1,6 @@
 <?php
 
-namespace Hubleto\App\Community\Desktop;
+namespace Hubleto\App\Community\Desktop\Services;
 
 class AppMenuManager extends \Hubleto\Erp\Core
 {

@@ -32,6 +32,9 @@ class Routes extends \Hubleto\Erp\Core
     $this->router()->get([
       '/^api\/ai-assistant\/chat\/?$/' => Controllers\Chat::class,
     ]);
+
+    // DO NOT DELETE FOLLOWING LINE, OR `php hubleto` WILL NOT GENERATE CODE HERE
+    //@hubleto-cli:routes
   }
 
 }

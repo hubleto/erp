@@ -35,6 +35,9 @@ class Loader extends \Hubleto\Erp\App
 
     // triggers, actions and examples of automats (Automat app)
     $this->getService(Initializers\Automats::class)->init($this);
+
+    // app menu (Desktop app)
+    $this->getService(Initializers\AppMenu::class)->init($this);
   }
 
   public function installApp(int $round): void

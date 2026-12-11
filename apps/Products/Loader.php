@@ -20,11 +20,8 @@ class Loader extends \Hubleto\Erp\App
     // routes
     $this->getService(Initializers\Routes::class)->init($this);
 
-    $appMenu = $this->getService(\Hubleto\App\Community\Desktop\AppMenuManager::class);
-    $appMenu->addItem($this, 'products', $this->translate('Products'), 'fas fa-cart-shopping');
-    $appMenu->addItem($this, 'products/groups', $this->translate('Groups'), 'fas fa-burger');
-    $appMenu->addItem($this, 'products/categories', $this->translate('Categories'), 'fas fa-tag');
-    $appMenu->addItem($this, 'products/units', $this->translate('Packaging units'), 'fas fa-ruler');
+    // app menu (Desktop app)
+    $this->getService(Initializers\AppMenu::class)->init($this);
 
     $this->productTypes = $this->collectExtendibles('ProductTypes');
   }

@@ -13,17 +13,12 @@ class Loader extends \Hubleto\Erp\App
 
     // routes
     $this->getService(Initializers\Routes::class)->init($this);
-    
-
-    // DO NOT DELETE FOLLOWING LINE, OR `php hubleto` WILL NOT GENERATE CODE HERE
-    //@hubleto-cli:routes
 
     // settings (Settings app)
     $this->getService(Initializers\Settings::class)->init($this);
 
-    // Add app menu item
-    $appMenu = $this->getService(\Hubleto\App\Community\Desktop\AppMenuManager::class);
-    $appMenu->addItem($this, 'ai-assistant', $this->translate('AIAssistant'), 'fas fa-robot');
+    // app menu (Desktop app)
+    $this->getService(Initializers\AppMenu::class)->init($this);
   }
 
   // upgradeSchema

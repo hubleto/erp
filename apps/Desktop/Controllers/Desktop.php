@@ -3,7 +3,7 @@
 namespace Hubleto\App\Community\Desktop\Controllers;
 
 
-use Hubleto\App\Community\Desktop\Loader;
+use Hubleto\App\Community\Desktop\Services\AppMenuManager;
 use Hubleto\App\Community\Desktop\Services\Sidebar;
 use Hubleto\App\Community\Settings\Models\Company;
 
@@ -19,9 +19,6 @@ class Desktop extends \Hubleto\Erp\Controller
 
     /** @var Sidebar */
     $sidebarService = $this->getService(Sidebar::class);
-
-    /** @var Loader */
-    $desktopApp = $this->getService(Loader::class);
 
     $appsInSidebar = $sidebarService->getAppsInSidebar();
     $sidebarGroups = $sidebarService->getSidebarGroups();
@@ -60,13 +57,10 @@ class Desktop extends \Hubleto\Erp\Controller
 
     $this->viewParams['availableLanguages'] = $this->locale()->getAvailableLanguages();
 
-    $this->viewParams['appMenu'] = [];
-    $appMenu = $desktopApp->collectExtendibles('AppMenu');
-    foreach ($appMenu as $item) {
-      if ($item['app'] === $activatedApp) {
-        $this->viewParams['appMenu'][] = $item;
-      }
-    }
+    // items of the menu of the activated app, registered by apps in Initializers/AppMenu.php
+    /** @var AppMenuManager */
+    $appMenuManager = $this->getService(AppMenuManager::class);
+    $this->viewParams['appMenu'] = $appMenuManager->getItems();
 
     $authProvider = $this->authProvider();
     $this->viewParams['user'] = $authProvider->getUserFromSession();

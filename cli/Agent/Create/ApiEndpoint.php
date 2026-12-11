@@ -49,15 +49,19 @@ class ApiEndpoint extends \Hubleto\Erp\Cli\Agent\Command
     file_put_contents($app->srcFolder . '/Controllers/Api/' . $endpointPascalCase . '.php', $this->renderer()->renderView('@snippets/ApiController.php.twig', $tplVars));
 
     $codeRoute = [ "\$this->router()->get([ '/^{$app->manifest['rootUrlSlug']}\/api\/{$endpoint}\/?$/' => Controllers\\Api\\{$endpointPascalCase}::class ]);" ];
-    $codeRouteInserted = $this->terminal()->insertCodeToFile($app->srcFolder . '/Loader.php', '//@hubleto-cli:routes', $codeRoute);
+    // routes are in Initializers/Routes.php, apps created before Initializers have them in Loader.php
+    $codeRouteInserted =
+      $this->terminal()->insertCodeToFile($app->srcFolder . '/Initializers/Routes.php', '//@hubleto-cli:routes', $codeRoute)
+      || $this->terminal()->insertCodeToFile($app->srcFolder . '/Loader.php', '//@hubleto-cli:routes', $codeRoute)
+    ;
 
     $this->terminal()->white("\n");
     $this->terminal()->cyan("REST API endpoint '{$endpoint}' in '{$appNamespace}' created successfully.\n");
 
     if (!$codeRouteInserted) {
       $this->terminal()->yellow("⚠ Failed to add some code automatically\n");
-      $this->terminal()->yellow("⚠  -> Add the route in the `init()` method of {$app->srcFolder}/Loader.php\n");
-      $this->terminal()->colored("cyan", "black", "Add to Loader.php->init():\n");
+      $this->terminal()->yellow("⚠  -> Add the route in the `init()` method of {$app->srcFolder}/Initializers/Routes.php\n");
+      $this->terminal()->colored("cyan", "black", "Add to Initializers/Routes.php->init():\n");
       $this->terminal()->colored("cyan", "black", join("\n", $codeRoute) . "\n");
       $this->terminal()->yellow("\n");
     }

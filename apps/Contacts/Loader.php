@@ -21,6 +21,8 @@ class Loader extends \Hubleto\Erp\App
     // settings (Settings app)
     $this->getService(Initializers\Settings::class)->init($this);
 
+    // app menu (Desktop app)
+    $this->getService(Initializers\AppMenu::class)->init($this);
   }
 
   public function getMcpTools(): array

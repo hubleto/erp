@@ -50,8 +50,8 @@ class Create extends \Hubleto\Erp\Cli\Agent\Command
     if (!is_dir($appSrcFolder . '/Views')) {
       mkdir($appSrcFolder . '/Views');
     }
-    if (!is_dir($appSrcFolder . '/Extendibles')) {
-      mkdir($appSrcFolder . '/Extendibles');
+    if (!is_dir($appSrcFolder . '/Initializers')) {
+      mkdir($appSrcFolder . '/Initializers');
     }
 
     file_put_contents($appSrcFolder . '/Loader.php', $this->renderer()->renderView('@appTemplate/Loader.php.twig', $tplVars));
@@ -62,7 +62,10 @@ class Create extends \Hubleto\Erp\Cli\Agent\Command
     file_put_contents($appSrcFolder . '/Controllers/Settings.php', $this->renderer()->renderView('@appTemplate/Controllers/Settings.php.twig', $tplVars));
     file_put_contents($appSrcFolder . '/Views/Home.twig', $this->renderer()->renderView('@appTemplate/Views/Home.twig.twig', $tplVars));
     file_put_contents($appSrcFolder . '/Views/Settings.twig', $this->renderer()->renderView('@appTemplate/Views/Settings.twig.twig', $tplVars));
-    file_put_contents($appSrcFolder . '/Extendibles/AppMenu.php', $this->renderer()->renderView('@appTemplate/Extendibles/AppMenu.php.twig', $tplVars));
+    file_put_contents($appSrcFolder . '/Initializers/Routes.php', $this->renderer()->renderView('@appTemplate/Initializers/Routes.php.twig', $tplVars));
+    file_put_contents($appSrcFolder . '/Initializers/Settings.php', $this->renderer()->renderView('@appTemplate/Initializers/Settings.php.twig', $tplVars));
+    file_put_contents($appSrcFolder . '/Initializers/Calendars.php', $this->renderer()->renderView('@appTemplate/Initializers/Calendars.php.twig', $tplVars));
+    file_put_contents($appSrcFolder . '/Initializers/AppMenu.php', $this->renderer()->renderView('@appTemplate/Initializers/AppMenu.php.twig', $tplVars));
   }
 
   /**

@@ -30,10 +30,8 @@ class Loader extends \Hubleto\Erp\App
     // boards of dashboards (Dashboards app)
     $this->getService(Initializers\Boards::class)->init($this);
 
-    /** @var \Hubleto\App\Community\Desktop\AppMenuManager */
-    $appMenu = $this->getService(\Hubleto\App\Community\Desktop\AppMenuManager::class);
-    $appMenu->addItem($this, 'leads', $this->translate('Active leads'), 'fas fa-people-arrows');
-    $appMenu->addItem($this, 'leads/archive', $this->translate('Archived leads'), 'fas fa-box-archive');
+    // app menu (Desktop app)
+    $this->getService(Initializers\AppMenu::class)->init($this);
 
     // triggers, actions and examples of automats (Automat app)
     $this->getService(Initializers\Automats::class)->init($this);

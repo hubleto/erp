@@ -70,6 +70,9 @@ class Loader extends \Hubleto\Erp\App
     // crons
     $this->cronManager()->addCron(Crons\ActivateAndExpire::class);
     $this->cronManager()->addCron(Crons\WarnAboutExpiry::class);
+
+    // app menu (Desktop app)
+    $this->getService(Initializers\AppMenu::class)->init($this);
   }
 
   /**

@@ -49,6 +49,13 @@ class AuthProvider extends \Hubleto\Framework\Services\AuthProvider
    */
   public string $twoFactorStatus = '';
 
+  /**
+   * Permissions of users computed in this request, [idUser => permissions]. getUserPermissions() is called
+   * for each loaded record (Model::getPermissions()) and reading the user from the database each time
+   * made 4 queries per record.
+   */
+  private array $userPermissionsCache = [];
+
   public function init(): void
   {
     $userLanguage = $this->getUserLanguage();
@@ -162,14 +169,17 @@ class AuthProvider extends \Hubleto\Framework\Services\AuthProvider
    */
   public function getUserPermissions(): array
   {
+    $idUser = $this->getUserId();
+    if (isset($this->userPermissionsCache[$idUser])) return $this->userPermissionsCache[$idUser];
+
     $user = $this->getUserFromDatabase();
     $idActiveCompany = $user['id_active_company'] ?? 0;
 
     $userPermissions = @json_decode($user['permissions'] ?? '', true);
     if (!is_array($userPermissions)) $userPermissions = [];
 
-    if (!empty($permissions['companies']) && is_array($permissions['companies'][$idActiveCompany])) {
-      $permissions = $permissions['companies'][$idActiveCompany];
+    if (!empty($userPermissions['companies']) && is_array($userPermissions['companies'][$idActiveCompany])) {
+      $permissions = $userPermissions['companies'][$idActiveCompany];
     }
 
     $role = $user['ROLES'][0] ?? null;
@@ -181,6 +191,8 @@ class AuthProvider extends \Hubleto\Framework\Services\AuthProvider
 
     $userPermissions['recordsRead'] = $userPermissions['recordsRead'] ?? ($rolePermissions['recordsRead'] ?? 'all');
     $userPermissions['recordsModify'] = $userPermissions['recordsModify'] ?? ($rolePermissions['recordsModify'] ?? 'all');
+
+    $this->userPermissionsCache[$idUser] = $userPermissions;
 
     return $userPermissions;
   }

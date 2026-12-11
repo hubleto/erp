@@ -3,7 +3,7 @@
 namespace Hubleto\App\Community\Api\Integrations;
 
 /**
- * Items of the app menu (Desktop app) of the Api app. Registered by Loader::init().
+ * Integration of the Api app with the Desktop app: items of the app menu and the second sidebar. Registered by Loader::init().
  */
 class Desktop extends \Hubleto\Erp\Core
 {
@@ -27,6 +27,23 @@ class Desktop extends \Hubleto\Erp\Core
     $appMenu->addItem($this->app, 'api', $this->app->translate('API'), 'fas fa-arrow-right-arrow-left');
     $appMenu->addItem($this->app, 'api/keys', $this->app->translate('Keys'), 'fas fa-key');
     $appMenu->addItem($this->app, 'api/usage', $this->app->translate('Usage log'), 'fas fa-check-double');
+  }
+
+  /**
+   * Renders the second sidebar of the app. Called by the Desktop app when the app is activated.
+   *
+   * @return string
+   */
+  public function renderSecondSidebar(): string
+  {
+    return '
+      ' . $this->app->secondSidebarTitle() . '
+      <div class="flex flex-col gap-2">
+        ' . $this->app->secondSidebarButton('api/oauth', 'fas fa-shield-halved', 'OAuth') . '
+        ' . $this->app->secondSidebarButton('api/keys', 'fas fa-key', 'Keys') . '
+        ' . $this->app->secondSidebarButton('api/usage', 'fas fa-check-double', 'Usage log') . '
+      </div>
+    ';
   }
 
 }

@@ -29,34 +29,9 @@ class Loader extends \Hubleto\Erp\App
 
     // tools (Tools app)
     $this->getService(Integrations\Tools::class)->init($this);
-  }
 
-  /**
-   * [Description for renderSecondSidebar]
-   *
-   * @return string
-   *
-   */
-  public function renderSecondSidebar(): string
-  {
-    $hasCloudApp = $this->appManager()->isAppInstalled('Hubleto\\App\\Enterprise\\Cloud');
-
-    return '
-      ' . $this->secondSidebarTitle() . '
-      <div class="app-sidebar-buttons">
-        ' . $this->secondSidebarButton('settings/about-me', 'fas fa-circle-user', 'My profile') . '
-        ' . $this->secondSidebarButton('settings/update-password', 'fas fa-shield', 'Change password') . '
-        <br/>
-        ' . $this->secondSidebarButton('settings/users', 'fas fa-user', 'Users') . '
-        ' . $this->secondSidebarButton('settings/companies', 'fas fa-warehouse', 'Companies') . '
-        ' . $this->secondSidebarButton('settings/apps', 'fas fa-puzzle-piece', 'Apps') . '
-        ' . ($hasCloudApp ? $this->secondSidebarButton('cloud', 'fas fa-cloud', 'Account') : '') . '
-        ' . $this->secondSidebarButton('settings/localization', 'fas fa-earth-europe', 'Localization') . '
-        <br/>
-        ' . $this->secondSidebarButton('settings/teams', 'fas fa-users', 'Teams') . '
-        ' . $this->secondSidebarButton('settings/sidebar', 'fas fa-bars', 'Sidebar') . '
-      </div>
-    ';
+    // second sidebar (Desktop app)
+    $this->getService(Integrations\Desktop::class)->init($this);
   }
 
   public function installApp(int $round): void
@@ -423,5 +398,4 @@ class Loader extends \Hubleto\Erp\App
     // }
 
   }
-
 }

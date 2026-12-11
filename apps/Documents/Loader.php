@@ -21,7 +21,7 @@ class Loader extends \Hubleto\Erp\App
     // settings (Settings app)
     $this->getService(Integrations\Settings::class)->init($this);
 
-    // app menu (Desktop app)
+    // app menu and second sidebar (Desktop app)
     $this->getService(Integrations\Desktop::class)->init($this);
   }
 
@@ -112,27 +112,4 @@ class Loader extends \Hubleto\Erp\App
     }
 
   }
-
-  /**
-   * [Description for renderSecondSidebar]
-   *
-   * @return string
-   *
-   */
-  public function renderSecondSidebar(): string
-  {
-    return '
-      ' . $this->secondSidebarTitle() . '
-      <div class="app-sidebar-buttons">
-        ' . $this->secondSidebarButton('documents', 'fas fa-file', 'Documents') . '
-        ' . $this->secondSidebarButton('documents/versions', 'fas fa-arrow-down-1-9', 'Versions') . '
-        ' . $this->secondSidebarButton('documents/reviews', 'fas fa-spell-check', 'Reviews') . '
-        ' . $this->secondSidebarButton('documents/review-results', 'fas fa-cog', 'Review results') . '
-        ' . $this->secondSidebarButton('documents/templates', 'fas fa-file', 'Templates') . '
-        <br/>
-        ' . $this->secondSidebarButton('documents/files', 'fas fa-list', 'File manager') . '
-      </div>
-    ';
-  }
-
 }

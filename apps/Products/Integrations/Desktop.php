@@ -3,7 +3,7 @@
 namespace Hubleto\App\Community\Products\Integrations;
 
 /**
- * Items of the app menu (Desktop app) of the Products app. Registered by Loader::init().
+ * Integration of the Products app with the Desktop app: items of the app menu. Registered by Loader::init().
  */
 class Desktop extends \Hubleto\Erp\Core
 {

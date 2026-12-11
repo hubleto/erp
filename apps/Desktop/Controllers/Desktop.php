@@ -69,8 +69,8 @@ class Desktop extends \Hubleto\Erp\Controller
 
     $this->viewParams['dictionaryString'] = base64_encode(json_encode($dictionary));
 
-    $this->viewParams['secondSidebar'] = $activatedApp ? $activatedApp->renderSecondSidebar() : '';
-    $this->viewParams['appAlerts'] = $activatedApp ? $activatedApp->renderAlerts() : '';
+    $this->viewParams['secondSidebar'] = $activatedApp ? $sidebarService->renderSecondSidebar($activatedApp) : '';
+    $this->viewParams['appAlerts'] = $activatedApp ? $sidebarService->renderAlerts($activatedApp) : '';
 
     /** @var \Hubleto\App\Enterprise\Cloud\AccountManager */
     try {

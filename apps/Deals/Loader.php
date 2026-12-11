@@ -36,7 +36,7 @@ class Loader extends \Hubleto\Erp\App
     // triggers, actions and examples of automats (Automat app)
     $this->getService(Integrations\Automat::class)->init($this);
 
-    // app menu (Desktop app)
+    // app menu and second sidebar (Desktop app)
     $this->getService(Integrations\Desktop::class)->init($this);
 
     // mail template variables (Mail app)
@@ -88,60 +88,6 @@ class Loader extends \Hubleto\Erp\App
   }
 
   /**
-   * [Description for getSidebarBadgeNumber]
-   *
-   * @return int
-   *
-   */
-  public function getSidebarBadgeNumber(): int
-  {
-    /** @var Counter */
-    $counter = $this->getService(Counter::class);
-    return $counter->openDealsWithoutFuturePlan();
-  }
-
-  /**
-   * [Description for renderAlerts]
-   *
-   * @return string
-   *
-   */
-  public function renderAlerts(): string
-  {
-    /** @var Counter */
-    $counter = $this->getService(Counter::class);
-
-    $openDealsWithoutFuturePlan = $counter->openDealsWithoutFuturePlan();
-
-    return 
-      ''
-      . ($openDealsWithoutFuturePlan > 0 ? '
-        <a href="' . $this->env()->projectUrl . '/deals?filters%5BfDealClosed%5D=1&filters%5BfDealWithPlan%5D=2">'
-          . $openDealsWithoutFuturePlan . ' ' . $this->translate('open deals without future plan')
-        . '</a><br/>
-      ' : '')
-    ;
-  }
-
-  /**
-   * [Description for renderSecondSidebar]
-   *
-   * @return string
-   *
-   */
-  public function renderSecondSidebar(): string
-  {
-    return '
-      ' . $this->secondSidebarTitle() . '
-      <div class="app-sidebar-buttons">
-        ' . $this->secondSidebarButton('deals/plan', 'fas fa-list-ol', 'Plan') . '
-        ' . $this->secondSidebarButton('calendar?show=deals', 'fas fa-calendar-days', 'Calendar') . '
-        ' . $this->secondSidebarButton('deals/lost-reasons', 'fas fa-cog', 'Reasons for `Lost`') . '
-      </div>
-    ';
-  }
-
-  /**
    * Implements fulltext search functionality for tasks
    *
    * @param array $expressions List of expressions to be searched and glued with logical 'or'.
@@ -177,5 +123,4 @@ class Loader extends \Hubleto\Erp\App
 
     return $results;
   }
-
 }

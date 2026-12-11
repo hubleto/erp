@@ -2,8 +2,10 @@
 
 namespace Hubleto\App\Community\Calendar\Integrations;
 
+use Hubleto\App\Community\Calendar\Counter;
+
 /**
- * Items of the app menu (Desktop app) of the Calendar app. Registered by Loader::init().
+ * Integration of the Calendar app with the Desktop app: items of the app menu and the badge number in the sidebar. Registered by Loader::init().
  */
 class Desktop extends \Hubleto\Erp\Core
 {
@@ -26,6 +28,21 @@ class Desktop extends \Hubleto\Erp\Core
     $appMenu = $this->getService(\Hubleto\App\Community\Desktop\Services\AppMenuManager::class);
     $appMenu->addItem($this->app, 'calendar', $this->app->translate('Calendar'), 'fas fa-calendar');
     $appMenu->addItem($this->app, 'calendar/share', $this->app->translate('Share'), 'fas fa-share');
+  }
+
+  /**
+   * Returns the number shown in the badge of the app in the sidebar. Called by the Desktop app.
+   *
+   * @return int
+   */
+  public function getSidebarBadgeNumber(): int
+  {
+    /** @var Counter */
+    $counter = $this->getService(Counter::class);
+
+    return
+      $counter->missedIncompleteActivities(null)
+    ;
   }
 
 }

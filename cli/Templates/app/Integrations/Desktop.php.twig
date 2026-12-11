@@ -3,7 +3,7 @@
 namespace {{ appNamespace }}\Integrations;
 
 /**
- * Items of the app menu (Desktop app) of the {{ appName }} app. Registered by Loader::init().
+ * Integration of the {{ appName }} app with the Desktop app: items of the app menu, the second sidebar, the badge number in the sidebar and alerts. Registered by Loader::init().
  */
 class Desktop extends \Hubleto\Erp\Core
 {
@@ -28,5 +28,29 @@ class Desktop extends \Hubleto\Erp\Core
     // $appMenu->addItem($this->app, '{{ appRootUrlSlug }}/item-1', $this->app->translate('Item 1'), 'fas fa-table');
     // $appMenu->addItem($this->app, '{{ appRootUrlSlug }}/item-2', $this->app->translate('Item 2'), 'fas fa-list');
   }
+
+  // Uncomment following to render the second sidebar of your app (shown by the Desktop app when the app is activated).
+  // public function renderSecondSidebar(): string
+  // {
+  //   return '
+  //     ' . $this->app->secondSidebarTitle() . '
+  //     <div class="app-sidebar-buttons">
+  //       ' . $this->app->secondSidebarButton('{{ appRootUrlSlug }}/item-1', 'fas fa-table', $this->app->translate('Item 1')) . '
+  //       ' . $this->app->secondSidebarButton('{{ appRootUrlSlug }}/item-2', 'fas fa-list', $this->app->translate('Item 2')) . '
+  //     </div>
+  //   ';
+  // }
+
+  // Uncomment following to show the badge number of your app in the sidebar.
+  // public function getSidebarBadgeNumber(): int
+  // {
+  //   return 0;
+  // }
+
+  // Uncomment following to render alerts of your app (shown by the Desktop app when the app is activated).
+  // public function renderAlerts(): string
+  // {
+  //   return '';
+  // }
 
 }

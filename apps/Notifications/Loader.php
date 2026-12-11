@@ -35,6 +35,9 @@ class Loader extends \Hubleto\Erp\App
 
     // triggers, actions and examples of automats (Automat app)
     $this->getService(Integrations\Automat::class)->init($this);
+
+    // second sidebar (Desktop app)
+    $this->getService(Integrations\Desktop::class)->init($this);
   }
 
   /**
@@ -50,33 +53,6 @@ class Loader extends \Hubleto\Erp\App
     if ($round == 1) {
       $this->getModel(Models\Notification::class)->upgradeSchema();
     }
-  }
-
-  /**
-   * [Description for getSidebarBadgeNumber]
-   *
-   * @return int
-   * 
-   */
-  public function getSidebarBadgeNumber(): int
-  {
-    return $this->getService(Counter::class)->myUnread();
-  }
-
-  /**
-   * [Description for renderSecondSidebar]
-   *
-   * @return string
-   *
-   */
-  public function renderSecondSidebar(): string
-  {
-    return '
-      ' . $this->secondSidebarTitle() . '
-      <div class="app-sidebar-buttons">
-        ' . $this->secondSidebarButton('notifications/settings', 'fas fa-cog', 'Settings') . '
-      </div>
-    ';
   }
 
   // /**
@@ -138,5 +114,4 @@ class Loader extends \Hubleto\Erp\App
 
   //   return $notification;
   // }
-
 }

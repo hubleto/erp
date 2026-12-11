@@ -16,29 +16,10 @@ class Loader extends \Hubleto\Erp\App
 
     // workflows (Workflow app)
     $this->getService(Integrations\Workflow::class)->init($this);
-  }
 
-  public function renderSecondSidebar(): string
-  {
-    return '
-      ' . $this->secondSidebarTitle() . '
-      <div class="app-sidebar-buttons">
-        ' . $this->secondSidebarButton('hr-recruitment/job-openings', 'fas fa-briefcase', 'Job openings') . '
-        ' . $this->secondSidebarButton('hr-recruitment/candidates', 'fas fa-user-tie', 'Candidates') . '
-        ' . $this->secondSidebarButton('hr-recruitment/applications', 'fas fa-file-lines', 'Applications') . '
-        ' . $this->secondSidebarButton('hr-recruitment/interviews', 'fas fa-comments', 'Interviews') . '
-        ' . $this->secondSidebarButton('hr-recruitment/employment-types', 'fas fa-file-contract', 'Employment types') . '
-        ' . $this->secondSidebarButton('hr-recruitment/work-locations', 'fas fa-location-dot', 'Work locations') . '
-        ' . $this->secondSidebarButton('calendar?show=hr-interviews', 'fas fa-calendar-days', 'Interview calendar') . '
-      </div>
-    ';
+    // second sidebar (Desktop app)
+    $this->getService(Integrations\Desktop::class)->init($this);
   }
-
-  // public function getSidebarBadgeNumber(): int
-  // {
-  //   $counter = $this->getService(Counter::class);
-  //   return $counter->inProgressApplications();
-  // }
 
   public function installApp(int $round): void
   {

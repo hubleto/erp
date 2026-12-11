@@ -3,7 +3,7 @@
 namespace Hubleto\App\Community\Worksheets\Integrations;
 
 /**
- * Items of the app menu (Desktop app) of the Worksheets app. Registered by Loader::init().
+ * Integration of the Worksheets app with the Desktop app: items of the app menu and the second sidebar. Registered by Loader::init().
  */
 class Desktop extends \Hubleto\Erp\Core
 {
@@ -25,6 +25,21 @@ class Desktop extends \Hubleto\Erp\Core
     $appMenu = $this->getService(\Hubleto\App\Community\Desktop\Services\AppMenuManager::class);
     $appMenu->addItem($this->app, 'worksheets', $this->app->translate('Worksheets'), 'fas fa-user-clock');
     $appMenu->addItem($this->app, 'worksheets/activity-types', $this->app->translate('Activity types'), 'fas fa-table');
+  }
+
+  /**
+   * Renders the second sidebar of the app. Called by the Desktop app when the app is activated.
+   *
+   * @return string
+   */
+  public function renderSecondSidebar(): string
+  {
+    return '
+      ' . $this->app->secondSidebarTitle() .'
+      <div class="app-sidebar-buttons">
+        ' . $this->app->secondSidebarButton('worksheets/activity-types', 'fas fa-tag', 'Activity types') . '
+      </div>
+    ';
   }
 
 }

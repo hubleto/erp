@@ -11,7 +11,6 @@ use Hubleto\App\Community\Settings\Services\Currency as CurrencyService;
 use Hubleto\App\Community\Suppliers\Models\Supplier;
 use Hubleto\App\Community\Workflow\Models\Workflow as WorkflowModel;
 use Hubleto\App\Community\Workflow\Models\WorkflowStep;
-use Hubleto\App\Community\PriceLists\Services\Counter;
 use Hubleto\App\Community\PriceLists\Services\PriceCalculator;
 
 class Loader extends \Hubleto\Erp\App
@@ -71,7 +70,7 @@ class Loader extends \Hubleto\Erp\App
     $this->cronManager()->addCron(Crons\ActivateAndExpire::class);
     $this->cronManager()->addCron(Crons\WarnAboutExpiry::class);
 
-    // app menu (Desktop app)
+    // app menu and second sidebar (Desktop app)
     $this->getService(Integrations\Desktop::class)->init($this);
 
     // tools (Tools app)
@@ -133,78 +132,6 @@ class Loader extends \Hubleto\Erp\App
         }
       }
     }
-  }
-
-  /**
-   * Second-level sidebar of the app.
-   *
-   * @return string
-   *
-   */
-  public function renderSecondSidebar(): string
-  {
-    /** @var Counter $counter */
-    $counter = $this->getService(Counter::class);
-    $draftCount = $counter->draftPriceLists();
-
-    return '
-      ' . $this->secondSidebarTitle() . '
-      <div class="app-sidebar-buttons">
-        ' . $this->secondSidebarButton('price-lists', 'fas fa-tags', 'Price lists', $draftCount) . '
-        ' . $this->secondSidebarButton('price-lists/items', 'fas fa-list', 'Prices') . '
-        ' . $this->secondSidebarButton('price-lists/assignments', 'fas fa-link', 'Assignments') . '
-        ' . $this->secondSidebarButton('price-lists/rules', 'fas fa-percent', 'Rules') . '
-        ' . $this->secondSidebarButton('price-lists/currency-rates', 'fas fa-coins', 'Currency rates') . '
-        ' . $this->secondSidebarButton('price-lists/vat-rates', 'fas fa-receipt', 'VAT rates') . '
-        ' . $this->secondSidebarButton('price-lists/simulator', 'fas fa-flask', 'Simulator') . '
-        ' . $this->secondSidebarButton('price-lists/matrix', 'fas fa-table-cells', 'Matrix') . '
-        ' . $this->secondSidebarButton('price-lists/histories', 'fas fa-clock-rotate-left', 'History') . '
-        ' . $this->secondSidebarButton('price-lists/resolutions', 'fas fa-magnifying-glass-dollar', 'Resolutions') . '
-        ' . $this->secondSidebarButton('calendar?show=price-lists', 'fas fa-calendar-days', 'Calendar') . '
-        ' . $this->secondSidebarButton('settings/price-lists', 'fas fa-cog', 'Settings') . '
-      </div>
-    ';
-  }
-
-  /**
-   * Alerts shown on the desktop.
-   *
-   * @return string
-   *
-   */
-  public function renderAlerts(): string
-  {
-    /** @var Counter $counter */
-    $counter = $this->getService(Counter::class);
-
-    $expiring = count($counter->expiringPriceLists());
-    $drafts = $counter->draftPriceLists();
-
-    return
-      ($expiring > 0 ? '
-        <a href="' . $this->env()->projectUrl . '/price-lists?filters%5BfStatus%5D%5B0%5D=2&filters%5BfValidNow%5D%5B0%5D=1">'
-          . $expiring . ' ' . $this->translate('price lists are about to expire')
-        . '</a><br/>
-      ' : '')
-      . ($drafts > 0 ? '
-        <a href="' . $this->env()->projectUrl . '/price-lists?filters%5BfStatus%5D%5B0%5D=1">'
-          . $drafts . ' ' . $this->translate('price lists are waiting for activation')
-        . '</a><br/>
-      ' : '')
-    ;
-  }
-
-  /**
-   * Number shown in the badge of the app in the sidebar.
-   *
-   * @return int
-   *
-   */
-  public function getSidebarBadgeNumber(): int
-  {
-    /** @var Counter $counter */
-    $counter = $this->getService(Counter::class);
-    return $counter->draftPriceLists() + count($counter->expiringPriceLists());
   }
 
   /**

@@ -27,7 +27,7 @@ class Loader extends \Hubleto\Erp\App
     // triggers, actions and examples of automats (Automat app)
     $this->getService(Integrations\Automat::class)->init($this);
 
-    // app menu (Desktop app)
+    // app menu and second sidebar (Desktop app)
     $this->getService(Integrations\Desktop::class)->init($this);
 
     // mail template variables (Mail app)
@@ -56,28 +56,4 @@ class Loader extends \Hubleto\Erp\App
       $this->getModel(Models\Tag::class)->upgradeSchema();
     }
   }
-
-  /**
-   * [Description for renderSecondSidebar]
-   *
-   * @return string
-   *
-   */
-  public function renderSecondSidebar(): string
-  {
-    return '
-      ' . $this->secondSidebarTitle() . '
-      <div class="app-sidebar-buttons">
-        ' . $this->secondSidebarButton('email-marketing/campaigns', 'fas fa-users-viewfinder', 'Campaigns') . '
-        ' . $this->secondSidebarButton('email-marketing/analytics', 'fas fa-chart-line', 'Analytics') . '
-        ' . $this->secondSidebarButton('email-marketing/emails', 'fas fa-envelope', 'Emails') . '
-        ' . $this->secondSidebarButton('email-marketing/emails/sent', 'fas fa-arrow-right-from-bracket', 'Sent') . '
-        ' . $this->secondSidebarButton('email-marketing/emails/clicks', 'fas fa-hand-pointer', 'Clicks') . '
-        ' . $this->secondSidebarButton('email-marketing/recipients', 'fas fa-paper-plane', 'Recipients') . '
-        ' . $this->secondSidebarButton('email-marketing/recipients/statuses', 'fas fa-check-double', 'Recipient statuses') . '
-        ' . $this->secondSidebarButton('email-marketing/tags', 'fas fa-tag', 'Tags') . '
-      </div>
-    ';
-  }
-
 }

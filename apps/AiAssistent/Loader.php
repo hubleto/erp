@@ -17,7 +17,7 @@ class Loader extends \Hubleto\Erp\App
     // settings (Settings app)
     $this->getService(Integrations\Settings::class)->init($this);
 
-    // app menu (Desktop app)
+    // app menu and second sidebar (Desktop app)
     $this->getService(Integrations\Desktop::class)->init($this);
   }
 
@@ -41,21 +41,4 @@ class Loader extends \Hubleto\Erp\App
   {
     // Create any demo data to promote your app.
   }
-
-  /**
-   * [Description for renderSecondSidebar]
-   *
-   * @return string
-   *
-   */
-  public function renderSecondSidebar(): string
-  {
-    return '
-      ' . $this->secondSidebarTitle() . '
-      <div class="app-sidebar-buttons">
-        ' . $this->secondSidebarButton('ai-assistant/settings', 'fas fa-cog', 'Settings') . '
-      </div>
-    ';
-  }
-
 }

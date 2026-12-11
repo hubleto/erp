@@ -55,22 +55,6 @@ class Loader extends \Hubleto\Erp\App
     }
   }
 
-  /**
-   * [Description for getSidebarBadgeNumber]
-   *
-   * @return int
-   *
-   */
-  public function getSidebarBadgeNumber(): int
-  {
-    /** @var Counter */
-    $counter = $this->getService(Counter::class);
-
-    return
-      $counter->missedIncompleteActivities(null)
-    ;
-  }
-
   public function getInitialView(): string
   {
     $initialView = $this->config()->getAsString('apps/Hubleto\\App\\Community\\Calendar/initialView', 'timeGridWeek');

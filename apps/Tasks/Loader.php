@@ -32,7 +32,7 @@ class Loader extends \Hubleto\Erp\App
     // triggers, actions and examples of automats (Automat app)
     $this->getService(Integrations\Automat::class)->init($this);
 
-    // app menu (Desktop app)
+    // app menu and second sidebar (Desktop app)
     $this->getService(Integrations\Desktop::class)->init($this);
   }
 
@@ -43,41 +43,6 @@ class Loader extends \Hubleto\Erp\App
       $this->getModel(Models\Task::class)->upgradeSchema();
       $this->getModel(Models\Todo::class)->upgradeSchema();
     }
-  }
-
-  /**
-   * [Description for getSidebarBadgeNumber]
-   *
-   * @return int
-   *
-   */
-  public function getSidebarBadgeNumber(): int
-  {
-    /** @var Counter */
-    $counter = $this->getService(Counter::class);
-
-    return
-      $counter->myDueTodo()
-    ;
-  }
-
-  /**
-   * [Description for renderSecondSidebar]
-   *
-   * @return string
-   *
-   */
-  public function renderSecondSidebar(): string
-  {
-    $counter = $this->getService(Counter::class);
-    $myDueTodo = $counter->myDueTodo();
-    return '
-      ' . $this->secondSidebarTitle() .'
-      <div class="app-sidebar-buttons">
-        ' . $this->secondSidebarButton('tasks/todo', 'fas fa-receipt', 'Todo', $myDueTodo) . '
-        ' . $this->secondSidebarButton('calendar?show=tasks', 'fas fa-calendar-days', 'Calendar') . '
-      </div>
-    ';
   }
 
   /**
@@ -140,5 +105,4 @@ class Loader extends \Hubleto\Erp\App
 
     return $results;
   }
-
 }

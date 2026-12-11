@@ -21,7 +21,7 @@ class Loader extends \Hubleto\Erp\App
     // settings (Settings app)
     $this->getService(Integrations\Settings::class)->init($this);
 
-    // app menu (Desktop app)
+    // app menu and second sidebar (Desktop app)
     $this->getService(Integrations\Desktop::class)->init($this);
   }
 
@@ -34,23 +34,4 @@ class Loader extends \Hubleto\Erp\App
       $this->getModel(Models\Usage::class)->upgradeSchema();
     }
   }
-
-  /**
-   * [Description for renderSecondSidebar]
-   *
-   * @return string
-   *
-   */
-  public function renderSecondSidebar(): string
-  {
-    return '
-      ' . $this->secondSidebarTitle() . '
-      <div class="flex flex-col gap-2">
-        ' . $this->secondSidebarButton('api/oauth', 'fas fa-shield-halved', 'OAuth') . '
-        ' . $this->secondSidebarButton('api/keys', 'fas fa-key', 'Keys') . '
-        ' . $this->secondSidebarButton('api/usage', 'fas fa-check-double', 'Usage log') . '
-      </div>
-    ';
-  }
-
 }

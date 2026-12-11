@@ -2,8 +2,10 @@
 
 namespace Hubleto\App\Community\Tasks\Integrations;
 
+use Hubleto\App\Community\Tasks\Counter;
+
 /**
- * Items of the app menu (Desktop app) of the Tasks app. Registered by Loader::init().
+ * Integration of the Tasks app with the Desktop app: items of the app menu, the second sidebar and the badge number in the sidebar. Registered by Loader::init().
  */
 class Desktop extends \Hubleto\Erp\Core
 {
@@ -27,6 +29,39 @@ class Desktop extends \Hubleto\Erp\Core
     $appMenu->addItem($this->app, 'tasks', $this->app->translate('Tasks'), 'fas fa-list-check');
     $appMenu->addItem($this->app, 'tasks/todo', $this->app->translate('Todo'), 'fas fa-receipt');
     $appMenu->addItem($this->app, 'calendar?show=tasks', $this->app->translate('Calendar'), 'fas fa-calendar-days');
+  }
+
+  /**
+   * Renders the second sidebar of the app. Called by the Desktop app when the app is activated.
+   *
+   * @return string
+   */
+  public function renderSecondSidebar(): string
+  {
+    $counter = $this->getService(Counter::class);
+    $myDueTodo = $counter->myDueTodo();
+    return '
+      ' . $this->app->secondSidebarTitle() .'
+      <div class="app-sidebar-buttons">
+        ' . $this->app->secondSidebarButton('tasks/todo', 'fas fa-receipt', 'Todo', $myDueTodo) . '
+        ' . $this->app->secondSidebarButton('calendar?show=tasks', 'fas fa-calendar-days', 'Calendar') . '
+      </div>
+    ';
+  }
+
+  /**
+   * Returns the number shown in the badge of the app in the sidebar. Called by the Desktop app.
+   *
+   * @return int
+   */
+  public function getSidebarBadgeNumber(): int
+  {
+    /** @var Counter */
+    $counter = $this->getService(Counter::class);
+
+    return
+      $counter->myDueTodo()
+    ;
   }
 
 }

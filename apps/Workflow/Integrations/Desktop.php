@@ -2,8 +2,10 @@
 
 namespace Hubleto\App\Community\Workflow\Integrations;
 
+use Hubleto\App\Community\Workflow\Models;
+
 /**
- * Items of the app menu (Desktop app) of the Workflow app. Registered by Loader::init().
+ * Integration of the Workflow app with the Desktop app: items of the app menu and the second sidebar. Registered by Loader::init().
  */
 class Desktop extends \Hubleto\Erp\Core
 {
@@ -25,6 +27,41 @@ class Desktop extends \Hubleto\Erp\Core
     /** @var \Hubleto\App\Community\Desktop\Services\AppMenuManager */
     $appMenu = $this->getService(\Hubleto\App\Community\Desktop\Services\AppMenuManager::class);
     $appMenu->addItem($this->app, 'workflow/history', $this->app->translate('History'), 'fas fa-envelope');
+  }
+
+  /**
+   * Renders the second sidebar of the app. Called by the Desktop app when the app is activated.
+   *
+   * @return string
+   */
+  public function renderSecondSidebar(): string
+  {
+    $mWorkflow = $this->getModel(Models\Workflow::class);
+
+    $workflowButtonsHtml = '<div class="list dense border-none">';
+    foreach ($mWorkflow->record->where('show_in_kanban', true)->orderBy('order')->get() as $workflow) {
+      $workflowButtonsHtml .= '
+        <a
+          class="
+            btn btn-list-item ' . ($workflow->id == $this->router()->urlParamAsInteger('idWorkflow') ? "btn-active" : "btn-transparent") . '
+          "
+          href="' . $this->env()->projectUrl . '/workflow/' . $workflow->id . '"
+        >
+          <span class="text">' . $workflow->name . '</span>
+        </a>
+      ';
+    }
+    $workflowButtonsHtml .= '</div>';
+
+    return '
+      ' . $this->app->secondSidebarTitle() . '
+      <div class="app-sidebar-buttons">
+        ' . $workflowButtonsHtml . '
+        <br/>
+        ' . $this->app->secondSidebarButton('workflow/workflows', 'fas fa-timeline', 'Workflows') . '
+        ' . $this->app->secondSidebarButton('workflow/steps', 'fas fa-circle-dot', 'Steps') . '
+      </div>
+    ';
   }
 
 }

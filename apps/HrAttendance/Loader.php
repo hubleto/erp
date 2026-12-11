@@ -11,28 +11,12 @@ class Loader extends \Hubleto\Erp\App
     // routes
     $this->getService(Routes::class)->init($this);
 
-    // app menu (Desktop app)
+    // app menu and second sidebar (Desktop app)
     $this->getService(Integrations\Desktop::class)->init($this);
 
     // workflows (Workflow app)
     $this->getService(Integrations\Workflow::class)->init($this);
   }
-
-  public function renderSecondSidebar(): string
-  {
-    return '
-      ' . $this->secondSidebarTitle() . '
-      <div class="app-sidebar-buttons">
-        ' . $this->secondSidebarButton('hr-attendance/shifts', 'fas fa-calendar-day', 'Shift schedule') . '
-      </div>
-    ';
-  }
-
-  // public function getSidebarBadgeNumber(): int
-  // {
-  //   $counter = $this->getService(Counter::class);
-  //   return $counter->unapprovedRecords();
-  // }
 
   public function installApp(int $round): void
   {

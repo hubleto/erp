@@ -18,7 +18,7 @@ class Loader extends \Hubleto\Erp\App
     // routes
     $this->getService(Routes::class)->init($this);
 
-    // app menu (Desktop app)
+    // app menu and second sidebar (Desktop app)
     $this->getService(Integrations\Desktop::class)->init($this);
   }
 
@@ -36,48 +36,6 @@ class Loader extends \Hubleto\Erp\App
       $this->getModel(Models\Dashboard::class)->upgradeSchema();
       $this->getModel(Models\Panel::class)->upgradeSchema();
     }
-  }
-
-  /**
-   * [Description for renderSecondSidebar]
-   *
-   * @return string
-   * 
-   */
-  public function renderSecondSidebar(): string
-  {
-    /** @var Models\Dashboard */
-    $mDashboard = $this->getModel(Models\Dashboard::class);
-
-    $dashboards = $mDashboard->record->prepareReadQuery()
-      ->where('id_owner', $this->authProvider()->getUserId())
-      ->with('PANELS')
-      ->orderBy('is_default')
-      ->get()
-    ;
-
-    $dashboardButtonsHtml = '<div class="list dense border-none">';
-    foreach ($dashboards as $dashboard) {
-      $dashboardButtonsHtml .= '
-        <a
-          class="
-            btn btn-list-item
-            ' . ($dashboard->slug == $this->router()->urlParamAsString('dashboardSlug') ? "btn-active" : "btn-transparent") . '
-          "
-          href="' . $this->env()->projectUrl . '/dashboards/~/' . $dashboard->slug . '"
-        >
-          <span class="text">' . $dashboard->title . '</span>
-        </a>
-      ';
-    }
-    $dashboardButtonsHtml .= '</div>';
-
-    return '
-      ' . $this->secondSidebarTitle() . '
-      <div class="app-sidebar-buttons">
-        ' . $dashboardButtonsHtml . '
-      </div>
-    ';
   }
 
   public function getWelcomeScreenMessages(): array
@@ -105,5 +63,4 @@ class Loader extends \Hubleto\Erp\App
 
     return $messages;
   }
-
 }

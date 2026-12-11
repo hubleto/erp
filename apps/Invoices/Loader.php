@@ -23,7 +23,7 @@ class Loader extends \Hubleto\Erp\App
     // workflows (Workflow app)
     $this->getService(Integrations\Workflow::class)->init($this);
 
-    // app menu (Desktop app)
+    // app menu and second sidebar (Desktop app)
     $this->getService(Integrations\Desktop::class)->init($this);
 
     // pricing by price lists (PriceLists app)
@@ -79,98 +79,6 @@ class Loader extends \Hubleto\Erp\App
   }
 
   /**
-   * [Description for getSidebarBadgeNumber]
-   *
-   * @return int
-   *
-   */
-  public function getSidebarBadgeNumber(): int
-  {
-    /** @var Counter */
-    $counter = $this->getService(Counter::class);
-
-    $preparedItemsCount = $counter->preparedItems();
-    // $notPaidInvoicesCount = $counter->notPaidInvoices();
-    $dueAndNotPaidInvoicesCount = $counter->dueAndNotPaidInvoices();
-    $unsentInvoicesCount = $counter->unsentInvoices();
-
-    return
-      $preparedItemsCount
-      + $dueAndNotPaidInvoicesCount
-      + $unsentInvoicesCount
-    ;
-  }
-
-  /**
-   * [Description for renderAlerts]
-   *
-   * @return string
-   *
-   */
-  public function renderAlerts(): string
-  {
-
-    /** @var Counter */
-    $counter = $this->getService(Counter::class);
-
-    // $preparedItemsCount = $counter->preparedItems();
-    $draftInvoicesCount = $counter->draftInvoices();
-    $notPaidInvoicesCount = $counter->notPaidInvoices();
-    $dueAndNotPaidInvoicesCount = $counter->dueAndNotPaidInvoices();
-    $unsentInvoicesCount = $counter->unsentInvoices();
-
-    return 
-      ($draftInvoicesCount > 0 ? '
-        <a href="' . $this->env()->projectUrl . '/invoices?filters%5BfInboundOutbound%5D=2&filters%5BfDraft%5D=1">'
-          . $this->translate('Drafts') . ': ' . $draftInvoicesCount
-        . '</a><br/>
-      ' : '')
-      . ($notPaidInvoicesCount > 0 ? '
-        <a href="' . $this->env()->projectUrl . '/invoices?filters%5BfInboundOutbound%5D=2&filters%5BfIssued%5D=0&filters%5BfPaid%5D=2">'
-          . $this->translate('Not paid') . ': ' . $notPaidInvoicesCount
-        . '</a><br/>
-      ' : '')
-      . ($dueAndNotPaidInvoicesCount > 0 ? '
-        <a href="' . $this->env()->projectUrl . '/invoices?filters%5BfInboundOutbound%5D=2&filters%5BfIssued%5D=0&filters%5BfDue%5D=1&filters%5BfPaid%5D=2">'
-          . $this->translate('Due and not paid') . ': ' . $dueAndNotPaidInvoicesCount
-        . '</a><br/>
-      ' : '')
-      . ($unsentInvoicesCount > 0 ? '
-        <a href="' . $this->env()->projectUrl . '/invoices?filters%5BfInboundOutbound%5D=2&filters%5BfIssued%5D=0&filters%5BfSent%5D=2">'
-          . $this->translate('Not sent') . ': ' . $unsentInvoicesCount
-        . '</a><br/>
-      ' : '')
-    ;
-  }
-
-  /**
-   * [Description for renderSecondSidebar]
-   *
-   * @return string
-   *
-   */
-  public function renderSecondSidebar(): string
-  {
-
-  /** @var Counter */
-    $counter = $this->getService(Counter::class);
-
-    $preparedItemsCount = $counter->preparedItems();
-    $draftInvoicesCount = $counter->draftInvoices();
-
-    return '
-      ' . $this->secondSidebarTitle() . '
-      <div class="app-sidebar-buttons">
-        ' . $this->secondSidebarButton('invoices?filters%5BfDraft%5D=1', 'fas fa-pen-to-square', 'Drafts', $draftInvoicesCount) . '
-        ' . $this->secondSidebarButton('invoices/items', 'fas fa-list', 'Items', $preparedItemsCount) . '
-        ' . $this->secondSidebarButton('invoices/payments', 'fas fa-euro-sign', 'Payments') . '
-        ' . $this->secondSidebarButton('invoices/payment-methods', 'fas fa-wallet', 'Payment methods') . '
-        ' . $this->secondSidebarButton('invoices/profiles', 'fas fa-address-card', 'Invoicing profiles') . '
-      </div>
-    ';
-  }
-
-  /**
    * Implements fulltext search functionality for tasks
    *
    * @param array $expressions List of expressions to be searched and glued with logical 'or'.
@@ -208,5 +116,4 @@ class Loader extends \Hubleto\Erp\App
 
     return $results;
   }
-
 }

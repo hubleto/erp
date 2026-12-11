@@ -3,7 +3,7 @@
 namespace Hubleto\App\Community\AiAssistent\Integrations;
 
 /**
- * Items of the app menu (Desktop app) of the AiAssistent app. Registered by Loader::init().
+ * Integration of the AiAssistent app with the Desktop app: items of the app menu and the second sidebar. Registered by Loader::init().
  */
 class Desktop extends \Hubleto\Erp\Core
 {
@@ -24,6 +24,21 @@ class Desktop extends \Hubleto\Erp\Core
 
     $appMenu = $this->getService(\Hubleto\App\Community\Desktop\Services\AppMenuManager::class);
     $appMenu->addItem($this->app, 'ai-assistant', $this->app->translate('AIAssistant'), 'fas fa-robot');
+  }
+
+  /**
+   * Renders the second sidebar of the app. Called by the Desktop app when the app is activated.
+   *
+   * @return string
+   */
+  public function renderSecondSidebar(): string
+  {
+    return '
+      ' . $this->app->secondSidebarTitle() . '
+      <div class="app-sidebar-buttons">
+        ' . $this->app->secondSidebarButton('ai-assistant/settings', 'fas fa-cog', 'Settings') . '
+      </div>
+    ';
   }
 
 }

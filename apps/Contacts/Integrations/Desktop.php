@@ -3,7 +3,7 @@
 namespace Hubleto\App\Community\Contacts\Integrations;
 
 /**
- * Items of the app menu (Desktop app) of the Contacts app. Registered by Loader::init().
+ * Integration of the Contacts app with the Desktop app: items of the app menu. Registered by Loader::init().
  */
 class Desktop extends \Hubleto\Erp\Core
 {

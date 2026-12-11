@@ -29,7 +29,7 @@ class Loader extends \Hubleto\Erp\App
     // triggers, actions and examples of automats (Automat app)
     $this->getService(Integrations\Automat::class)->init($this);
 
-    // app menu (Desktop app)
+    // app menu and second sidebar (Desktop app)
     $this->getService(Integrations\Desktop::class)->init($this);
   }
 
@@ -77,28 +77,6 @@ class Loader extends \Hubleto\Erp\App
   }
 
   /**
-   * [Description for renderSecondSidebar]
-   *
-   * @return string
-   *
-   */
-  public function renderSecondSidebar(): string
-  {
-    return '
-      ' . $this->secondSidebarTitle() . '
-      <div class="app-sidebar-buttons">
-        ' . $this->secondSidebarButton('projects/milestones', 'fas fa-calendar-check', 'Milestones') . '
-        ' . $this->secondSidebarButton('projects/tasks', 'fas fa-check-double', 'Assign task to project') . '
-        ' . $this->secondSidebarButton('projects/tasks/milestones', 'fas fa-check-double', 'Assign task to milestone') . '
-        ' . $this->secondSidebarButton('projects/orders', 'fas fa-check-double', 'Assign project to order') . '
-        ' . $this->secondSidebarButton('projects/monthly-summary', 'fas fa-chart-bar', 'Monthly summary') . '
-        ' . $this->secondSidebarButton('projects/rates', 'fas fa-euro-sign', 'Rates') . '
-        ' . $this->secondSidebarButton('calendar?show=projects', 'fas fa-calendar-days', 'Calendar') . '
-      </div>
-    ';
-  }
-
-  /**
    * Implements fulltext search functionality for tasks
    *
    * @param array $expressions List of expressions to be searched and glued with logical 'or'.
@@ -133,5 +111,4 @@ class Loader extends \Hubleto\Erp\App
 
     return $results;
   }
-
 }

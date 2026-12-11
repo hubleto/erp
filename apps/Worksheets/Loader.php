@@ -21,27 +21,11 @@ class Loader extends \Hubleto\Erp\App
     // boards of dashboards (Dashboards app)
     $this->getService(Integrations\Dashboards::class)->init($this);
 
-    // app menu (Desktop app)
+    // app menu and second sidebar (Desktop app)
     $this->getService(Integrations\Desktop::class)->init($this);
 
     // triggers, actions and examples of automats (Automat app)
     $this->getService(Integrations\Automat::class)->init($this);
-  }
-
-  /**
-   * [Description for renderSecondSidebar]
-   *
-   * @return string
-   *
-   */
-  public function renderSecondSidebar(): string
-  {
-    return '
-      ' . $this->secondSidebarTitle() .'
-      <div class="app-sidebar-buttons">
-        ' . $this->secondSidebarButton('worksheets/activity-types', 'fas fa-tag', 'Activity types') . '
-      </div>
-    ';
   }
 
   public function installApp(int $round): void
@@ -51,5 +35,4 @@ class Loader extends \Hubleto\Erp\App
       $this->getModel(Models\Activity::class)->upgradeSchema();
     }
   }
-
 }

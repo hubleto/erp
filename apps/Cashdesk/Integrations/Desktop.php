@@ -3,7 +3,7 @@
 namespace Hubleto\App\Community\Cashdesk\Integrations;
 
 /**
- * Items of the app menu (Desktop app) of the Cashdesk app. Registered by Loader::init().
+ * Integration of the Cashdesk app with the Desktop app: items of the app menu and the second sidebar. Registered by Loader::init().
  */
 class Desktop extends \Hubleto\Erp\Core
 {
@@ -27,6 +27,27 @@ class Desktop extends \Hubleto\Erp\Core
     $appMenu->addItem($this->app, 'cashdesk', $this->app->translate('Cashdesk'), 'fas fa-cash-register');
     $appMenu->addItem($this->app, 'cashdesk/cash-registers', $this->app->translate('Cash registers'), 'fas fa-cash-register');
     $appMenu->addItem($this->app, 'cashdesk/receipts', $this->app->translate('Receipts'), 'fas fa-receipt');
+  }
+
+  /**
+   * Renders the second sidebar of the app. Called by the Desktop app when the app is activated.
+   *
+   * @return string
+   */
+  public function renderSecondSidebar(): string
+  {
+    return '
+      <div class="flex flex-col gap-2">
+        <a class="btn btn-transparent" href="' . $this->env()->projectUrl . '/cashdesk/cash-registers">
+          <span class="icon"><i class="fas fa-cash-register"></i></span>
+          <span class="text">' . $this->app->translate('Cash registers') . '</span>
+        </a>
+        <a class="btn btn-transparent" href="' . $this->env()->projectUrl . '/cashdesk/receipts">
+          <span class="icon"><i class="fas fa-receipt"></i></span>
+          <span class="text">' . $this->app->translate('Receipts') . '</span>
+        </a>
+      </div>
+    ';
   }
 
 }

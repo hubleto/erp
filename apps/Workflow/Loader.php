@@ -35,44 +35,8 @@ class Loader extends \Hubleto\Erp\App
     // triggers, actions and examples of automats (Automat app)
     $this->getService(Integrations\Automat::class)->init($this);
 
-    // app menu (Desktop app)
+    // app menu and second sidebar (Desktop app)
     $this->getService(Integrations\Desktop::class)->init($this);
-  }
-
-  /**
-   * [Description for renderSecondSidebar]
-   *
-   * @return string
-   * 
-   */
-  public function renderSecondSidebar(): string
-  {
-    $mWorkflow = $this->getModel(Models\Workflow::class);
-
-    $workflowButtonsHtml = '<div class="list dense border-none">';
-    foreach ($mWorkflow->record->where('show_in_kanban', true)->orderBy('order')->get() as $workflow) {
-      $workflowButtonsHtml .= '
-        <a
-          class="
-            btn btn-list-item ' . ($workflow->id == $this->router()->urlParamAsInteger('idWorkflow') ? "btn-active" : "btn-transparent") . '
-          "
-          href="' . $this->env()->projectUrl . '/workflow/' . $workflow->id . '"
-        >
-          <span class="text">' . $workflow->name . '</span>
-        </a>
-      ';
-    }
-    $workflowButtonsHtml .= '</div>';
-
-    return '
-      ' . $this->secondSidebarTitle() . '
-      <div class="app-sidebar-buttons">
-        ' . $workflowButtonsHtml . '
-        <br/>
-        ' . $this->secondSidebarButton('workflow/workflows', 'fas fa-timeline', 'Workflows') . '
-        ' . $this->secondSidebarButton('workflow/steps', 'fas fa-circle-dot', 'Steps') . '
-      </div>
-    ';
   }
 
   /**
@@ -180,5 +144,4 @@ class Loader extends \Hubleto\Erp\App
       $mWorkflowStep->record->recordCreate(['id_workflow' => $idWorkflow, 'name' => $this->translate('Completed'), 'order' => 5, 'color' => '#008000', 'tag' => 'hr-performance-completed']);
     }
   }
-
 }

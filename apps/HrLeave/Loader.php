@@ -16,26 +16,10 @@ class Loader extends \Hubleto\Erp\App
 
     // workflows (Workflow app)
     $this->getService(Integrations\Workflow::class)->init($this);
-  }
 
-  public function renderSecondSidebar(): string
-  {
-    return '
-      ' . $this->secondSidebarTitle() . '
-      <div class="app-sidebar-buttons">
-        ' . $this->secondSidebarButton('hr-leave/requests', 'fas fa-file-circle-check', 'Leave requests') . '
-        ' . $this->secondSidebarButton('hr-leave/types', 'fas fa-list-check', 'Leave types') . '
-        ' . $this->secondSidebarButton('hr-leave/balances', 'fas fa-scale-balanced', 'Entitlements') . '
-        ' . $this->secondSidebarButton('calendar?show=hr-leave', 'fas fa-calendar-days', 'Leave calendar') . '
-      </div>
-    ';
+    // second sidebar (Desktop app)
+    $this->getService(Integrations\Desktop::class)->init($this);
   }
-
-  // public function getSidebarBadgeNumber(): int
-  // {
-  //   $counter = $this->getService(Counter::class);
-  //   return $counter->pendingRequests();
-  // }
 
   public function installApp(int $round): void
   {

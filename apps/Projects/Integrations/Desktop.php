@@ -3,7 +3,7 @@
 namespace Hubleto\App\Community\Projects\Integrations;
 
 /**
- * Items of the app menu (Desktop app) of the Projects app. Registered by Loader::init().
+ * Integration of the Projects app with the Desktop app: items of the app menu and the second sidebar. Registered by Loader::init().
  */
 class Desktop extends \Hubleto\Erp\Core
 {
@@ -31,6 +31,27 @@ class Desktop extends \Hubleto\Erp\Core
     $appMenu->addItem($this->app, 'projects/milestone', $this->app->translate('Assign task to milestone'), 'fas fa-check-double');
     $appMenu->addItem($this->app, 'projects/monthly-summary', $this->app->translate('Monthly summary'), 'fas fa-chart-bar');
     $appMenu->addItem($this->app, 'projects/calendar?show=projects', $this->app->translate('Calendar'), 'fas fa-calendar');
+  }
+
+  /**
+   * Renders the second sidebar of the app. Called by the Desktop app when the app is activated.
+   *
+   * @return string
+   */
+  public function renderSecondSidebar(): string
+  {
+    return '
+      ' . $this->app->secondSidebarTitle() . '
+      <div class="app-sidebar-buttons">
+        ' . $this->app->secondSidebarButton('projects/milestones', 'fas fa-calendar-check', 'Milestones') . '
+        ' . $this->app->secondSidebarButton('projects/tasks', 'fas fa-check-double', 'Assign task to project') . '
+        ' . $this->app->secondSidebarButton('projects/tasks/milestones', 'fas fa-check-double', 'Assign task to milestone') . '
+        ' . $this->app->secondSidebarButton('projects/orders', 'fas fa-check-double', 'Assign project to order') . '
+        ' . $this->app->secondSidebarButton('projects/monthly-summary', 'fas fa-chart-bar', 'Monthly summary') . '
+        ' . $this->app->secondSidebarButton('projects/rates', 'fas fa-euro-sign', 'Rates') . '
+        ' . $this->app->secondSidebarButton('calendar?show=projects', 'fas fa-calendar-days', 'Calendar') . '
+      </div>
+    ';
   }
 
 }

@@ -3,7 +3,7 @@
 namespace Hubleto\App\Community\EmailMarketing\Integrations;
 
 /**
- * Items of the app menu (Desktop app) of the EmailMarketing app. Registered by Loader::init().
+ * Integration of the EmailMarketing app with the Desktop app: items of the app menu and the second sidebar. Registered by Loader::init().
  */
 class Desktop extends \Hubleto\Erp\Core
 {
@@ -27,6 +27,28 @@ class Desktop extends \Hubleto\Erp\Core
     $appMenu->addItem($this->app, 'email-marketing/emails', $this->app->translate('Emails'), 'fas fa-users-viewfinder');
     $appMenu->addItem($this->app, 'email-marketing/email-recipients', $this->app->translate('Recipients'), 'fas fa-paper-plane');
     $appMenu->addItem($this->app, 'email-marketing/recipient-statuses', $this->app->translate('Recipient statuses'), 'fas fa-check-double');
+  }
+
+  /**
+   * Renders the second sidebar of the app. Called by the Desktop app when the app is activated.
+   *
+   * @return string
+   */
+  public function renderSecondSidebar(): string
+  {
+    return '
+      ' . $this->app->secondSidebarTitle() . '
+      <div class="app-sidebar-buttons">
+        ' . $this->app->secondSidebarButton('email-marketing/campaigns', 'fas fa-users-viewfinder', 'Campaigns') . '
+        ' . $this->app->secondSidebarButton('email-marketing/analytics', 'fas fa-chart-line', 'Analytics') . '
+        ' . $this->app->secondSidebarButton('email-marketing/emails', 'fas fa-envelope', 'Emails') . '
+        ' . $this->app->secondSidebarButton('email-marketing/emails/sent', 'fas fa-arrow-right-from-bracket', 'Sent') . '
+        ' . $this->app->secondSidebarButton('email-marketing/emails/clicks', 'fas fa-hand-pointer', 'Clicks') . '
+        ' . $this->app->secondSidebarButton('email-marketing/recipients', 'fas fa-paper-plane', 'Recipients') . '
+        ' . $this->app->secondSidebarButton('email-marketing/recipients/statuses', 'fas fa-check-double', 'Recipient statuses') . '
+        ' . $this->app->secondSidebarButton('email-marketing/tags', 'fas fa-tag', 'Tags') . '
+      </div>
+    ';
   }
 
 }

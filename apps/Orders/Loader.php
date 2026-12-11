@@ -37,7 +37,7 @@ class Loader extends \Hubleto\Erp\App
     // triggers, actions and examples of automats (Automat app)
     $this->getService(Integrations\Automat::class)->init($this);
 
-    // app menu (Desktop app)
+    // app menu and second sidebar (Desktop app)
     $this->getService(Integrations\Desktop::class)->init($this);
 
     // pricing by price lists (PriceLists app)
@@ -76,80 +76,6 @@ class Loader extends \Hubleto\Erp\App
       $mState->record->recordCreate(['title' => $this->translate('Order created'), 'code' => 'O', 'color' => '#444444']);
       $mState->record->recordCreate(['title' => $this->translate('Rejected'), 'code' => 'R', 'color' => '#444444']);
     }
-  }
-
-  /**
-   * [Description for getSidebarBadgeNumber]
-   *
-   * @return int
-   *
-   */
-  public function getSidebarBadgeNumber(): int
-  {
-
-    /** @var Counter */
-    $counter = $this->getService(Counter::class);
-
-    $countDueAndChargeableItemsNotPreparedForInvoice = $counter->dueAndChargeableItemsNotPreparedForInvoice();
-    $countOrdersAwaitingInvoice = $counter->ordersAwaitingInvoice();
-    $countOpenOrdersWithoutFuturePlan = $counter->openOrdersWithoutFuturePlan();
-
-    return
-      // $countDueAndChargeableItemsNotPreparedForInvoice
-      $countOrdersAwaitingInvoice
-      + $countOpenOrdersWithoutFuturePlan
-    ;
-  }
-
-  /**
-   * [Description for renderAlerts]
-   *
-   * @return string
-   *
-   */
-  public function renderAlerts(): string
-  {
-    /** @var Counter */
-    $counter = $this->getService(Counter::class);
-
-    $countOrdersAwaitingInvoice = $counter->ordersAwaitingInvoice();
-    $countOpenOrdersWithoutFuturePlan = $counter->openOrdersWithoutFuturePlan();
-
-    return 
-      ($countOrdersAwaitingInvoice > 0 ? '
-        <a href="' . $this->env()->projectUrl . '/orders/orders-awaiting-invoice">'
-          . $countOrdersAwaitingInvoice . ' ' . $this->translate('orders are awaiting invoice')
-        . '</a><br/>
-      ' : '')
-      . ($countOpenOrdersWithoutFuturePlan > 0 ? '
-        <a href="' . $this->env()->projectUrl . '/orders?filters%5BfOrderClosed%5D=1&filters%5BfOrderWithPlan%5D=2">'
-          . $countOpenOrdersWithoutFuturePlan . ' ' . $this->translate('orders without future plan')
-        . '</a><br/>
-      ' : '')
-    ;
-  }
-
-  /**
-   * [Description for renderSecondSidebar]
-   *
-   * @return string
-   *
-   */
-  public function renderSecondSidebar(): string
-  {
-    /** @var Counter */
-    $counter = $this->getService(Counter::class);
-
-    $dueAndChargeableItemsCount = $counter->dueAndChargeableItemsNotPreparedForInvoice();
-
-    return '
-      ' . $this->secondSidebarTitle() . '
-      <div class="app-sidebar-buttons">
-        ' . $this->secondSidebarButton('orders/items', 'fas fa-list', 'Items', $dueAndChargeableItemsCount) . '
-        ' . $this->secondSidebarButton('orders/quotes', 'fas fa-receipt', 'Quotes') . '
-        ' . $this->secondSidebarButton('calendar?show=orders', 'fas fa-calendar-days', 'Calendar') . '
-      </div>
-    ';
   }
 
   /**
@@ -246,5 +172,4 @@ class Loader extends \Hubleto\Erp\App
 
     return $results;
   }
-
 }

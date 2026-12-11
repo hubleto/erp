@@ -18,7 +18,7 @@ class Loader extends \Hubleto\Erp\App
     // routes
     $this->getService(Routes::class)->init($this);
 
-    // app menu (Desktop app)
+    // app menu and second sidebar (Desktop app)
     $this->getService(Integrations\Desktop::class)->init($this);
 
     // pricing by price lists (PriceLists app)
@@ -40,28 +40,6 @@ class Loader extends \Hubleto\Erp\App
       $this->getModel(Models\Receipt::class)->upgradeSchema();
       $this->getModel(Models\ReceiptItem::class)->upgradeSchema();
     }
-  }
-
-  /**
-   * [Description for renderSecondSidebar]
-   *
-   * @return string
-   * 
-   */
-  public function renderSecondSidebar(): string
-  {
-    return '
-      <div class="flex flex-col gap-2">
-        <a class="btn btn-transparent" href="' . $this->env()->projectUrl . '/cashdesk/cash-registers">
-          <span class="icon"><i class="fas fa-cash-register"></i></span>
-          <span class="text">' . $this->translate('Cash registers') . '</span>
-        </a>
-        <a class="btn btn-transparent" href="' . $this->env()->projectUrl . '/cashdesk/receipts">
-          <span class="icon"><i class="fas fa-receipt"></i></span>
-          <span class="text">' . $this->translate('Receipts') . '</span>
-        </a>
-      </div>
-    ';
   }
 
   /**
@@ -130,5 +108,4 @@ class Loader extends \Hubleto\Erp\App
     //   ]);
     // }
   }
-
 }

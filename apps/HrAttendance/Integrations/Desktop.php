@@ -3,7 +3,7 @@
 namespace Hubleto\App\Community\HrAttendance\Integrations;
 
 /**
- * Items of the app menu (Desktop app) of the HrAttendance app. Registered by Loader::init().
+ * Integration of the HrAttendance app with the Desktop app: items of the app menu and the second sidebar. Registered by Loader::init().
  */
 class Desktop extends \Hubleto\Erp\Core
 {
@@ -27,5 +27,27 @@ class Desktop extends \Hubleto\Erp\Core
       $menu->addItem($this->app, 'hr-attendance', $this->app->translate('Attendance'), 'fas fa-clock');
     }
   }
+
+  /**
+   * Renders the second sidebar of the app. Called by the Desktop app when the app is activated.
+   *
+   * @return string
+   */
+  public function renderSecondSidebar(): string
+  {
+    return '
+      ' . $this->app->secondSidebarTitle() . '
+      <div class="app-sidebar-buttons">
+        ' . $this->app->secondSidebarButton('hr-attendance/shifts', 'fas fa-calendar-day', 'Shift schedule') . '
+      </div>
+    ';
+  }
+
+  // Uncomment following to show the badge number of the app in the sidebar.
+  // public function getSidebarBadgeNumber(): int
+  // {
+  //   $counter = $this->getService(Counter::class);
+  //   return $counter->unapprovedRecords();
+  // }
 
 }

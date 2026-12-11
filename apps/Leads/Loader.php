@@ -30,7 +30,7 @@ class Loader extends \Hubleto\Erp\App
     // boards of dashboards (Dashboards app)
     $this->getService(Integrations\Dashboards::class)->init($this);
 
-    // app menu (Desktop app)
+    // app menu and second sidebar (Desktop app)
     $this->getService(Integrations\Desktop::class)->init($this);
 
     // triggers, actions and examples of automats (Automat app)
@@ -69,54 +69,4 @@ class Loader extends \Hubleto\Erp\App
       $mLostReasons->record->recordCreate(["reason" => $this->translate("Other")]);
     }
   }
-
-  /**
-   * [Description for getSidebarBadgeNumber]
-   *
-   * @return int
-   *
-   */
-  public function getSidebarBadgeNumber(): int
-  {
-    /** @var Counter */
-    $counter = $this->getService(Counter::class);
-    return $counter->openLeadsWithoutFuturePlan();
-  }
-  
-  public function renderAlerts(): string
-  {
-    /** @var Counter */
-    $counter = $this->getService(Counter::class);
-    $openLeadsWithoutFuturePlan = $counter->openLeadsWithoutFuturePlan();
-
-    return 
-      ''
-      . ($openLeadsWithoutFuturePlan > 0 ? '
-        <a href="' . $this->env()->projectUrl . '/leads?filters%5BfLeadClosed%5D=1&filters%5BfLeadWithPlan%5D=2">'
-          . $openLeadsWithoutFuturePlan . ' ' . $this->translate('open leads without future plan')
-        . '</a><br/>
-      ' : '')
-    ;
-
-  }
-
-  /**
-   * [Description for renderSecondSidebar]
-   *
-   * @return string
-   *
-   */
-  public function renderSecondSidebar(): string
-  {
-
-    return '
-      ' . $this->secondSidebarTitle() . '
-      <div class="app-sidebar-buttons">
-        ' . $this->secondSidebarButton('leads/plan', 'fas fa-list-ol', 'Plan') . '
-        ' . $this->secondSidebarButton('calendar?show=leads', 'fas fa-calendar-days', 'Calendar') . '
-        ' . $this->secondSidebarButton('leads/tags', 'fas fa-tag', 'Tags') . '
-      </div>
-    ';
-  }
-
 }

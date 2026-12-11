@@ -2,12 +2,10 @@
 
 namespace Hubleto\App\Community\PriceLists\Services;
 
-use Hubleto\App\Community\PriceLists\Loader as PriceListApp;
-
 /**
  * Maps document-item models (items of orders, deals, invoices, receipts, ...) to the field names PriceList needs.
  *
- * Adapters are collected from the extendible PriceListItemAdapters of all enabled apps. An adapter is an array:
+ * Adapters are registered by apps with Manager::addItemAdapter() in their Initializers/PriceLists.php. An adapter is an array:
  *   productField, quantityField, priceField, discountField (nullable), vatField (nullable),
  *   outputMap (canonical calculator key => column; empty if the item model recalculates its own prices),
  *   parent => [
@@ -24,9 +22,9 @@ class ItemAdapterRegistry extends \Hubleto\Erp\Core
   public function getAdapters(): array
   {
     if ($this->adapters === null) {
-      /** @var PriceListApp|null $app */
-      $app = $this->appManager()->getApp('Hubleto\\App\\Community\\PriceLists');
-      $this->adapters = $app ? $app->collectExtendibles('PriceListItemAdapters') : [];
+      /** @var Manager $manager */
+      $manager = $this->getService(Manager::class);
+      $this->adapters = $manager->getItemAdapters();
     }
     return $this->adapters;
   }

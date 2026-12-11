@@ -5,8 +5,6 @@ namespace Hubleto\App\Community\Products;
 class Loader extends \Hubleto\Erp\App
 {
 
-  public array $productTypes = [];
-
   /**
    * Inits the app: adds routes, settings, calendars, event listeners, menu items, ...
    *
@@ -22,8 +20,6 @@ class Loader extends \Hubleto\Erp\App
 
     // app menu (Desktop app)
     $this->getService(Initializers\Desktop::class)->init($this);
-
-    $this->productTypes = $this->collectExtendibles('ProductTypes');
   }
 
   /**

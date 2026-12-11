@@ -109,8 +109,9 @@ class Controller extends \Hubleto\Framework\Controller
     $this->viewParams['breadcrumbs'] = $this->getBreadcrumbs();
     $this->viewParams['requestedUri'] = $this->env()->requestedUri;
 
-    $help = $this->getService(\Hubleto\App\Community\Help\Loader::class);
-    $contextHelpUrls = $help->contextHelp[$this->router()->getRoute()] ?? '';
+    /** @var \Hubleto\App\Community\Help\Services\Manager */
+    $helpManager = $this->getService(\Hubleto\App\Community\Help\Services\Manager::class);
+    $contextHelpUrls = $helpManager->getContextHelp()[$this->router()->getRoute()] ?? '';
 
     $user = $this->authProvider()->getUser();
 

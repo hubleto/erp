@@ -7,8 +7,6 @@ class Loader extends \Hubleto\Erp\App
   public bool $canBeDisabled = false;
   public bool $permittedForAllUsers = true;
 
-  public array $contextHelp = [];
-
   /**
    * Inits the app: adds routes, settings, calendars, event listeners, menu items, ...
    *
@@ -23,8 +21,6 @@ class Loader extends \Hubleto\Erp\App
 
     // routes
     $this->getService(Initializers\Routes::class)->init($this);
-
-    $this->contextHelp = $this->collectExtendibles('ContextHelp');
   }
 
   public function getWelcomeGuideSteps(): array

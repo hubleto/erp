@@ -7,8 +7,6 @@ use Hubleto\App\Community\Mail\Models\Mail;
 
 class Loader extends \Hubleto\Erp\App
 {
-  public array $templateVariables = [];
-
   /**
    * Inits the app: adds routes, settings, calendars, event listeners, menu items, ...
    *
@@ -25,7 +23,6 @@ class Loader extends \Hubleto\Erp\App
     $this->cronManager()->addCron(Crons\GetMails::class);
     $this->cronManager()->addCron(Crons\SendMails::class);
 
-    $this->templateVariables = $this->collectExtendibles('MailTemplateVariables');
     $this->sidebarView = '@Hubleto:App:Community:Mail/Sidebar.twig';
 
     // app menu (Desktop app)

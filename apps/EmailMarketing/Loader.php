@@ -29,6 +29,9 @@ class Loader extends \Hubleto\Erp\App
 
     // app menu (Desktop app)
     $this->getService(Initializers\Desktop::class)->init($this);
+
+    // mail template variables (Mail app)
+    $this->getService(Initializers\Mail::class)->init($this);
   }
 
   /**

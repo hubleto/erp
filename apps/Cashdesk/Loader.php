@@ -20,6 +20,9 @@ class Loader extends \Hubleto\Erp\App
 
     // app menu (Desktop app)
     $this->getService(Initializers\Desktop::class)->init($this);
+
+    // pricing by price lists (PriceLists app)
+    $this->getService(Initializers\PriceLists::class)->init($this);
   }
 
   /**

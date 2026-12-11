@@ -114,7 +114,7 @@ class Product extends \Hubleto\Erp\Model
   {
     $typeEnumValues = array_merge(
       array_map(fn($v) => $this->translate($v), self::TYPE_ENUM_VALUES),
-      $this->getService(\Hubleto\App\Community\Products\Loader::class)->productTypes
+      $this->getService(\Hubleto\App\Community\Products\Services\Manager::class)->getProductTypes()
     );
 
     $typeDescription = 

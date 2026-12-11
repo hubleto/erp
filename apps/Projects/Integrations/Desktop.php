@@ -11,8 +11,7 @@ class Desktop extends \Hubleto\Erp\Core
   protected \Hubleto\Erp\App $app;
 
   /**
-   * Registers items of the app menu in the app menu manager.
-   * Items are shown in the menu of the app only when the app is activated.
+   * Registers integrations of the app with the Desktop app.
    *
    * @param \Hubleto\Erp\App $app The Projects app.
    *
@@ -21,16 +20,24 @@ class Desktop extends \Hubleto\Erp\Core
   public function init(\Hubleto\Erp\App $app): void
   {
     $this->app = $app;
+  }
 
-    /** @var \Hubleto\App\Community\Desktop\Services\Integrations */
-    $desktopIntegrations = $this->getService(\Hubleto\App\Community\Desktop\Services\Integrations::class);
-    $desktopIntegrations->addAppMenuItem($this->app, 'projects', $this->app->translate('Projects'), 'fas fa-diagram-project');
-    $desktopIntegrations->addAppMenuItem($this->app, 'projects/milestones', $this->app->translate('Milestones'), 'fas fa-calendar-check');
-    $desktopIntegrations->addAppMenuItem($this->app, 'projects/tasks', $this->app->translate('Assign task to project'), 'fas fa-check-double');
-    $desktopIntegrations->addAppMenuItem($this->app, 'projects/orders', $this->app->translate('Assign project to order'), 'fas fa-check-double');
-    $desktopIntegrations->addAppMenuItem($this->app, 'projects/milestone', $this->app->translate('Assign task to milestone'), 'fas fa-check-double');
-    $desktopIntegrations->addAppMenuItem($this->app, 'projects/monthly-summary', $this->app->translate('Monthly summary'), 'fas fa-chart-bar');
-    $desktopIntegrations->addAppMenuItem($this->app, 'projects/calendar?show=projects', $this->app->translate('Calendar'), 'fas fa-calendar');
+  /**
+   * Returns items of the app menu. Called by the Desktop app only when the app is activated.
+   *
+   * @return array<int, array{url: string, title: string, icon: string}>
+   */
+  public function getAppMenuItems(): array
+  {
+    return [
+      ['url' => 'projects', 'title' => $this->app->translate('Projects'), 'icon' => 'fas fa-diagram-project'],
+      ['url' => 'projects/milestones', 'title' => $this->app->translate('Milestones'), 'icon' => 'fas fa-calendar-check'],
+      ['url' => 'projects/tasks', 'title' => $this->app->translate('Assign task to project'), 'icon' => 'fas fa-check-double'],
+      ['url' => 'projects/orders', 'title' => $this->app->translate('Assign project to order'), 'icon' => 'fas fa-check-double'],
+      ['url' => 'projects/milestone', 'title' => $this->app->translate('Assign task to milestone'), 'icon' => 'fas fa-check-double'],
+      ['url' => 'projects/monthly-summary', 'title' => $this->app->translate('Monthly summary'), 'icon' => 'fas fa-chart-bar'],
+      ['url' => 'projects/calendar?show=projects', 'title' => $this->app->translate('Calendar'), 'icon' => 'fas fa-calendar'],
+    ];
   }
 
   /**

@@ -11,8 +11,7 @@ class Desktop extends \Hubleto\Erp\Core
   protected \Hubleto\Erp\App $app;
 
   /**
-   * Registers items of the app menu in the app menu manager.
-   * Items are shown in the menu of the app only when the app is activated.
+   * Registers integrations of the app with the Desktop app.
    *
    * @param \Hubleto\Erp\App $app The AiAssistent app.
    *
@@ -21,9 +20,18 @@ class Desktop extends \Hubleto\Erp\Core
   public function init(\Hubleto\Erp\App $app): void
   {
     $this->app = $app;
+  }
 
-    $desktopIntegrations = $this->getService(\Hubleto\App\Community\Desktop\Services\Integrations::class);
-    $desktopIntegrations->addAppMenuItem($this->app, 'ai-assistant', $this->app->translate('AIAssistant'), 'fas fa-robot');
+  /**
+   * Returns items of the app menu. Called by the Desktop app only when the app is activated.
+   *
+   * @return array<int, array{url: string, title: string, icon: string}>
+   */
+  public function getAppMenuItems(): array
+  {
+    return [
+      ['url' => 'ai-assistant', 'title' => $this->app->translate('AIAssistant'), 'icon' => 'fas fa-robot'],
+    ];
   }
 
   /**

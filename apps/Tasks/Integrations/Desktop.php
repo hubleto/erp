@@ -13,8 +13,7 @@ class Desktop extends \Hubleto\Erp\Core
   protected \Hubleto\Erp\App $app;
 
   /**
-   * Registers items of the app menu in the app menu manager.
-   * Items are shown in the menu of the app only when the app is activated.
+   * Registers integrations of the app with the Desktop app.
    *
    * @param \Hubleto\Erp\App $app The Tasks app.
    *
@@ -23,12 +22,20 @@ class Desktop extends \Hubleto\Erp\Core
   public function init(\Hubleto\Erp\App $app): void
   {
     $this->app = $app;
+  }
 
-    /** @var \Hubleto\App\Community\Desktop\Services\Integrations */
-    $desktopIntegrations = $this->getService(\Hubleto\App\Community\Desktop\Services\Integrations::class);
-    $desktopIntegrations->addAppMenuItem($this->app, 'tasks', $this->app->translate('Tasks'), 'fas fa-list-check');
-    $desktopIntegrations->addAppMenuItem($this->app, 'tasks/todo', $this->app->translate('Todo'), 'fas fa-receipt');
-    $desktopIntegrations->addAppMenuItem($this->app, 'calendar?show=tasks', $this->app->translate('Calendar'), 'fas fa-calendar-days');
+  /**
+   * Returns items of the app menu. Called by the Desktop app only when the app is activated.
+   *
+   * @return array<int, array{url: string, title: string, icon: string}>
+   */
+  public function getAppMenuItems(): array
+  {
+    return [
+      ['url' => 'tasks', 'title' => $this->app->translate('Tasks'), 'icon' => 'fas fa-list-check'],
+      ['url' => 'tasks/todo', 'title' => $this->app->translate('Todo'), 'icon' => 'fas fa-receipt'],
+      ['url' => 'calendar?show=tasks', 'title' => $this->app->translate('Calendar'), 'icon' => 'fas fa-calendar-days'],
+    ];
   }
 
   /**

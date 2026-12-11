@@ -25,7 +25,7 @@ class Calendar extends \Hubleto\App\Community\Calendar\Calendar
   public function loadEvents(string $dateStart, string $dateEnd, array $filter = []): array
   {
     $mRequest = $this->getModel(Models\LeaveRequest::class);
-    $requests = $mRequest->record->prepareReadQuery()
+    $requests = $mRequest->record->prepareReadQuery(null, 0, [])
       ->whereHas('WORKFLOW_STEP', fn($query) => $query->where('tag', 'hr-leave-approved'))
       ->where('hr_leave_requests.date_from', '<=', $dateEnd)
       ->where('hr_leave_requests.date_to', '>=', $dateStart);

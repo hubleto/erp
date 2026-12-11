@@ -17,7 +17,7 @@ class Counter extends Core
   public function myUnread(): int
   {
     $mNotification = $this->getModel(Models\Notification::class);
-    return $mNotification->record->prepareReadQuery()
+    return $mNotification->record->prepareReadQuery(null, 0, [])
       ->where('id_to', $this->authProvider()->getUserId())
       ->whereNull('datetime_read')
       ->count()
@@ -33,7 +33,7 @@ class Counter extends Core
   public function myRead(): int
   {
     $mNotification = $this->getModel(Models\Notification::class);
-    return $mNotification->record->prepareReadQuery()
+    return $mNotification->record->prepareReadQuery(null, 0, [])
       ->where('id_to', $this->authProvider()->getUserId())
       ->whereNotNull('datetime_read')
       ->count()
@@ -49,7 +49,7 @@ class Counter extends Core
   public function myAll(): int
   {
     $mNotification = $this->getModel(Models\Notification::class);
-    return $mNotification->record->prepareReadQuery()
+    return $mNotification->record->prepareReadQuery(null, 0, [])
       ->where('id_to', $this->authProvider()->getUserId())
       ->count()
     ;

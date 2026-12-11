@@ -22,15 +22,17 @@ class Calendar extends \Hubleto\Erp\Calendar
   /**
    * Read query for loadEvents(). With 'includeOtherUsers' in the filter, records of other users are included too.
    * Only GetCalendarEvents sets it, for users permitted in the Calendar settings.
+   * Relations of the model are not loaded (loading them is slow). Calendars load the relations
+   * they need for their events with ->with().
    */
   public function prepareReadQueryForFilter(\Hubleto\Erp\RecordManager $recordManager, array $filter): mixed
   {
     $includeOtherUsers = $filter['includeOtherUsers'] ?? false;
 
     if ($includeOtherUsers) {
-      return $recordManager->prepareReadQueryOfAllUsers();
+      return $recordManager->prepareReadQueryOfAllUsers(null, 0, []);
     } else {
-      return $recordManager->prepareReadQuery();
+      return $recordManager->prepareReadQuery(null, 0, []);
     }
   }
 
@@ -57,18 +59,27 @@ class Calendar extends \Hubleto\Erp\Calendar
     array $filter = []
   ): mixed
   {
+    // Recurring activities are included if any of their dates (`recurrence.dates`) is within the range.
+    // For short ranges (calendar views), each day of the range is checked. Longer ranges (e.g. missed
+    // activities since 2000) would need thousands of conditions, which makes the query very slow. For them,
+    // the range of the recurrence dates (they are in ascending order) is compared with the range instead.
+    $maxDaysCheckedOneByOne = 62;
+
     $dates = [];
     $tsStart = strtotime($dateStart);
     $tsEnd = strtotime($dateEnd);
-    for ($ts = $tsStart; $ts < $tsEnd; $ts += 24*60*60) {
-      $dates[] = date('Y-m-d', $ts);
+    $checkDaysOneByOne = ($tsEnd - $tsStart) <= $maxDaysCheckedOneByOne * 24*60*60;
+    if ($checkDaysOneByOne) {
+      for ($ts = $tsStart; $ts < $tsEnd; $ts += 24*60*60) {
+        $dates[] = date('Y-m-d', $ts);
+      }
     }
 
     $query = $this->prepareReadQueryForFilter($mActivity->record, $filter)
       ->with('ACTIVITY_TYPE')
     ;
 
-    $query->where(function($q1) use ($mActivity, $dateStart, $dateEnd, $dates) {
+    $query->where(function($q1) use ($mActivity, $dateStart, $dateEnd, $dates, $checkDaysOneByOne) {
       $q1->orWhere(function ($q2) use ($mActivity, $dateStart, $dateEnd) {
         $q2->whereRaw("
             (`{$mActivity->table}`.`date_start` >= ? AND `{$mActivity->table}`.`date_start` <= ?)
@@ -78,8 +89,19 @@ class Calendar extends \Hubleto\Erp\Calendar
           [$dateStart, $dateEnd, $dateStart, $dateEnd, $dateStart, $dateEnd]
         );
       });
-      foreach ($dates as $date) {
-        $q1->orWhereRaw('JSON_CONTAINS(`' . $mActivity->table . '`.`recurrence`, \'"' . $date . '"\', "$.dates")');
+      if ($checkDaysOneByOne) {
+        foreach ($dates as $date) {
+          $q1->orWhereRaw('JSON_CONTAINS(`' . $mActivity->table . '`.`recurrence`, \'"' . $date . '"\', "$.dates")');
+        }
+      } else {
+        $recurrence = '`' . $mActivity->table . '`.`recurrence`';
+        $q1->orWhereRaw("
+            JSON_LENGTH({$recurrence}, '$.dates') > 0
+            AND JSON_UNQUOTE(JSON_EXTRACT({$recurrence}, '$.dates[0]')) <= ?
+            AND JSON_UNQUOTE(JSON_EXTRACT({$recurrence}, CONCAT('$.dates[', JSON_LENGTH({$recurrence}, '$.dates') - 1, ']'))) >= ?
+          ",
+          [$dateEnd, $dateStart]
+        );
       }
     });
 

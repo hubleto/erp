@@ -13,7 +13,7 @@ class Counter extends Core
     $mLearning = $this->getModel(Models\Learning::class);
     $today = date('Y-m-d');
 
-    $overdueGoals = $mGoal->record->prepareReadQuery()
+    $overdueGoals = $mGoal->record->prepareReadQuery(null, 0, [])
       ->whereDate('hr_goals.date_due', '<', $today)
       ->whereIn('hr_goals.status', [
         $this->translate('Not started'),
@@ -21,7 +21,7 @@ class Counter extends Core
       ])
       ->count();
 
-    $overdueLearning = $mLearning->record->prepareReadQuery()
+    $overdueLearning = $mLearning->record->prepareReadQuery(null, 0, [])
       ->whereDate('hr_learnings.date_due', '<', $today)
       ->whereIn('hr_learnings.status', [
         $this->translate('Assigned'),

@@ -11,7 +11,7 @@ class Counter extends Core
   {
     $mRequest = $this->getModel(Models\LeaveRequest::class);
 
-    return $mRequest->record->prepareReadQuery()
+    return $mRequest->record->prepareReadQuery(null, 0, [])
       ->whereHas('WORKFLOW_STEP', function ($query) {
         $query->whereIn('tag', [
           'hr-leave-submitted',

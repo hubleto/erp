@@ -11,8 +11,7 @@ class Desktop extends \Hubleto\Erp\Core
   protected \Hubleto\Erp\App $app;
 
   /**
-   * Registers items of the app menu in the app menu manager.
-   * Items are shown in the menu of the app only when the app is activated.
+   * Registers integrations of the app with the Desktop app.
    *
    * @param \Hubleto\Erp\App $app The Cashdesk app.
    *
@@ -21,12 +20,20 @@ class Desktop extends \Hubleto\Erp\Core
   public function init(\Hubleto\Erp\App $app): void
   {
     $this->app = $app;
+  }
 
-    /** @var \Hubleto\App\Community\Desktop\Services\Integrations */
-    $desktopIntegrations = $this->getService(\Hubleto\App\Community\Desktop\Services\Integrations::class);
-    $desktopIntegrations->addAppMenuItem($this->app, 'cashdesk', $this->app->translate('Cashdesk'), 'fas fa-cash-register');
-    $desktopIntegrations->addAppMenuItem($this->app, 'cashdesk/cash-registers', $this->app->translate('Cash registers'), 'fas fa-cash-register');
-    $desktopIntegrations->addAppMenuItem($this->app, 'cashdesk/receipts', $this->app->translate('Receipts'), 'fas fa-receipt');
+  /**
+   * Returns items of the app menu. Called by the Desktop app only when the app is activated.
+   *
+   * @return array<int, array{url: string, title: string, icon: string}>
+   */
+  public function getAppMenuItems(): array
+  {
+    return [
+      ['url' => 'cashdesk', 'title' => $this->app->translate('Cashdesk'), 'icon' => 'fas fa-cash-register'],
+      ['url' => 'cashdesk/cash-registers', 'title' => $this->app->translate('Cash registers'), 'icon' => 'fas fa-cash-register'],
+      ['url' => 'cashdesk/receipts', 'title' => $this->app->translate('Receipts'), 'icon' => 'fas fa-receipt'],
+    ];
   }
 
   /**

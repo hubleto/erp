@@ -17,7 +17,7 @@ class Counter extends Core
   public function preparedItems(): int
   {
     $mItem = $this->getModel(Models\Item::class);
-    return $mItem->record->prepareReadQuery()
+    return $mItem->record->prepareReadQuery(null, 0, [])
       ->whereNull('id_invoice')
       ->count()
     ;
@@ -32,7 +32,7 @@ class Counter extends Core
   public function draftInvoices(): int
   {
     $mItem = $this->getModel(Models\Invoice::class);
-    return $mItem->record->prepareReadQuery()
+    return $mItem->record->prepareReadQuery(null, 0, [])
       ->whereNull('number')
       ->orWhere('number', '=', '')
       ->count()
@@ -49,7 +49,7 @@ class Counter extends Core
   public function notPaidInvoices(): int
   {
     $mItem = $this->getModel(Models\Invoice::class);
-    return $mItem->record->prepareReadQuery()
+    return $mItem->record->prepareReadQuery(null, 0, [])
       ->where('inbound_outbound', Models\Invoice::OUTBOUND_INVOICE)
       ->whereNull('date_payment')
       ->count()
@@ -65,7 +65,7 @@ class Counter extends Core
   public function dueAndNotPaidInvoices(): int
   {
     $mItem = $this->getModel(Models\Invoice::class);
-    return $mItem->record->prepareReadQuery()
+    return $mItem->record->prepareReadQuery(null, 0, [])
       ->where('inbound_outbound', Models\Invoice::OUTBOUND_INVOICE)
       ->whereDate('date_due', '<', date("Y-m-d"))
       ->whereNull('date_payment')
@@ -82,7 +82,7 @@ class Counter extends Core
   public function unsentInvoices(): int
   {
     $mItem = $this->getModel(Models\Invoice::class);
-    return $mItem->record->prepareReadQuery()
+    return $mItem->record->prepareReadQuery(null, 0, [])
       ->where('inbound_outbound', Models\Invoice::OUTBOUND_INVOICE)
       ->whereNull('date_sent')
       ->count()

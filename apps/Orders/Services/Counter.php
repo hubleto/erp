@@ -11,13 +11,15 @@ class Counter extends Core
   /**
    * [Description for queryForDueAndChargeableItemsNotPreparedForInvoice]
    *
+   * @param array|null $includeRelations Relations to load. Pass [] when only counting.
+   *
    * @return mixed
-   * 
+   *
    */
-  public function queryForDueAndChargeableItemsNotPreparedForInvoice(): mixed
+  public function queryForDueAndChargeableItemsNotPreparedForInvoice(array|null $includeRelations = null): mixed
   {
     $mItem = $this->getModel(Models\Item::class);
-    return $mItem->record->prepareReadQuery()
+    return $mItem->record->prepareReadQuery(null, 0, $includeRelations)
       ->whereDate('orders_items.date_due', '<', date("Y-m-d"))
       ->whereNull('orders_items.id_invoice_item')
       ->where('orders_items.is_chargeable', 1)
@@ -33,20 +35,22 @@ class Counter extends Core
    */
   public function dueAndChargeableItemsNotPreparedForInvoice(): int
   {
-    return $this->queryForDueAndChargeableItemsNotPreparedForInvoice()->count();
+    return $this->queryForDueAndChargeableItemsNotPreparedForInvoice([])->count();
   }
 
   /**
    * [Description for queryForOpenOrdersWithoutFuturePlan]
    *
+   * @param array|null $includeRelations Relations to load. Pass [] when only counting.
+   *
    * @return mixed
-   * 
+   *
    */
-  public function queryForOpenOrdersWithoutFuturePlan(): mixed
+  public function queryForOpenOrdersWithoutFuturePlan(array|null $includeRelations = null): mixed
   {
     $mOrder = $this->getModel(Models\Order::class);
 
-    return $mOrder->record->prepareReadQuery()
+    return $mOrder->record->prepareReadQuery(null, 0, $includeRelations)
       ->whereDoesntHave('ACTIVITIES', function($q) {
         $q->where('completed', false);
         $q->whereDate('date_start', '>=', date("Y-m-d"));
@@ -64,7 +68,7 @@ class Counter extends Core
    */
   public function openOrdersWithoutFuturePlan(): int
   {
-    return $this->queryForOpenOrdersWithoutFuturePlan()->count();
+    return $this->queryForOpenOrdersWithoutFuturePlan([])->count();
   }
 
   /**
@@ -77,8 +81,9 @@ class Counter extends Core
   {
     $mOrder = $this->getModel(Models\Order::class);
 
+    // only ids are plucked, relations are not needed
     return $mOrder->record
-      ->prepareReadQuery()
+      ->prepareReadQuery(null, 0, [])
       ->selectRaw('
         orders.id,
         ifnull(max(orders_items.charged_period_end), "2000-01-01") as last_charged_period_end

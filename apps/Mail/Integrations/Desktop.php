@@ -16,8 +16,7 @@ class Desktop extends \Hubleto\Erp\Core
   protected \Hubleto\Erp\App $app;
 
   /**
-   * Registers items of the app menu in the app menu manager.
-   * Items are shown in the menu of the app only when the app is activated.
+   * Registers integrations of the app with the Desktop app.
    *
    * @param \Hubleto\Erp\App $app The Mail app.
    *
@@ -26,15 +25,23 @@ class Desktop extends \Hubleto\Erp\Core
   public function init(\Hubleto\Erp\App $app): void
   {
     $this->app = $app;
+  }
 
-    /** @var \Hubleto\App\Community\Desktop\Services\Integrations */
-    $desktopIntegrations = $this->getService(\Hubleto\App\Community\Desktop\Services\Integrations::class);
-    $desktopIntegrations->addAppMenuItem($this->app, 'mail', $this->app->translate('Mail'), 'fas fa-envelope');
-    $desktopIntegrations->addAppMenuItem($this->app, 'mail/templates', $this->app->translate('Templates'), 'fas fa-box-archive');
-    // $desktopIntegrations->addAppMenuItem($this->app, 'mail/drafts', $this->app->translate('Drafts'), 'fas fa-box-archive');
-    $desktopIntegrations->addAppMenuItem($this->app, 'mail/accounts', $this->app->translate('Accounts'), 'fas fa-box-archive');
-    $desktopIntegrations->addAppMenuItem($this->app, 'mail/scheduled', $this->app->translate('Scheduled to send'), 'fas fa-clock');
-    $desktopIntegrations->addAppMenuItem($this->app, 'mail/sent', $this->app->translate('Sent from Hubleto'), 'fas fa-paper-plane');
+  /**
+   * Returns items of the app menu. Called by the Desktop app only when the app is activated.
+   *
+   * @return array<int, array{url: string, title: string, icon: string}>
+   */
+  public function getAppMenuItems(): array
+  {
+    return [
+      ['url' => 'mail', 'title' => $this->app->translate('Mail'), 'icon' => 'fas fa-envelope'],
+      ['url' => 'mail/templates', 'title' => $this->app->translate('Templates'), 'icon' => 'fas fa-box-archive'],
+      // ['url' => 'mail/drafts', 'title' => $this->app->translate('Drafts'), 'icon' => 'fas fa-box-archive'],
+      ['url' => 'mail/accounts', 'title' => $this->app->translate('Accounts'), 'icon' => 'fas fa-box-archive'],
+      ['url' => 'mail/scheduled', 'title' => $this->app->translate('Scheduled to send'), 'icon' => 'fas fa-clock'],
+      ['url' => 'mail/sent', 'title' => $this->app->translate('Sent from Hubleto'), 'icon' => 'fas fa-paper-plane'],
+    ];
   }
 
   /**

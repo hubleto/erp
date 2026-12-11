@@ -30,7 +30,7 @@ class Calendar extends \Hubleto\App\Community\Calendar\Calendar
     $mMilestone = $this->getModel(Models\Milestone::class);
 
     // milestones
-    $milestones = $mMilestone->record->prepareReadQuery()
+    $milestones = $mMilestone->record->prepareReadQuery(null, 0, [])
       ->whereRaw("`{$mMilestone->table}`.`date_due` >= ? AND `{$mMilestone->table}`.`date_due` <= ?", [$dateStart, $dateEnd])
       ->with('PROJECT')
     ;

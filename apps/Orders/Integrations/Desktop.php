@@ -13,8 +13,7 @@ class Desktop extends \Hubleto\Erp\Core
   protected \Hubleto\Erp\App $app;
 
   /**
-   * Registers items of the app menu in the app menu manager.
-   * Items are shown in the menu of the app only when the app is activated.
+   * Registers integrations of the app with the Desktop app.
    *
    * @param \Hubleto\Erp\App $app The Orders app.
    *
@@ -23,12 +22,20 @@ class Desktop extends \Hubleto\Erp\Core
   public function init(\Hubleto\Erp\App $app): void
   {
     $this->app = $app;
+  }
 
-    /** @var \Hubleto\App\Community\Desktop\Services\Integrations */
-    $desktopIntegrations = $this->getService(\Hubleto\App\Community\Desktop\Services\Integrations::class);
-    $desktopIntegrations->addAppMenuItem($this->app, 'orders', $this->app->translate('Orders'), 'fas fa-money-check-dollar');
-    $desktopIntegrations->addAppMenuItem($this->app, 'orders/items', $this->app->translate('Items'), 'fas fa-list');
-    $desktopIntegrations->addAppMenuItem($this->app, 'orders/quotes', $this->app->translate('Quotes'), 'fas fa-receipt');
+  /**
+   * Returns items of the app menu. Called by the Desktop app only when the app is activated.
+   *
+   * @return array<int, array{url: string, title: string, icon: string}>
+   */
+  public function getAppMenuItems(): array
+  {
+    return [
+      ['url' => 'orders', 'title' => $this->app->translate('Orders'), 'icon' => 'fas fa-money-check-dollar'],
+      ['url' => 'orders/items', 'title' => $this->app->translate('Items'), 'icon' => 'fas fa-list'],
+      ['url' => 'orders/quotes', 'title' => $this->app->translate('Quotes'), 'icon' => 'fas fa-receipt'],
+    ];
   }
 
   /**
@@ -63,12 +70,11 @@ class Desktop extends \Hubleto\Erp\Core
     /** @var Counter */
     $counter = $this->getService(Counter::class);
 
-    $countDueAndChargeableItemsNotPreparedForInvoice = $counter->dueAndChargeableItemsNotPreparedForInvoice();
     $countOrdersAwaitingInvoice = $counter->ordersAwaitingInvoice();
     $countOpenOrdersWithoutFuturePlan = $counter->openOrdersWithoutFuturePlan();
 
     return
-      // $countDueAndChargeableItemsNotPreparedForInvoice
+      // $counter->dueAndChargeableItemsNotPreparedForInvoice()
       $countOrdersAwaitingInvoice
       + $countOpenOrdersWithoutFuturePlan
     ;

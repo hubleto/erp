@@ -11,7 +11,7 @@ class Counter extends Core
   {
     $mEmployee = $this->getModel(Models\Employee::class);
 
-    return $mEmployee->record->prepareReadQuery()
+    return $mEmployee->record->prepareReadQuery(null, 0, [])
       ->where($mEmployee->table . '.employment_status', $this->translate('Active'))
       ->count();
   }

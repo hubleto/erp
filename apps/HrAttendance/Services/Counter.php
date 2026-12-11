@@ -11,7 +11,7 @@ class Counter extends Core
   {
     $mRecord = $this->getModel(Models\Attendance::class);
 
-    return $mRecord->record->prepareReadQuery()
+    return $mRecord->record->prepareReadQuery(null, 0, [])
       ->where($mRecord->table . '.is_approved', false)
       ->count();
   }

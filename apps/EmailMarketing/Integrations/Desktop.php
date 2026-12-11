@@ -11,8 +11,7 @@ class Desktop extends \Hubleto\Erp\Core
   protected \Hubleto\Erp\App $app;
 
   /**
-   * Registers items of the app menu in the app menu manager.
-   * Items are shown in the menu of the app only when the app is activated.
+   * Registers integrations of the app with the Desktop app.
    *
    * @param \Hubleto\Erp\App $app The EmailMarketing app.
    *
@@ -21,12 +20,20 @@ class Desktop extends \Hubleto\Erp\Core
   public function init(\Hubleto\Erp\App $app): void
   {
     $this->app = $app;
+  }
 
-    /** @var \Hubleto\App\Community\Desktop\Services\Integrations */
-    $desktopIntegrations = $this->getService(\Hubleto\App\Community\Desktop\Services\Integrations::class);
-    $desktopIntegrations->addAppMenuItem($this->app, 'email-marketing/emails', $this->app->translate('Emails'), 'fas fa-users-viewfinder');
-    $desktopIntegrations->addAppMenuItem($this->app, 'email-marketing/email-recipients', $this->app->translate('Recipients'), 'fas fa-paper-plane');
-    $desktopIntegrations->addAppMenuItem($this->app, 'email-marketing/recipient-statuses', $this->app->translate('Recipient statuses'), 'fas fa-check-double');
+  /**
+   * Returns items of the app menu. Called by the Desktop app only when the app is activated.
+   *
+   * @return array<int, array{url: string, title: string, icon: string}>
+   */
+  public function getAppMenuItems(): array
+  {
+    return [
+      ['url' => 'email-marketing/emails', 'title' => $this->app->translate('Emails'), 'icon' => 'fas fa-users-viewfinder'],
+      ['url' => 'email-marketing/email-recipients', 'title' => $this->app->translate('Recipients'), 'icon' => 'fas fa-paper-plane'],
+      ['url' => 'email-marketing/recipient-statuses', 'title' => $this->app->translate('Recipient statuses'), 'icon' => 'fas fa-check-double'],
+    ];
   }
 
   /**

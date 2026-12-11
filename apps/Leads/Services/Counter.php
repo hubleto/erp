@@ -11,14 +11,16 @@ class Counter extends Core
   /**
    * [Description for queryForOpenLeadsWithoutFuturePlan]
    *
+   * @param array|null $includeRelations Relations to load. Pass [] when only counting.
+   *
    * @return mixed
-   * 
+   *
    */
-  public function queryForOpenLeadsWithoutFuturePlan(): mixed
+  public function queryForOpenLeadsWithoutFuturePlan(array|null $includeRelations = null): mixed
   {
     $mLead = $this->getModel(Models\Lead::class);
 
-    return $mLead->record->prepareReadQuery()
+    return $mLead->record->prepareReadQuery(null, 0, $includeRelations)
       ->whereDoesntHave('ACTIVITIES', function($q) {
         $q->where('completed', false);
         $q->whereDate('date_start', '>=', date("Y-m-d"));
@@ -36,7 +38,7 @@ class Counter extends Core
    */
   public function openLeadsWithoutFuturePlan(): int
   {
-    return $this->queryForOpenLeadsWithoutFuturePlan()->count();
+    return $this->queryForOpenLeadsWithoutFuturePlan([])->count();
   }
 
 }

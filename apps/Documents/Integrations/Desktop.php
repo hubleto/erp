@@ -11,8 +11,7 @@ class Desktop extends \Hubleto\Erp\Core
   protected \Hubleto\Erp\App $app;
 
   /**
-   * Registers items of the app menu in the app menu manager.
-   * Items are shown in the menu of the app only when the app is activated.
+   * Registers integrations of the app with the Desktop app.
    *
    * @param \Hubleto\Erp\App $app The Documents app.
    *
@@ -21,14 +20,22 @@ class Desktop extends \Hubleto\Erp\Core
   public function init(\Hubleto\Erp\App $app): void
   {
     $this->app = $app;
+  }
 
-    /** @var \Hubleto\App\Community\Desktop\Services\Integrations */
-    $desktopIntegrations = $this->getService(\Hubleto\App\Community\Desktop\Services\Integrations::class);
-    $desktopIntegrations->addAppMenuItem($this->app, 'documents', $this->app->translate('Documents'), 'fas fa-file');
-    $desktopIntegrations->addAppMenuItem($this->app, 'documents/versions', $this->app->translate('Versions'), 'fas fa-arrow-down-1-9');
-    $desktopIntegrations->addAppMenuItem($this->app, 'documents/reviews', $this->app->translate('Reviews'), 'fas fa-spell-check');
-    $desktopIntegrations->addAppMenuItem($this->app, 'documents/templates', $this->app->translate('Templates'), 'fas fa-file');
-    $desktopIntegrations->addAppMenuItem($this->app, 'documents/files/browse', $this->app->translate('File manager'), 'fas fa-table');
+  /**
+   * Returns items of the app menu. Called by the Desktop app only when the app is activated.
+   *
+   * @return array<int, array{url: string, title: string, icon: string}>
+   */
+  public function getAppMenuItems(): array
+  {
+    return [
+      ['url' => 'documents', 'title' => $this->app->translate('Documents'), 'icon' => 'fas fa-file'],
+      ['url' => 'documents/versions', 'title' => $this->app->translate('Versions'), 'icon' => 'fas fa-arrow-down-1-9'],
+      ['url' => 'documents/reviews', 'title' => $this->app->translate('Reviews'), 'icon' => 'fas fa-spell-check'],
+      ['url' => 'documents/templates', 'title' => $this->app->translate('Templates'), 'icon' => 'fas fa-file'],
+      ['url' => 'documents/files/browse', 'title' => $this->app->translate('File manager'), 'icon' => 'fas fa-table'],
+    ];
   }
 
   /**

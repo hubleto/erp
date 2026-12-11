@@ -13,8 +13,7 @@ class Desktop extends \Hubleto\Erp\Core
   protected \Hubleto\Erp\App $app;
 
   /**
-   * Registers items of the app menu in the app menu manager.
-   * Items are shown in the menu of the app only when the app is activated.
+   * Registers integrations of the app with the Desktop app.
    *
    * @param \Hubleto\Erp\App $app The Invoices app.
    *
@@ -23,14 +22,22 @@ class Desktop extends \Hubleto\Erp\Core
   public function init(\Hubleto\Erp\App $app): void
   {
     $this->app = $app;
+  }
 
-    /** @var \Hubleto\App\Community\Desktop\Services\Integrations */
-    $desktopIntegrations = $this->getService(\Hubleto\App\Community\Desktop\Services\Integrations::class);
-    $desktopIntegrations->addAppMenuItem($this->app, 'invoices', $this->app->translate('Invoices'), 'fas fa-file-invoice');
-    $desktopIntegrations->addAppMenuItem($this->app, 'invoices/items', $this->app->translate('items'), 'fas fa-list');
-    $desktopIntegrations->addAppMenuItem($this->app, 'invoices/payments', $this->app->translate('Payments'), 'fas fa-euro-sign');
-    $desktopIntegrations->addAppMenuItem($this->app, 'invoices/payment-methods', $this->app->translate('Payment methods'), 'fas fa-wallet');
-    $desktopIntegrations->addAppMenuItem($this->app, 'invoices/profiles', $this->app->translate('Profiles'), 'fas fa-address-card');
+  /**
+   * Returns items of the app menu. Called by the Desktop app only when the app is activated.
+   *
+   * @return array<int, array{url: string, title: string, icon: string}>
+   */
+  public function getAppMenuItems(): array
+  {
+    return [
+      ['url' => 'invoices', 'title' => $this->app->translate('Invoices'), 'icon' => 'fas fa-file-invoice'],
+      ['url' => 'invoices/items', 'title' => $this->app->translate('items'), 'icon' => 'fas fa-list'],
+      ['url' => 'invoices/payments', 'title' => $this->app->translate('Payments'), 'icon' => 'fas fa-euro-sign'],
+      ['url' => 'invoices/payment-methods', 'title' => $this->app->translate('Payment methods'), 'icon' => 'fas fa-wallet'],
+      ['url' => 'invoices/profiles', 'title' => $this->app->translate('Profiles'), 'icon' => 'fas fa-address-card'],
+    ];
   }
 
   /**

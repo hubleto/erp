@@ -9,13 +9,14 @@ use Hubleto\Framework\Interfaces\AppInterface;
  * the badge number in the sidebar and alerts.
  *
  * Apps provide them in the class Integrations\Desktop of the app (AppName/Integrations/Desktop.php).
- * Its init() registers items of the app menu with addAppMenuItem(). Its methods renderSecondSidebar(),
- * getSidebarBadgeNumber() and renderAlerts() (all optional) are called by the Desktop app.
+ * Its methods getAppMenuItems(), renderSecondSidebar(), getSidebarBadgeNumber() and renderAlerts()
+ * (all optional) are called by the Desktop app. The integration is initialized only for apps
+ * which implement the requested method.
  */
 class Integrations extends \Hubleto\Erp\Core implements \Hubleto\Framework\Interfaces\AppIntegrationInterface
 {
 
-  /** @var array<int, array<string, bool|string>> Items of the menu of the activated app. */
+  /** @var array<int, array<string, bool|string>> Items of the menu of the activated app added by addAppMenuItem(). */
   public array $appMenuItems = [];
 
   /**
@@ -39,6 +40,7 @@ class Integrations extends \Hubleto\Erp\Core implements \Hubleto\Framework\Inter
 
   /**
    * Adds an item to the menu of the app. Items are kept only for the activated app.
+   * Apps usually return their items from Integrations\Desktop::getAppMenuItems() instead.
    *
    * @param AppInterface $app App providing the item.
    * @param string $url
@@ -65,16 +67,21 @@ class Integrations extends \Hubleto\Erp\Core implements \Hubleto\Framework\Inter
    */
   public function getAppMenuItems(): array
   {
+    $appMenuItems = $this->appMenuItems;
+
     // only the menu of the activated app is shown, so only its integration is needed
     $activatedApp = $this->appManager()->getActivatedApp();
-    if ($activatedApp) $this->appManager()->getIntegration($activatedApp, 'Desktop');
+    $integration = $activatedApp ? $this->getDesktopIntegration($activatedApp, 'getAppMenuItems') : null;
+    if ($integration) {
+      $appMenuItems = array_merge($appMenuItems, $integration->getAppMenuItems());
+    }
 
-    return $this->appMenuItems;
+    return $appMenuItems;
   }
 
   /**
    * Returns the app's integration with the Desktop app (AppName\Integrations\Desktop)
-   * if it implements given method.
+   * if it implements given method. Integrations without the method are not initialized.
    *
    * @param AppInterface $app
    * @param string $method
@@ -83,9 +90,8 @@ class Integrations extends \Hubleto\Erp\Core implements \Hubleto\Framework\Inter
    */
   public function getDesktopIntegration(AppInterface $app, string $method): mixed
   {
-    $integration = $this->appManager()->getIntegration($app, 'Desktop');
-    if ($integration && method_exists($integration, $method)) {
-      return $integration;
+    if (method_exists($app->namespace . '\\Integrations\\Desktop', $method)) {
+      return $this->appManager()->getIntegration($app, 'Desktop');
     } else {
       return null;
     }

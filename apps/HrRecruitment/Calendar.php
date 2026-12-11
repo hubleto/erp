@@ -24,7 +24,7 @@ class Calendar extends \Hubleto\App\Community\Calendar\Calendar
   public function loadEvents(string $dateStart, string $dateEnd, array $filter = []): array
   {
     $mInterview = $this->getModel(Models\Interview::class);
-    $interviews = $mInterview->record->prepareReadQuery()
+    $interviews = $mInterview->record->prepareReadQuery(null, 0, [])
       ->where('hr_interviews.status', '!=', $this->translate('Cancelled'))
       ->where('hr_interviews.date_start', '<', $dateEnd)
       ->where(function ($query) use ($dateStart) {

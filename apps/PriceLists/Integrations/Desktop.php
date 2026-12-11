@@ -13,8 +13,7 @@ class Desktop extends \Hubleto\Erp\Core
   protected \Hubleto\Erp\App $app;
 
   /**
-   * Registers items of the app menu in the app menu manager.
-   * Items are shown in the menu of the app only when the app is activated.
+   * Registers integrations of the app with the Desktop app.
    *
    * @param \Hubleto\Erp\App $app The PriceLists app.
    *
@@ -23,13 +22,21 @@ class Desktop extends \Hubleto\Erp\Core
   public function init(\Hubleto\Erp\App $app): void
   {
     $this->app = $app;
+  }
 
-    /** @var \Hubleto\App\Community\Desktop\Services\Integrations */
-    $desktopIntegrations = $this->getService(\Hubleto\App\Community\Desktop\Services\Integrations::class);
-    $desktopIntegrations->addAppMenuItem($this->app, 'price-lists', $this->app->translate('Price lists'), 'fas fa-tags');
-    $desktopIntegrations->addAppMenuItem($this->app, 'price-lists/items', $this->app->translate('Prices'), 'fas fa-list');
-    $desktopIntegrations->addAppMenuItem($this->app, 'price-lists/vat-rates', $this->app->translate('VAT rates'), 'fas fa-receipt');
-    $desktopIntegrations->addAppMenuItem($this->app, 'price-lists/simulator', $this->app->translate('Price simulator'), 'fas fa-flask');
+  /**
+   * Returns items of the app menu. Called by the Desktop app only when the app is activated.
+   *
+   * @return array<int, array{url: string, title: string, icon: string}>
+   */
+  public function getAppMenuItems(): array
+  {
+    return [
+      ['url' => 'price-lists', 'title' => $this->app->translate('Price lists'), 'icon' => 'fas fa-tags'],
+      ['url' => 'price-lists/items', 'title' => $this->app->translate('Prices'), 'icon' => 'fas fa-list'],
+      ['url' => 'price-lists/vat-rates', 'title' => $this->app->translate('VAT rates'), 'icon' => 'fas fa-receipt'],
+      ['url' => 'price-lists/simulator', 'title' => $this->app->translate('Price simulator'), 'icon' => 'fas fa-flask'],
+    ];
   }
 
   /**

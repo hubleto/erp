@@ -11,8 +11,7 @@ class Desktop extends \Hubleto\Erp\Core
   protected \Hubleto\Erp\App $app;
 
   /**
-   * Registers items of the app menu in the app menu manager.
-   * Items are shown in the menu of the app only when the app is activated.
+   * Registers integrations of the app with the Desktop app.
    *
    * @param \Hubleto\Erp\App $app The Api app.
    *
@@ -21,12 +20,20 @@ class Desktop extends \Hubleto\Erp\Core
   public function init(\Hubleto\Erp\App $app): void
   {
     $this->app = $app;
+  }
 
-    /** @var \Hubleto\App\Community\Desktop\Services\Integrations */
-    $desktopIntegrations = $this->getService(\Hubleto\App\Community\Desktop\Services\Integrations::class);
-    $desktopIntegrations->addAppMenuItem($this->app, 'api', $this->app->translate('API'), 'fas fa-arrow-right-arrow-left');
-    $desktopIntegrations->addAppMenuItem($this->app, 'api/keys', $this->app->translate('Keys'), 'fas fa-key');
-    $desktopIntegrations->addAppMenuItem($this->app, 'api/usage', $this->app->translate('Usage log'), 'fas fa-check-double');
+  /**
+   * Returns items of the app menu. Called by the Desktop app only when the app is activated.
+   *
+   * @return array<int, array{url: string, title: string, icon: string}>
+   */
+  public function getAppMenuItems(): array
+  {
+    return [
+      ['url' => 'api', 'title' => $this->app->translate('API'), 'icon' => 'fas fa-arrow-right-arrow-left'],
+      ['url' => 'api/keys', 'title' => $this->app->translate('Keys'), 'icon' => 'fas fa-key'],
+      ['url' => 'api/usage', 'title' => $this->app->translate('Usage log'), 'icon' => 'fas fa-check-double'],
+    ];
   }
 
   /**

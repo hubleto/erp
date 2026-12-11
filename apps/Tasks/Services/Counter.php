@@ -17,7 +17,7 @@ class Counter extends Core
   public function myDueTodo(): int
   {
     $mItem = $this->getModel(Models\Todo::class);
-    return $mItem->record->prepareReadQuery()
+    return $mItem->record->prepareReadQuery(null, 0, [])
       ->where('tasks_todo.id_responsible', $this->authProvider()->getUserId())
       ->whereDate('tasks_todo.date_deadline', '<', date("Y-m-d"))
       ->where('tasks_todo.is_closed', false)

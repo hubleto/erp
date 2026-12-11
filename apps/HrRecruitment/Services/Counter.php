@@ -11,7 +11,7 @@ class Counter extends Core
   {
     $mApplication = $this->getModel(Models\Application::class);
 
-    return $mApplication->record->prepareReadQuery()
+    return $mApplication->record->prepareReadQuery(null, 0, [])
       ->whereHas('WORKFLOW_STEP', function ($query) {
         $query->whereNotIn('tag', ['hr-recruitment-hired', 'hr-recruitment-rejected']);
       })

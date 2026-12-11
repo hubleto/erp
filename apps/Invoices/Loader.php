@@ -16,18 +16,18 @@ class Loader extends \Hubleto\Erp\App
     parent::init();
 
     // routes
-    $this->getService(Initializers\Routes::class)->init($this);
+    $this->getService(Routes::class)->init($this);
 
     $this->addSearchSwitch('i', 'invoices');
 
     // workflows (Workflow app)
-    $this->getService(Initializers\Workflows::class)->init($this);
+    $this->getService(Integrations\Workflow::class)->init($this);
 
     // app menu (Desktop app)
-    $this->getService(Initializers\Desktop::class)->init($this);
+    $this->getService(Integrations\Desktop::class)->init($this);
 
     // pricing by price lists (PriceLists app)
-    $this->getService(Initializers\PriceLists::class)->init($this);
+    $this->getService(Integrations\PriceLists::class)->init($this);
   }
 
   /**

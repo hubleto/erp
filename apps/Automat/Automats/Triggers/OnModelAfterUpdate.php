@@ -9,7 +9,7 @@ use Hubleto\Framework\Interfaces\ModelInterface;
  * Trigger `onModelAfterUpdate`: an existing record of any model was saved.
  * Conditions and actions get `updatedModel` (model class) and `updatedRecord` (the saved record).
  *
- * Registered in Initializers/Automats.php of the app (Automat Services\Manager::addTrigger()). Automats can be limited to a record model.
+ * Registered in Integrations/Automat.php of the app (Automat Services\Manager::addTrigger()). Automats can be limited to a record model.
  */
 class OnModelAfterUpdate extends \Hubleto\Framework\EventListener implements \Hubleto\Framework\Interfaces\EventListenerInterface
 {

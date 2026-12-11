@@ -9,8 +9,8 @@ use Hubleto\Framework\Interfaces\EventListenerInterface;
 /**
  * Registry of triggers, actions and examples of automats and helpers for loading automats.
  *
- * Apps register their triggers, actions and examples in the class Initializers\Automats of the app (AppName/Initializers/Automats.php),
- * whose init() is called from Loader::init() with `$this->getService(Initializers\Automats::class)->init($this);`, e.g.:
+ * Apps register their triggers, actions and examples in the class Integrations\Automat of the app (AppName/Integrations/Automat.php),
+ * whose init() is called from Loader::init() with `$this->getService(Integrations\Automat::class)->init($this);`, e.g.:
  *
  *   $automatManager = $this->getService(\Hubleto\App\Community\Automat\Services\Manager::class);
  *   $automatManager->addTrigger($this->app, [ 'trigger' => ..., 'listener' => ..., ... ]);

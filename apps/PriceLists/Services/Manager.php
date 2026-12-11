@@ -9,8 +9,8 @@ use Hubleto\Framework\Interfaces\AppInterface;
  *   - item adapters: document-item models (items of orders, deals, invoices, receipts, ...) which price lists can price,
  *   - price calculator consumers: apps which read the config key `priceCalculatorService`.
  *
- * Apps register them in the class Initializers\PriceLists of the app (AppName/Initializers/PriceLists.php),
- * whose init() is called from Loader::init() with `$this->getService(Initializers\PriceLists::class)->init($this);`, e.g.:
+ * Apps register them in the class Integrations\PriceLists of the app (AppName/Integrations/PriceLists.php),
+ * whose init() is called from Loader::init() with `$this->getService(Integrations\PriceLists::class)->init($this);`, e.g.:
  *
  *   $priceListsManager = $this->getService(\Hubleto\App\Community\PriceLists\Services\Manager::class);
  *   $priceListsManager->addItemAdapter($this->app, Models\Item::class, [ 'productField' => 'id_product', ... ]);

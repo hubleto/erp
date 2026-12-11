@@ -8,8 +8,8 @@ use Hubleto\Framework\Interfaces\AppInterface;
  * Registry of additional product types, offered in the "type" field of a product
  * next to the built-in types (Models\Product::TYPE_ENUM_VALUES).
  *
- * Apps register their product types in the class Initializers\Products of the app (AppName/Initializers/Products.php),
- * whose init() is called from Loader::init() with `$this->getService(Initializers\Products::class)->init($this);`, e.g.:
+ * Apps register their product types in the class Integrations\Products of the app (AppName/Integrations/Products.php),
+ * whose init() is called from Loader::init() with `$this->getService(Integrations\Products::class)->init($this);`, e.g.:
  *
  *   $productsManager = $this->getService(\Hubleto\App\Community\Products\Services\Manager::class);
  *   $productsManager->addProductType($this->app, 10, $this->app->translate('Subscription'));

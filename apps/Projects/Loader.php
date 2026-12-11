@@ -16,21 +16,21 @@ class Loader extends \Hubleto\Erp\App
     parent::init();
 
     // routes
-    $this->getService(Initializers\Routes::class)->init($this);
+    $this->getService(Routes::class)->init($this);
 
     // workflows (Workflow app)
-    $this->getService(Initializers\Workflows::class)->init($this);
+    $this->getService(Integrations\Workflow::class)->init($this);
 
     $this->addSearchSwitch('p', 'projects');
 
     // calendars (Calendar app)
-    $this->getService(Initializers\Calendars::class)->init($this);
+    $this->getService(Integrations\Calendar::class)->init($this);
 
     // triggers, actions and examples of automats (Automat app)
-    $this->getService(Initializers\Automats::class)->init($this);
+    $this->getService(Integrations\Automat::class)->init($this);
 
     // app menu (Desktop app)
-    $this->getService(Initializers\Desktop::class)->init($this);
+    $this->getService(Integrations\Desktop::class)->init($this);
   }
 
   // upgradeSchema

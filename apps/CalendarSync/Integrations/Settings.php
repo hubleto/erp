@@ -1,0 +1,33 @@
+<?php
+
+namespace Hubleto\App\Community\CalendarSync\Integrations;
+
+/**
+ * Settings of the CalendarSync app, shown in the Settings app. Registered by Loader::init().
+ */
+class Settings extends \Hubleto\Erp\Core
+{
+
+  protected \Hubleto\Erp\App $app;
+
+  /**
+   * Registers settings of the app in the Settings app.
+   *
+   * @param \Hubleto\Erp\App $app The CalendarSync app.
+   *
+   * @return void
+   */
+  public function init(\Hubleto\Erp\App $app): void
+  {
+    $this->app = $app;
+
+    /** @var \Hubleto\App\Community\Settings\Loader $settingsApp */
+    $settingsApp = $this->appManager()->getApp(\Hubleto\App\Community\Settings\Loader::class);
+    $settingsApp->addSetting($this->app, [
+      'title' => $this->app->translate('Calendar sources'),
+      'icon' => 'fas fa-calendar',
+      'url' => 'settings/calendar-sources',
+    ]);
+  }
+
+}

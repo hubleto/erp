@@ -56,7 +56,7 @@ class Settings extends \Hubleto\Erp\Controller
     $settings = $this->getService(SettingsService::class);
     $definition = $this->getSettingsDefinition();
 
-    // apps registered with Manager::addPriceCalculatorConsumer() in their Initializers/PriceLists.php
+    // apps registered with Manager::addPriceCalculatorConsumer() in their Integrations/PriceLists.php
     /** @var PriceListsManager $priceListsManager */
     $priceListsManager = $this->getService(PriceListsManager::class);
     $consumers = $priceListsManager->getPriceCalculatorConsumers();

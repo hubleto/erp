@@ -18,7 +18,7 @@ class Loader extends \Hubleto\Erp\App
     parent::init();
 
     // routes
-    $this->getService(Initializers\Routes::class)->init($this);
+    $this->getService(Routes::class)->init($this);
 
     $this->cronManager()->addCron(Crons\GetMails::class);
     $this->cronManager()->addCron(Crons\SendMails::class);
@@ -26,7 +26,7 @@ class Loader extends \Hubleto\Erp\App
     $this->sidebarView = '@Hubleto:App:Community:Mail/Sidebar.twig';
 
     // app menu (Desktop app)
-    $this->getService(Initializers\Desktop::class)->init($this);
+    $this->getService(Integrations\Desktop::class)->init($this);
   }
 
   /**

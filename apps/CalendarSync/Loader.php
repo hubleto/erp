@@ -22,13 +22,13 @@ class Loader extends \Hubleto\Erp\App
     $this->setConfigAsInteger('sidebarOrder', 0);
 
     // routes
-    $this->getService(Initializers\Routes::class)->init($this);
+    $this->getService(Routes::class)->init($this);
 
     // settings (Settings app)
-    $this->getService(Initializers\Settings::class)->init($this);
+    $this->getService(Integrations\Settings::class)->init($this);
 
     // calendars (Calendar app)
-    $this->getService(Initializers\Calendars::class)->init($this);
+    $this->getService(Integrations\Calendar::class)->init($this);
   }
 
   public function installApp(int $round): void

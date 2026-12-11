@@ -50,8 +50,8 @@ class Create extends \Hubleto\Erp\Cli\Agent\Command
     if (!is_dir($appSrcFolder . '/Views')) {
       mkdir($appSrcFolder . '/Views');
     }
-    if (!is_dir($appSrcFolder . '/Initializers')) {
-      mkdir($appSrcFolder . '/Initializers');
+    if (!is_dir($appSrcFolder . '/Integrations')) {
+      mkdir($appSrcFolder . '/Integrations');
     }
 
     file_put_contents($appSrcFolder . '/Loader.php', $this->renderer()->renderView('@appTemplate/Loader.php.twig', $tplVars));
@@ -62,10 +62,10 @@ class Create extends \Hubleto\Erp\Cli\Agent\Command
     file_put_contents($appSrcFolder . '/Controllers/Settings.php', $this->renderer()->renderView('@appTemplate/Controllers/Settings.php.twig', $tplVars));
     file_put_contents($appSrcFolder . '/Views/Home.twig', $this->renderer()->renderView('@appTemplate/Views/Home.twig.twig', $tplVars));
     file_put_contents($appSrcFolder . '/Views/Settings.twig', $this->renderer()->renderView('@appTemplate/Views/Settings.twig.twig', $tplVars));
-    file_put_contents($appSrcFolder . '/Initializers/Routes.php', $this->renderer()->renderView('@appTemplate/Initializers/Routes.php.twig', $tplVars));
-    file_put_contents($appSrcFolder . '/Initializers/Settings.php', $this->renderer()->renderView('@appTemplate/Initializers/Settings.php.twig', $tplVars));
-    file_put_contents($appSrcFolder . '/Initializers/Calendars.php', $this->renderer()->renderView('@appTemplate/Initializers/Calendars.php.twig', $tplVars));
-    file_put_contents($appSrcFolder . '/Initializers/Desktop.php', $this->renderer()->renderView('@appTemplate/Initializers/Desktop.php.twig', $tplVars));
+    file_put_contents($appSrcFolder . '/Routes.php', $this->renderer()->renderView('@appTemplate/Routes.php.twig', $tplVars));
+    file_put_contents($appSrcFolder . '/Integrations/Settings.php', $this->renderer()->renderView('@appTemplate/Integrations/Settings.php.twig', $tplVars));
+    file_put_contents($appSrcFolder . '/Integrations/Calendar.php', $this->renderer()->renderView('@appTemplate/Integrations/Calendar.php.twig', $tplVars));
+    file_put_contents($appSrcFolder . '/Integrations/Desktop.php', $this->renderer()->renderView('@appTemplate/Integrations/Desktop.php.twig', $tplVars));
   }
 
   /**

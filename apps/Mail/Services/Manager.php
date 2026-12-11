@@ -7,8 +7,8 @@ use Hubleto\Framework\Interfaces\AppInterface;
 /**
  * Registry of variables which can be used in mail templates.
  *
- * Apps register their variables in the class Initializers\Mail of the app (AppName/Initializers/Mail.php),
- * whose init() is called from Loader::init() with `$this->getService(Initializers\Mail::class)->init($this);`, e.g.:
+ * Apps register their variables in the class Integrations\Mail of the app (AppName/Integrations/Mail.php),
+ * whose init() is called from Loader::init() with `$this->getService(Integrations\Mail::class)->init($this);`, e.g.:
  *
  *   $mailManager = $this->getService(\Hubleto\App\Community\Mail\Services\Manager::class);
  *   $mailManager->addTemplateVariable($this->app, 'deal.identifier');

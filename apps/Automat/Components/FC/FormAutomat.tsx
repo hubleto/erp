@@ -291,7 +291,7 @@ const TabHelp = (props: FormAutomatProps) => {
     <div className='card'>
       <div className='card-header'>{t('Available triggers')}</div>
       <div className='card-body flex flex-col gap-2'>
-        <div className='text-sm text-gray-500'>{t('Triggers are provided by the enabled apps. Each app can register its own triggers in its Initializers/Automats.php with addTrigger() of the Automat manager.')}</div>
+        <div className='text-sm text-gray-500'>{t('Triggers are provided by the enabled apps. Each app can register its own triggers in its Integrations/Automat.php with addTrigger() of the Automat manager.')}</div>
         {triggersState.loading ? <div className='text-sm text-gray-500'><i className='fas fa-spinner fa-spin mr-2' />{t('Loading triggers...')}</div> : null}
         {triggersState.error ? <div className='alert alert-danger'>{t('Triggers could not be loaded')}: {triggersState.error}</div> : null}
         <table className='table-default dense'>
@@ -319,7 +319,7 @@ const TabHelp = (props: FormAutomatProps) => {
     <div className='card'>
       <div className='card-header'>{t('Available actions')}</div>
       <div className='card-body flex flex-col gap-2'>
-        <div className='text-sm text-gray-500'>{t('Actions are provided by the enabled apps. Each app can register its own actions in its Initializers/Automats.php with addAction() of the Automat manager.')}</div>
+        <div className='text-sm text-gray-500'>{t('Actions are provided by the enabled apps. Each app can register its own actions in its Integrations/Automat.php with addAction() of the Automat manager.')}</div>
         {actionsState.loading ? <div className='text-sm text-gray-500'><i className='fas fa-spinner fa-spin mr-2' />{t('Loading actions...')}</div> : null}
         {actionsState.error ? <div className='alert alert-danger'>{t('Actions could not be loaded')}: {actionsState.error}</div> : null}
         {blockList(actionsState.actions)}

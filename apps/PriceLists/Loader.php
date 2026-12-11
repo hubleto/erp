@@ -28,21 +28,21 @@ class Loader extends \Hubleto\Erp\App
     parent::init();
 
     // routes
-    $this->getService(Initializers\Routes::class)->init($this);
+    $this->getService(Routes::class)->init($this);
 
     $this->addSearchSwitch('pl', 'price lists');
 
     // settings (Settings app)
-    $this->getService(Initializers\Settings::class)->init($this);
+    $this->getService(Integrations\Settings::class)->init($this);
 
     // workflows (Workflow app)
-    $this->getService(Initializers\Workflows::class)->init($this);
+    $this->getService(Integrations\Workflow::class)->init($this);
 
     // calendars (Calendar app)
-    $this->getService(Initializers\Calendars::class)->init($this);
+    $this->getService(Integrations\Calendar::class)->init($this);
 
     // boards of dashboards (Dashboards app)
-    $this->getService(Initializers\Dashboards::class)->init($this);
+    $this->getService(Integrations\Dashboards::class)->init($this);
 
     // event listeners (every listener returns on its first line unless the model is of interest)
     /** @var EventListeners\ApplyAndAuditItemPrice $applyAndAudit */
@@ -72,10 +72,10 @@ class Loader extends \Hubleto\Erp\App
     $this->cronManager()->addCron(Crons\WarnAboutExpiry::class);
 
     // app menu (Desktop app)
-    $this->getService(Initializers\Desktop::class)->init($this);
+    $this->getService(Integrations\Desktop::class)->init($this);
 
     // tools (Tools app)
-    $this->getService(Initializers\Tools::class)->init($this);
+    $this->getService(Integrations\Tools::class)->init($this);
   }
 
   /**

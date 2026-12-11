@@ -6,9 +6,9 @@
  * together with arguments added by the trigger: usually `updatedModel` and `updatedRecord` (the "saved record"),
  * other data of the trigger (see `arguments` of TriggerDefinition) and always `automat` = { id, name, trigger }.
  *
- * Triggers are registered by apps (Automat Services\Manager::addTrigger() in Initializers/Automats.php of the app) and loaded from the `automats/api/get-triggers`
+ * Triggers are registered by apps (Automat Services\Manager::addTrigger() in Integrations/Automat.php of the app) and loaded from the `automats/api/get-triggers`
  * API, see useAutomatTriggers.tsx. Conditions (evaluators) are defined below. Actions are registered by apps
- * (Automat Services\Manager::addAction() in Initializers/Automats.php of the app) and loaded from the `automats/api/get-actions` API, see useAutomatActions.tsx.
+ * (Automat Services\Manager::addAction() in Integrations/Automat.php of the app) and loaded from the `automats/api/get-actions` API, see useAutomatActions.tsx.
  */
 
 const NS = 'Hubleto\\App\\Community\\Automat\\Automats\\';
@@ -273,7 +273,7 @@ export const summarizeItem = (kind: RuleKind, item: RuleItem, t: (s: string) => 
 
 /**
  * Example of an automat, as returned by the `automats/api/get-examples` API.
- * Examples are registered by apps with Automat Services\Manager::addExample() in Initializers/Automats.php of the app. Texts are already translated.
+ * Examples are registered by apps with Automat Services\Manager::addExample() in Integrations/Automat.php of the app. Texts are already translated.
  */
 export interface AutomatExample {
   /** Name of the app which provides the example. */

@@ -16,7 +16,7 @@ Namespace: `Hubleto\App\Community\PriceLists`. URL slug: `price-lists`.
 - `Models/` price lists (`PriceList`), prices (`Item`), assignments, rules, currency rates, VAT rates, history, resolutions, document links.
 - `Services/` all price arithmetic (`PriceCalculator` implements `Hubleto\Erp\Interfaces\PriceCalculatorInterface`), VAT, rounding, currency conversion and the price resolver.
 - `Controllers/Api` price resolution, calculation, document pricing, copy, bulk adjust, PDF, e-mail.
-- `Services/Manager` registry of item adapters (`addItemAdapter()`) and price calculator consumers (`addPriceCalculatorConsumer()`). Other apps register them in their `Initializers/PriceLists.php` (see Orders, Deals, Invoices, Cashdesk).
+- `Services/Manager` registry of item adapters (`addItemAdapter()`) and price calculator consumers (`addPriceCalculatorConsumer()`). Other apps register them in their `Integrations/PriceLists.php` (see Orders, Deals, Invoices, Cashdesk).
 - `Loader.tsx` registers components and injects tabs and an "Apply price list" button into forms of other apps with `FormCustomizer`.
 - `community-apps-patches.md`, `community-core-patches.md`, `hubleto-framework-patches.md` changes and suggestions for other parts of Hubleto.
 

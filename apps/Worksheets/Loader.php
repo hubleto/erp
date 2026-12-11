@@ -16,16 +16,16 @@ class Loader extends \Hubleto\Erp\App
     parent::init();
 
     // routes
-    $this->getService(Initializers\Routes::class)->init($this);
+    $this->getService(Routes::class)->init($this);
 
     // boards of dashboards (Dashboards app)
-    $this->getService(Initializers\Dashboards::class)->init($this);
+    $this->getService(Integrations\Dashboards::class)->init($this);
 
     // app menu (Desktop app)
-    $this->getService(Initializers\Desktop::class)->init($this);
+    $this->getService(Integrations\Desktop::class)->init($this);
 
     // triggers, actions and examples of automats (Automat app)
-    $this->getService(Initializers\Automats::class)->init($this);
+    $this->getService(Integrations\Automat::class)->init($this);
   }
 
   /**

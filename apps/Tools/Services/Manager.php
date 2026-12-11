@@ -7,8 +7,8 @@ use Hubleto\Framework\Interfaces\AppInterface;
 /**
  * Registry of tools shown in the Tools app.
  *
- * Apps register their tools in the class Initializers\Tools of the app (AppName/Initializers/Tools.php),
- * whose init() is called from Loader::init() with `$this->getService(Initializers\Tools::class)->init($this);`, e.g.:
+ * Apps register their tools in the class Integrations\Tools of the app (AppName/Integrations/Tools.php),
+ * whose init() is called from Loader::init() with `$this->getService(Integrations\Tools::class)->init($this);`, e.g.:
  *
  *   $toolsManager = $this->getService(\Hubleto\App\Community\Tools\Services\Manager::class);
  *   $toolsManager->addTool($this->app, [ 'title' => ..., 'icon' => ..., 'url' => ... ]);

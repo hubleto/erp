@@ -16,7 +16,7 @@ class Loader extends \Hubleto\Erp\App
     parent::init();
 
     // routes
-    $this->getService(Initializers\Routes::class)->init($this);
+    $this->getService(Routes::class)->init($this);
 
     $this->cronManager()->addCron(Crons\DailyDigest::class);
 
@@ -31,10 +31,10 @@ class Loader extends \Hubleto\Erp\App
     );
 
     // settings (Settings app)
-    $this->getService(Initializers\Settings::class)->init($this);
+    $this->getService(Integrations\Settings::class)->init($this);
 
     // triggers, actions and examples of automats (Automat app)
-    $this->getService(Initializers\Automats::class)->init($this);
+    $this->getService(Integrations\Automat::class)->init($this);
   }
 
   /**

@@ -20,7 +20,7 @@ class Loader extends \Hubleto\Erp\App
     $this->setConfigAsInteger('sidebarOrder', 0);
 
     // routes
-    $this->getService(Initializers\Routes::class)->init($this);
+    $this->getService(Routes::class)->init($this);
 
     DependencyInjection::setServiceProviders([
       \Hubleto\Framework\Services\AuthProvider::class => AuthProvider::class,
@@ -31,7 +31,7 @@ class Loader extends \Hubleto\Erp\App
     $this->authProvider()->init();
 
     // triggers, actions and examples of automats (Automat app)
-    $this->getService(Initializers\Automats::class)->init($this);
+    $this->getService(Integrations\Automat::class)->init($this);
   }
 
   public function installApp(int $round): void

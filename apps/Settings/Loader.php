@@ -22,13 +22,13 @@ class Loader extends \Hubleto\Erp\App
     $this->getService(PermissionsManager::class)->init();
 
     // routes
-    $this->getService(Initializers\Routes::class)->init($this);
+    $this->getService(Routes::class)->init($this);
 
     // settings (Settings app)
-    $this->getService(Initializers\Settings::class)->init($this);
+    $this->getService(Integrations\Settings::class)->init($this);
 
     // tools (Tools app)
-    $this->getService(Initializers\Tools::class)->init($this);
+    $this->getService(Integrations\Tools::class)->init($this);
   }
 
   /**

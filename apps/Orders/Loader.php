@@ -18,30 +18,30 @@ class Loader extends \Hubleto\Erp\App
     parent::init();
 
     // routes
-    $this->getService(Initializers\Routes::class)->init($this);
+    $this->getService(Routes::class)->init($this);
 
     $this->addSearchSwitch('o', 'orders');
 
     // workflows (Workflow app)
-    $this->getService(Initializers\Workflows::class)->init($this);
+    $this->getService(Integrations\Workflow::class)->init($this);
 
     // settings (Settings app)
-    $this->getService(Initializers\Settings::class)->init($this);
+    $this->getService(Integrations\Settings::class)->init($this);
 
     // calendars (Calendar app)
-    $this->getService(Initializers\Calendars::class)->init($this);
+    $this->getService(Integrations\Calendar::class)->init($this);
 
     // boards of dashboards (Dashboards app)
-    $this->getService(Initializers\Dashboards::class)->init($this);
+    $this->getService(Integrations\Dashboards::class)->init($this);
 
     // triggers, actions and examples of automats (Automat app)
-    $this->getService(Initializers\Automats::class)->init($this);
+    $this->getService(Integrations\Automat::class)->init($this);
 
     // app menu (Desktop app)
-    $this->getService(Initializers\Desktop::class)->init($this);
+    $this->getService(Integrations\Desktop::class)->init($this);
 
     // pricing by price lists (PriceLists app)
-    $this->getService(Initializers\PriceLists::class)->init($this);
+    $this->getService(Integrations\PriceLists::class)->init($this);
   }
 
   /**

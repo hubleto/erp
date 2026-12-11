@@ -16,10 +16,10 @@ class Loader extends \Hubleto\Erp\App
     parent::init();
 
     // routes
-    $this->getService(Initializers\Routes::class)->init($this);
+    $this->getService(Routes::class)->init($this);
 
     // tools (Tools app)
-    $this->getService(Initializers\Tools::class)->init($this);
+    $this->getService(Integrations\Tools::class)->init($this);
   }
 
 }

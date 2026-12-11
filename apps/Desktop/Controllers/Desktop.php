@@ -57,7 +57,7 @@ class Desktop extends \Hubleto\Erp\Controller
 
     $this->viewParams['availableLanguages'] = $this->locale()->getAvailableLanguages();
 
-    // items of the menu of the activated app, registered by apps in Initializers/Desktop.php
+    // items of the menu of the activated app, registered by apps in Integrations/Desktop.php
     /** @var AppMenuManager */
     $appMenuManager = $this->getService(AppMenuManager::class);
     $this->viewParams['appMenu'] = $appMenuManager->getItems();

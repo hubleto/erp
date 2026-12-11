@@ -13,9 +13,9 @@ class Desktop extends \Hubleto\Erp\Controller
 {
   public bool $disableLogUsage = true;
 
-  public function prepareView(): void
-  {
-    parent::prepareView();
+  public function prepareViewParams() {
+
+    $viewParams = [];
 
     /** @var Sidebar */
     $sidebarService = $this->getService(Sidebar::class);
@@ -44,48 +44,48 @@ class Desktop extends \Hubleto\Erp\Controller
     $mCompany = $this->getModel(Company::class);
     $companies = $mCompany->record->get();
 
-    $this->viewParams['companies'] = $companies;
-    $this->viewParams['appsInSidebar'] = $appsInSidebar;
-    $this->viewParams['activatedApp'] = $activatedApp;
-    $this->viewParams['activatedSidebarGroup'] = $activatedSidebarGroup;
-    $this->viewParams['activatedSidebarGroupUrlSlug'] = $activatedSidebarGroupUrlSlug;
-    $this->viewParams['sidebarGroups'] = $sidebarGroups;
-    $this->viewParams['release'] = \Composer\InstalledVersions::getPrettyVersion('hubleto/erp');
+    $viewParams['companies'] = $companies;
+    $viewParams['appsInSidebar'] = $appsInSidebar;
+    $viewParams['activatedApp'] = $activatedApp;
+    $viewParams['activatedSidebarGroup'] = $activatedSidebarGroup;
+    $viewParams['activatedSidebarGroupUrlSlug'] = $activatedSidebarGroupUrlSlug;
+    $viewParams['sidebarGroups'] = $sidebarGroups;
+    $viewParams['release'] = \Composer\InstalledVersions::getPrettyVersion('hubleto/erp');
 
     // $notificationsCounter = $this->getService(Counter::class);
-    // $this->viewParams['unreadNotifications'] = $notificationsCounter->myUnread();
+    // $viewParams['unreadNotifications'] = $notificationsCounter->myUnread();
 
-    $this->viewParams['availableLanguages'] = $this->locale()->getAvailableLanguages();
+    $viewParams['availableLanguages'] = $this->locale()->getAvailableLanguages();
 
     // items of the menu of the activated app, registered by apps in Integrations/Desktop.php
     /** @var AppMenuManager */
     $appMenuManager = $this->getService(AppMenuManager::class);
-    $this->viewParams['appMenu'] = $appMenuManager->getItems();
+    $viewParams['appMenu'] = $appMenuManager->getItems();
 
     $authProvider = $this->authProvider();
-    $this->viewParams['user'] = $authProvider->getUserFromSession();
+    $viewParams['user'] = $authProvider->getUserFromSession();
 
     $dictionary = $this->translator()->loadFullDictionary($this, $this->authProvider()->getUserLanguage());
 
-    $this->viewParams['dictionaryString'] = base64_encode(json_encode($dictionary));
+    $viewParams['dictionaryString'] = base64_encode(json_encode($dictionary));
 
-    $this->viewParams['secondSidebar'] = $activatedApp ? $sidebarService->renderSecondSidebar($activatedApp) : '';
-    $this->viewParams['appAlerts'] = $activatedApp ? $sidebarService->renderAlerts($activatedApp) : '';
+    $viewParams['secondSidebar'] = $activatedApp ? $sidebarService->renderSecondSidebar($activatedApp) : '';
+    $viewParams['appAlerts'] = $activatedApp ? $sidebarService->renderAlerts($activatedApp) : '';
 
     /** @var \Hubleto\App\Enterprise\Cloud\AccountManager */
     try {
       $accountManager = $this->getService(\Hubleto\App\Enterprise\Cloud\AccountManager::class);
 
       if ($accountManager) {
-        $this->viewParams['subscriptionPlan'] = $accountManager->getSubscriptionPlan();
+        $viewParams['subscriptionPlan'] = $accountManager->getSubscriptionPlan();
       }
     } catch (\Throwable $e) {
-      $this->viewParams['subscriptionPlan'] = '';
+      $viewParams['subscriptionPlan'] = '';
     }
 
-    $this->viewParams['hasEnterpriseAppsEnabled'] = $this->appManager()->hasEnterpriseAppsEnabled();
-    $this->viewParams['hasExternalAppsEnabled'] = $this->appManager()->hasExternalAppsEnabled();
-    $this->viewParams['hasCustomAppsEnabled'] = $this->appManager()->hasCustomAppsEnabled();
+    $viewParams['hasEnterpriseAppsEnabled'] = $this->appManager()->hasEnterpriseAppsEnabled();
+    $viewParams['hasExternalAppsEnabled'] = $this->appManager()->hasExternalAppsEnabled();
+    $viewParams['hasCustomAppsEnabled'] = $this->appManager()->hasCustomAppsEnabled();
 
 
     $installedApps = $this->appManager()->getInstalledApps();
@@ -93,10 +93,46 @@ class Desktop extends \Hubleto\Erp\Controller
     foreach ($installedApps as $app) {
       $assetsUrls = array_merge($assetsUrls, $app->getJavascriptAssetsUrls());
     }
-    $this->viewParams['installedApps'] = $installedApps;
-    $this->viewParams['assetsUrls'] = $assetsUrls;
+    $viewParams['installedApps'] = $installedApps;
+    $viewParams['assetsUrls'] = $assetsUrls;
 
-    $this->viewParams['sidebarBadgeNumbers'] = $sidebarService->getBadgeNumbers();
+    $viewParams['sidebarBadgeNumbers'] = $sidebarService->getBadgeNumbers();
+
+    return $viewParams;
+  }
+
+  public function prepareView(): void
+  {
+
+    parent::prepareView();
+
+    $idUser = $this->authProvider()->getUserId();
+    $route = $this->router()->getRoute();
+
+    if ($idUser > 0) {
+      $cachePath = 'desktopViewParamsCache/' . $idUser . '/' . $route;
+      $cache = $this->sessionManager()->get($cachePath);
+
+      $tsExpiry = $cache['expiry'] ?? 0;
+      $rebuildCache = $route == '' || $tsExpiry < time();
+
+      if ($rebuildCache) {
+        $viewParams = [];
+      } else {
+        $viewParams = $cache['viewParams'] ?? [];
+        $viewParams['cacheExpiresOn'] = date("Y-m-d H:i:s", $tsExpiry);
+      }
+      
+      if ($viewParams === []) {
+        $viewParams = $this->prepareViewParams();
+        $cache = ['expiry' => time() + 5*60, 'viewParams' => $viewParams];
+        $this->sessionManager()->set($cachePath, $cache);
+      }
+    } else {
+      $viewParams = $this->prepareViewParams();
+    }
+
+    $this->viewParams = $viewParams;
 
     $this->setView('@Hubleto:App:Community:Desktop/Desktop.twig');
   }

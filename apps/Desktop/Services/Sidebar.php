@@ -3,7 +3,6 @@
 namespace Hubleto\App\Community\Desktop\Services;
 
 use Hubleto\Erp\Core;
-use Hubleto\Framework\Interfaces\AppInterface;
 use Hubleto\App\Community\Settings\PermissionsManager;
 
 class Sidebar extends Core
@@ -91,9 +90,12 @@ class Sidebar extends Core
 
       $appsInSidebar = $this->getAppsInSidebar();
 
+      /** @var Integrations */
+      $desktopIntegrations = $this->getService(Integrations::class);
+
       foreach ($appsInSidebar as $appNamespace => $app) {
         try {
-          $sidebarBadgeNumbers[$appNamespace] = $this->getBadgeNumber($app);
+          $sidebarBadgeNumbers[$appNamespace] = $desktopIntegrations->getBadgeNumber($app);
         } catch (\Throwable $e) {
           //
         }
@@ -108,71 +110,4 @@ class Sidebar extends Core
     return $sidebarBadgeNumbers;
   }
 
-  /**
-   * Returns the app's integration with the Desktop app (AppName\Integrations\Desktop)
-   * if it implements given method.
-   *
-   * @param AppInterface $app
-   * @param string $method
-   *
-   * @return mixed Instance of the integration or null.
-   */
-  public function getDesktopIntegration(AppInterface $app, string $method): mixed
-  {
-    $integration = $this->appManager()->getIntegration($app, 'Desktop');
-    if ($integration && method_exists($integration, $method)) {
-      return $integration;
-    } else {
-      return null;
-    }
-  }
-
-  /**
-   * Returns the number shown in the badge of the app in the sidebar.
-   * Provided by Integrations\Desktop::getSidebarBadgeNumber() of the app.
-   *
-   * @param AppInterface $app
-   *
-   * @return int
-   */
-  public function getBadgeNumber(AppInterface $app): int
-  {
-    $integration = $this->getDesktopIntegration($app, 'getSidebarBadgeNumber');
-    if ($integration) {
-      return $integration->getSidebarBadgeNumber();
-    } else {
-      // fallback for apps without the integration (e.g. external apps)
-      return method_exists($app, 'getSidebarBadgeNumber') ? $app->getSidebarBadgeNumber() : 0;
-    }
-  }
-
-  /**
-   * Renders the second sidebar of the app.
-   * Provided by Integrations\Desktop::renderSecondSidebar() of the app.
-   *
-   * @param AppInterface $app
-   *
-   * @return string
-   */
-  public function renderSecondSidebar(AppInterface $app): string
-  {
-    $integration = $this->getDesktopIntegration($app, 'renderSecondSidebar');
-    // fallback for apps without the integration (e.g. external apps)
-    return $integration ? $integration->renderSecondSidebar() : $app->renderSecondSidebar();
-  }
-
-  /**
-   * Renders alerts of the app.
-   * Provided by Integrations\Desktop::renderAlerts() of the app.
-   *
-   * @param AppInterface $app
-   *
-   * @return string
-   */
-  public function renderAlerts(AppInterface $app): string
-  {
-    $integration = $this->getDesktopIntegration($app, 'renderAlerts');
-    // fallback for apps without the integration (e.g. external apps)
-    return $integration ? $integration->renderAlerts() : $app->renderAlerts();
-  }
 }

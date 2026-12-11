@@ -10,14 +10,34 @@ use Hubleto\Framework\Interfaces\AppInterface;
  * Apps register their context help in the class Integrations\Help of the app (AppName/Integrations/Help.php),
  * whose init() is called only when the Help app needs it (AppManager::initIntegrations()), e.g.:
  *
- *   $helpManager = $this->getService(\Hubleto\App\Community\Help\Services\Manager::class);
- *   $helpManager->addContextHelp($this->app, 'deals', [ 'en' => 'apps/deals', 'sk' => 'apps/deals' ]);
+ *   $helpIntegrations = $this->getService(\Hubleto\App\Community\Help\Services\Integrations::class);
+ *   $helpIntegrations->addContextHelp($this->app, 'deals', [ 'en' => 'apps/deals', 'sk' => 'apps/deals' ]);
  */
-class Manager extends \Hubleto\Erp\Core
+class Integrations extends \Hubleto\Erp\Core implements \Hubleto\Framework\Interfaces\AppIntegrationInterface
 {
 
   /** Context help registered by addContextHelp(), [ route => [ language => url ] ]. */
   protected array $contextHelp = [];
+
+  /**
+   * Initializes the service.
+   *
+   * @return void
+   */
+  public function init(): void
+  {
+  }
+
+  /**
+   * Loads integrations of all enabled apps with the Help app (their Integrations\Help classes).
+   * Called by getters before they read registered items.
+   *
+   * @return void
+   */
+  public function lazyLoadIntegrations(): void
+  {
+    $this->appManager()->initIntegrations('Help');
+  }
 
   /**
    * Registers URLs of the help page for a route.
@@ -41,7 +61,7 @@ class Manager extends \Hubleto\Erp\Core
    */
   public function getContextHelp(): array
   {
-    $this->appManager()->initIntegrations('Help');
+    $this->lazyLoadIntegrations();
     return $this->contextHelp;
   }
 

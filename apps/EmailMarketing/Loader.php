@@ -19,7 +19,7 @@ class Loader extends \Hubleto\Erp\App
     $this->getService(Routes::class)->init($this);
 
     // listener of the trigger of automats (Automat app)
-    $this->getService(\Hubleto\App\Community\Automat\Services\Manager::class)->addTriggerListener(Automats\Triggers\OnEmailMarketingNewsletterSent::TRIGGER, Automats\Triggers\OnEmailMarketingNewsletterSent::class);
+    $this->getService(\Hubleto\App\Community\Automat\Services\Integrations::class)->addTriggerListener(Automats\Triggers\OnEmailMarketingNewsletterSent::TRIGGER, Automats\Triggers\OnEmailMarketingNewsletterSent::class);
   }
 
   /**

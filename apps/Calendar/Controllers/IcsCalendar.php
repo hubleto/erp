@@ -22,8 +22,8 @@ class IcsCalendar extends \Hubleto\Erp\Controller
     $ics = "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:Hubleto " . $this->config()->getAsString('accountFullName') . "\nCALSCALE:GREGORIAN\nMETHOD:PUBLISH\n";
     $events = "";
 
-    /** @var \Hubleto\App\Community\Calendar\Manager $calendarManager */
-    $calendarManager = $this->getService(\Hubleto\App\Community\Calendar\Manager::class);
+    /** @var \Hubleto\App\Community\Calendar\Services\Integrations $calendarIntegrations */
+    $calendarIntegrations = $this->getService(\Hubleto\App\Community\Calendar\Services\Integrations::class);
 
     $calendarKey = $this->router()->getUrlParams()['key'];
 
@@ -40,7 +40,7 @@ class IcsCalendar extends \Hubleto\Erp\Controller
     $dateFrom = $sharedCalendar->get('date_from')->toArray()[0]['date_from'] ?? (new \DateTime("now"))->format("Y-m-d H:i:s");
     $dateTo = $sharedCalendar->get('date_to')->toArray()[0]['date_to'] ?? (new \DateTime("+1 year"))->format("Y-m-d H:i:s");
 
-    $calendar = $calendarManager->getCalendar($calendarSource);
+    $calendar = $calendarIntegrations->getCalendar($calendarSource);
 
     foreach ($calendar->loadEvents($dateFrom, $dateTo, ['fCompleted' => 1]) as $event) {
       $dtStart = (new \DateTime($event['start']))->setTimezone(new \DateTimeZone('UTC'))->format('Ymd\THis\Z');

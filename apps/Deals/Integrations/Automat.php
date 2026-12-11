@@ -12,7 +12,7 @@ use Hubleto\App\Community\Deals\Models\Deal;
 
 /**
  * Triggers, actions and examples of automats (Automat app) provided by the Deals app.
- * Initialized by the Automat app when it needs it. See Hubleto\App\Community\Automat\Services\Manager for the formats.
+ * Initialized by the Automat app when it needs it. See Hubleto\App\Community\Automat\Services\Integrations for the formats.
  */
 class Automat extends \Hubleto\Erp\Core
 {
@@ -30,10 +30,10 @@ class Automat extends \Hubleto\Erp\Core
   {
     $this->app = $app;
 
-    /** @var \Hubleto\App\Community\Automat\Services\Manager */
-    $automatManager = $this->getService(\Hubleto\App\Community\Automat\Services\Manager::class);
+    /** @var \Hubleto\App\Community\Automat\Services\Integrations */
+    $automatIntegrations = $this->getService(\Hubleto\App\Community\Automat\Services\Integrations::class);
 
-    $automatManager->addExample($this->app, [
+    $automatIntegrations->addExample($this->app, [
       'name' => $this->app->translate('Close won deals'),
       'title' => $this->app->translate('Close a deal when it is won'),
       'description' => $this->app->translate(
@@ -50,7 +50,7 @@ class Automat extends \Hubleto\Erp\Core
         [ 'action' => SendEmailToAdministrator::class, 'arguments' => [ 'subject' => $this->app->translate('A deal was won') ] ],
       ],
     ]);
-    $automatManager->addExample($this->app, [
+    $automatIntegrations->addExample($this->app, [
       'name' => $this->app->translate('Close lost deals'),
       'title' => $this->app->translate('Close a deal when it is lost'),
       'description' => $this->app->translate(
@@ -67,7 +67,7 @@ class Automat extends \Hubleto\Erp\Core
         [ 'action' => SendEmailToAdministrator::class, 'arguments' => [ 'subject' => $this->app->translate('A deal was lost') ] ],
       ],
     ]);
-    $automatManager->addExample($this->app, [
+    $automatIntegrations->addExample($this->app, [
       'name' => $this->app->translate('Move closed deals to LOST'),
       'title' => $this->app->translate('Move a deal closed without a result to the "LOST" step'),
       'description' => $this->app->translate(
@@ -86,7 +86,7 @@ class Automat extends \Hubleto\Erp\Core
         [ 'action' => SendEmailToAdministrator::class, 'arguments' => [ 'subject' => $this->app->translate('A closed deal was moved to LOST') ] ],
       ],
     ]);
-    $automatManager->addExample($this->app, [
+    $automatIntegrations->addExample($this->app, [
       'name' => $this->app->translate('Log big deals'),
       'title' => $this->app->translate('Log every update of a big deal in the contracting step'),
       'description' => $this->app->translate(

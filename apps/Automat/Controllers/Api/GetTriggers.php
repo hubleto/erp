@@ -2,27 +2,27 @@
 
 namespace Hubleto\App\Community\Automat\Controllers\Api;
 
-use Hubleto\App\Community\Automat\Services\Manager;
+use Hubleto\App\Community\Automat\Services\Integrations;
 
 /**
- * Returns triggers which can start automats. Triggers are registered by apps with Services\Manager::addTrigger().
+ * Returns triggers which can start automats. Triggers are registered by apps with Services\Integrations::addTrigger().
  *
  * Request: automats/api/get-triggers
  * Response: { status: 'success', triggers: [ { trigger, app, title, icon, description, summary,
  *   recordModelSelectable, model, modelLabel, fields, arguments, noConditionsText }, ... ] }
  *
- * See Services\Manager::addTrigger() for the format of a trigger definition.
+ * See Services\Integrations::addTrigger() for the format of a trigger definition.
  */
 class GetTriggers extends \Hubleto\Erp\Controllers\ApiController
 {
 
   public function response(): array
   {
-    /** @var Manager */
-    $manager = $this->getService(Manager::class);
+    /** @var Integrations */
+    $integrations = $this->getService(Integrations::class);
 
     $triggers = [];
-    foreach ($manager->getTriggers() as $definition) {
+    foreach ($integrations->getTriggers() as $definition) {
       unset($definition['listener']);
 
       // human readable name of the fixed record model, e.g. "Worksheets > Activity"

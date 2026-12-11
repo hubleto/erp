@@ -3,15 +3,15 @@
 namespace Hubleto\App\Community\Automat\Controllers\Api;
 
 use Hubleto\App\Community\Automat\Interfaces\AutomatActionInterface;
-use Hubleto\App\Community\Automat\Services\Manager;
+use Hubleto\App\Community\Automat\Services\Integrations;
 
 /**
- * Returns actions which can be used in automats. Actions are registered by apps with Services\Manager::addAction().
+ * Returns actions which can be used in automats. Actions are registered by apps with Services\Integrations::addAction().
  *
  * Request: automats/api/get-actions
  * Response: { status: 'success', actions: [ { className, app, title, icon, description, arguments, allowExtraArguments, summary }, ... ] }
  *
- * See Services\Manager::addAction() for the format of an action definition.
+ * See Services\Integrations::addAction() for the format of an action definition.
  */
 class GetActions extends \Hubleto\Erp\Controllers\ApiController
 {
@@ -22,10 +22,10 @@ class GetActions extends \Hubleto\Erp\Controllers\ApiController
   {
     $actions = [];
 
-    /** @var Manager */
-    $manager = $this->getService(Manager::class);
+    /** @var Integrations */
+    $integrations = $this->getService(Integrations::class);
 
-    $items = $manager->getActions();
+    $items = $integrations->getActions();
 
     foreach ($items as $item) {
       if (!is_array($item)) continue;

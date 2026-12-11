@@ -23,9 +23,9 @@ class Calendar extends \Hubleto\Erp\Core
   {
     $this->app = $app;
 
-    /** @var \Hubleto\App\Community\Calendar\Manager */
-    $calendarManager = $this->getService(\Hubleto\App\Community\Calendar\Manager::class);
-    $calendarManager->addCalendar($this->app, 'deals', AppCalendar::class);
+    /** @var \Hubleto\App\Community\Calendar\Services\Integrations */
+    $calendarIntegrations = $this->getService(\Hubleto\App\Community\Calendar\Services\Integrations::class);
+    $calendarIntegrations->addCalendar($this->app, 'deals', AppCalendar::class);
   }
 
 }

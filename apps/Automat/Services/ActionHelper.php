@@ -9,7 +9,7 @@ use Hubleto\Erp\Core;
  *
  * Every action gets the arguments configured in the automat merged with arguments added by
  * the trigger (`updatedModel`, `updatedRecord`, `automat`, ...). See Services/Runner.php and
- * triggers in Automats/Triggers/*.php of the apps (registered with Services\Manager::addTrigger()).
+ * triggers in Automats/Triggers/*.php of the apps (registered with Services\Integrations::addTrigger()).
  *
  * Usage in an action:
  *   $helper = $this->getService(ActionHelper::class);

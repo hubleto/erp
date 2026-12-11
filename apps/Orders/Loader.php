@@ -23,7 +23,7 @@ class Loader extends \Hubleto\Erp\App
     $this->addSearchSwitch('o', 'orders');
 
     // listener of the trigger of automats (Automat app)
-    $this->getService(\Hubleto\App\Community\Automat\Services\Manager::class)->addTriggerListener(Automats\Triggers\OnOrderItemPreparedForInvoice::TRIGGER, Automats\Triggers\OnOrderItemPreparedForInvoice::class);
+    $this->getService(\Hubleto\App\Community\Automat\Services\Integrations::class)->addTriggerListener(Automats\Triggers\OnOrderItemPreparedForInvoice::TRIGGER, Automats\Triggers\OnOrderItemPreparedForInvoice::class);
   }
 
   /**

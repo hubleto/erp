@@ -12,7 +12,7 @@ use Hubleto\App\Community\Worksheets\Models\Activity;
  * Conditions and actions get `updatedRecord` = the added activity, including related records
  * (WORKER, TASK, TYPE), with `updatedModel` = Activity.
  *
- * Registered in Integrations/Automat.php of the app (Automat Services\Manager::addTrigger()). Used only when the Automat app is enabled.
+ * Registered in Integrations/Automat.php of the app (Automat Services\Integrations::addTrigger()). Used only when the Automat app is enabled.
  */
 class OnWorksheetAdded extends \Hubleto\Framework\EventListener implements \Hubleto\Framework\Interfaces\EventListenerInterface
 {

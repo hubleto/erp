@@ -6,7 +6,7 @@
  * together with arguments added by the trigger: usually `updatedModel` and `updatedRecord` (the "saved record"),
  * other data of the trigger (see `arguments` of TriggerDefinition) and always `automat` = { id, name, trigger }.
  *
- * Triggers are registered by apps (Automat Services\Manager::addTrigger() in Integrations/Automat.php of the app) and loaded from the `automats/api/get-triggers`
+ * Triggers are registered by apps (Automat Services\Integrations::addTrigger() in Integrations/Automat.php of the app) and loaded from the `automats/api/get-triggers`
  * API, see useAutomatTriggers.tsx. Conditions (evaluators) are defined below. Actions are registered by apps
  * (Automat Services\Manager::addAction() in Integrations/Automat.php of the app) and loaded from the `automats/api/get-actions` API, see useAutomatActions.tsx.
  */

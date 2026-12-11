@@ -23,9 +23,9 @@ class Workflow extends \Hubleto\Erp\Core
   {
     $this->app = $app;
 
-    /** @var \Hubleto\App\Community\Workflow\Services\Manager */
-    $workflowManager = $this->getService(\Hubleto\App\Community\Workflow\Services\Manager::class);
-    $workflowManager->addWorkflowGroup($this->app, 'deals', AppWorkflow::class);
+    /** @var \Hubleto\App\Community\Workflow\Services\Integrations */
+    $workflowIntegrations = $this->getService(\Hubleto\App\Community\Workflow\Services\Integrations::class);
+    $workflowIntegrations->addWorkflowGroup($this->app, 'deals', AppWorkflow::class);
   }
 
 }

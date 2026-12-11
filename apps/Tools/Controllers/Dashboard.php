@@ -15,9 +15,9 @@ class Dashboard extends \Hubleto\Erp\Controller
   {
     parent::prepareView();
     // tools registered by apps in Integrations/Tools.php
-    /** @var \Hubleto\App\Community\Tools\Services\Manager */
-    $toolsManager = $this->getService(\Hubleto\App\Community\Tools\Services\Manager::class);
-    $this->viewParams['tools'] = $toolsManager->getTools();
+    /** @var \Hubleto\App\Community\Tools\Services\Integrations */
+    $toolsIntegrations = $this->getService(\Hubleto\App\Community\Tools\Services\Integrations::class);
+    $this->viewParams['tools'] = $toolsIntegrations->getTools();
     $this->setView('@Hubleto:App:Community:Tools/Dashboard.twig');
   }
 

@@ -11,14 +11,34 @@ use Hubleto\Framework\Interfaces\AppInterface;
  * Apps register their product types in the class Integrations\Products of the app (AppName/Integrations/Products.php),
  * whose init() is called only when the Products app needs it (AppManager::initIntegrations()), e.g.:
  *
- *   $productsManager = $this->getService(\Hubleto\App\Community\Products\Services\Manager::class);
- *   $productsManager->addProductType($this->app, 10, $this->app->translate('Subscription'));
+ *   $productsIntegrations = $this->getService(\Hubleto\App\Community\Products\Services\Integrations::class);
+ *   $productsIntegrations->addProductType($this->app, 10, $this->app->translate('Subscription'));
  */
-class Manager extends \Hubleto\Erp\Core
+class Integrations extends \Hubleto\Erp\Core implements \Hubleto\Framework\Interfaces\AppIntegrationInterface
 {
 
   /** Product types registered by addProductType(), [ type => title ]. */
   protected array $productTypes = [];
+
+  /**
+   * Initializes the service.
+   *
+   * @return void
+   */
+  public function init(): void
+  {
+  }
+
+  /**
+   * Loads integrations of all enabled apps with the Products app (their Integrations\Products classes).
+   * Called by getters before they read registered items.
+   *
+   * @return void
+   */
+  public function lazyLoadIntegrations(): void
+  {
+    $this->appManager()->initIntegrations('Products');
+  }
 
   /**
    * Registers an additional product type.
@@ -41,7 +61,7 @@ class Manager extends \Hubleto\Erp\Core
    */
   public function getProductTypes(): array
   {
-    $this->appManager()->initIntegrations('Products');
+    $this->lazyLoadIntegrations();
     return $this->productTypes;
   }
 

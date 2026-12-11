@@ -24,9 +24,9 @@ class PriceLists extends \Hubleto\Erp\Core
   {
     $this->app = $app;
 
-    /** @var \Hubleto\App\Community\PriceLists\Services\Manager */
-    $priceListsManager = $this->getService(\Hubleto\App\Community\PriceLists\Services\Manager::class);
-    $priceListsManager->addItemAdapter($this->app, ReceiptItem::class, [
+    /** @var \Hubleto\App\Community\PriceLists\Services\Integrations */
+    $priceListsIntegrations = $this->getService(\Hubleto\App\Community\PriceLists\Services\Integrations::class);
+    $priceListsIntegrations->addItemAdapter($this->app, ReceiptItem::class, [
       'productField' => 'id_product', 'quantityField' => 'quantity',
       'priceField' => 'unit_price_excl_vat', 'discountField' => null, 'vatField' => 'vat_percent',
       'outputMap' => [

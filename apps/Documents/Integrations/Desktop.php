@@ -22,13 +22,13 @@ class Desktop extends \Hubleto\Erp\Core
   {
     $this->app = $app;
 
-    /** @var \Hubleto\App\Community\Desktop\Services\AppMenuManager */
-    $appMenu = $this->getService(\Hubleto\App\Community\Desktop\Services\AppMenuManager::class);
-    $appMenu->addItem($this->app, 'documents', $this->app->translate('Documents'), 'fas fa-file');
-    $appMenu->addItem($this->app, 'documents/versions', $this->app->translate('Versions'), 'fas fa-arrow-down-1-9');
-    $appMenu->addItem($this->app, 'documents/reviews', $this->app->translate('Reviews'), 'fas fa-spell-check');
-    $appMenu->addItem($this->app, 'documents/templates', $this->app->translate('Templates'), 'fas fa-file');
-    $appMenu->addItem($this->app, 'documents/files/browse', $this->app->translate('File manager'), 'fas fa-table');
+    /** @var \Hubleto\App\Community\Desktop\Services\Integrations */
+    $desktopIntegrations = $this->getService(\Hubleto\App\Community\Desktop\Services\Integrations::class);
+    $desktopIntegrations->addAppMenuItem($this->app, 'documents', $this->app->translate('Documents'), 'fas fa-file');
+    $desktopIntegrations->addAppMenuItem($this->app, 'documents/versions', $this->app->translate('Versions'), 'fas fa-arrow-down-1-9');
+    $desktopIntegrations->addAppMenuItem($this->app, 'documents/reviews', $this->app->translate('Reviews'), 'fas fa-spell-check');
+    $desktopIntegrations->addAppMenuItem($this->app, 'documents/templates', $this->app->translate('Templates'), 'fas fa-file');
+    $desktopIntegrations->addAppMenuItem($this->app, 'documents/files/browse', $this->app->translate('File manager'), 'fas fa-table');
   }
 
   /**

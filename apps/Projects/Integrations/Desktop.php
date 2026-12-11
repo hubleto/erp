@@ -22,15 +22,15 @@ class Desktop extends \Hubleto\Erp\Core
   {
     $this->app = $app;
 
-    /** @var \Hubleto\App\Community\Desktop\Services\AppMenuManager */
-    $appMenu = $this->getService(\Hubleto\App\Community\Desktop\Services\AppMenuManager::class);
-    $appMenu->addItem($this->app, 'projects', $this->app->translate('Projects'), 'fas fa-diagram-project');
-    $appMenu->addItem($this->app, 'projects/milestones', $this->app->translate('Milestones'), 'fas fa-calendar-check');
-    $appMenu->addItem($this->app, 'projects/tasks', $this->app->translate('Assign task to project'), 'fas fa-check-double');
-    $appMenu->addItem($this->app, 'projects/orders', $this->app->translate('Assign project to order'), 'fas fa-check-double');
-    $appMenu->addItem($this->app, 'projects/milestone', $this->app->translate('Assign task to milestone'), 'fas fa-check-double');
-    $appMenu->addItem($this->app, 'projects/monthly-summary', $this->app->translate('Monthly summary'), 'fas fa-chart-bar');
-    $appMenu->addItem($this->app, 'projects/calendar?show=projects', $this->app->translate('Calendar'), 'fas fa-calendar');
+    /** @var \Hubleto\App\Community\Desktop\Services\Integrations */
+    $desktopIntegrations = $this->getService(\Hubleto\App\Community\Desktop\Services\Integrations::class);
+    $desktopIntegrations->addAppMenuItem($this->app, 'projects', $this->app->translate('Projects'), 'fas fa-diagram-project');
+    $desktopIntegrations->addAppMenuItem($this->app, 'projects/milestones', $this->app->translate('Milestones'), 'fas fa-calendar-check');
+    $desktopIntegrations->addAppMenuItem($this->app, 'projects/tasks', $this->app->translate('Assign task to project'), 'fas fa-check-double');
+    $desktopIntegrations->addAppMenuItem($this->app, 'projects/orders', $this->app->translate('Assign project to order'), 'fas fa-check-double');
+    $desktopIntegrations->addAppMenuItem($this->app, 'projects/milestone', $this->app->translate('Assign task to milestone'), 'fas fa-check-double');
+    $desktopIntegrations->addAppMenuItem($this->app, 'projects/monthly-summary', $this->app->translate('Monthly summary'), 'fas fa-chart-bar');
+    $desktopIntegrations->addAppMenuItem($this->app, 'projects/calendar?show=projects', $this->app->translate('Calendar'), 'fas fa-calendar');
   }
 
   /**

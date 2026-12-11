@@ -23,9 +23,9 @@ class Calendar extends \Hubleto\Erp\Core
   {
     $this->app = $app;
 
-    $calendarManager = $this->getService(\Hubleto\App\Community\Calendar\Manager::class);
-    if ($calendarManager) {
-      $calendarManager->addCalendar($this->app, 'hr-interviews', AppCalendar::class);
+    $calendarIntegrations = $this->getService(\Hubleto\App\Community\Calendar\Services\Integrations::class);
+    if ($calendarIntegrations) {
+      $calendarIntegrations->addCalendar($this->app, 'hr-interviews', AppCalendar::class);
     }
   }
 

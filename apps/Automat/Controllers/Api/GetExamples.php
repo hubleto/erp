@@ -2,11 +2,11 @@
 
 namespace Hubleto\App\Community\Automat\Controllers\Api;
 
-use Hubleto\App\Community\Automat\Services\Manager;
+use Hubleto\App\Community\Automat\Services\Integrations;
 use Hubleto\App\Community\Automat\Automats\Triggers\OnModelAfterUpdate;
 
 /**
- * Returns examples of automats registered by apps with Services\Manager::addExample().
+ * Returns examples of automats registered by apps with Services\Integrations::addExample().
  *
  * Request: automats/api/get-examples?q=deal
  * Response: { status: 'success', examples: [ { app, name, title, description, trigger, model, conditions, actions }, ... ] }
@@ -22,11 +22,11 @@ class GetExamples extends \Hubleto\Erp\Controllers\ApiController
 
     $examples = [];
 
-    /** @var Manager */
-    $manager = $this->getService(Manager::class);
+    /** @var Integrations */
+    $integrations = $this->getService(Integrations::class);
 
-    $items = $manager->getExamples();
-    $triggers = $manager->getTriggers();
+    $items = $integrations->getExamples();
+    $triggers = $integrations->getTriggers();
 
     foreach ($items as $item) {
       if (!is_array($item)) continue;

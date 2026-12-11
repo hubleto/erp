@@ -11,7 +11,7 @@ export interface AutomatTriggersState {
 let loaded: boolean = false;
 let pendingRequest: Promise<Array<TriggerDefinition>> | null = null;
 
-/** Loads triggers registered by apps (Services\Manager::addTrigger()). Loaded only once per page. */
+/** Loads triggers registered by apps (Services\Integrations::addTrigger()). Loaded only once per page. */
 const loadTriggers = (): Promise<Array<TriggerDefinition>> => {
   if (!pendingRequest) {
     pendingRequest = new Promise((resolve, reject) => {

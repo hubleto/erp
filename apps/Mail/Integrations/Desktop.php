@@ -27,14 +27,14 @@ class Desktop extends \Hubleto\Erp\Core
   {
     $this->app = $app;
 
-    /** @var \Hubleto\App\Community\Desktop\Services\AppMenuManager */
-    $appMenu = $this->getService(\Hubleto\App\Community\Desktop\Services\AppMenuManager::class);
-    $appMenu->addItem($this->app, 'mail', $this->app->translate('Mail'), 'fas fa-envelope');
-    $appMenu->addItem($this->app, 'mail/templates', $this->app->translate('Templates'), 'fas fa-box-archive');
-    // $appMenu->addItem($this->app, 'mail/drafts', $this->app->translate('Drafts'), 'fas fa-box-archive');
-    $appMenu->addItem($this->app, 'mail/accounts', $this->app->translate('Accounts'), 'fas fa-box-archive');
-    $appMenu->addItem($this->app, 'mail/scheduled', $this->app->translate('Scheduled to send'), 'fas fa-clock');
-    $appMenu->addItem($this->app, 'mail/sent', $this->app->translate('Sent from Hubleto'), 'fas fa-paper-plane');
+    /** @var \Hubleto\App\Community\Desktop\Services\Integrations */
+    $desktopIntegrations = $this->getService(\Hubleto\App\Community\Desktop\Services\Integrations::class);
+    $desktopIntegrations->addAppMenuItem($this->app, 'mail', $this->app->translate('Mail'), 'fas fa-envelope');
+    $desktopIntegrations->addAppMenuItem($this->app, 'mail/templates', $this->app->translate('Templates'), 'fas fa-box-archive');
+    // $desktopIntegrations->addAppMenuItem($this->app, 'mail/drafts', $this->app->translate('Drafts'), 'fas fa-box-archive');
+    $desktopIntegrations->addAppMenuItem($this->app, 'mail/accounts', $this->app->translate('Accounts'), 'fas fa-box-archive');
+    $desktopIntegrations->addAppMenuItem($this->app, 'mail/scheduled', $this->app->translate('Scheduled to send'), 'fas fa-clock');
+    $desktopIntegrations->addAppMenuItem($this->app, 'mail/sent', $this->app->translate('Sent from Hubleto'), 'fas fa-paper-plane');
   }
 
   /**

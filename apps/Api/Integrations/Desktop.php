@@ -22,11 +22,11 @@ class Desktop extends \Hubleto\Erp\Core
   {
     $this->app = $app;
 
-    /** @var \Hubleto\App\Community\Desktop\Services\AppMenuManager */
-    $appMenu = $this->getService(\Hubleto\App\Community\Desktop\Services\AppMenuManager::class);
-    $appMenu->addItem($this->app, 'api', $this->app->translate('API'), 'fas fa-arrow-right-arrow-left');
-    $appMenu->addItem($this->app, 'api/keys', $this->app->translate('Keys'), 'fas fa-key');
-    $appMenu->addItem($this->app, 'api/usage', $this->app->translate('Usage log'), 'fas fa-check-double');
+    /** @var \Hubleto\App\Community\Desktop\Services\Integrations */
+    $desktopIntegrations = $this->getService(\Hubleto\App\Community\Desktop\Services\Integrations::class);
+    $desktopIntegrations->addAppMenuItem($this->app, 'api', $this->app->translate('API'), 'fas fa-arrow-right-arrow-left');
+    $desktopIntegrations->addAppMenuItem($this->app, 'api/keys', $this->app->translate('Keys'), 'fas fa-key');
+    $desktopIntegrations->addAppMenuItem($this->app, 'api/usage', $this->app->translate('Usage log'), 'fas fa-check-double');
   }
 
   /**

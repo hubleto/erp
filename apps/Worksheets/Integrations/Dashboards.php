@@ -23,8 +23,8 @@ class Dashboards extends \Hubleto\Erp\Core
   {
     $this->app = $app;
 
-    /** @var \Hubleto\App\Community\Dashboards\Manager $dashboardsApp */
-    $dashboardsApp = $this->getService(\Hubleto\App\Community\Dashboards\Manager::class);
+    /** @var \Hubleto\App\Community\Dashboards\Services\Integrations $dashboardsApp */
+    $dashboardsApp = $this->getService(\Hubleto\App\Community\Dashboards\Services\Integrations::class);
     if ($dashboardsApp) {
       $dashboardsApp->addBoard(
         $this->app,

@@ -11,7 +11,7 @@ use Hubleto\App\Community\Automat\Automats\Evaluators\WorkflowCompare;
 
 /**
  * Triggers, actions and examples of automats (Automat app) provided by the EmailMarketing app.
- * Initialized by the Automat app when it needs it. See Hubleto\App\Community\Automat\Services\Manager for the formats.
+ * Initialized by the Automat app when it needs it. See Hubleto\App\Community\Automat\Services\Integrations for the formats.
  */
 class Automat extends \Hubleto\Erp\Core
 {
@@ -29,10 +29,10 @@ class Automat extends \Hubleto\Erp\Core
   {
     $this->app = $app;
 
-    /** @var \Hubleto\App\Community\Automat\Services\Manager */
-    $automatManager = $this->getService(\Hubleto\App\Community\Automat\Services\Manager::class);
+    /** @var \Hubleto\App\Community\Automat\Services\Integrations */
+    $automatIntegrations = $this->getService(\Hubleto\App\Community\Automat\Services\Integrations::class);
 
-    $automatManager->addTrigger($this->app, [
+    $automatIntegrations->addTrigger($this->app, [
       'trigger' => OnEmailMarketingNewsletterSent::TRIGGER,
       'listener' => OnEmailMarketingNewsletterSent::class,
       'title' => $this->app->translate('A newsletter is sent'),
@@ -52,7 +52,7 @@ class Automat extends \Hubleto\Erp\Core
       'noConditionsText' => $this->app->translate('No conditions yet. Without conditions, the actions run every time an email of any newsletter campaign is sent.'),
     ]);
 
-    $automatManager->addExample($this->app, [
+    $automatIntegrations->addExample($this->app, [
       'name' => $this->app->translate('Notify about launched campaigns'),
       'title' => $this->app->translate('Notify administrators when a campaign is launched'),
       'description' => $this->app->translate(
@@ -67,7 +67,7 @@ class Automat extends \Hubleto\Erp\Core
         [ 'action' => SendEmailToAdministrator::class, 'arguments' => [ 'subject' => $this->app->translate('A campaign was launched') ] ],
       ],
     ]);
-    $automatManager->addExample($this->app, [
+    $automatIntegrations->addExample($this->app, [
       'name' => $this->app->translate('Close analysed campaigns'),
       'title' => $this->app->translate('Close a campaign when its analysis starts'),
       'description' => $this->app->translate(
@@ -85,7 +85,7 @@ class Automat extends \Hubleto\Erp\Core
         [ 'action' => SendEmailToAdministrator::class, 'arguments' => [ 'subject' => $this->app->translate('A campaign was closed') ] ],
       ],
     ]);
-    $automatManager->addExample($this->app, [
+    $automatIntegrations->addExample($this->app, [
       'name' => $this->app->translate('Notify about sent newsletters'),
       'title' => $this->app->translate('Send an email to the administrator when a newsletter is sent'),
       'description' => $this->app->translate(

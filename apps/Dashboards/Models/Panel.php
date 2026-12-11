@@ -51,7 +51,7 @@ class Panel extends \Hubleto\Erp\Model
     $description = parent::describeInput($columnName);
     switch ($columnName) {
       case 'board_url_slug':
-        $boards = $this->getService(\Hubleto\App\Community\Dashboards\Manager::class);
+        $boards = $this->getService(\Hubleto\App\Community\Dashboards\Services\Integrations::class);
         $enumValues = [
           '' => $this->translate('-- Select board to be displayed in panel --'),
         ];

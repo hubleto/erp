@@ -22,9 +22,9 @@ class Desktop extends \Hubleto\Erp\Core
   {
     $this->app = $app;
 
-    $appMenu = $this->getService(\Hubleto\App\Community\Desktop\Services\AppMenuManager::class);
-    $appMenu->addItem($this->app, 'worksheets', $this->app->translate('Worksheets'), 'fas fa-user-clock');
-    $appMenu->addItem($this->app, 'worksheets/activity-types', $this->app->translate('Activity types'), 'fas fa-table');
+    $desktopIntegrations = $this->getService(\Hubleto\App\Community\Desktop\Services\Integrations::class);
+    $desktopIntegrations->addAppMenuItem($this->app, 'worksheets', $this->app->translate('Worksheets'), 'fas fa-user-clock');
+    $desktopIntegrations->addAppMenuItem($this->app, 'worksheets/activity-types', $this->app->translate('Activity types'), 'fas fa-table');
   }
 
   /**

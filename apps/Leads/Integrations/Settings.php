@@ -21,13 +21,13 @@ class Settings extends \Hubleto\Erp\Core
   {
     $this->app = $app;
 
-    $settingsApp = $this->appManager()->getApp(\Hubleto\App\Community\Settings\Loader::class);
-    $settingsApp->addSetting($this->app, [
+    $settingsIntegrations = $this->getService(\Hubleto\App\Community\Settings\Services\Integrations::class);
+    $settingsIntegrations->addSetting($this->app, [
       'title' => $this->app->translate('Lead Tags'),
       'icon' => 'fas fa-tags',
       'url' => 'leads/tags',
     ]);
-    // $settingsApp->addSetting($this->app, [
+    // $settingsIntegrations->addSetting($this->app, [
     //   'title' => $this->app->translate('Lead Lost Reasons'),
     //   'icon' => 'fas fa-tags',
     //   'url' => 'leads/lost-reasons',

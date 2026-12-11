@@ -13,7 +13,7 @@ use Hubleto\App\Community\Tasks\Models\Task;
 
 /**
  * Triggers, actions and examples of automats (Automat app) provided by the Tasks app.
- * Initialized by the Automat app when it needs it. See Hubleto\App\Community\Automat\Services\Manager for the formats.
+ * Initialized by the Automat app when it needs it. See Hubleto\App\Community\Automat\Services\Integrations for the formats.
  */
 class Automat extends \Hubleto\Erp\Core
 {
@@ -31,12 +31,12 @@ class Automat extends \Hubleto\Erp\Core
   {
     $this->app = $app;
 
-    /** @var \Hubleto\App\Community\Automat\Services\Manager */
-    $automatManager = $this->getService(\Hubleto\App\Community\Automat\Services\Manager::class);
+    /** @var \Hubleto\App\Community\Automat\Services\Integrations */
+    $automatIntegrations = $this->getService(\Hubleto\App\Community\Automat\Services\Integrations::class);
 
     $triggeringUser = $this->app->translate('the user who triggered the automat');
 
-    $automatManager->addAction($this->app, [
+    $automatIntegrations->addAction($this->app, [
       'action' => CreateTask::class,
       'title' => $this->app->translate('Create a task'),
       'icon' => 'fas fa-list-check',
@@ -82,7 +82,7 @@ class Automat extends \Hubleto\Erp\Core
       'summary' => $this->app->translate('create a task "{title}" for {idDeveloper}, tested by {idTester}, deadline in {deadlineInDays} days'),
     ]);
 
-    $automatManager->addExample($this->app, [
+    $automatIntegrations->addExample($this->app, [
       'name' => $this->app->translate('Close accepted tasks'),
       'title' => $this->app->translate('Close a task when it is accepted'),
       'description' => $this->app->translate(
@@ -99,7 +99,7 @@ class Automat extends \Hubleto\Erp\Core
         [ 'action' => SendEmailToAdministrator::class, 'arguments' => [ 'subject' => $this->app->translate('A task was accepted') ] ],
       ],
     ]);
-    $automatManager->addExample($this->app, [
+    $automatIntegrations->addExample($this->app, [
       'name' => $this->app->translate('Notify about failed tests'),
       'title' => $this->app->translate('Notify administrators when a task fails testing'),
       'description' => $this->app->translate(
@@ -114,7 +114,7 @@ class Automat extends \Hubleto\Erp\Core
         [ 'action' => SendEmailToAdministrator::class, 'arguments' => [ 'subject' => $this->app->translate('A task failed testing') ] ],
       ],
     ]);
-    $automatManager->addExample($this->app, [
+    $automatIntegrations->addExample($this->app, [
       'name' => $this->app->translate('Notify about milestones'),
       'title' => $this->app->translate('Notify administrators when a milestone task is closed'),
       'description' => $this->app->translate(
@@ -130,7 +130,7 @@ class Automat extends \Hubleto\Erp\Core
         [ 'action' => SendEmailToAdministrator::class, 'arguments' => [ 'subject' => $this->app->translate('A milestone was reached') ] ],
       ],
     ]);
-    $automatManager->addExample($this->app, [
+    $automatIntegrations->addExample($this->app, [
       'name' => $this->app->translate('Prepare contracts for won deals'),
       'title' => $this->app->translate('Create a task to prepare the contract when a deal is won'),
       'description' => $this->app->translate(
@@ -159,7 +159,7 @@ class Automat extends \Hubleto\Erp\Core
         [ 'action' => SendEmailToAdministrator::class, 'arguments' => [ 'subject' => $this->app->translate('A deal was won') ] ],
       ],
     ]);
-    $automatManager->addExample($this->app, [
+    $automatIntegrations->addExample($this->app, [
       'name' => $this->app->translate('Onboard new customers'),
       'title' => $this->app->translate('Create an onboarding task when a lead becomes a customer'),
       'description' => $this->app->translate(

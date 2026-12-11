@@ -14,7 +14,7 @@ use Hubleto\App\Community\Automat\Services\Runner;
  *     "Field of the saved record" conditions can be used to check fields of the signed-in user.
  *   - `signIn`: date and time, IP address and browser of the sign-in.
  *
- * Registered in Integrations/Automat.php of the app (Automat Services\Manager::addTrigger()). Used only when the Automat app is enabled.
+ * Registered in Integrations/Automat.php of the app (Automat Services\Integrations::addTrigger()). Used only when the Automat app is enabled.
  */
 class OnAfterUserSignIn extends \Hubleto\Framework\EventListener implements \Hubleto\Framework\Interfaces\EventListenerInterface
 {

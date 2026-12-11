@@ -21,9 +21,9 @@ class Dashboards extends \Hubleto\Erp\Core
   {
     $this->app = $app;
 
-    /** @var \Hubleto\App\Community\Dashboards\Manager $dashboardManager */
-    $dashboardManager = $this->getService(\Hubleto\App\Community\Dashboards\Manager::class);
-    $dashboardManager->addBoard($this->app, $this->app->translate('Order warnings'), 'orders/boards/order-warnings');
+    /** @var \Hubleto\App\Community\Dashboards\Services\Integrations $dashboardsIntegrations */
+    $dashboardsIntegrations = $this->getService(\Hubleto\App\Community\Dashboards\Services\Integrations::class);
+    $dashboardsIntegrations->addBoard($this->app, $this->app->translate('Order warnings'), 'orders/boards/order-warnings');
   }
 
 }

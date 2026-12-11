@@ -24,12 +24,12 @@ class Desktop extends \Hubleto\Erp\Core
   {
     $this->app = $app;
 
-    /** @var \Hubleto\App\Community\Desktop\Services\AppMenuManager */
-    $appMenu = $this->getService(\Hubleto\App\Community\Desktop\Services\AppMenuManager::class);
-    $appMenu->addItem($this->app, 'price-lists', $this->app->translate('Price lists'), 'fas fa-tags');
-    $appMenu->addItem($this->app, 'price-lists/items', $this->app->translate('Prices'), 'fas fa-list');
-    $appMenu->addItem($this->app, 'price-lists/vat-rates', $this->app->translate('VAT rates'), 'fas fa-receipt');
-    $appMenu->addItem($this->app, 'price-lists/simulator', $this->app->translate('Price simulator'), 'fas fa-flask');
+    /** @var \Hubleto\App\Community\Desktop\Services\Integrations */
+    $desktopIntegrations = $this->getService(\Hubleto\App\Community\Desktop\Services\Integrations::class);
+    $desktopIntegrations->addAppMenuItem($this->app, 'price-lists', $this->app->translate('Price lists'), 'fas fa-tags');
+    $desktopIntegrations->addAppMenuItem($this->app, 'price-lists/items', $this->app->translate('Prices'), 'fas fa-list');
+    $desktopIntegrations->addAppMenuItem($this->app, 'price-lists/vat-rates', $this->app->translate('VAT rates'), 'fas fa-receipt');
+    $desktopIntegrations->addAppMenuItem($this->app, 'price-lists/simulator', $this->app->translate('Price simulator'), 'fas fa-flask');
   }
 
   /**

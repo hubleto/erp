@@ -2,11 +2,31 @@
 
 namespace Hubleto\App\Community\Workflow\Services;
 
-class Manager extends \Hubleto\Erp\Core
+class Integrations extends \Hubleto\Erp\Core implements \Hubleto\Framework\Interfaces\AppIntegrationInterface
 {
 
   /** @var array<string, Workflow> */
   protected array $workflowLoaders = [];
+
+  /**
+   * Initializes the service.
+   *
+   * @return void
+   */
+  public function init(): void
+  {
+  }
+
+  /**
+   * Loads integrations of all enabled apps with the Workflow app (their Integrations\Workflow classes).
+   * Called by getters before they read registered items.
+   *
+   * @return void
+   */
+  public function lazyLoadIntegrations(): void
+  {
+    $this->appManager()->initIntegrations('Workflow');
+  }
 
   public function addWorkflowGroup(\Hubleto\Framework\Interfaces\AppInterface $app, string $group, string $workflowClass): void
   {
@@ -20,20 +40,20 @@ class Manager extends \Hubleto\Erp\Core
 
   public function getWorkflowGroups(): array
   {
-    $this->appManager()->initIntegrations('Workflow');
+    $this->lazyLoadIntegrations();
     return array_keys($this->workflowLoaders);
   }
 
   /** @return Workflow */
   public function getWorkflowLoaderForGroup(string $group): null|Workflow
   {
-    $this->appManager()->initIntegrations('Workflow');
+    $this->lazyLoadIntegrations();
     return $this->workflowLoaders[$group] ?? null;
   }
 
   public function getWorkflow(string $workflowClass): Workflow
   {
-    $this->appManager()->initIntegrations('Workflow');
+    $this->lazyLoadIntegrations();
     return $this->workflowLoaders[$workflowClass];
   }
 

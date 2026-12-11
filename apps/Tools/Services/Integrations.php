@@ -10,14 +10,34 @@ use Hubleto\Framework\Interfaces\AppInterface;
  * Apps register their tools in the class Integrations\Tools of the app (AppName/Integrations/Tools.php),
  * whose init() is called only when the Tools app needs it (AppManager::initIntegrations()), e.g.:
  *
- *   $toolsManager = $this->getService(\Hubleto\App\Community\Tools\Services\Manager::class);
- *   $toolsManager->addTool($this->app, [ 'title' => ..., 'icon' => ..., 'url' => ... ]);
+ *   $toolsIntegrations = $this->getService(\Hubleto\App\Community\Tools\Services\Integrations::class);
+ *   $toolsIntegrations->addTool($this->app, [ 'title' => ..., 'icon' => ..., 'url' => ... ]);
  */
-class Manager extends \Hubleto\Erp\Core
+class Integrations extends \Hubleto\Erp\Core implements \Hubleto\Framework\Interfaces\AppIntegrationInterface
 {
 
   /** Tools registered by addTool(). */
   protected array $tools = [];
+
+  /**
+   * Initializes the service.
+   *
+   * @return void
+   */
+  public function init(): void
+  {
+  }
+
+  /**
+   * Loads integrations of all enabled apps with the Tools app (their Integrations\Tools classes).
+   * Called by getters before they read registered items.
+   *
+   * @return void
+   */
+  public function lazyLoadIntegrations(): void
+  {
+    $this->appManager()->initIntegrations('Tools');
+  }
 
   /**
    * Registers a tool shown in the Tools app.
@@ -44,7 +64,7 @@ class Manager extends \Hubleto\Erp\Core
    */
   public function getTools(): array
   {
-    $this->appManager()->initIntegrations('Tools');
+    $this->lazyLoadIntegrations();
     return $this->tools;
   }
 

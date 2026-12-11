@@ -18,12 +18,12 @@ class Share extends \Hubleto\Erp\Controller
   {
     parent::prepareView();
 
-    /** @var \Hubleto\App\Community\Calendar\Manager $calendarManager */
-    $calendarManager = $this->getService(\Hubleto\App\Community\Calendar\Manager::class);
+    /** @var \Hubleto\App\Community\Calendar\Services\Integrations $calendarIntegrations */
+    $calendarIntegrations = $this->getService(\Hubleto\App\Community\Calendar\Services\Integrations::class);
 
     $mSharedCalendar = new SharedCalendar();
 
-    foreach ($calendarManager->getCalendarsSorted() as $source => $calendar) {
+    foreach ($calendarIntegrations->getCalendarsSorted() as $source => $calendar) {
       $calendarConfig = $calendar->getCalendarConfig();
       $calendarConfig['color'] = $calendar->getColor();
       $calendarConfig['shared'] = $mSharedCalendar->where('calendar', $source)->count();

@@ -1,12 +1,32 @@
 <?php
 
-namespace Hubleto\App\Community\Calendar;
+namespace Hubleto\App\Community\Calendar\Services;
 
-class Manager extends \Hubleto\Erp\Core
+class Integrations extends \Hubleto\Erp\Core implements \Hubleto\Framework\Interfaces\AppIntegrationInterface
 {
 
   /** @var array<string, \Hubleto\Erp\Calendar> */
   protected array $calendars = [];
+
+  /**
+   * Initializes the service.
+   *
+   * @return void
+   */
+  public function init(): void
+  {
+  }
+
+  /**
+   * Loads integrations of all enabled apps with the Calendar app (their Integrations\Calendar classes).
+   * Called by getters before they read registered items.
+   *
+   * @return void
+   */
+  public function lazyLoadIntegrations(): void
+  {
+    $this->appManager()->initIntegrations('Calendar');
+  }
 
   public function addCalendar(\Hubleto\Framework\Interfaces\AppInterface $app, string $source, string $calendarClass): void
   {
@@ -27,7 +47,7 @@ class Manager extends \Hubleto\Erp\Core
    */
   public function getCalendars(): array
   {
-    $this->appManager()->initIntegrations('Calendar');
+    $this->lazyLoadIntegrations();
     return $this->calendars;
   }
 
@@ -39,7 +59,7 @@ class Manager extends \Hubleto\Erp\Core
    */
   public function getCalendarsSorted(): array
   {
-    $this->appManager()->initIntegrations('Calendar');
+    $this->lazyLoadIntegrations();
     $calendars = $this->calendars;
 
     uasort($calendars, function($a, $b) {
@@ -61,7 +81,7 @@ class Manager extends \Hubleto\Erp\Core
    */
   public function getCalendar(string $calendarClass): \Hubleto\Erp\Calendar
   {
-    $this->appManager()->initIntegrations('Calendar');
+    $this->lazyLoadIntegrations();
     return $this->calendars[$calendarClass];
   }
 

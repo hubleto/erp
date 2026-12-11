@@ -21,8 +21,8 @@ class Dashboards extends \Hubleto\Erp\Core
   {
     $this->app = $app;
 
-    /** @var \Hubleto\App\Community\Dashboards\Manager */
-    $boards = $this->getService(\Hubleto\App\Community\Dashboards\Manager::class);
+    /** @var \Hubleto\App\Community\Dashboards\Services\Integrations */
+    $boards = $this->getService(\Hubleto\App\Community\Dashboards\Services\Integrations::class);
     $boards->addBoard( $this->app, $this->app->translate('Lead value by score'), 'leads/boards/lead-value-by-score');
     $boards->addBoard( $this->app, $this->app->translate('Lead warnings'), 'leads/boards/lead-warnings');
   }

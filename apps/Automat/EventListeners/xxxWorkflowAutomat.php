@@ -3,7 +3,7 @@
 namespace Hubleto\App\Community\Automat\EventListeners;
 
 use Hubleto\App\Community\Auth\Models\User;
-use Hubleto\App\Community\Automat\Services\Manager;
+use Hubleto\App\Community\Automat\Services\Integrations;
 use Hubleto\App\Community\Automat\Interfaces\AutomatActionInterface;
 use Hubleto\App\Community\Automat\Models\Automat;
 use Hubleto\Framework\Interfaces\ModelInterface;

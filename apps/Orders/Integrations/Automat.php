@@ -8,7 +8,7 @@ use Hubleto\App\Community\Automat\Automats\Actions\SendEmailToAdministrator;
 
 /**
  * Triggers, actions and examples of automats (Automat app) provided by the Orders app.
- * Initialized by the Automat app when it needs it. See Hubleto\App\Community\Automat\Services\Manager for the formats.
+ * Initialized by the Automat app when it needs it. See Hubleto\App\Community\Automat\Services\Integrations for the formats.
  */
 class Automat extends \Hubleto\Erp\Core
 {
@@ -26,10 +26,10 @@ class Automat extends \Hubleto\Erp\Core
   {
     $this->app = $app;
 
-    /** @var \Hubleto\App\Community\Automat\Services\Manager */
-    $automatManager = $this->getService(\Hubleto\App\Community\Automat\Services\Manager::class);
+    /** @var \Hubleto\App\Community\Automat\Services\Integrations */
+    $automatIntegrations = $this->getService(\Hubleto\App\Community\Automat\Services\Integrations::class);
 
-    $automatManager->addTrigger($this->app, [
+    $automatIntegrations->addTrigger($this->app, [
       'trigger' => OnOrderItemPreparedForInvoice::TRIGGER,
       'listener' => OnOrderItemPreparedForInvoice::class,
       'title' => $this->app->translate('An order item is prepared for invoice'),
@@ -47,7 +47,7 @@ class Automat extends \Hubleto\Erp\Core
       'noConditionsText' => $this->app->translate('No conditions yet. Without conditions, the actions run every time any order item is prepared for invoice.'),
     ]);
 
-    $automatManager->addExample($this->app, [
+    $automatIntegrations->addExample($this->app, [
       'name' => $this->app->translate('Notify about items ready to invoice'),
       'title' => $this->app->translate('Send an email to the administrator when an order item is prepared for invoice'),
       'description' => $this->app->translate(

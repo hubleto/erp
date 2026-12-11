@@ -2,7 +2,7 @@
 
 namespace Hubleto\App\Community\Dashboards\Controllers\Api;
 
-use Hubleto\App\Community\Dashboards\Manager;
+use Hubleto\App\Community\Dashboards\Services\Integrations;
 use Hubleto\App\Community\Dashboards\Controller as DashboardController;
 
 class DescribeBoard extends \Hubleto\Erp\Controllers\ApiController
@@ -14,8 +14,8 @@ class DescribeBoard extends \Hubleto\Erp\Controllers\ApiController
     if (empty($urlSlug)) throw new \Exception('Empty urlSlug.');
 
     /** @var Boards */
-    $manager = $this->getService(Manager::class);
-    $boards = $manager->getBoards();
+    $integrations = $this->getService(Integrations::class);
+    $boards = $integrations->getBoards();
 
     if (!isset($boards[$urlSlug])) throw new \Exception('Board ' . $urlSlug . ' not found.');
 

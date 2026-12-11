@@ -50,10 +50,10 @@ class GetCalendarEvents extends \Hubleto\Erp\Controllers\ApiController
 
     if ($this->router()->isUrlParam('calendar')) {
 
-      /** @var \Hubleto\App\Community\Calendar\Manager $calendarManager */
-      $calendarManager = $this->getService(\Hubleto\App\Community\Calendar\Manager::class);
+      /** @var \Hubleto\App\Community\Calendar\Services\Integrations $calendarIntegrations */
+      $calendarIntegrations = $this->getService(\Hubleto\App\Community\Calendar\Services\Integrations::class);
 
-      $calendar = $calendarManager->getCalendar($this->router()->urlParamAsString('calendar'));
+      $calendar = $calendarIntegrations->getCalendar($this->router()->urlParamAsString('calendar'));
       if ($this->router()->isUrlParam('id')) {
         $event = (array) $calendar->loadEvent($this->router()->urlParamAsInteger('id'));
         $event['SOURCEFORM'] = $calendar->getCalendarConfig()["formComponent"] ?? null;
@@ -94,10 +94,10 @@ class GetCalendarEvents extends \Hubleto\Erp\Controllers\ApiController
 
     $events = [];
 
-    /** @var \Hubleto\App\Community\Calendar\Manager $calendarManager */
-    $calendarManager = $this->getService(\Hubleto\App\Community\Calendar\Manager::class);
+    /** @var \Hubleto\App\Community\Calendar\Services\Integrations $calendarIntegrations */
+    $calendarIntegrations = $this->getService(\Hubleto\App\Community\Calendar\Services\Integrations::class);
 
-    foreach ($calendarManager->getCalendars() as $source => $calendar) {
+    foreach ($calendarIntegrations->getCalendars() as $source => $calendar) {
       if ($sources !== null && !in_array($source, $sources)) {
         continue;
       }

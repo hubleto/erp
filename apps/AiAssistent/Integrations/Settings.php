@@ -23,8 +23,8 @@ class Settings extends \Hubleto\Erp\Core
 
     // Add placeholder for custom settings.
     // This will be displayed in the Settings app, under the "All settings" card.
-    $settingsApp = $this->appManager()->getApp(\Hubleto\App\Community\Settings\Loader::class);
-    $settingsApp->addSetting($this->app, [
+    $settingsIntegrations = $this->getService(\Hubleto\App\Community\Settings\Services\Integrations::class);
+    $settingsIntegrations->addSetting($this->app, [
       'title' => $this->app->translate('AI Assistant'),
       'icon' => 'fas fa-robot',
       'url' => 'settings/ai-assistant',

@@ -21,10 +21,10 @@ class Products extends \Hubleto\Erp\Core
   {
     $this->app = $app;
 
-    /** @var \Hubleto\App\Community\Products\Services\Manager */
-    $productsManager = $this->getService(\Hubleto\App\Community\Products\Services\Manager::class);
-    $productsManager->addProductType($this->app, 10, 'deal.identifier');
-    $productsManager->addProductType($this->app, 11, 'deal.price_excl_vat');
+    /** @var \Hubleto\App\Community\Products\Services\Integrations */
+    $productsIntegrations = $this->getService(\Hubleto\App\Community\Products\Services\Integrations::class);
+    $productsIntegrations->addProductType($this->app, 10, 'deal.identifier');
+    $productsIntegrations->addProductType($this->app, 11, 'deal.price_excl_vat');
   }
 
 }

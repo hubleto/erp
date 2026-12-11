@@ -22,7 +22,7 @@ class Desktop extends \Hubleto\Erp\Core
   {
     $this->app = $app;
 
-    $menu = $this->getService(\Hubleto\App\Community\Desktop\Services\AppMenuManager::class);
+    $menu = $this->getService(\Hubleto\App\Community\Desktop\Services\Integrations::class);
     if ($menu) {
       $menu->addItem($this->app, 'hr-performance', $this->app->translate('Performance & development'), 'fas fa-chart-line');
     }

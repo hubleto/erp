@@ -12,11 +12,11 @@ use Hubleto\Framework\Interfaces\AppInterface;
  * Apps register them in the class Integrations\PriceLists of the app (AppName/Integrations/PriceLists.php),
  * whose init() is called only when the PriceLists app needs it (AppManager::initIntegrations()), e.g.:
  *
- *   $priceListsManager = $this->getService(\Hubleto\App\Community\PriceLists\Services\Manager::class);
- *   $priceListsManager->addItemAdapter($this->app, Models\Item::class, [ 'productField' => 'id_product', ... ]);
- *   $priceListsManager->addPriceCalculatorConsumer($this->app, [ 'title' => ..., 'configPath' => ... ]);
+ *   $priceListsIntegrations = $this->getService(\Hubleto\App\Community\PriceLists\Services\Integrations::class);
+ *   $priceListsIntegrations->addItemAdapter($this->app, Models\Item::class, [ 'productField' => 'id_product', ... ]);
+ *   $priceListsIntegrations->addPriceCalculatorConsumer($this->app, [ 'title' => ..., 'configPath' => ... ]);
  */
-class Manager extends \Hubleto\Erp\Core
+class Integrations extends \Hubleto\Erp\Core implements \Hubleto\Framework\Interfaces\AppIntegrationInterface
 {
 
   /** Item adapters registered by addItemAdapter(), [ itemModelClass => adapter ]. */
@@ -24,6 +24,26 @@ class Manager extends \Hubleto\Erp\Core
 
   /** Price calculator consumers registered by addPriceCalculatorConsumer(), [ appClass => consumer ]. */
   protected array $priceCalculatorConsumers = [];
+
+  /**
+   * Initializes the service.
+   *
+   * @return void
+   */
+  public function init(): void
+  {
+  }
+
+  /**
+   * Loads integrations of all enabled apps with the PriceLists app (their Integrations\PriceLists classes).
+   * Called by getters before they read registered items.
+   *
+   * @return void
+   */
+  public function lazyLoadIntegrations(): void
+  {
+    $this->appManager()->initIntegrations('PriceLists');
+  }
 
   /**
    * Registers a document-item model which price lists can price.
@@ -55,7 +75,7 @@ class Manager extends \Hubleto\Erp\Core
    */
   public function getItemAdapters(): array
   {
-    $this->appManager()->initIntegrations('PriceLists');
+    $this->lazyLoadIntegrations();
     return $this->itemAdapters;
   }
 
@@ -85,7 +105,7 @@ class Manager extends \Hubleto\Erp\Core
    */
   public function getPriceCalculatorConsumers(): array
   {
-    $this->appManager()->initIntegrations('PriceLists');
+    $this->lazyLoadIntegrations();
     return $this->priceCalculatorConsumers;
   }
 

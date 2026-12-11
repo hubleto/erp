@@ -21,7 +21,7 @@ class Dashboards extends \Hubleto\Erp\Core
   {
     $this->app = $app;
 
-    $boards = $this->getService(\Hubleto\App\Community\Dashboards\Manager::class);
+    $boards = $this->getService(\Hubleto\App\Community\Dashboards\Services\Integrations::class);
     $boards->addBoard(
       $this->app,
       $this->app->translate('Reminders'),

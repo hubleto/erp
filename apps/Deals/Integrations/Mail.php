@@ -21,10 +21,10 @@ class Mail extends \Hubleto\Erp\Core
   {
     $this->app = $app;
 
-    /** @var \Hubleto\App\Community\Mail\Services\Manager */
-    $mailManager = $this->getService(\Hubleto\App\Community\Mail\Services\Manager::class);
-    $mailManager->addTemplateVariable($this->app, 'deal.identifier');
-    $mailManager->addTemplateVariable($this->app, 'deal.price_excl_vat');
+    /** @var \Hubleto\App\Community\Mail\Services\Integrations */
+    $mailIntegrations = $this->getService(\Hubleto\App\Community\Mail\Services\Integrations::class);
+    $mailIntegrations->addTemplateVariable($this->app, 'deal.identifier');
+    $mailIntegrations->addTemplateVariable($this->app, 'deal.price_excl_vat');
   }
 
 }

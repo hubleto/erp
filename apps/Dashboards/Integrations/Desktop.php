@@ -24,10 +24,10 @@ class Desktop extends \Hubleto\Erp\Core
   {
     $this->app = $app;
 
-    /** @var \Hubleto\App\Community\Desktop\Services\AppMenuManager */
-    $appMenu = $this->getService(\Hubleto\App\Community\Desktop\Services\AppMenuManager::class);
-    $appMenu->addItem($this->app, 'dashboards', $this->app->translate('Dashboards'), 'fas fa-table');
-    $appMenu->addItem($this->app, 'dashboards/manage', $this->app->translate('Manage'), 'fas fa-list');
+    /** @var \Hubleto\App\Community\Desktop\Services\Integrations */
+    $desktopIntegrations = $this->getService(\Hubleto\App\Community\Desktop\Services\Integrations::class);
+    $desktopIntegrations->addAppMenuItem($this->app, 'dashboards', $this->app->translate('Dashboards'), 'fas fa-table');
+    $desktopIntegrations->addAppMenuItem($this->app, 'dashboards/manage', $this->app->translate('Manage'), 'fas fa-list');
   }
 
   /**

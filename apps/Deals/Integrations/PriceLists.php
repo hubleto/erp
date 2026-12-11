@@ -24,9 +24,9 @@ class PriceLists extends \Hubleto\Erp\Core
   {
     $this->app = $app;
 
-    /** @var \Hubleto\App\Community\PriceLists\Services\Manager */
-    $priceListsManager = $this->getService(\Hubleto\App\Community\PriceLists\Services\Manager::class);
-    $priceListsManager->addItemAdapter($this->app, DealItem::class, [
+    /** @var \Hubleto\App\Community\PriceLists\Services\Integrations */
+    $priceListsIntegrations = $this->getService(\Hubleto\App\Community\PriceLists\Services\Integrations::class);
+    $priceListsIntegrations->addItemAdapter($this->app, DealItem::class, [
       'productField' => 'id_product', 'quantityField' => 'amount',
       'priceField' => 'unit_price', 'discountField' => 'discount', 'vatField' => 'vat',
       'outputMap' => [],
@@ -35,7 +35,7 @@ class PriceLists extends \Hubleto\Erp\Core
         'customerField' => 'id_customer', 'currencyField' => 'id_currency',
       ],
     ]);
-    $priceListsManager->addPriceCalculatorConsumer($this->app, [
+    $priceListsIntegrations->addPriceCalculatorConsumer($this->app, [
       'title' => $this->app->translate('Deals'),
       'configPath' => 'apps/Hubleto\\App\\Community\\Deals/priceCalculatorService',
     ]);

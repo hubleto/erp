@@ -2,7 +2,7 @@
 
 namespace Hubleto\App\Community\Automat\Services;
 
-use Hubleto\App\Community\Automat\Services\Manager;
+use Hubleto\App\Community\Automat\Services\Integrations;
 use Hubleto\App\Community\Automat\Interfaces\AutomatActionInterface;
 
 /**
@@ -68,7 +68,7 @@ class Runner extends \Hubleto\Erp\Core
   protected function runNow(string $trigger, string $forModel, array $context): void
   {
     try {
-      $automats = Manager::getAutomats($trigger, $forModel);
+      $automats = Integrations::getAutomats($trigger, $forModel);
     } catch (\Throwable $e) {
       $this->logger()->error('Automat: failed to load automats for ' . $trigger . ': ' . $e->getMessage());
       return;

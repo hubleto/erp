@@ -3,7 +3,7 @@
 namespace Hubleto\App\Community\Calendar\Controllers;
 
 use Hubleto\App\Community\Calendar\Counter;
-use Hubleto\App\Community\Calendar\Manager;
+use Hubleto\App\Community\Calendar\Services\Integrations;
 use Hubleto\App\Community\Auth\Models\User;
 
 class Calendar extends \Hubleto\Erp\Controller
@@ -47,10 +47,10 @@ class Calendar extends \Hubleto\Erp\Controller
       }
     }
 
-    /** @var Manager */
-    $calendarManager = $this->getService(Manager::class);
+    /** @var Integrations */
+    $calendarIntegrations = $this->getService(Integrations::class);
 
-    foreach ($calendarManager->getCalendarsSorted() as $calendarName => $calendar) {
+    foreach ($calendarIntegrations->getCalendarsSorted() as $calendarName => $calendar) {
       $calendarConfig = $calendar->getCalendarConfig();
       $calendarConfig['color'] = $calendar->getColor();
       $calendarConfig['show'] = empty($show) || $show == $calendarName;

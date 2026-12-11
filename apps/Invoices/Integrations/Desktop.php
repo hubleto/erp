@@ -24,13 +24,13 @@ class Desktop extends \Hubleto\Erp\Core
   {
     $this->app = $app;
 
-    /** @var \Hubleto\App\Community\Desktop\Services\AppMenuManager */
-    $appMenu = $this->getService(\Hubleto\App\Community\Desktop\Services\AppMenuManager::class);
-    $appMenu->addItem($this->app, 'invoices', $this->app->translate('Invoices'), 'fas fa-file-invoice');
-    $appMenu->addItem($this->app, 'invoices/items', $this->app->translate('items'), 'fas fa-list');
-    $appMenu->addItem($this->app, 'invoices/payments', $this->app->translate('Payments'), 'fas fa-euro-sign');
-    $appMenu->addItem($this->app, 'invoices/payment-methods', $this->app->translate('Payment methods'), 'fas fa-wallet');
-    $appMenu->addItem($this->app, 'invoices/profiles', $this->app->translate('Profiles'), 'fas fa-address-card');
+    /** @var \Hubleto\App\Community\Desktop\Services\Integrations */
+    $desktopIntegrations = $this->getService(\Hubleto\App\Community\Desktop\Services\Integrations::class);
+    $desktopIntegrations->addAppMenuItem($this->app, 'invoices', $this->app->translate('Invoices'), 'fas fa-file-invoice');
+    $desktopIntegrations->addAppMenuItem($this->app, 'invoices/items', $this->app->translate('items'), 'fas fa-list');
+    $desktopIntegrations->addAppMenuItem($this->app, 'invoices/payments', $this->app->translate('Payments'), 'fas fa-euro-sign');
+    $desktopIntegrations->addAppMenuItem($this->app, 'invoices/payment-methods', $this->app->translate('Payment methods'), 'fas fa-wallet');
+    $desktopIntegrations->addAppMenuItem($this->app, 'invoices/profiles', $this->app->translate('Profiles'), 'fas fa-address-card');
   }
 
   /**

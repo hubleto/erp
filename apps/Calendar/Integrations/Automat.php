@@ -12,7 +12,7 @@ use Hubleto\App\Community\Projects\Models\Project;
 
 /**
  * Triggers, actions and examples of automats (Automat app) provided by the Calendar app.
- * Initialized by the Automat app when it needs it. See Hubleto\App\Community\Automat\Services\Manager for the formats.
+ * Initialized by the Automat app when it needs it. See Hubleto\App\Community\Automat\Services\Integrations for the formats.
  */
 class Automat extends \Hubleto\Erp\Core
 {
@@ -30,10 +30,10 @@ class Automat extends \Hubleto\Erp\Core
   {
     $this->app = $app;
 
-    /** @var \Hubleto\App\Community\Automat\Services\Manager */
-    $automatManager = $this->getService(\Hubleto\App\Community\Automat\Services\Manager::class);
+    /** @var \Hubleto\App\Community\Automat\Services\Integrations */
+    $automatIntegrations = $this->getService(\Hubleto\App\Community\Automat\Services\Integrations::class);
 
-    $automatManager->addAction($this->app, [
+    $automatIntegrations->addAction($this->app, [
       'action' => AddCalendarEvent::class,
       'title' => $this->app->translate('Add a calendar event'),
       'icon' => 'fas fa-calendar-plus',
@@ -72,7 +72,7 @@ class Automat extends \Hubleto\Erp\Core
       'summary' => $this->app->translate('add calendar event "{subject}" for {idResponsible}, in {daysFromNow} days'),
     ]);
 
-    $automatManager->addExample($this->app, [
+    $automatIntegrations->addExample($this->app, [
       'name' => $this->app->translate('Plan win-back calls for lost deals'),
       'title' => $this->app->translate('Add a win-back call to the calendar when a deal is lost'),
       'description' => $this->app->translate(
@@ -100,7 +100,7 @@ class Automat extends \Hubleto\Erp\Core
         [ 'action' => SendEmailToAdministrator::class, 'arguments' => [ 'subject' => $this->app->translate('A deal was lost') ] ],
       ],
     ]);
-    $automatManager->addExample($this->app, [
+    $automatIntegrations->addExample($this->app, [
       'name' => $this->app->translate('Schedule project reviews'),
       'title' => $this->app->translate('Schedule a review meeting when a project is delivered'),
       'description' => $this->app->translate(

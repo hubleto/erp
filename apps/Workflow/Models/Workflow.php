@@ -2,7 +2,7 @@
 
 namespace Hubleto\App\Community\Workflow\Models;
 
-use Hubleto\App\Community\Workflow\Services\Manager;
+use Hubleto\App\Community\Workflow\Services\Integrations;
 use Hubleto\Framework\Db\Column\Boolean;
 use Hubleto\Framework\Db\Column\Varchar;
 use Hubleto\Framework\Db\Column\Integer;
@@ -19,15 +19,15 @@ class Workflow extends \Hubleto\Erp\Model
 
   public function describeColumns(): array
   {
-    /** @var Manager */
-    $manager = $this->getService(Manager::class);
+    /** @var Integrations */
+    $integrations = $this->getService(Integrations::class);
 
     return array_merge(parent::describeColumns(), [
       'name' => (new Varchar($this, $this->translate('Name')))->setRequired()->setDefaultVisible(),
       'order' => (new Integer($this, $this->translate('Order')))->setRequired()->setDefaultVisible(),
       'description' => (new Varchar($this, $this->translate('Description')))->setDefaultVisible(),
       'show_in_kanban' => (new Boolean($this, $this->translate('Show in kanban')))->setDefaultVisible(),
-      'group' => (new Varchar($this, $this->translate('Group')))->setRequired()->setDefaultVisible()->setPredefinedValues($manager->getWorkflowGroups())->addIndex('INDEX `group` (`group`)'),
+      'group' => (new Varchar($this, $this->translate('Group')))->setRequired()->setDefaultVisible()->setPredefinedValues($integrations->getWorkflowGroups())->addIndex('INDEX `group` (`group`)'),
     ]);
   }
 

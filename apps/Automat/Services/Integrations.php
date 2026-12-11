@@ -12,19 +12,19 @@ use Hubleto\Framework\Interfaces\EventListenerInterface;
  * Apps register their triggers, actions and examples in the class Integrations\Automat of the app (AppName/Integrations/Automat.php).
  * Its init() is called only when the Automat app needs them (see getTriggers(), getActions() and getExamples()), e.g.:
  *
- *   $automatManager = $this->getService(\Hubleto\App\Community\Automat\Services\Manager::class);
- *   $automatManager->addTrigger($this->app, [ 'trigger' => ..., 'listener' => ..., ... ]);
- *   $automatManager->addAction($this->app, [ 'action' => ..., ... ]);
- *   $automatManager->addExample($this->app, [ 'name' => ..., ... ]);
+ *   $automatIntegrations = $this->getService(\Hubleto\App\Community\Automat\Services\Integrations::class);
+ *   $automatIntegrations->addTrigger($this->app, [ 'trigger' => ..., 'listener' => ..., ... ]);
+ *   $automatIntegrations->addAction($this->app, [ 'action' => ..., ... ]);
+ *   $automatIntegrations->addExample($this->app, [ 'name' => ..., ... ]);
  *
  * The listener of a trigger must be registered in every request, so that it handles the event. Apps register it
  * in Loader::init(), together with other event listeners:
  *
- *   $this->getService(\Hubleto\App\Community\Automat\Services\Manager::class)->addTriggerListener(OnWorksheetAdded::TRIGGER, OnWorksheetAdded::class);
+ *   $this->getService(\Hubleto\App\Community\Automat\Services\Integrations::class)->addTriggerListener(OnWorksheetAdded::TRIGGER, OnWorksheetAdded::class);
  *
  * All texts must be translated.
  */
-class Manager extends \Hubleto\Erp\Core
+class Integrations extends \Hubleto\Erp\Core implements \Hubleto\Framework\Interfaces\AppIntegrationInterface
 {
 
   /** Triggers registered by addTrigger(), keyed by the trigger name. */
@@ -35,6 +35,26 @@ class Manager extends \Hubleto\Erp\Core
 
   /** Examples registered by addExample(). */
   protected array $examples = [];
+
+  /**
+   * Initializes the service.
+   *
+   * @return void
+   */
+  public function init(): void
+  {
+  }
+
+  /**
+   * Loads integrations of all enabled apps with the Automat app (their Integrations\Automat classes).
+   * Called by getters before they read registered items.
+   *
+   * @return void
+   */
+  public function lazyLoadIntegrations(): void
+  {
+    $this->appManager()->initIntegrations('Automat');
+  }
 
   /**
    * Registers a trigger (event) which can start automats. Called from Integrations\Automat::init() of the app.
@@ -145,7 +165,7 @@ class Manager extends \Hubleto\Erp\Core
    */
   public function getTriggers(): array
   {
-    $this->appManager()->initIntegrations('Automat');
+    $this->lazyLoadIntegrations();
     return $this->triggers;
   }
 
@@ -189,7 +209,7 @@ class Manager extends \Hubleto\Erp\Core
    */
   public function getActions(): array
   {
-    $this->appManager()->initIntegrations('Automat');
+    $this->lazyLoadIntegrations();
     return $this->actions;
   }
 
@@ -223,7 +243,7 @@ class Manager extends \Hubleto\Erp\Core
    */
   public function getExamples(): array
   {
-    $this->appManager()->initIntegrations('Automat');
+    $this->lazyLoadIntegrations();
     return $this->examples;
   }
 

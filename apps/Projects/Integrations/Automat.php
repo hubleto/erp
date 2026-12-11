@@ -11,7 +11,7 @@ use Hubleto\App\Community\Projects\Models\Project;
 
 /**
  * Triggers, actions and examples of automats (Automat app) provided by the Projects app.
- * Initialized by the Automat app when it needs it. See Hubleto\App\Community\Automat\Services\Manager for the formats.
+ * Initialized by the Automat app when it needs it. See Hubleto\App\Community\Automat\Services\Integrations for the formats.
  */
 class Automat extends \Hubleto\Erp\Core
 {
@@ -29,10 +29,10 @@ class Automat extends \Hubleto\Erp\Core
   {
     $this->app = $app;
 
-    /** @var \Hubleto\App\Community\Automat\Services\Manager */
-    $automatManager = $this->getService(\Hubleto\App\Community\Automat\Services\Manager::class);
+    /** @var \Hubleto\App\Community\Automat\Services\Integrations */
+    $automatIntegrations = $this->getService(\Hubleto\App\Community\Automat\Services\Integrations::class);
 
-    $automatManager->addExample($this->app, [
+    $automatIntegrations->addExample($this->app, [
       'name' => $this->app->translate('Close delivered projects'),
       'title' => $this->app->translate('Close a project when it is delivered'),
       'description' => $this->app->translate(
@@ -49,7 +49,7 @@ class Automat extends \Hubleto\Erp\Core
         [ 'action' => SendEmailToAdministrator::class, 'arguments' => [ 'subject' => $this->app->translate('A project was delivered') ] ],
       ],
     ]);
-    $automatManager->addExample($this->app, [
+    $automatIntegrations->addExample($this->app, [
       'name' => $this->app->translate('Move closed projects to Delivered'),
       'title' => $this->app->translate('Move a closed project to the "Delivered" step'),
       'description' => $this->app->translate(

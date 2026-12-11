@@ -22,12 +22,12 @@ class Desktop extends \Hubleto\Erp\Core
   {
     $this->app = $app;
 
-    /** @var \Hubleto\App\Community\Desktop\Services\AppMenuManager */
-    $appMenu = $this->getService(\Hubleto\App\Community\Desktop\Services\AppMenuManager::class);
-    $appMenu->addItem($this->app, 'products', $this->app->translate('Products'), 'fas fa-cart-shopping');
-    $appMenu->addItem($this->app, 'products/categories', $this->app->translate('Categories'), 'fas fa-folder-tree');
-    $appMenu->addItem($this->app, 'products/groups', $this->app->translate('Groups'), 'fas fa-layer-group');
-    $appMenu->addItem($this->app, 'products/units', $this->app->translate('Packaging units'), 'fas fa-ruler');
+    /** @var \Hubleto\App\Community\Desktop\Services\Integrations */
+    $desktopIntegrations = $this->getService(\Hubleto\App\Community\Desktop\Services\Integrations::class);
+    $desktopIntegrations->addAppMenuItem($this->app, 'products', $this->app->translate('Products'), 'fas fa-cart-shopping');
+    $desktopIntegrations->addAppMenuItem($this->app, 'products/categories', $this->app->translate('Categories'), 'fas fa-folder-tree');
+    $desktopIntegrations->addAppMenuItem($this->app, 'products/groups', $this->app->translate('Groups'), 'fas fa-layer-group');
+    $desktopIntegrations->addAppMenuItem($this->app, 'products/units', $this->app->translate('Packaging units'), 'fas fa-ruler');
   }
 
 }

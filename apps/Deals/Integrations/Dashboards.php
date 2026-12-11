@@ -21,11 +21,11 @@ class Dashboards extends \Hubleto\Erp\Core
   {
     $this->app = $app;
 
-    /** @var \Hubleto\App\Community\Dashboards\Manager */
-    $dashboardManager = $this->getService(\Hubleto\App\Community\Dashboards\Manager::class);
-    $dashboardManager->addBoard($this->app, $this->app->translate('Deal warnings'), 'deals/boards/deal-warnings');
-    $dashboardManager->addBoard($this->app, $this->app->translate('Most valuable deals'), 'deals/boards/most-valuable-deals');
-    $dashboardManager->addBoard($this->app, $this->app->translate('Deal value by result'), 'deals/boards/deal-value-by-result');
+    /** @var \Hubleto\App\Community\Dashboards\Services\Integrations */
+    $dashboardsIntegrations = $this->getService(\Hubleto\App\Community\Dashboards\Services\Integrations::class);
+    $dashboardsIntegrations->addBoard($this->app, $this->app->translate('Deal warnings'), 'deals/boards/deal-warnings');
+    $dashboardsIntegrations->addBoard($this->app, $this->app->translate('Most valuable deals'), 'deals/boards/most-valuable-deals');
+    $dashboardsIntegrations->addBoard($this->app, $this->app->translate('Deal value by result'), 'deals/boards/deal-value-by-result');
   }
 
 }

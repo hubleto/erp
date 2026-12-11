@@ -24,11 +24,11 @@ class Desktop extends \Hubleto\Erp\Core
   {
     $this->app = $app;
 
-    /** @var \Hubleto\App\Community\Desktop\Services\AppMenuManager */
-    $appMenu = $this->getService(\Hubleto\App\Community\Desktop\Services\AppMenuManager::class);
-    $appMenu->addItem($this->app, 'leads', $this->app->translate('Leads'), 'fas fa-people-arrows');
-    $appMenu->addItem($this->app, 'leads/plan', $this->app->translate('Plan'), 'fas fa-list-ol');
-    $appMenu->addItem($this->app, 'calendar?show=leads', $this->app->translate('Calendar'), 'fas fa-calendar-days');
+    /** @var \Hubleto\App\Community\Desktop\Services\Integrations */
+    $desktopIntegrations = $this->getService(\Hubleto\App\Community\Desktop\Services\Integrations::class);
+    $desktopIntegrations->addAppMenuItem($this->app, 'leads', $this->app->translate('Leads'), 'fas fa-people-arrows');
+    $desktopIntegrations->addAppMenuItem($this->app, 'leads/plan', $this->app->translate('Plan'), 'fas fa-list-ol');
+    $desktopIntegrations->addAppMenuItem($this->app, 'calendar?show=leads', $this->app->translate('Calendar'), 'fas fa-calendar-days');
   }
 
   /**

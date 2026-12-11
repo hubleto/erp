@@ -22,8 +22,8 @@ class Desktop extends \Hubleto\Erp\Core
   {
     $this->app = $app;
 
-    $appMenu = $this->getService(\Hubleto\App\Community\Desktop\Services\AppMenuManager::class);
-    $appMenu->addItem($this->app, 'ai-assistant', $this->app->translate('AIAssistant'), 'fas fa-robot');
+    $desktopIntegrations = $this->getService(\Hubleto\App\Community\Desktop\Services\Integrations::class);
+    $desktopIntegrations->addAppMenuItem($this->app, 'ai-assistant', $this->app->translate('AIAssistant'), 'fas fa-robot');
   }
 
   /**

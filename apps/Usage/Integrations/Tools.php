@@ -21,9 +21,9 @@ class Tools extends \Hubleto\Erp\Core
   {
     $this->app = $app;
 
-    /** @var \Hubleto\App\Community\Tools\Services\Manager */
-    $toolsManager = $this->getService(\Hubleto\App\Community\Tools\Services\Manager::class);
-    $toolsManager->addTool($this->app, [
+    /** @var \Hubleto\App\Community\Tools\Services\Integrations */
+    $toolsIntegrations = $this->getService(\Hubleto\App\Community\Tools\Services\Integrations::class);
+    $toolsIntegrations->addTool($this->app, [
       'title' => $this->app->translate('Usage log'),
       'icon' => 'fas fa-chart-bar',
       'url' => 'usage/log',

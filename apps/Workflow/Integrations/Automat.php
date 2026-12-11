@@ -6,7 +6,7 @@ use Hubleto\App\Community\Workflow\Automats\Actions\SetWorkflow;
 
 /**
  * Triggers, actions and examples of automats (Automat app) provided by the Workflow app.
- * Initialized by the Automat app when it needs it. See Hubleto\App\Community\Automat\Services\Manager for the formats.
+ * Initialized by the Automat app when it needs it. See Hubleto\App\Community\Automat\Services\Integrations for the formats.
  */
 class Automat extends \Hubleto\Erp\Core
 {
@@ -24,10 +24,10 @@ class Automat extends \Hubleto\Erp\Core
   {
     $this->app = $app;
 
-    /** @var \Hubleto\App\Community\Automat\Services\Manager */
-    $automatManager = $this->getService(\Hubleto\App\Community\Automat\Services\Manager::class);
+    /** @var \Hubleto\App\Community\Automat\Services\Integrations */
+    $automatIntegrations = $this->getService(\Hubleto\App\Community\Automat\Services\Integrations::class);
 
-    $automatManager->addAction($this->app, [
+    $automatIntegrations->addAction($this->app, [
       'action' => SetWorkflow::class,
       'title' => $this->app->translate('Move record to a workflow step'),
       'icon' => 'fas fa-forward-step',

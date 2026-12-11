@@ -21,12 +21,12 @@ class Mail extends \Hubleto\Erp\Core
   {
     $this->app = $app;
 
-    /** @var \Hubleto\App\Community\Mail\Services\Manager */
-    $mailManager = $this->getService(\Hubleto\App\Community\Mail\Services\Manager::class);
-    $mailManager->addTemplateVariable($this->app, 'email-marketing.utmSource');
-    $mailManager->addTemplateVariable($this->app, 'email-marketing.utmCampaign');
-    $mailManager->addTemplateVariable($this->app, 'email-marketing.utmTerm');
-    $mailManager->addTemplateVariable($this->app, 'email-marketing.utmContent');
+    /** @var \Hubleto\App\Community\Mail\Services\Integrations */
+    $mailIntegrations = $this->getService(\Hubleto\App\Community\Mail\Services\Integrations::class);
+    $mailIntegrations->addTemplateVariable($this->app, 'email-marketing.utmSource');
+    $mailIntegrations->addTemplateVariable($this->app, 'email-marketing.utmCampaign');
+    $mailIntegrations->addTemplateVariable($this->app, 'email-marketing.utmTerm');
+    $mailIntegrations->addTemplateVariable($this->app, 'email-marketing.utmContent');
   }
 
 }

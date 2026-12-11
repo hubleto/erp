@@ -3,7 +3,7 @@
 namespace Hubleto\App\Community\Desktop\Controllers;
 
 
-use Hubleto\App\Community\Desktop\Services\AppMenuManager;
+use Hubleto\App\Community\Desktop\Services\Integrations;
 use Hubleto\App\Community\Desktop\Services\Sidebar;
 use Hubleto\App\Community\Settings\Models\Company;
 
@@ -58,9 +58,9 @@ class Desktop extends \Hubleto\Erp\Controller
     $viewParams['availableLanguages'] = $this->locale()->getAvailableLanguages();
 
     // items of the menu of the activated app, registered by apps in Integrations/Desktop.php
-    /** @var AppMenuManager */
-    $appMenuManager = $this->getService(AppMenuManager::class);
-    $viewParams['appMenu'] = $appMenuManager->getItems();
+    /** @var Integrations */
+    $desktopIntegrations = $this->getService(Integrations::class);
+    $viewParams['appMenu'] = $desktopIntegrations->getAppMenuItems();
 
     $authProvider = $this->authProvider();
     $viewParams['user'] = $authProvider->getUserFromSession();
@@ -69,8 +69,8 @@ class Desktop extends \Hubleto\Erp\Controller
 
     $viewParams['dictionaryString'] = base64_encode(json_encode($dictionary));
 
-    $viewParams['secondSidebar'] = $activatedApp ? $sidebarService->renderSecondSidebar($activatedApp) : '';
-    $viewParams['appAlerts'] = $activatedApp ? $sidebarService->renderAlerts($activatedApp) : '';
+    $viewParams['secondSidebar'] = $activatedApp ? $desktopIntegrations->renderSecondSidebar($activatedApp) : '';
+    $viewParams['appAlerts'] = $activatedApp ? $desktopIntegrations->renderAlerts($activatedApp) : '';
 
     /** @var \Hubleto\App\Enterprise\Cloud\AccountManager */
     try {

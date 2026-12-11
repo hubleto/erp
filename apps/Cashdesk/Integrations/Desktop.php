@@ -22,11 +22,11 @@ class Desktop extends \Hubleto\Erp\Core
   {
     $this->app = $app;
 
-    /** @var \Hubleto\App\Community\Desktop\Services\AppMenuManager */
-    $appMenu = $this->getService(\Hubleto\App\Community\Desktop\Services\AppMenuManager::class);
-    $appMenu->addItem($this->app, 'cashdesk', $this->app->translate('Cashdesk'), 'fas fa-cash-register');
-    $appMenu->addItem($this->app, 'cashdesk/cash-registers', $this->app->translate('Cash registers'), 'fas fa-cash-register');
-    $appMenu->addItem($this->app, 'cashdesk/receipts', $this->app->translate('Receipts'), 'fas fa-receipt');
+    /** @var \Hubleto\App\Community\Desktop\Services\Integrations */
+    $desktopIntegrations = $this->getService(\Hubleto\App\Community\Desktop\Services\Integrations::class);
+    $desktopIntegrations->addAppMenuItem($this->app, 'cashdesk', $this->app->translate('Cashdesk'), 'fas fa-cash-register');
+    $desktopIntegrations->addAppMenuItem($this->app, 'cashdesk/cash-registers', $this->app->translate('Cash registers'), 'fas fa-cash-register');
+    $desktopIntegrations->addAppMenuItem($this->app, 'cashdesk/receipts', $this->app->translate('Receipts'), 'fas fa-receipt');
   }
 
   /**

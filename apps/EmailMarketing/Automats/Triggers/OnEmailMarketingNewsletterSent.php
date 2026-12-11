@@ -16,7 +16,7 @@ use Hubleto\App\Community\EmailMarketing\Models\Campaign;
  *   - `email`: the sent email (id, title, subject, sender account, ...). The body is not included.
  *   - `newsletter`: number of scheduled emails, the user who sent them and the date and time.
  *
- * Registered in Integrations/Automat.php of the app (Automat Services\Manager::addTrigger()). Used only when the Automat app is enabled.
+ * Registered in Integrations/Automat.php of the app (Automat Services\Integrations::addTrigger()). Used only when the Automat app is enabled.
  */
 class OnEmailMarketingNewsletterSent extends \Hubleto\Framework\EventListener implements \Hubleto\Framework\Interfaces\EventListenerInterface
 {

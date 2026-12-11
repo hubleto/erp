@@ -10,7 +10,7 @@ use Hubleto\App\Community\Automat\Services;
 
 /**
  * Triggers, actions and examples of automats (Automat app) provided by the Automat app.
- * Initialized by the Automat app when it needs it. See Hubleto\App\Community\Automat\Services\Manager for the formats.
+ * Initialized by the Automat app when it needs it. See Hubleto\App\Community\Automat\Services\Integrations for the formats.
  */
 class Automat extends \Hubleto\Erp\Core
 {
@@ -28,10 +28,10 @@ class Automat extends \Hubleto\Erp\Core
   {
     $this->app = $app;
 
-    /** @var Services\Manager */
-    $automatManager = $this->getService(Services\Manager::class);
+    /** @var Services\Integrations */
+    $automatIntegrations = $this->getService(Services\Integrations::class);
 
-    $automatManager->addTrigger($this->app, [
+    $automatIntegrations->addTrigger($this->app, [
       'trigger' => OnModelAfterUpdate::TRIGGER,
       'listener' => OnModelAfterUpdate::class,
       'title' => $this->app->translate('A record is saved'),
@@ -48,7 +48,7 @@ class Automat extends \Hubleto\Erp\Core
       'noConditionsText' => $this->app->translate('No conditions yet. Without conditions, the actions run every time a record of the selected record model (or of any model, if none is selected) is saved.'),
     ]);
 
-    $automatManager->addAction($this->app, [
+    $automatIntegrations->addAction($this->app, [
       'action' => UpdateRecord::class,
       'title' => $this->app->translate('Set a field of the saved record'),
       'icon' => 'fas fa-pen',
@@ -73,7 +73,7 @@ class Automat extends \Hubleto\Erp\Core
       ],
       'summary' => $this->app->translate('set field "{column}" to "{value}"'),
     ]);
-    $automatManager->addAction($this->app, [
+    $automatIntegrations->addAction($this->app, [
       'action' => LogMessage::class,
       'title' => $this->app->translate('Write a message to the log'),
       'icon' => 'fas fa-file-lines',
@@ -87,7 +87,7 @@ class Automat extends \Hubleto\Erp\Core
       ],
       'summary' => $this->app->translate('write to log: "{message}"'),
     ]);
-    $automatManager->addAction($this->app, [
+    $automatIntegrations->addAction($this->app, [
       'action' => SendEmailToAdministrator::class,
       'title' => $this->app->translate('Send email to administrator'),
       'icon' => 'fas fa-envelope',
@@ -109,7 +109,7 @@ class Automat extends \Hubleto\Erp\Core
       'summary' => $this->app->translate('send email to administrator: "{subject}"'),
     ]);
 
-    $automatManager->addExample($this->app, [
+    $automatIntegrations->addExample($this->app, [
       'name' => $this->app->translate('Log saved records'),
       'title' => $this->app->translate('Write a message to the log when any record is saved'),
       'description' => $this->app->translate(

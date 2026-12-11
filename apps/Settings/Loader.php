@@ -26,15 +26,26 @@ class Loader extends \Hubleto\Erp\App
   }
 
   /**
-   * Returns settings registered by apps in their Integrations\Settings (initialized only when needed)
-   * or directly by addSetting().
+   * Registers a setting of the app. Kept for apps calling it directly, see Services\Integrations::addSetting().
+   *
+   * @param \Hubleto\Framework\Interfaces\AppInterface $app
+   * @param array $setting
+   *
+   * @return void
+   */
+  public function addSetting(\Hubleto\Framework\Interfaces\AppInterface $app, array $setting): void
+  {
+    $this->getService(Services\Integrations::class)->addSetting($app, $setting);
+  }
+
+  /**
+   * Returns settings of all apps, see Services\Integrations::getSettings().
    *
    * @return array
    */
   public function getSettings(): array
   {
-    $this->appManager()->initIntegrations('Settings');
-    return parent::getSettings();
+    return $this->getService(Services\Integrations::class)->getSettings();
   }
 
   public function installApp(int $round): void

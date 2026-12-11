@@ -37,7 +37,7 @@ class SidebarGroup extends \Hubleto\Erp\Controller
     }
 
     // Boards temporarily disabled, some of the boards caused errors.
-    // $boardManager = $this->getService(\Hubleto\App\Community\Dashboards\Manager::class);
+    // $boardManager = $this->getService(\Hubleto\App\Community\Dashboards\Services\Integrations::class);
     // $boards = [];
     // $iterCount = 0;
     // foreach ($boardManager->getBoards() as $board) {

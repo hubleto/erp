@@ -21,9 +21,9 @@ class Settings extends \Hubleto\Erp\Core
   {
     $this->app = $app;
 
-    /** @var \Hubleto\App\Community\Settings\Loader $settingsApp */
-    $settingsApp = $this->appManager()->getApp(\Hubleto\App\Community\Settings\Loader::class);
-    $settingsApp->addSetting($this->app, [
+    /** @var \Hubleto\App\Community\Settings\Services\Integrations $settingsIntegrations */
+    $settingsIntegrations = $this->getService(\Hubleto\App\Community\Settings\Services\Integrations::class);
+    $settingsIntegrations->addSetting($this->app, [
       'title' => $this->app->translate('Customer Tags'),
       'icon' => 'fas fa-tags',
       'url' => 'customers/tags',

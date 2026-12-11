@@ -31,7 +31,7 @@ class Loader extends \Hubleto\Erp\App
     $this->authProvider()->init();
 
     // listener of the trigger of automats (Automat app)
-    $this->getService(\Hubleto\App\Community\Automat\Services\Manager::class)->addTriggerListener(Automats\Triggers\OnAfterUserSignIn::TRIGGER, Automats\Triggers\OnAfterUserSignIn::class);
+    $this->getService(\Hubleto\App\Community\Automat\Services\Integrations::class)->addTriggerListener(Automats\Triggers\OnAfterUserSignIn::TRIGGER, Automats\Triggers\OnAfterUserSignIn::class);
   }
 
   public function installApp(int $round): void

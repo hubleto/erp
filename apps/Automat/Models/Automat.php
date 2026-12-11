@@ -3,7 +3,7 @@
 namespace Hubleto\App\Community\Automat\Models;
 
 use Hubleto\App\Community\Auth\Models\User;
-use Hubleto\App\Community\Automat\Services\Manager;
+use Hubleto\App\Community\Automat\Services\Integrations;
 use Hubleto\App\Community\Automat\Automats\Triggers\OnModelAfterUpdate;
 use Hubleto\Framework\Db\Column\Boolean;
 use Hubleto\Framework\Db\Column\Json;
@@ -26,7 +26,7 @@ class Automat extends \Hubleto\Erp\Model
       'is_enabled' => (new Boolean($this, $this->translate('Enabled')))->setDefaultVisible()
         ->setDefaultValue(true)
         ->setHint($this->translate('Only enabled automats are run. Disable an automat to stop it without deleting it.')),
-      // Available triggers are registered by apps (Services\Manager::addTrigger()), see loadTriggers().
+      // Available triggers are registered by apps (Services\Integrations::addTrigger()), see loadTriggers().
       'trigger' => (new Varchar($this, $this->translate('Trigger')))->setRequired()->setDefaultVisible()
         ->setDefaultValue(OnModelAfterUpdate::TRIGGER)
         ->setHint($this->translate('Event which starts evaluation of this automat.')),
@@ -88,7 +88,7 @@ class Automat extends \Hubleto\Erp\Model
     if (!$column || !empty($column->getEnumValues())) return;
 
     $enumValues = [];
-    foreach ($this->getService(Manager::class)->getTriggers() as $trigger => $definition) {
+    foreach ($this->getService(Integrations::class)->getTriggers() as $trigger => $definition) {
       $enumValues[$trigger] = ($definition['app'] == '' ? '' : $definition['app'] . ' > ') . $definition['title'];
     }
 

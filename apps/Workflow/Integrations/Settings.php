@@ -21,8 +21,8 @@ class Settings extends \Hubleto\Erp\Core
   {
     $this->app = $app;
 
-    $settingsApp = $this->appManager()->getApp(\Hubleto\App\Community\Settings\Loader::class);
-    $settingsApp->addSetting($this->app, [
+    $settingsIntegrations = $this->getService(\Hubleto\App\Community\Settings\Services\Integrations::class);
+    $settingsIntegrations->addSetting($this->app, [
       'title' => $this->app->translate('Workflows'),
       'icon' => 'fas fa-bars-progress',
       'url' => 'workflow/workflows'

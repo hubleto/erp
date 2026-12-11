@@ -22,11 +22,11 @@ class Desktop extends \Hubleto\Erp\Core
   {
     $this->app = $app;
 
-    /** @var \Hubleto\App\Community\Desktop\Services\AppMenuManager */
-    $appMenu = $this->getService(\Hubleto\App\Community\Desktop\Services\AppMenuManager::class);
-    $appMenu->addItem($this->app, 'email-marketing/emails', $this->app->translate('Emails'), 'fas fa-users-viewfinder');
-    $appMenu->addItem($this->app, 'email-marketing/email-recipients', $this->app->translate('Recipients'), 'fas fa-paper-plane');
-    $appMenu->addItem($this->app, 'email-marketing/recipient-statuses', $this->app->translate('Recipient statuses'), 'fas fa-check-double');
+    /** @var \Hubleto\App\Community\Desktop\Services\Integrations */
+    $desktopIntegrations = $this->getService(\Hubleto\App\Community\Desktop\Services\Integrations::class);
+    $desktopIntegrations->addAppMenuItem($this->app, 'email-marketing/emails', $this->app->translate('Emails'), 'fas fa-users-viewfinder');
+    $desktopIntegrations->addAppMenuItem($this->app, 'email-marketing/email-recipients', $this->app->translate('Recipients'), 'fas fa-paper-plane');
+    $desktopIntegrations->addAppMenuItem($this->app, 'email-marketing/recipient-statuses', $this->app->translate('Recipient statuses'), 'fas fa-check-double');
   }
 
   /**

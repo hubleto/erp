@@ -2,7 +2,7 @@
 
 namespace Hubleto\App\Community\PriceLists\Controllers;
 
-use Hubleto\App\Community\PriceLists\Services\Manager as PriceListsManager;
+use Hubleto\App\Community\PriceLists\Services\Integrations as PriceListsIntegrations;
 use Hubleto\App\Community\PriceLists\Services\PriceCalculator;
 use Hubleto\App\Community\PriceLists\Services\Settings as SettingsService;
 
@@ -57,9 +57,9 @@ class Settings extends \Hubleto\Erp\Controller
     $definition = $this->getSettingsDefinition();
 
     // apps registered with Manager::addPriceCalculatorConsumer() in their Integrations/PriceLists.php
-    /** @var PriceListsManager $priceListsManager */
-    $priceListsManager = $this->getService(PriceListsManager::class);
-    $consumers = $priceListsManager->getPriceCalculatorConsumers();
+    /** @var PriceListsIntegrations $priceListsIntegrations */
+    $priceListsIntegrations = $this->getService(PriceListsIntegrations::class);
+    $consumers = $priceListsIntegrations->getPriceCalculatorConsumers();
 
     if ($this->router()->urlParamAsBool('submitted')) {
       foreach ($definition as $group => $fields) {

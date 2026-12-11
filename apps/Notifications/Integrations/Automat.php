@@ -12,7 +12,7 @@ use Hubleto\App\Community\Tasks\Models\Task;
 
 /**
  * Triggers, actions and examples of automats (Automat app) provided by the Notifications app.
- * Initialized by the Automat app when it needs it. See Hubleto\App\Community\Automat\Services\Manager for the formats.
+ * Initialized by the Automat app when it needs it. See Hubleto\App\Community\Automat\Services\Integrations for the formats.
  */
 class Automat extends \Hubleto\Erp\Core
 {
@@ -30,10 +30,10 @@ class Automat extends \Hubleto\Erp\Core
   {
     $this->app = $app;
 
-    /** @var \Hubleto\App\Community\Automat\Services\Manager */
-    $automatManager = $this->getService(\Hubleto\App\Community\Automat\Services\Manager::class);
+    /** @var \Hubleto\App\Community\Automat\Services\Integrations */
+    $automatIntegrations = $this->getService(\Hubleto\App\Community\Automat\Services\Integrations::class);
 
-    $automatManager->addAction($this->app, [
+    $automatIntegrations->addAction($this->app, [
       'action' => CreateNotification::class,
       'title' => $this->app->translate('Create a notification'),
       'icon' => 'fas fa-bell',
@@ -76,7 +76,7 @@ class Automat extends \Hubleto\Erp\Core
       'summary' => $this->app->translate('notify the user in field "{recipientField}" and user {idRecipient}: "{subject}"'),
     ]);
 
-    $automatManager->addExample($this->app, [
+    $automatIntegrations->addExample($this->app, [
       'name' => $this->app->translate('Notify managers about won deals'),
       'title' => $this->app->translate('Notify the manager of a deal when it is won'),
       'description' => $this->app->translate(
@@ -104,7 +104,7 @@ class Automat extends \Hubleto\Erp\Core
         [ 'action' => SendEmailToAdministrator::class, 'arguments' => [ 'subject' => $this->app->translate('A deal was won') ] ],
       ],
     ]);
-    $automatManager->addExample($this->app, [
+    $automatIntegrations->addExample($this->app, [
       'name' => $this->app->translate('Notify developers about failed tests'),
       'title' => $this->app->translate('Notify the developer of a task when it fails testing'),
       'description' => $this->app->translate(

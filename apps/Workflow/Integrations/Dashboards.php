@@ -21,9 +21,9 @@ class Dashboards extends \Hubleto\Erp\Core
   {
     $this->app = $app;
 
-    /** @var \Hubleto\App\Community\Dashboards\Manager */
-    $dashboardManager = $this->getService(\Hubleto\App\Community\Dashboards\Manager::class);
-    $dashboardManager->addBoard(
+    /** @var \Hubleto\App\Community\Dashboards\Services\Integrations */
+    $dashboardsIntegrations = $this->getService(\Hubleto\App\Community\Dashboards\Services\Integrations::class);
+    $dashboardsIntegrations->addBoard(
       $this->app,
       $this->app->translate('Items with not updated step'),
       'workflow/boards/items-with-not-updated-step'

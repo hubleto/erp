@@ -7,7 +7,7 @@ use Hubleto\App\Community\Automat\Automats\Actions\SendEmailToAdministrator;
 
 /**
  * Triggers, actions and examples of automats (Automat app) provided by the Auth app.
- * Initialized by the Automat app when it needs it. See Hubleto\App\Community\Automat\Services\Manager for the formats.
+ * Initialized by the Automat app when it needs it. See Hubleto\App\Community\Automat\Services\Integrations for the formats.
  */
 class Automat extends \Hubleto\Erp\Core
 {
@@ -25,10 +25,10 @@ class Automat extends \Hubleto\Erp\Core
   {
     $this->app = $app;
 
-    /** @var \Hubleto\App\Community\Automat\Services\Manager */
-    $automatManager = $this->getService(\Hubleto\App\Community\Automat\Services\Manager::class);
+    /** @var \Hubleto\App\Community\Automat\Services\Integrations */
+    $automatIntegrations = $this->getService(\Hubleto\App\Community\Automat\Services\Integrations::class);
 
-    $automatManager->addTrigger($this->app, [
+    $automatIntegrations->addTrigger($this->app, [
       'trigger' => OnAfterUserSignIn::TRIGGER,
       'listener' => OnAfterUserSignIn::class,
       'title' => $this->app->translate('A user signs in'),
@@ -61,7 +61,7 @@ class Automat extends \Hubleto\Erp\Core
       'noConditionsText' => $this->app->translate('No conditions yet. Without conditions, the actions run every time any user signs in.'),
     ]);
 
-    $automatManager->addExample($this->app, [
+    $automatIntegrations->addExample($this->app, [
       'name' => $this->app->translate('Notify administrator about sign-ins'),
       'title' => $this->app->translate('Send an email to the administrator when a user signs in'),
       'description' => $this->app->translate(

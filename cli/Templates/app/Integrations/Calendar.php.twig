@@ -22,9 +22,9 @@ class Calendar extends \Hubleto\Erp\Core
     $this->app = $app;
 
     // Uncomment following if your app will provide own calendar.
-    // /** @var \Hubleto\App\Community\Calendar\Manager $calendarManager */
-    // $calendarManager = $this->getService(\Hubleto\App\Community\Calendar\Manager::class);
-    // $calendarManager->addCalendar(
+    // /** @var \Hubleto\App\Community\Calendar\Services\Integrations $calendarIntegrations */
+    // $calendarIntegrations = $this->getService(\Hubleto\App\Community\Calendar\Services\Integrations::class);
+    // $calendarIntegrations->addCalendar(
     //   $this->app, // reference to this app
     //   '{{ appName }}-calendar', // UID of your app's calendar. Will be referenced as "source" when fetching app's events.
     //   \{{ appNamespace }}\Calendar::class // your app's Calendar class

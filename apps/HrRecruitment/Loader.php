@@ -22,7 +22,7 @@ class Loader extends \Hubleto\Erp\App
       $calendarManager->addCalendar($this, 'hr-interviews', Calendar::class);
     }
 
-    $workflowManager = $this->getService(\Hubleto\App\Community\Workflow\Manager::class);
+    $workflowManager = $this->getService(\Hubleto\App\Community\Workflow\Services\Manager::class);
     $workflowManager->addWorkflowGroup($this, 'hr_recruitment', Workflow::class);
   }
 

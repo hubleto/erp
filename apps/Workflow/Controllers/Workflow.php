@@ -28,8 +28,8 @@ class Workflow extends \Hubleto\Erp\Controller
     $mUser = $this->getModel(User::class);
     $users = $mUser->record->where('is_active', true)->get();
 
-    /** @var \Hubleto\App\Community\Workflow\Manager */
-    $workflowManager = $this->getService(\Hubleto\App\Community\Workflow\Manager::class);
+    /** @var \Hubleto\App\Community\Workflow\Services\Manager */
+    $workflowManager = $this->getService(\Hubleto\App\Community\Workflow\Services\Manager::class);
     $mWorkflow = $this->getModel(ModelWorkflow::class);
 
     $workflows = $mWorkflow->record->where('show_in_kanban', true)->get()?->toArray();

@@ -72,8 +72,8 @@ class Loader extends \Hubleto\Erp\App
       'url' => 'settings/price-lists',
     ]);
 
-    /** @var \Hubleto\App\Community\Workflow\Manager $workflowManager */
-    $workflowManager = $this->getService(\Hubleto\App\Community\Workflow\Manager::class);
+    /** @var \Hubleto\App\Community\Workflow\Services\Manager $workflowManager */
+    $workflowManager = $this->getService(\Hubleto\App\Community\Workflow\Services\Manager::class);
     $workflowManager->addWorkflowGroup($this, 'price-lists', Workflow::class);
 
     /** @var \Hubleto\App\Community\Calendar\Manager $calendarManager */

@@ -1,6 +1,6 @@
 <?php
 
-namespace Hubleto\App\Community\Workflow;
+namespace Hubleto\App\Community\Workflow\Services;
 
 class Workflow extends \Hubleto\Erp\Core
 {

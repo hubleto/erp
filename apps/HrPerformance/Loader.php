@@ -20,7 +20,7 @@ class Loader extends \Hubleto\Erp\App
       $menu->addItem($this, 'hr-performance', $this->translate('Performance & development'), 'fas fa-chart-line');
     }
 
-    $workflowManager = $this->getService(\Hubleto\App\Community\Workflow\Manager::class);
+    $workflowManager = $this->getService(\Hubleto\App\Community\Workflow\Services\Manager::class);
     $workflowManager->addWorkflowGroup($this, 'hr_performance', Workflow::class);
   }
 

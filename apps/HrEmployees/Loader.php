@@ -13,7 +13,7 @@ class Loader extends \Hubleto\Erp\App
     $this->router()->crud('hr-employees/employment-statuses', Controllers\EmploymentStatuses::class);
     $this->router()->crud('hr-employees/work-locations', Controllers\WorkLocations::class);
 
-    $workflowManager = $this->getService(\Hubleto\App\Community\Workflow\Manager::class);
+    $workflowManager = $this->getService(\Hubleto\App\Community\Workflow\Services\Manager::class);
     $workflowManager->addWorkflowGroup($this, 'hr_employees', Workflow::class);
   }
 

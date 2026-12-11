@@ -16,7 +16,7 @@ class Loader extends \Hubleto\Erp\App
       $menu->addItem($this, 'hr-attendance', $this->translate('Attendance'), 'fas fa-clock');
     }
 
-    $workflowManager = $this->getService(\Hubleto\App\Community\Workflow\Manager::class);
+    $workflowManager = $this->getService(\Hubleto\App\Community\Workflow\Services\Manager::class);
     $workflowManager->addWorkflowGroup($this, 'hr_attendance', Workflow::class);
   }
 

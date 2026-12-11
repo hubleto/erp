@@ -59,8 +59,8 @@ class Loader extends \Hubleto\Erp\App
       '/^email-marketing\/unsubscribe\/?$/' => Controllers\Unsubscribe::class,
     ]);
 
-    /** @var \Hubleto\App\Community\Workflow\Manager */
-    $workflowManager = $this->getService(\Hubleto\App\Community\Workflow\Manager::class);
+    /** @var \Hubleto\App\Community\Workflow\Services\Manager */
+    $workflowManager = $this->getService(\Hubleto\App\Community\Workflow\Services\Manager::class);
     $workflowManager->addWorkflowGroup($this, 'email-marketing', Workflow::class);
 
     /** @var \Hubleto\App\Community\Settings\Loader $settingsApp */

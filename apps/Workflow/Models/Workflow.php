@@ -2,7 +2,7 @@
 
 namespace Hubleto\App\Community\Workflow\Models;
 
-use Hubleto\App\Community\Workflow\Manager;
+use Hubleto\App\Community\Workflow\Services\Manager;
 use Hubleto\Framework\Db\Column\Boolean;
 use Hubleto\Framework\Db\Column\Varchar;
 use Hubleto\Framework\Db\Column\Integer;

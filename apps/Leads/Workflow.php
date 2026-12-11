@@ -2,7 +2,7 @@
 
 namespace Hubleto\App\Community\Leads;
 
-class Workflow extends \Hubleto\App\Community\Workflow\Workflow
+class Workflow extends \Hubleto\App\Community\Workflow\Services\Workflow
 {
 
   public function loadItems(int $idWorkflow, array $filters): array

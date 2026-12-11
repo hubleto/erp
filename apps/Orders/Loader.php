@@ -40,8 +40,8 @@ class Loader extends \Hubleto\Erp\App
 
     $this->addSearchSwitch('o', 'orders');
 
-    /** @var \Hubleto\App\Community\Workflow\Manager $workflowManager */
-    $workflowManager = $this->getService(\Hubleto\App\Community\Workflow\Manager::class);
+    /** @var \Hubleto\App\Community\Workflow\Services\Manager $workflowManager */
+    $workflowManager = $this->getService(\Hubleto\App\Community\Workflow\Services\Manager::class);
     $workflowManager->addWorkflowGroup($this, 'orders', Workflow::class);
 
     $settingsApp = $this->appManager()->getApp(\Hubleto\App\Community\Settings\Loader::class);

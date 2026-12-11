@@ -32,8 +32,8 @@ class Loader extends \Hubleto\Erp\App
       '/^projects\/monthly-summary\/?$/' => Controllers\MonthlySummary::class,
     ]);
 
-    /** @var \Hubleto\App\Community\Workflow\Manager $workflowManager */
-    $workflowManager = $this->getService(\Hubleto\App\Community\Workflow\Manager::class);
+    /** @var \Hubleto\App\Community\Workflow\Services\Manager $workflowManager */
+    $workflowManager = $this->getService(\Hubleto\App\Community\Workflow\Services\Manager::class);
     $workflowManager->addWorkflowGroup($this, 'projects', Workflow::class);
 
     $this->addSearchSwitch('p', 'projects');

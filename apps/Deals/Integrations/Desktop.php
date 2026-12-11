@@ -2,7 +2,7 @@
 
 namespace Hubleto\App\Community\Deals\Integrations;
 
-use Hubleto\App\Community\Deals\Counter;
+use Hubleto\App\Community\Deals\Services\Counter;
 
 /**
  * Integration of the Deals app with the Desktop app: items of the app menu, the second sidebar, the badge number in the sidebar and alerts. Initialized by the Desktop app when it needs it.

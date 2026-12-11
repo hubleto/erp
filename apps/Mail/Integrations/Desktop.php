@@ -5,7 +5,7 @@ namespace Hubleto\App\Community\Mail\Integrations;
 use Hubleto\App\Community\Mail\Models;
 use Hubleto\App\Community\Mail\Models\Account;
 use Hubleto\App\Community\Mail\Models\Mail;
-use Hubleto\App\Community\Mail\Counter;
+use Hubleto\App\Community\Mail\Services\Counter;
 
 /**
  * Integration of the Mail app with the Desktop app: items of the app menu, the second sidebar and the badge number in the sidebar. Initialized by the Desktop app when it needs it.

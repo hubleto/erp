@@ -1,7 +1,8 @@
 <?php
 
-namespace Hubleto\App\Community\Calendar;
+namespace Hubleto\App\Community\Calendar\Services;
 
+use Hubleto\App\Community\Calendar\Controllers;
 use Hubleto\Erp\Core;
 
 class Counter extends Core

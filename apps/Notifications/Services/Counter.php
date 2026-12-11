@@ -1,7 +1,8 @@
 <?php
 
-namespace Hubleto\App\Community\Notifications;
+namespace Hubleto\App\Community\Notifications\Services;
 
+use Hubleto\App\Community\Notifications\Models;
 use Hubleto\Erp\Core;
 
 class Counter extends Core

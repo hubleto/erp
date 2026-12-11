@@ -1,7 +1,8 @@
 <?php
 
-namespace Hubleto\App\Community\Invoices;
+namespace Hubleto\App\Community\Invoices\Services;
 
+use Hubleto\App\Community\Invoices\Models;
 use Hubleto\Erp\Core;
 
 class Counter extends Core

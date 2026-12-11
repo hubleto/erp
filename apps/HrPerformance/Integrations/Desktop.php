@@ -49,7 +49,7 @@ class Desktop extends \Hubleto\Erp\Core
   // Uncomment following to show the badge number of the app in the sidebar.
   // public function getSidebarBadgeNumber(): int
   // {
-  //   $counter = $this->getService(Counter::class);
+  //   $counter = $this->getService(\Hubleto\App\Community\HrPerformance\Services\Counter::class);
   //   return $counter->overdueDevelopmentItems();
   // }
 

@@ -7,7 +7,7 @@ use Hubleto\App\Community\Desktop\Services\Integrations;
 use Hubleto\App\Community\Desktop\Services\Sidebar;
 use Hubleto\App\Community\Settings\Models\Company;
 
-// use Hubleto\App\Community\Notifications\Counter;
+// use Hubleto\App\Community\Notifications\Services\Counter;
 
 class Desktop extends \Hubleto\Erp\Controller
 {

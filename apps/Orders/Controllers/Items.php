@@ -2,7 +2,7 @@
 
 namespace Hubleto\App\Community\Orders\Controllers;
 
-use Hubleto\App\Community\Orders\Counter;
+use Hubleto\App\Community\Orders\Services\Counter;
 
 class Items extends \Hubleto\Erp\Controller
 {

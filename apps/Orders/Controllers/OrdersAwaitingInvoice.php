@@ -2,7 +2,7 @@
 
 namespace Hubleto\App\Community\Orders\Controllers;
 
-use Hubleto\App\Community\Orders\Counter;
+use Hubleto\App\Community\Orders\Services\Counter;
 use Hubleto\App\Community\Orders\Models\Order;
 
 class OrdersAwaitingInvoice extends \Hubleto\Erp\Controller

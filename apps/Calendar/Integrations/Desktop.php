@@ -2,7 +2,7 @@
 
 namespace Hubleto\App\Community\Calendar\Integrations;
 
-use Hubleto\App\Community\Calendar\Counter;
+use Hubleto\App\Community\Calendar\Services\Counter;
 
 /**
  * Integration of the Calendar app with the Desktop app: items of the app menu and the badge number in the sidebar. Initialized by the Desktop app when it needs it.

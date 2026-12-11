@@ -2,7 +2,7 @@
 
 namespace Hubleto\App\Community\Tasks\Integrations;
 
-use Hubleto\App\Community\Tasks\Counter;
+use Hubleto\App\Community\Tasks\Services\Counter;
 
 /**
  * Integration of the Tasks app with the Desktop app: items of the app menu, the second sidebar and the badge number in the sidebar. Initialized by the Desktop app when it needs it.

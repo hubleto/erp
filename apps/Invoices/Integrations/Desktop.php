@@ -2,7 +2,7 @@
 
 namespace Hubleto\App\Community\Invoices\Integrations;
 
-use Hubleto\App\Community\Invoices\Counter;
+use Hubleto\App\Community\Invoices\Services\Counter;
 
 /**
  * Integration of the Invoices app with the Desktop app: items of the app menu, the second sidebar, the badge number in the sidebar and alerts. Initialized by the Desktop app when it needs it.

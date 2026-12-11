@@ -1,7 +1,8 @@
 <?php
 
-namespace Hubleto\App\Community\Tasks;
+namespace Hubleto\App\Community\Tasks\Services;
 
+use Hubleto\App\Community\Tasks\Models;
 use Hubleto\Erp\Core;
 
 class Counter extends Core

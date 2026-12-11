@@ -2,7 +2,7 @@
 
 namespace Hubleto\App\Community\Calendar\Controllers;
 
-use Hubleto\App\Community\Calendar\Counter;
+use Hubleto\App\Community\Calendar\Services\Counter;
 use Hubleto\App\Community\Calendar\Services\Integrations;
 use Hubleto\App\Community\Auth\Models\User;
 

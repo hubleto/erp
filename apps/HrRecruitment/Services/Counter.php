@@ -1,7 +1,8 @@
 <?php
 
-namespace Hubleto\App\Community\HrRecruitment;
+namespace Hubleto\App\Community\HrRecruitment\Services;
 
+use Hubleto\App\Community\HrRecruitment\Models;
 use Hubleto\Erp\Core;
 
 class Counter extends Core

@@ -43,6 +43,22 @@ class AuthProvider extends \Hubleto\Framework\Services\AuthProvider
   /** Name of the session variable holding the state of an unfinished (second step pending) sign-in. */
   private const string SESSION_KEY_PENDING_2FA = 'pending2fa';
 
+  /** Name of the session variable holding the time (microtime) when the user profile in the session was loaded from the database. */
+  private const string SESSION_KEY_USER_PROFILE_REFRESHED_AT = 'userProfileRefreshedAt';
+
+  /** Max. age (in seconds) of the user profile in the session, see refreshUserInSession(). */
+  public const int USER_PROFILE_MAX_AGE = 60;
+
+  /** Models with the data of the user profile (the user and its ROLES, TEAMS and ACTIVE_COMPANY), see refreshUserInSession(). */
+  public const array USER_PROFILE_SOURCE_MODELS = [
+    \Hubleto\App\Community\Auth\Models\User::class,
+    \Hubleto\App\Community\Auth\Models\UserRole::class,
+    \Hubleto\App\Community\Auth\Models\UserHasRole::class,
+    \Hubleto\App\Community\Settings\Models\Team::class,
+    \Hubleto\App\Community\Settings\Models\TeamMember::class,
+    \Hubleto\App\Community\Settings\Models\Company::class,
+  ];
+
   /**
    * Result of the last two-factor operation (startTwoFactor, verifyTwoFactorCode, resendTwoFactorCode).
    * Empty string, or one of: codeSent, codeResent, invalidCode, codeExpired, tooManyAttempts, sendFailed, resendTooSoon.
@@ -159,6 +175,40 @@ class AuthProvider extends \Hubleto\Framework\Services\AuthProvider
     }
 
     return $this->normalizeUserProfile($user);
+  }
+
+  /**
+   * Reloads the user profile stored in the session from the database, if it may be outdated:
+   * when forced, when it is older than USER_PROFILE_MAX_AGE seconds, or when any of the
+   * USER_PROFILE_SOURCE_MODELS was changed (through the model) after the profile was loaded.
+   * Changes done bypassing the models (e.g. query builder's update()) are reflected after USER_PROFILE_MAX_AGE.
+   *
+   * @param bool $force
+   *
+   * @return void
+   */
+  public function refreshUserInSession(bool $force = false): void
+  {
+    if (!$this->isUserInSession()) return;
+
+    $refreshedAt = (float) ($this->sessionManager()->get(self::SESSION_KEY_USER_PROFILE_REFRESHED_AT) ?? 0);
+    $outdated = $force || (microtime(true) - $refreshedAt) > self::USER_PROFILE_MAX_AGE;
+
+    if (!$outdated) {
+      foreach (self::USER_PROFILE_SOURCE_MODELS as $modelClass) {
+        $changedAt = (float) $this->config()->getAsString(Model::CONFIG_PATH_INVALIDATED_AT . $modelClass, '0');
+        if ($changedAt >= $refreshedAt) {
+          $outdated = true;
+          break;
+        }
+      }
+    }
+
+    if ($outdated) {
+      $loadStartedAt = microtime(true);
+      $this->updateUserInSession($this->getUserFromDatabase());
+      $this->sessionManager()->set(self::SESSION_KEY_USER_PROFILE_REFRESHED_AT, $loadStartedAt);
+    }
   }
 
   /**

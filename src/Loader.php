@@ -79,7 +79,7 @@ class Loader extends \Hubleto\Framework\Loader
       $setCompany = $this->router()->urlParamAsInteger('set-company');
       $authProvider = $this->authProvider();
 
-      if ($this->authProvider()->getUser()['id_active_company'] <= 0) {
+      if ($authProvider->isUserInSession() && $authProvider->getUser()['id_active_company'] <= 0) {
         $mCompany = $this->getModel(Company::class);
         $company = $mCompany->record->first();
         $setCompany = $company->id ?? 0;
@@ -115,7 +115,10 @@ class Loader extends \Hubleto\Framework\Loader
         }
       }
 
-      if ($authProvider->isUserInSession()) {
+      if (method_exists($authProvider, 'refreshUserInSession')) {
+        // the active company may have been changed above using the query builder, bypassing the model
+        $authProvider->refreshUserInSession($setCompany > 0);
+      } else if ($authProvider->isUserInSession()) {
         $authProvider->updateUserInSession($authProvider->getUserFromDatabase());
       }
 

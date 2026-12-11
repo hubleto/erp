@@ -17,9 +17,9 @@ use Hubleto\Framework\Services\Router;
 class Renderer extends \Hubleto\Framework\Services\Renderer
 {
 
-  public function init(): void
+  public function initTwig(): void
   {
-    parent::init();
+    parent::initTwig();
 
     $this->twigLoader->addPath(__DIR__ . '/../views', 'hubleto-main');
     $this->twigLoader->addPath(__DIR__ . '/../apps', 'app');

@@ -1,0 +1,33 @@
+<?php
+
+namespace Hubleto\App\Community\Usage\Initializers;
+
+/**
+ * Tools of the Usage app, shown in the Tools app. Registered by Loader::init().
+ */
+class Tools extends \Hubleto\Erp\Core
+{
+
+  protected \Hubleto\Erp\App $app;
+
+  /**
+   * Registers tools of the app in the tools manager.
+   *
+   * @param \Hubleto\Erp\App $app The Usage app.
+   *
+   * @return void
+   */
+  public function init(\Hubleto\Erp\App $app): void
+  {
+    $this->app = $app;
+
+    /** @var \Hubleto\App\Community\Tools\Services\Manager */
+    $toolsManager = $this->getService(\Hubleto\App\Community\Tools\Services\Manager::class);
+    $toolsManager->addTool($this->app, [
+      'title' => $this->app->translate('Usage log'),
+      'icon' => 'fas fa-chart-bar',
+      'url' => 'usage/log',
+    ]);
+  }
+
+}

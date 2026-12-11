@@ -27,6 +27,9 @@ class Loader extends \Hubleto\Erp\App
       'onControllerBeforeInit',
       $this->getService(EventListeners\LogUsage::class)
     );
+
+    // tools (Tools app)
+    $this->getService(Initializers\Tools::class)->init($this);
   }
 
   public function installApp(int $round): void

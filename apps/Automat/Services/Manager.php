@@ -1,10 +1,10 @@
 <?php
 
-namespace Hubleto\App\Community\Automat;
+namespace Hubleto\App\Community\Automat\Services;
 
 use Hubleto\App\Community\Automat\Models\Automat;
 
-class AutomatManager extends \Hubleto\Erp\Core
+class Manager extends \Hubleto\Erp\Core
 {
 
   /** Triggers collected from Extendibles/AutomatTriggers.php of enabled apps. See getTriggers(). */

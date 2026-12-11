@@ -2,14 +2,14 @@
 
 namespace Hubleto\App\Community\Automat\Services;
 
-use Hubleto\App\Community\Automat\AutomatManager;
+use Hubleto\App\Community\Automat\Services\Manager;
 use Hubleto\App\Community\Automat\Interfaces\AutomatActionInterface;
 
 /**
  * Evaluates conditions and executes actions of automats. Used by triggers (Automats/Triggers/*.php in any app),
  * which call run() when their event is fired.
  */
-class AutomatRunner extends \Hubleto\Erp\Core
+class Runner extends \Hubleto\Erp\Core
 {
 
   /** True while automats are being evaluated and executed. See run(). */
@@ -68,7 +68,7 @@ class AutomatRunner extends \Hubleto\Erp\Core
   protected function runNow(string $trigger, string $forModel, array $context): void
   {
     try {
-      $automats = AutomatManager::getAutomats($trigger, $forModel);
+      $automats = Manager::getAutomats($trigger, $forModel);
     } catch (\Throwable $e) {
       $this->logger()->error('Automat: failed to load automats for ' . $trigger . ': ' . $e->getMessage());
       return;

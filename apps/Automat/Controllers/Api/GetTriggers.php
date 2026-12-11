@@ -2,7 +2,7 @@
 
 namespace Hubleto\App\Community\Automat\Controllers\Api;
 
-use Hubleto\App\Community\Automat\AutomatManager;
+use Hubleto\App\Community\Automat\Services\Manager;
 
 /**
  * Returns triggers which can start automats. Triggers are provided by enabled apps as `Extendibles/AutomatTriggers`.
@@ -18,11 +18,11 @@ class GetTriggers extends \Hubleto\Erp\Controllers\ApiController
 
   public function response(): array
   {
-    /** @var AutomatManager */
-    $automatManager = $this->getService(AutomatManager::class);
+    /** @var Manager */
+    $manager = $this->getService(Manager::class);
 
     $triggers = [];
-    foreach ($automatManager->getTriggers() as $definition) {
+    foreach ($manager->getTriggers() as $definition) {
       unset($definition['listener']);
 
       // human readable name of the fixed record model, e.g. "Worksheets > Activity"

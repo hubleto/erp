@@ -2,7 +2,7 @@
 
 namespace Hubleto\App\Community\Orders\Automats\Triggers;
 
-use Hubleto\App\Community\Automat\Services\AutomatRunner;
+use Hubleto\App\Community\Automat\Services\Runner;
 use Hubleto\App\Community\Orders\Models\Item;
 
 /**
@@ -28,8 +28,8 @@ class OnOrderItemPreparedForInvoice extends \Hubleto\Framework\EventListener imp
     $idOrderItem = (int) ($orderItem['id'] ?? 0);
     if ($idOrderItem <= 0) return;
 
-    /** @var AutomatRunner */
-    $runner = $this->getService(AutomatRunner::class);
+    /** @var Runner */
+    $runner = $this->getService(Runner::class);
 
     $runner->run(self::TRIGGER, Item::class, [
       'updatedModel' => Item::class,

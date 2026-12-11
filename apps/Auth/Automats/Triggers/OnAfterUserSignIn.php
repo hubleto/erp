@@ -3,7 +3,7 @@
 namespace Hubleto\App\Community\Auth\Automats\Triggers;
 
 use Hubleto\App\Community\Auth\Models\User;
-use Hubleto\App\Community\Automat\Services\AutomatRunner;
+use Hubleto\App\Community\Automat\Services\Runner;
 
 /**
  * Trigger `onAfterUserSignIn`: a user signed in. The event is fired by AuthProvider::signIn().
@@ -26,7 +26,7 @@ class OnAfterUserSignIn extends \Hubleto\Framework\EventListener implements \Hub
 
     $userProfile = $this->authProvider()->normalizeUserProfile($user);
 
-    $this->getService(AutomatRunner::class)->run(self::TRIGGER, '', [
+    $this->getService(Runner::class)->run(self::TRIGGER, '', [
       'updatedModel' => User::class,
       'updatedRecord' => $userProfile,
       'user' => $userProfile,

@@ -3,7 +3,7 @@
 namespace Hubleto\App\Community\Automat\Models;
 
 use Hubleto\App\Community\Auth\Models\User;
-use Hubleto\App\Community\Automat\AutomatManager;
+use Hubleto\App\Community\Automat\Services\Manager;
 use Hubleto\App\Community\Automat\Automats\Triggers\OnModelAfterUpdate;
 use Hubleto\Framework\Db\Column\Boolean;
 use Hubleto\Framework\Db\Column\Json;
@@ -88,7 +88,7 @@ class Automat extends \Hubleto\Erp\Model
     if (!$column || !empty($column->getEnumValues())) return;
 
     $enumValues = [];
-    foreach ($this->getService(AutomatManager::class)->getTriggers() as $trigger => $definition) {
+    foreach ($this->getService(Manager::class)->getTriggers() as $trigger => $definition) {
       $enumValues[$trigger] = ($definition['app'] == '' ? '' : $definition['app'] . ' > ') . $definition['title'];
     }
 

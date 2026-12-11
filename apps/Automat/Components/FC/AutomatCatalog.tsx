@@ -2,7 +2,7 @@
  * Catalog of building blocks available in automats.
  *
  * Each condition (evaluator) and action is identified by a fully qualified PHP class name.
- * The PHP side (Services/AutomatRunner.php) instantiates the class and passes `arguments` to it,
+ * The PHP side (Services/Runner.php) instantiates the class and passes `arguments` to it,
  * together with arguments added by the trigger: usually `updatedModel` and `updatedRecord` (the "saved record"),
  * other data of the trigger (see `arguments` of TriggerDefinition) and always `automat` = { id, name, trigger }.
  *

@@ -2,7 +2,7 @@
 
 namespace Hubleto\App\Community\Automat\Automats\Triggers;
 
-use Hubleto\App\Community\Automat\Services\AutomatRunner;
+use Hubleto\App\Community\Automat\Services\Runner;
 use Hubleto\Framework\Interfaces\ModelInterface;
 
 /**
@@ -22,7 +22,7 @@ class OnModelAfterUpdate extends \Hubleto\Framework\EventListener implements \Hu
     $updatedModel = get_class($model);
 
     // only automats without record model or with record model of the updated model
-    $this->getService(AutomatRunner::class)->run(self::TRIGGER, $updatedModel, [
+    $this->getService(Runner::class)->run(self::TRIGGER, $updatedModel, [
       'updatedModel' => $updatedModel,
       'updatedRecord' => $savedRecord,
     ]);

@@ -2,7 +2,7 @@
 
 namespace Hubleto\App\Community\EmailMarketing\Automats\Triggers;
 
-use Hubleto\App\Community\Automat\Services\AutomatRunner;
+use Hubleto\App\Community\Automat\Services\Runner;
 use Hubleto\App\Community\EmailMarketing\Models\Campaign;
 
 /**
@@ -32,8 +32,8 @@ class OnEmailMarketingNewsletterSent extends \Hubleto\Framework\EventListener im
     $idCampaign = (int) ($campaign['id'] ?? 0);
     if ($idCampaign <= 0) return;
 
-    /** @var AutomatRunner */
-    $runner = $this->getService(AutomatRunner::class);
+    /** @var Runner */
+    $runner = $this->getService(Runner::class);
 
     $runner->run(self::TRIGGER, Campaign::class, [
       'updatedModel' => Campaign::class,

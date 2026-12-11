@@ -2,7 +2,7 @@
 
 namespace Hubleto\App\Community\Automat\Controllers\Api;
 
-use Hubleto\App\Community\Automat\AutomatManager;
+use Hubleto\App\Community\Automat\Services\Manager;
 use Hubleto\App\Community\Automat\Automats\Triggers\OnModelAfterUpdate;
 
 /**
@@ -24,7 +24,7 @@ class GetExamples extends \Hubleto\Erp\Controllers\ApiController
 
     $items = $this->appManager()->getCommunityApp('Automat')?->collectExtendibles('AutomatExamples') ?? [];
 
-    $triggers = $this->getService(AutomatManager::class)->getTriggers();
+    $triggers = $this->getService(Manager::class)->getTriggers();
 
     foreach ($items as $item) {
       if (!is_array($item)) continue;

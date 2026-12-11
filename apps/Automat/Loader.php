@@ -45,10 +45,10 @@ class Loader extends \Hubleto\Erp\App
    */
   public function registerTriggers(): void
   {
-    /** @var AutomatManager */
-    $automatManager = $this->getService(AutomatManager::class);
+    /** @var Services\Manager */
+    $manager = $this->getService(Services\Manager::class);
 
-    foreach ($automatManager->getTriggers() as $trigger => $definition) {
+    foreach ($manager->getTriggers() as $trigger => $definition) {
       try {
         $listener = $this->getService($definition['listener']);
         if (!($listener instanceof EventListenerInterface)) {

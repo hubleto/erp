@@ -14,7 +14,7 @@ use Hubleto\App\Community\Automat\Automats\Triggers\OnModelAfterUpdate;
  *     `$this->eventManager()->fire('onWorksheetAdded', [ ... ])`.
  *   - listener: class handling the event (Automats/Triggers/*.php). It must implement
  *     \Hubleto\Framework\Interfaces\EventListenerInterface, have a public method with the name of the trigger
- *     and run automats with \Hubleto\App\Community\Automat\Services\AutomatRunner::run().
+ *     and run automats with \Hubleto\App\Community\Automat\Services\Runner::run().
  *   - title, icon (Font Awesome), description: shown when selecting the trigger and in the help.
  *   - summary: text of the WHEN line in the plain-words summary of an automat, e.g. 'any user signs in'.
  *   - recordModelSelectable: if true, the user can limit the automat to a record model (only for generic triggers).

@@ -8,7 +8,7 @@ use Hubleto\Erp\Core;
  * Helper methods shared by automat actions.
  *
  * Every action gets the arguments configured in the automat merged with arguments added by
- * the trigger (`updatedModel`, `updatedRecord`, `automat`, ...). See Services/AutomatRunner.php and
+ * the trigger (`updatedModel`, `updatedRecord`, `automat`, ...). See Services/Runner.php and
  * triggers in Automats/Triggers/*.php of the apps (registered in Extendibles/AutomatTriggers.php).
  *
  * Usage in an action:

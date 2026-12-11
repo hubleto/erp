@@ -8,6 +8,9 @@ class Folder extends \Hubleto\Erp\RecordManager
 {
   public $table = 'folders';
 
+  // prepareLookupQuery() excludes the folder of the form
+  public bool $lookupDependsOnFormRecord = true;
+
   /** @return BelongsTo<Customer, covariant BillingAccount> */
   public function PARENT_FOLDER(): BelongsTo
   {

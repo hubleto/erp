@@ -8,7 +8,7 @@ class Loader extends \Hubleto\Erp\App
   // init
   // Each integration of the app is initialized by a class in the Initializers folder.
   // Other available initializers (see community apps for examples):
-  //   Initializers\Workflows (Workflow app), Initializers\Boards (Dashboards app),
+  //   Initializers\Workflows (Workflow app), Initializers\Dashboards (Dashboards app),
   //   Initializers\Automats (Automat app).
   public function init(): void
   {
@@ -24,7 +24,7 @@ class Loader extends \Hubleto\Erp\App
     $this->getService(Initializers\Calendars::class)->init($this);
 
     // app menu (Desktop app)
-    $this->getService(Initializers\AppMenu::class)->init($this);
+    $this->getService(Initializers\Desktop::class)->init($this);
   }
 
   // installApp

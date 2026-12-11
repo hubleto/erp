@@ -65,7 +65,7 @@ class Create extends \Hubleto\Erp\Cli\Agent\Command
     file_put_contents($appSrcFolder . '/Initializers/Routes.php', $this->renderer()->renderView('@appTemplate/Initializers/Routes.php.twig', $tplVars));
     file_put_contents($appSrcFolder . '/Initializers/Settings.php', $this->renderer()->renderView('@appTemplate/Initializers/Settings.php.twig', $tplVars));
     file_put_contents($appSrcFolder . '/Initializers/Calendars.php', $this->renderer()->renderView('@appTemplate/Initializers/Calendars.php.twig', $tplVars));
-    file_put_contents($appSrcFolder . '/Initializers/AppMenu.php', $this->renderer()->renderView('@appTemplate/Initializers/AppMenu.php.twig', $tplVars));
+    file_put_contents($appSrcFolder . '/Initializers/Desktop.php', $this->renderer()->renderView('@appTemplate/Initializers/Desktop.php.twig', $tplVars));
   }
 
   /**

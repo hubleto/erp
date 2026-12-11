@@ -14,7 +14,10 @@ class Dashboard extends \Hubleto\Erp\Controller
   public function prepareView(): void
   {
     parent::prepareView();
-    $this->viewParams['tools'] = $this->getService(\Hubleto\App\Community\Tools\Loader::class)->tools;
+    // tools registered by apps in Initializers/Tools.php
+    /** @var \Hubleto\App\Community\Tools\Services\Manager */
+    $toolsManager = $this->getService(\Hubleto\App\Community\Tools\Services\Manager::class);
+    $this->viewParams['tools'] = $toolsManager->getTools();
     $this->setView('@Hubleto:App:Community:Tools/Dashboard.twig');
   }
 

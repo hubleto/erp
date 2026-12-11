@@ -26,6 +26,9 @@ class Loader extends \Hubleto\Erp\App
 
     // settings (Settings app)
     $this->getService(Initializers\Settings::class)->init($this);
+
+    // tools (Tools app)
+    $this->getService(Initializers\Tools::class)->init($this);
   }
 
   /**

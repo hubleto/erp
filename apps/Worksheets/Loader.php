@@ -19,10 +19,10 @@ class Loader extends \Hubleto\Erp\App
     $this->getService(Initializers\Routes::class)->init($this);
 
     // boards of dashboards (Dashboards app)
-    $this->getService(Initializers\Boards::class)->init($this);
+    $this->getService(Initializers\Dashboards::class)->init($this);
 
     // app menu (Desktop app)
-    $this->getService(Initializers\AppMenu::class)->init($this);
+    $this->getService(Initializers\Desktop::class)->init($this);
 
     // triggers, actions and examples of automats (Automat app)
     $this->getService(Initializers\Automats::class)->init($this);

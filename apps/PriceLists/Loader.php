@@ -42,7 +42,7 @@ class Loader extends \Hubleto\Erp\App
     $this->getService(Initializers\Calendars::class)->init($this);
 
     // boards of dashboards (Dashboards app)
-    $this->getService(Initializers\Boards::class)->init($this);
+    $this->getService(Initializers\Dashboards::class)->init($this);
 
     // event listeners (every listener returns on its first line unless the model is of interest)
     /** @var EventListeners\ApplyAndAuditItemPrice $applyAndAudit */
@@ -72,7 +72,10 @@ class Loader extends \Hubleto\Erp\App
     $this->cronManager()->addCron(Crons\WarnAboutExpiry::class);
 
     // app menu (Desktop app)
-    $this->getService(Initializers\AppMenu::class)->init($this);
+    $this->getService(Initializers\Desktop::class)->init($this);
+
+    // tools (Tools app)
+    $this->getService(Initializers\Tools::class)->init($this);
   }
 
   /**

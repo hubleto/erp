@@ -25,7 +25,7 @@ class Loader extends \Hubleto\Erp\App
     $this->getService(Initializers\Settings::class)->init($this);
 
     // boards of dashboards (Dashboards app)
-    $this->getService(Initializers\Boards::class)->init($this);
+    $this->getService(Initializers\Dashboards::class)->init($this);
 
     // calendars (Calendar app)
     $this->getService(Initializers\Calendars::class)->init($this);
@@ -34,7 +34,7 @@ class Loader extends \Hubleto\Erp\App
     $this->getService(Initializers\Automats::class)->init($this);
 
     // app menu (Desktop app)
-    $this->getService(Initializers\AppMenu::class)->init($this);
+    $this->getService(Initializers\Desktop::class)->init($this);
   }
 
   /**

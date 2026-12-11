@@ -29,7 +29,7 @@ class Loader extends \Hubleto\Erp\App
     $this->sidebarView = '@Hubleto:App:Community:Mail/Sidebar.twig';
 
     // app menu (Desktop app)
-    $this->getService(Initializers\AppMenu::class)->init($this);
+    $this->getService(Initializers\Desktop::class)->init($this);
   }
 
   /**

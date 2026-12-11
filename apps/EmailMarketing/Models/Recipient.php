@@ -127,15 +127,17 @@ class Recipient extends \Hubleto\Erp\Model
     return $description;
   }
 
-  public function getRelationsIncludedInLoadTableData(): array|null
-  {
-    return ['EMAIL'];
-  }
+  // public function getRelationsIncludedInLoadTableData(): array|null
+  // {
+  //   // TableRecipients shows the email by its lookup (_LOOKUP[id_email]), loading the email
+  //   // (incl. its body) for each recipient made the payload large
+  //   return [];
+  // }
 
-  public function getMaxReadLevelForLoadTableData(): int
-  {
-    return 1;
-  }
+  // public function getMaxReadLevelForLoadTableData(): int
+  // {
+  //   return 1;
+  // }
 
 
   public function onBeforeDelete(int $id): int

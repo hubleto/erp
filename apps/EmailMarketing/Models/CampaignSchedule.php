@@ -7,6 +7,7 @@ use Hubleto\Framework\Db\Column\DateTime;
 use Hubleto\Framework\Db\Column\Varchar;
 use Hubleto\Framework\Db\Column\Json;
 use Hubleto\Framework\Db\Column\Integer;
+use Hubleto\Framework\Db\Column\Virtual;
 
 class CampaignSchedule extends \Hubleto\Erp\Model
 {
@@ -25,6 +26,24 @@ class CampaignSchedule extends \Hubleto\Erp\Model
       'id_campaign' => (new Lookup($this, $this->translate('Campaign'), Campaign::class))->setReadonly()->setRequired(),
       'day' => (new Integer($this, $this->translate('Day')))->setDefaultVisible(),
       'id_email' => (new Lookup($this, $this->translate('Email'), Email::class))->setDefaultVisible(),
+
+      // Counts and the type of the campaign shown in the list of schedules (TableCampaignsSchedules).
+      // Loading the recipients (relations) only to count them made the payload huge for large campaigns.
+      'virt_campaign_type' => (new Virtual($this, $this->translate('Type of campaign')))
+        ->setProperty('sql', "
+          select `c`.`type` from `email_marketing_campaigns` `c`
+          where `c`.`id` = `email_marketing_campaigns_schedule`.`id_campaign`
+        "),
+      'virt_recipients_count' => (new Virtual($this, $this->translate('Number of recipients')))
+        ->setProperty('sql', "
+          select count(*) from `email_marketing_campaigns_schedule_recipients` `sr`
+          where `sr`.`id_campaign_schedule` = `email_marketing_campaigns_schedule`.`id`
+        "),
+      'virt_campaign_recipients_count' => (new Virtual($this, $this->translate('Number of recipients in campaign')))
+        ->setProperty('sql', "
+          select count(*) from `email_marketing_recipients` `r`
+          where `r`.`id_campaign` = `email_marketing_campaigns_schedule`.`id_campaign`
+        "),
     ]);
   }
 
@@ -55,18 +74,20 @@ class CampaignSchedule extends \Hubleto\Erp\Model
    */
   public function getRelationsIncludedInLoadTableData(): array|null
   {
-    return ['CAMPAIGN', 'EMAIL', 'RECIPIENTS', 'EMAIL.SENDER_ACCOUNT', 'EMAIL.RECIPIENTS'];
+    // recipients are only counted (virt_recipients_count, virt_campaign_recipients_count)
+    return ['EMAIL', 'EMAIL.SENDER_ACCOUNT'];
   }
 
   /**
    * [Description for getMaxReadLevelForLoadTableData]
    *
    * @return int
-   * 
+   *
    */
   public function getMaxReadLevelForLoadTableData(): int
   {
-    return 3;
+    // SENDER_ACCOUNT (level 2) is loaded without its relations
+    return 2;
   }
 
   /**
@@ -77,7 +98,8 @@ class CampaignSchedule extends \Hubleto\Erp\Model
    */
   public function getRelationsIncludedInLoadFormData(): array|null
   {
-    return ['CAMPAIGN', 'EMAIL', 'RECIPIENTS', 'EMAIL.SENDER_ACCOUNT', 'EMAIL.RECIPIENTS'];
+    // the form shows the email (FormCampaignSchedule), the campaign is given by FormCampaign
+    return ['EMAIL', 'EMAIL.SENDER_ACCOUNT'];
   }
 
   /**

@@ -46,9 +46,10 @@ const TableCampaignsSchedules = (props: TableCampaignsSchedulesProps) => {
     renderRecords={(table: TableMeta): React.JSX.Element => {
       return <div className='list mt-2'>
         {table.data?.records.map((record, key) => {
-          const CAMPAIGN = record.CAMPAIGN;
-          const numberOfRecipients = record.RECIPIENTS ? record.RECIPIENTS.length : 0;
-          const sendToCount = CAMPAIGN?.RECIPIENTS?.length - numberOfRecipients;
+          // counts of recipients are loaded as virtual columns, the recipients themselves are not loaded
+          const campaignType = Number(record.virt_campaign_type ?? props.parentCampaign?.type ?? 0);
+          const numberOfRecipients = Number(record.virt_recipients_count ?? 0);
+          const sendToCount = Number(record.virt_campaign_recipients_count ?? 0) - numberOfRecipients;
 
           let buttons = [];
 
@@ -62,7 +63,7 @@ const TableCampaignsSchedules = (props: TableCampaignsSchedulesProps) => {
           </a>);
 
           if (
-            CAMPAIGN?.type == 2 /* newsletter */
+            campaignType == 2 /* newsletter */
             && record.EMAIL?.id_sender_account > 0
             && record.EMAIL?.is_approved
             && !record.EMAIL?.is_closed) buttons.push(<>
@@ -106,7 +107,7 @@ const TableCampaignsSchedules = (props: TableCampaignsSchedulesProps) => {
               className='btn btn-transparent btn-list-item'
               onClick={() => table.openForm(record.id)}
             >
-              {CAMPAIGN?.type == 1 /* nurturing */ ?
+              {campaignType == 1 /* nurturing */ ?
                 <div className='icon text-center bg-primary/20 rounded-sm h-full'>
                   {T.translate('Day')}<br/>
                   <b>{record.day}</b>

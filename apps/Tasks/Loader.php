@@ -2,6 +2,7 @@
 
 namespace Hubleto\App\Community\Tasks;
 
+
 class Loader extends \Hubleto\Erp\App
 {
 
@@ -37,6 +38,8 @@ class Loader extends \Hubleto\Erp\App
     $calendarManager = $this->getService(\Hubleto\App\Community\Calendar\Manager::class);
     $calendarManager->addCalendar($this, 'tasks', Calendar::class);
 
+    // triggers, actions and examples of automats (Automat app)
+    $this->getService(Automats::class)->init($this);
   }
 
   // upgradeSchema

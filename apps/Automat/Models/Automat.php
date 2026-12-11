@@ -26,7 +26,7 @@ class Automat extends \Hubleto\Erp\Model
       'is_enabled' => (new Boolean($this, $this->translate('Enabled')))->setDefaultVisible()
         ->setDefaultValue(true)
         ->setHint($this->translate('Only enabled automats are run. Disable an automat to stop it without deleting it.')),
-      // Available triggers are provided by apps (Extendibles/AutomatTriggers.php), see loadTriggers().
+      // Available triggers are registered by apps (Services\Manager::addTrigger()), see loadTriggers().
       'trigger' => (new Varchar($this, $this->translate('Trigger')))->setRequired()->setDefaultVisible()
         ->setDefaultValue(OnModelAfterUpdate::TRIGGER)
         ->setHint($this->translate('Event which starts evaluation of this automat.')),

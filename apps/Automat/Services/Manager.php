@@ -3,83 +3,207 @@
 namespace Hubleto\App\Community\Automat\Services;
 
 use Hubleto\App\Community\Automat\Models\Automat;
+use Hubleto\Framework\Interfaces\AppInterface;
+use Hubleto\Framework\Interfaces\EventListenerInterface;
 
+/**
+ * Registry of triggers, actions and examples of automats and helpers for loading automats.
+ *
+ * Apps register their triggers, actions and examples in the class Automats of the app (AppName/Automats.php),
+ * whose init() is called from Loader::init() with `$this->getService(Automats::class)->init($this);`, e.g.:
+ *
+ *   $automatManager = $this->getService(\Hubleto\App\Community\Automat\Services\Manager::class);
+ *   $automatManager->addTrigger($this->app, [ 'trigger' => ..., 'listener' => ..., ... ]);
+ *   $automatManager->addAction($this->app, [ 'action' => ..., ... ]);
+ *   $automatManager->addExample($this->app, [ 'name' => ..., ... ]);
+ *
+ * All texts must be translated.
+ */
 class Manager extends \Hubleto\Erp\Core
 {
 
-  /** Triggers collected from Extendibles/AutomatTriggers.php of enabled apps. See getTriggers(). */
-  protected ?array $triggers = null;
+  /** Triggers registered by addTrigger(), keyed by the trigger name. */
+  protected array $triggers = [];
+
+  /** Actions registered by addAction(). */
+  protected array $actions = [];
+
+  /** Examples registered by addExample(). */
+  protected array $examples = [];
 
   /**
-   * Returns triggers provided by enabled apps as `Extendibles/AutomatTriggers`, keyed by the trigger name.
+   * Registers a trigger (event) which can start automats and registers its listener in the event manager.
    * Triggers with a missing listener class or listener method are skipped (and logged).
+   * Listeners are registered only when the Automat app is enabled.
    *
-   * See Extendibles/AutomatTriggers.php of the Automat app for the format of a trigger definition.
+   * The trigger is an array:
+   *   - trigger: name of the event, e.g. 'onWorksheetAdded'. The app fires it with
+   *     `$this->eventManager()->fire('onWorksheetAdded', [ ... ])`.
+   *   - listener: class handling the event (Automats/Triggers/*.php). It must implement
+   *     \Hubleto\Framework\Interfaces\EventListenerInterface, have a public method with the name of the trigger
+   *     and run automats with \Hubleto\App\Community\Automat\Services\Runner::run().
+   *   - title, icon (Font Awesome), description: shown when selecting the trigger and in the help.
+   *   - summary: text of the WHEN line in the plain-words summary of an automat, e.g. 'any user signs in'.
+   *   - recordModelSelectable: if true, the user can limit the automat to a record model (only for generic triggers).
+   *   - model: class of the "saved record" the trigger passes to conditions and actions (`updatedRecord`).
+   *     Fields of this model are offered in "Field" arguments.
+   *   - fields: fixed list of fields of the "saved record" ([ [ 'value' => 'email', 'label' => 'Email' ], ... ]).
+   *     Use instead of `model` when the saved record is not a record of a model (e.g. profile of a signed-in user).
+   *   - arguments: data passed to conditions and actions in addition to `updatedModel`, `updatedRecord`
+   *     and `automat` ([ [ 'name' => 'signIn', 'description' => '...' ], ... ]).
+   *   - noConditionsText: shown in the Conditions tab when the automat has no conditions.
+   *
+   * @param AppInterface $app App providing the trigger.
+   * @param array $item Definition of the trigger.
+   *
+   * @return void
+   */
+  public function addTrigger(AppInterface $app, array $item): void
+  {
+    $trigger = (string) ($item['trigger'] ?? '');
+    $listener = (string) ($item['listener'] ?? '');
+
+    if ($trigger == '' || !class_exists($listener) || !method_exists($listener, $trigger)) {
+      $this->logger()->warning('Automat: trigger "' . $trigger . '" skipped, its listener "' . $listener . '" does not exist or has no method "' . $trigger . '".');
+      return;
+    }
+
+    $fields = null;
+    if (is_array($item['fields'] ?? null)) {
+      $fields = [];
+      foreach ($item['fields'] as $field) {
+        if (!is_array($field) || empty($field['value'])) continue;
+        $fields[] = [
+          'value' => (string) $field['value'],
+          'label' => (string) ($field['label'] ?? $field['value']),
+          'relation' => str_contains((string) $field['value'], '.'),
+        ];
+      }
+    }
+
+    $arguments = [];
+    foreach ((array) ($item['arguments'] ?? []) as $argument) {
+      if (!is_array($argument) || empty($argument['name'])) continue;
+      $arguments[] = [
+        'name' => (string) $argument['name'],
+        'description' => (string) ($argument['description'] ?? ''),
+      ];
+    }
+
+    $this->triggers[$trigger] = [
+      'trigger' => $trigger,
+      'listener' => $listener,
+      'app' => (string) ($app->manifest['name'] ?? ''),
+      'title' => (string) ($item['title'] ?? $trigger),
+      'icon' => (string) ($item['icon'] ?? 'fas fa-bolt'),
+      'description' => (string) ($item['description'] ?? ''),
+      'summary' => (string) ($item['summary'] ?? ($item['title'] ?? $trigger)),
+      'recordModelSelectable' => (bool) ($item['recordModelSelectable'] ?? false),
+      'model' => (string) ($item['model'] ?? ''),
+      'fields' => $fields,
+      'arguments' => $arguments,
+      'noConditionsText' => (string) ($item['noConditionsText'] ?? ''),
+    ];
+
+    // Automats are stored by the Automat app. Without it, there is nothing to run.
+    if (!$this->appManager()->getApp(\Hubleto\App\Community\Automat\Loader::class)) return;
+
+    try {
+      $listenerObj = $this->getService($listener);
+      if (!($listenerObj instanceof EventListenerInterface)) {
+        throw new \Exception('the listener does not implement EventListenerInterface.');
+      }
+      $this->eventManager()->addEventListener($trigger, $listenerObj);
+    } catch (\Throwable $e) {
+      $this->logger()->warning('Automat: trigger "' . $trigger . '" could not be registered: ' . $e->getMessage());
+    }
+  }
+
+  /**
+   * Returns triggers registered by addTrigger(), keyed by the trigger name.
+   * See addTrigger() for the format of a trigger definition.
    *
    * @return array<string, array>
    */
   public function getTriggers(): array
   {
-    if ($this->triggers !== null) return $this->triggers;
-
-    $this->triggers = [];
-
-    $items = $this->appManager()->getCommunityApp('Automat')?->collectExtendibles('AutomatTriggers') ?? [];
-
-    foreach ($items as $item) {
-      if (!is_array($item)) continue;
-
-      $trigger = (string) ($item['trigger'] ?? '');
-      $listener = (string) ($item['listener'] ?? '');
-
-      if ($trigger == '' || !class_exists($listener) || !method_exists($listener, $trigger)) {
-        $this->logger()->warning('Automat: trigger "' . $trigger . '" skipped, its listener "' . $listener . '" does not exist or has no method "' . $trigger . '".');
-        continue;
-      }
-
-      // App namespace = first 4 parts of the class (5 for external apps). getApp() returns only enabled apps.
-      $parts = explode('\\', trim($listener, '\\'));
-      $app = $this->appManager()->getApp(implode('\\', array_slice($parts, 0, ($parts[2] ?? '') == 'External' ? 5 : 4)));
-
-      $fields = null;
-      if (is_array($item['fields'] ?? null)) {
-        $fields = [];
-        foreach ($item['fields'] as $field) {
-          if (!is_array($field) || empty($field['value'])) continue;
-          $fields[] = [
-            'value' => (string) $field['value'],
-            'label' => (string) ($field['label'] ?? $field['value']),
-            'relation' => str_contains((string) $field['value'], '.'),
-          ];
-        }
-      }
-
-      $arguments = [];
-      foreach ((array) ($item['arguments'] ?? []) as $argument) {
-        if (!is_array($argument) || empty($argument['name'])) continue;
-        $arguments[] = [
-          'name' => (string) $argument['name'],
-          'description' => (string) ($argument['description'] ?? ''),
-        ];
-      }
-
-      $this->triggers[$trigger] = [
-        'trigger' => $trigger,
-        'listener' => $listener,
-        'app' => (string) ($app?->manifest['name'] ?? ''),
-        'title' => (string) ($item['title'] ?? $trigger),
-        'icon' => (string) ($item['icon'] ?? 'fas fa-bolt'),
-        'description' => (string) ($item['description'] ?? ''),
-        'summary' => (string) ($item['summary'] ?? ($item['title'] ?? $trigger)),
-        'recordModelSelectable' => (bool) ($item['recordModelSelectable'] ?? false),
-        'model' => (string) ($item['model'] ?? ''),
-        'fields' => $fields,
-        'arguments' => $arguments,
-        'noConditionsText' => (string) ($item['noConditionsText'] ?? ''),
-      ];
-    }
-
     return $this->triggers;
+  }
+
+  /**
+   * Registers an action which can be used in automats. Actions are loaded by the `automats/api/get-actions` API
+   * and offered in the Actions tab of the automat form.
+   *
+   * The action is an array:
+   *   - action: class of the action, must implement \Hubleto\App\Community\Automat\Interfaces\AutomatActionInterface.
+   *   - title, icon (Font Awesome), description: shown when selecting the action and in the help.
+   *   - arguments: list of arguments configured by the user. Each argument:
+   *       - name, title
+   *       - type: 'text' (default), 'select' (with `options` [ value => label ]), 'field' (field of the saved record,
+   *         `fieldScope` 'own' excludes fields of related records), 'fieldValue' (value for the field selected in the
+   *         argument named in `fieldArgument`; the input depends on the type of the field: yes/no, number, date,
+   *         enum values, lookup, ...), 'user' (ID of a user, empty = the user who triggered the automat),
+   *         'userSelect' (ID of a user selected with the standard user selector, empty = no user) or
+   *         'workflowStepTag' (tag of a workflow step selected with the workflow selector)
+   *       - defaultValue: prefilled value of a new action.
+   *       - emptyText: shown in the summary when the argument is empty.
+   *       - placeholder, hint
+   *   - allowExtraArguments: if true, the user can add any number of own arguments (name + value).
+   *   - summary: one-line description of a configured action. `{name}` is replaced with the value of the argument.
+   *
+   * @param AppInterface $app App providing the action.
+   * @param array $item Definition of the action.
+   *
+   * @return void
+   */
+  public function addAction(AppInterface $app, array $item): void
+  {
+    $item['app'] = (string) ($app->manifest['name'] ?? '');
+    $this->actions[] = $item;
+  }
+
+  /**
+   * Returns actions registered by addAction(). Each action contains also `app` (name of the app providing it).
+   * See addAction() for the format of an action definition.
+   *
+   * @return array
+   */
+  public function getActions(): array
+  {
+    return $this->actions;
+  }
+
+  /**
+   * Registers an example of an automat, shown in the "Examples" tab of the automat form
+   * (loaded by the `automats/api/get-examples` API).
+   *
+   * The example is an array:
+   *   - name, title, description
+   *   - trigger: name of the trigger (see addTrigger()), default is 'onModelAfterUpdate'
+   *   - model: record model class, '' = any
+   *   - conditions: [ ['evaluator' => class, 'arguments' => [...]], ... ]
+   *   - actions: [ ['action' => class, 'arguments' => [...]], ... ]
+   *
+   * @param AppInterface $app App providing the example.
+   * @param array $item Definition of the example.
+   *
+   * @return void
+   */
+  public function addExample(AppInterface $app, array $item): void
+  {
+    $item['app'] = (string) ($app->manifest['name'] ?? '');
+    $this->examples[] = $item;
+  }
+
+  /**
+   * Returns examples registered by addExample(). Each example contains also `app` (name of the app providing it).
+   * See addExample() for the format of an example.
+   *
+   * @return array
+   */
+  public function getExamples(): array
+  {
+    return $this->examples;
   }
 
   /**

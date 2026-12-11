@@ -2,6 +2,7 @@
 
 namespace Hubleto\App\Community\Leads;
 
+
 class Loader extends \Hubleto\Erp\App
 {
 
@@ -62,6 +63,8 @@ class Loader extends \Hubleto\Erp\App
     $appMenu->addItem($this, 'leads', $this->translate('Active leads'), 'fas fa-people-arrows');
     $appMenu->addItem($this, 'leads/archive', $this->translate('Archived leads'), 'fas fa-box-archive');
 
+    // triggers, actions and examples of automats (Automat app)
+    $this->getService(Automats::class)->init($this);
   }
 
   public function installApp(int $round): void

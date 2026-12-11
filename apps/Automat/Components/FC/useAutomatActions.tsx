@@ -11,7 +11,7 @@ export interface AutomatActionsState {
 let loaded: boolean = false;
 let pendingRequest: Promise<Array<BlockDefinition>> | null = null;
 
-/** Loads actions provided by apps (Extendibles/AutomatActions.php). Loaded only once per page. */
+/** Loads actions registered by apps (Services\Manager::addAction()). Loaded only once per page. */
 const loadActions = (): Promise<Array<BlockDefinition>> => {
   if (!pendingRequest) {
     pendingRequest = new Promise((resolve, reject) => {

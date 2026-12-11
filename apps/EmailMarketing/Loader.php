@@ -2,6 +2,7 @@
 
 namespace Hubleto\App\Community\EmailMarketing;
 
+
 class Loader extends \Hubleto\Erp\App
 {
 
@@ -71,6 +72,8 @@ class Loader extends \Hubleto\Erp\App
       'url' => 'email-marketing/tags',
     ]);
 
+    // triggers, actions and examples of automats (Automat app)
+    $this->getService(Automats::class)->init($this);
   }
 
   /**

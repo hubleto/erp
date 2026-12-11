@@ -2,6 +2,7 @@
 
 namespace Hubleto\App\Community\Projects;
 
+
 class Loader extends \Hubleto\Erp\App
 {
 
@@ -38,17 +39,12 @@ class Loader extends \Hubleto\Erp\App
 
     $this->addSearchSwitch('p', 'projects');
 
-    $settingsApp = $this->appManager()->getApp(\Hubleto\App\Community\Settings\Loader::class);
-    // $settingsApp->addSetting($this, [
-    //   'title' => 'Projects', // or $this->translate('Projects')
-    //   'icon' => 'fas fa-table',
-    //   'url' => 'settings/projects',
-    // ]);
-
     /** @var \Hubleto\App\Community\Calendar\Manager $calendarManager */
     $calendarManager = $this->getService(\Hubleto\App\Community\Calendar\Manager::class);
     $calendarManager->addCalendar($this, 'projects', Calendar::class);
 
+    // triggers, actions and examples of automats (Automat app)
+    $this->getService(Automats::class)->init($this);
   }
 
   // upgradeSchema

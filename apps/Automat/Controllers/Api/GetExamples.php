@@ -6,7 +6,7 @@ use Hubleto\App\Community\Automat\Services\Manager;
 use Hubleto\App\Community\Automat\Automats\Triggers\OnModelAfterUpdate;
 
 /**
- * Returns examples of automats provided by enabled apps as `Extendibles/AutomatExamples`.
+ * Returns examples of automats registered by apps with Services\Manager::addExample().
  *
  * Request: automats/api/get-examples?q=deal
  * Response: { status: 'success', examples: [ { app, name, title, description, trigger, model, conditions, actions }, ... ] }
@@ -22,9 +22,11 @@ class GetExamples extends \Hubleto\Erp\Controllers\ApiController
 
     $examples = [];
 
-    $items = $this->appManager()->getCommunityApp('Automat')?->collectExtendibles('AutomatExamples') ?? [];
+    /** @var Manager */
+    $manager = $this->getService(Manager::class);
 
-    $triggers = $this->getService(Manager::class)->getTriggers();
+    $items = $manager->getExamples();
+    $triggers = $manager->getTriggers();
 
     foreach ($items as $item) {
       if (!is_array($item)) continue;
@@ -33,7 +35,7 @@ class GetExamples extends \Hubleto\Erp\Controllers\ApiController
       $trigger = (string) ($item['trigger'] ?? OnModelAfterUpdate::TRIGGER);
       if (!isset($triggers[$trigger])) continue;
 
-      // The app is derived from the record model of the example. Without a record model, the app of the trigger is used.
+      // The app is derived from the record model of the example. Without a record model, the app which registered the example is used.
       // App namespace = first 4 parts of the class (5 for external apps). getApp() returns only enabled apps.
       // Examples for record models of apps which are not enabled are skipped.
       $model = (string) ($item['model'] ?? '');
@@ -43,7 +45,7 @@ class GetExamples extends \Hubleto\Erp\Controllers\ApiController
         if (!$app) continue;
         $appName = (string) ($app->manifest['name'] ?? '');
       } else {
-        $appName = $triggers[$trigger]['app'];
+        $appName = (string) ($item['app'] ?? '');
       }
 
       $example = [

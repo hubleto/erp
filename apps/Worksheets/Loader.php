@@ -2,6 +2,7 @@
 
 namespace Hubleto\App\Community\Worksheets;
 
+
 class Loader extends \Hubleto\Erp\App
 {
 
@@ -87,6 +88,9 @@ class Loader extends \Hubleto\Erp\App
     $appMenu = $this->getService(\Hubleto\App\Community\Desktop\AppMenuManager::class);
     $appMenu->addItem($this, 'worksheets', $this->translate('Worksheets'), 'fas fa-user-clock');
     $appMenu->addItem($this, 'worksheets/activity-types', $this->translate('Activity types'), 'fas fa-table');
+
+    // triggers, actions and examples of automats (Automat app)
+    $this->getService(Automats::class)->init($this);
   }
 
   /**

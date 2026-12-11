@@ -5,13 +5,13 @@ namespace Hubleto\App\Community\Automat\Controllers\Api;
 use Hubleto\App\Community\Automat\Services\Manager;
 
 /**
- * Returns triggers which can start automats. Triggers are provided by enabled apps as `Extendibles/AutomatTriggers`.
+ * Returns triggers which can start automats. Triggers are registered by apps with Services\Manager::addTrigger().
  *
  * Request: automats/api/get-triggers
  * Response: { status: 'success', triggers: [ { trigger, app, title, icon, description, summary,
  *   recordModelSelectable, model, modelLabel, fields, arguments, noConditionsText }, ... ] }
  *
- * See Extendibles/AutomatTriggers.php of the Automat app for the format of a trigger definition.
+ * See Services\Manager::addTrigger() for the format of a trigger definition.
  */
 class GetTriggers extends \Hubleto\Erp\Controllers\ApiController
 {

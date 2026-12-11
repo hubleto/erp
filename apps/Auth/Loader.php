@@ -33,6 +33,9 @@ class Loader extends \Hubleto\Erp\App
     ]);
 
     $this->authProvider()->init();
+
+    // triggers, actions and examples of automats (Automat app)
+    $this->getService(Automats::class)->init($this);
   }
 
   public function installApp(int $round): void

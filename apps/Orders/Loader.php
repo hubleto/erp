@@ -59,6 +59,8 @@ class Loader extends \Hubleto\Erp\App
     $dashboardManager = $this->getService(\Hubleto\App\Community\Dashboards\Manager::class);
     $dashboardManager->addBoard($this, $this->translate('Order warnings'), 'orders/boards/order-warnings');
 
+    // triggers, actions and examples of automats (Automat app)
+    $this->getService(Automats::class)->init($this);
   }
 
   /**

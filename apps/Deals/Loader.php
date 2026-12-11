@@ -2,6 +2,7 @@
 
 namespace Hubleto\App\Community\Deals;
 
+
 class Loader extends \Hubleto\Erp\App
 {
 
@@ -64,6 +65,8 @@ class Loader extends \Hubleto\Erp\App
     $dashboardManager->addBoard($this, $this->translate('Most valuable deals'), 'deals/boards/most-valuable-deals');
     $dashboardManager->addBoard($this, $this->translate('Deal value by result'), 'deals/boards/deal-value-by-result');
 
+    // triggers, actions and examples of automats (Automat app)
+    $this->getService(Automats::class)->init($this);
   }
 
   public function installApp(int $round): void

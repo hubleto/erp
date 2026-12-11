@@ -509,7 +509,7 @@ const RuleItemCard = (props: {
         <div className='text-sm text-gray-500'>
           {kind == 'condition'
             ? t('A PHP class implementing AutomatEvaluatorInterface. Use this for conditions provided by other apps.')
-            : t('A PHP class implementing AutomatActionInterface. Use this for actions which are not offered in the list (apps offer their actions in Extendibles/AutomatActions.php).')
+            : t('A PHP class implementing AutomatActionInterface. Use this for actions which are not offered in the list (apps register their actions in their Automats.php with addAction() of the Automat manager).')
           }
         </div>
         <Field title={t('PHP class name')}>

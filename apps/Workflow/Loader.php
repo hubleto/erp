@@ -50,6 +50,9 @@ class Loader extends \Hubleto\Erp\App
       'onModelAfterUpdate',
       $this->getService(EventListeners\SaveWorkflowHistory::class)
     );
+
+    // triggers, actions and examples of automats (Automat app)
+    $this->getService(Automats::class)->init($this);
   }
 
   /**

@@ -2,7 +2,6 @@
 
 namespace Hubleto\App\Community\Automat;
 
-use Hubleto\Framework\Interfaces\EventListenerInterface;
 
 class Loader extends \Hubleto\Erp\App
 {
@@ -34,31 +33,8 @@ class Loader extends \Hubleto\Erp\App
       'url' => 'automats'
     ]);
 
-    $this->registerTriggers();
-  }
-
-  /**
-   * Registers listeners of triggers provided by enabled apps (Extendibles/AutomatTriggers.php).
-   * The listener of a trigger is called when the event with the name of the trigger is fired.
-   *
-   * @return void
-   */
-  public function registerTriggers(): void
-  {
-    /** @var Services\Manager */
-    $manager = $this->getService(Services\Manager::class);
-
-    foreach ($manager->getTriggers() as $trigger => $definition) {
-      try {
-        $listener = $this->getService($definition['listener']);
-        if (!($listener instanceof EventListenerInterface)) {
-          throw new \Exception('the listener does not implement EventListenerInterface.');
-        }
-        $this->eventManager()->addEventListener($trigger, $listener);
-      } catch (\Throwable $e) {
-        $this->logger()->warning('Automat: trigger "' . $trigger . '" could not be registered: ' . $e->getMessage());
-      }
-    }
+    // triggers, actions and examples of automats (Automat app)
+    $this->getService(Automats::class)->init($this);
   }
 
   /**

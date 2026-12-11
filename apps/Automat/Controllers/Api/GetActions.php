@@ -3,14 +3,15 @@
 namespace Hubleto\App\Community\Automat\Controllers\Api;
 
 use Hubleto\App\Community\Automat\Interfaces\AutomatActionInterface;
+use Hubleto\App\Community\Automat\Services\Manager;
 
 /**
- * Returns actions which can be used in automats. Actions are provided by enabled apps as `Extendibles/AutomatActions`.
+ * Returns actions which can be used in automats. Actions are registered by apps with Services\Manager::addAction().
  *
  * Request: automats/api/get-actions
  * Response: { status: 'success', actions: [ { className, app, title, icon, description, arguments, allowExtraArguments, summary }, ... ] }
  *
- * See Extendibles/AutomatActions.php of the Automat app for the format of an action definition.
+ * See Services\Manager::addAction() for the format of an action definition.
  */
 class GetActions extends \Hubleto\Erp\Controllers\ApiController
 {
@@ -21,7 +22,10 @@ class GetActions extends \Hubleto\Erp\Controllers\ApiController
   {
     $actions = [];
 
-    $items = $this->appManager()->getCommunityApp('Automat')?->collectExtendibles('AutomatActions') ?? [];
+    /** @var Manager */
+    $manager = $this->getService(Manager::class);
+
+    $items = $manager->getActions();
 
     foreach ($items as $item) {
       if (!is_array($item)) continue;
@@ -31,10 +35,6 @@ class GetActions extends \Hubleto\Erp\Controllers\ApiController
         $this->logger()->warning('Automat: action "' . $className . '" does not exist or does not implement AutomatActionInterface.');
         continue;
       }
-
-      // App namespace = first 4 parts of the class (5 for external apps). getApp() returns only enabled apps.
-      $parts = explode('\\', trim($className, '\\'));
-      $app = $this->appManager()->getApp(implode('\\', array_slice($parts, 0, ($parts[2] ?? '') == 'External' ? 5 : 4)));
 
       $arguments = [];
       foreach ((array) ($item['arguments'] ?? []) as $argument) {
@@ -57,7 +57,7 @@ class GetActions extends \Hubleto\Erp\Controllers\ApiController
 
       $actions[] = [
         'className' => $className,
-        'app' => (string) ($app?->manifest['name'] ?? ''),
+        'app' => (string) ($item['app'] ?? ''),
         'title' => (string) ($item['title'] ?? $className),
         'icon' => (string) ($item['icon'] ?? 'fas fa-bolt'),
         'description' => (string) ($item['description'] ?? ''),

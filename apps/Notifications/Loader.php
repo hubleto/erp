@@ -2,6 +2,7 @@
 
 namespace Hubleto\App\Community\Notifications;
 
+
 class Loader extends \Hubleto\Erp\App
 {
 
@@ -41,6 +42,9 @@ class Loader extends \Hubleto\Erp\App
       'icon' => 'fas fa-bell',
       'url' => 'notifications/settings',
     ]);
+
+    // triggers, actions and examples of automats (Automat app)
+    $this->getService(Automats::class)->init($this);
   }
 
   /**

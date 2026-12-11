@@ -2,7 +2,6 @@
 
 namespace Hubleto\App\Community\Tasks;
 
-
 class Loader extends \Hubleto\Erp\App
 {
 
@@ -16,30 +15,22 @@ class Loader extends \Hubleto\Erp\App
   {
     parent::init();
 
-    $this->router()->crud('tasks', Controllers\Tasks::class);
-    $this->router()->crud('tasks/todo', Controllers\Todos::class);
-
-    $this->router()->get([
-      '/^tasks\/api\/create-from-mail\/?$/' => Controllers\Api\CreateFromMail::class,
-      '/^tasks\/boards\/my-recent-tasks\/?$/' => Controllers\Boards\MyRecentTasks::class,
-    ]);
+    // routes
+    $this->getService(Initializers\Routes::class)->init($this);
 
     $this->addSearchSwitch('t', 'tasks');
 
-    /** @var \Hubleto\App\Community\Workflow\Services\Manager */
-    $workflowManager = $this->getService(\Hubleto\App\Community\Workflow\Services\Manager::class);
-    $workflowManager->addWorkflowGroup($this, 'tasks', Workflow::class);
+    // workflows (Workflow app)
+    $this->getService(Initializers\Workflows::class)->init($this);
 
-    /** @var \Hubleto\App\Community\Dashboards\Manager */
-    $boards = $this->getService(\Hubleto\App\Community\Dashboards\Manager::class);
-    $boards->addBoard( $this, $this->translate('My recent tasks'), 'tasks/boards/my-recent-tasks');
+    // boards of dashboards (Dashboards app)
+    $this->getService(Initializers\Boards::class)->init($this);
 
-    /** @var \Hubleto\App\Community\Calendar\Manager $calendarManager */
-    $calendarManager = $this->getService(\Hubleto\App\Community\Calendar\Manager::class);
-    $calendarManager->addCalendar($this, 'tasks', Calendar::class);
+    // calendars (Calendar app)
+    $this->getService(Initializers\Calendars::class)->init($this);
 
     // triggers, actions and examples of automats (Automat app)
-    $this->getService(Automats::class)->init($this);
+    $this->getService(Initializers\Automats::class)->init($this);
   }
 
   // upgradeSchema

@@ -8,17 +8,14 @@ class Loader extends \Hubleto\Erp\App
   {
     parent::init();
 
-    $this->router()->crud('hr-leave', Controllers\Leaves::class);
-    $this->router()->crud('hr-leave/leave-types', Controllers\LeaveTypes::class);
-    $this->router()->crud('hr-leave/leave-requests', Controllers\LeaveRequests::class);
+    // routes
+    $this->getService(Initializers\Routes::class)->init($this);
 
-    $calendarManager = $this->getService(\Hubleto\App\Community\Calendar\Manager::class);
-    if ($calendarManager) {
-      $calendarManager->addCalendar($this, 'hr-leave', Calendar::class);
-    }
+    // calendars (Calendar app)
+    $this->getService(Initializers\Calendars::class)->init($this);
 
-    $workflowManager = $this->getService(\Hubleto\App\Community\Workflow\Services\Manager::class);
-    $workflowManager->addWorkflowGroup($this, 'hr_leave', Workflow::class);
+    // workflows (Workflow app)
+    $this->getService(Initializers\Workflows::class)->init($this);
   }
 
   public function renderSecondSidebar(): string

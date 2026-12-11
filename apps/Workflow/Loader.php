@@ -18,33 +18,14 @@ class Loader extends \Hubleto\Erp\App
   {
     parent::init();
 
-    $this->router()->crud('workflow/workflows', Controllers\Workflows::class);
-    $this->router()->crud('workflow/steps', Controllers\WorkflowSteps::class);
+    // routes
+    $this->getService(Initializers\Routes::class)->init($this);
 
-    $this->router()->get([
-      '/^workflow\/api\/get-workflows\/?$/' => Controllers\Api\GetWorkflows::class,
-      '/^workflow\/api\/get-workflow-step-by-tag\/?$/' => Controllers\Api\GetWorkflowStepByTag::class,
+    // settings (Settings app)
+    $this->getService(Initializers\Settings::class)->init($this);
 
-      '/^workflow\/boards\/items-with-not-updated-step\/?$/' => Controllers\Boards\ItemsWithNotUpdatedStep::class,
-
-      '/^workflow\/?$/' => Controllers\Home::class,
-      '/^workflow\/(?<idWorkflow>\d+)\/?$/' => Controllers\Workflow::class,
-    ]);
-
-    $settingsApp = $this->appManager()->getApp(\Hubleto\App\Community\Settings\Loader::class);
-    $settingsApp->addSetting($this, [
-      'title' => $this->translate('Workflows'),
-      'icon' => 'fas fa-bars-progress',
-      'url' => 'workflow/workflows'
-    ]);
-
-    /** @var \Hubleto\App\Community\Dashboards\Manager */
-    $dashboardManager = $this->getService(\Hubleto\App\Community\Dashboards\Manager::class);
-    $dashboardManager->addBoard(
-      $this,
-      $this->translate('Items with not updated step'),
-      'workflow/boards/items-with-not-updated-step'
-    );
+    // boards of dashboards (Dashboards app)
+    $this->getService(Initializers\Boards::class)->init($this);
 
     $this->eventManager()->addEventListener(
       'onModelAfterUpdate',
@@ -52,7 +33,7 @@ class Loader extends \Hubleto\Erp\App
     );
 
     // triggers, actions and examples of automats (Automat app)
-    $this->getService(Automats::class)->init($this);
+    $this->getService(Initializers\Automats::class)->init($this);
   }
 
   /**

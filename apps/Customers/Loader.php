@@ -15,28 +15,16 @@ class Loader extends \Hubleto\Erp\App
   {
     parent::init();
 
-    $this->router()->get([
-      '/^customers\/api\/get-customer\/?$/' => Controllers\Api\GetCustomer::class,
-      '/^customers\/api\/log-activity\/?$/' => Controllers\Api\LogActivity::class,
-
-      '/^customers(\/(?<recordId>\d+))?\/?$/' => Controllers\Customers::class,
-      '/^customers\/add\/?$/' => ['controller' => Controllers\Customers::class, 'vars' => ['recordId' => -1]],
-      '/^customers\/tags\/?$/' => Controllers\Tags::class,
-    ]);
+    // routes
+    $this->getService(Initializers\Routes::class)->init($this);
 
     $this->addSearchSwitch('c', 'customers');
 
-    /** @var \Hubleto\App\Community\Calendar\Manager $calendarManager */
-    $calendarManager = $this->getService(\Hubleto\App\Community\Calendar\Manager::class);
-    $calendarManager->addCalendar($this, 'customers', Calendar::class);
+    // calendars (Calendar app)
+    $this->getService(Initializers\Calendars::class)->init($this);
 
-    /** @var \Hubleto\App\Community\Settings\Loader $settingsApp */
-    $settingsApp = $this->appManager()->getApp(\Hubleto\App\Community\Settings\Loader::class);
-    $settingsApp->addSetting($this, [
-      'title' => $this->translate('Customer Tags'),
-      'icon' => 'fas fa-tags',
-      'url' => 'customers/tags',
-    ]);
+    // settings (Settings app)
+    $this->getService(Initializers\Settings::class)->init($this);
   }
 
   /**

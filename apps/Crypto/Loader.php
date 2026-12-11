@@ -17,17 +17,11 @@ class Loader extends \Hubleto\Erp\App
 
     $this->setConfigAsInteger('sidebarOrder', 0);
 
-    $this->router()->get([
-      '/^crypto\/?$/' => Controllers\Dashboard::class,
-    ]);
+    // routes
+    $this->getService(Initializers\Routes::class)->init($this);
 
-    /** @var \Hubleto\App\Community\Settings\Loader $settingsApp */
-    $settingsApp = $this->appManager()->getApp(\Hubleto\App\Community\Settings\Loader::class);
-    $settingsApp->addSetting($this, [
-      'title' => $this->translate('Crypto'),
-      'icon' => 'fas fa-key',
-      'url' => 'crypto',
-    ]);
+    // settings (Settings app)
+    $this->getService(Initializers\Settings::class)->init($this);
   }
 
 }

@@ -27,63 +27,22 @@ class Loader extends \Hubleto\Erp\App
   {
     parent::init();
 
-    $this->router()->crud('price-lists', Controllers\PriceLists::class);
-    $this->router()->crud('price-lists/items', Controllers\Items::class);
-    $this->router()->crud('price-lists/assignments', Controllers\Assignments::class);
-    $this->router()->crud('price-lists/rules', Controllers\Rules::class);
-    $this->router()->crud('price-lists/histories', Controllers\Histories::class);
-    $this->router()->crud('price-lists/resolutions', Controllers\Resolutions::class);
-    $this->router()->crud('price-lists/documents', Controllers\PriceListHasDocuments::class);
-
-    $this->router()->get([
-      '/^settings\/price-lists\/?$/' => Controllers\Settings::class,
-      '/^price-lists\/simulator\/?$/' => Controllers\Simulator::class,
-      '/^price-lists\/matrix\/?$/' => Controllers\Matrix::class,
-
-      '/^price-lists\/board\/expiring\/?$/' => Controllers\Boards\ExpiringPriceLists::class,
-      '/^price-lists\/board\/margin-warnings\/?$/' => Controllers\Boards\MarginWarnings::class,
-
-      '/^price-lists\/api\/resolve-price\/?$/' => Controllers\Api\ResolvePrice::class,
-      '/^price-lists\/api\/resolve-prices\/?$/' => Controllers\Api\ResolvePrices::class,
-      '/^price-lists\/api\/explain-price\/?$/' => Controllers\Api\ExplainPrice::class,
-      '/^price-lists\/api\/apply-to-document\/?$/' => Controllers\Api\ApplyToDocument::class,
-      '/^price-lists\/api\/calculate-item\/?$/' => Controllers\Api\CalculateItem::class,
-      '/^price-lists\/api\/calculate-items\/?$/' => Controllers\Api\CalculateItems::class,
-      '/^price-lists\/api\/convert-vat\/?$/' => Controllers\Api\ConvertVat::class,
-      '/^price-lists\/api\/get-vat-rate\/?$/' => Controllers\Api\GetVatRate::class,
-      '/^price-lists\/api\/get-price-lists-for-party\/?$/' => Controllers\Api\GetPriceListsForParty::class,
-      '/^price-lists\/api\/copy-price-list\/?$/' => Controllers\Api\CopyPriceList::class,
-      '/^price-lists\/api\/bulk-adjust\/?$/' => Controllers\Api\BulkAdjust::class,
-      '/^price-lists\/api\/set-status\/?$/' => Controllers\Api\SetStatus::class,
-      '/^price-lists\/api\/sync-supplier-prices\/?$/' => Controllers\Api\SyncSupplierPrices::class,
-      '/^price-lists\/api\/generate-pdf\/?$/' => Controllers\Api\GeneratePdf::class,
-      '/^price-lists\/api\/send-by-email\/?$/' => Controllers\Api\SendByEmail::class,
-      '/^price-lists\/api\/get-matrix\/?$/' => Controllers\Api\GetMatrix::class,
-      '/^price-lists\/api\/set-matrix-price\/?$/' => Controllers\Api\SetMatrixPrice::class,
-    ]);
+    // routes
+    $this->getService(Initializers\Routes::class)->init($this);
 
     $this->addSearchSwitch('pl', 'price lists');
 
-    /** @var \Hubleto\App\Community\Settings\Loader $settingsApp */
-    $settingsApp = $this->appManager()->getApp(\Hubleto\App\Community\Settings\Loader::class);
-    $settingsApp->addSetting($this, [
-      'title' => $this->translate('Price lists'),
-      'icon' => 'fas fa-tags',
-      'url' => 'settings/price-lists',
-    ]);
+    // settings (Settings app)
+    $this->getService(Initializers\Settings::class)->init($this);
 
-    /** @var \Hubleto\App\Community\Workflow\Services\Manager $workflowManager */
-    $workflowManager = $this->getService(\Hubleto\App\Community\Workflow\Services\Manager::class);
-    $workflowManager->addWorkflowGroup($this, 'price-lists', Workflow::class);
+    // workflows (Workflow app)
+    $this->getService(Initializers\Workflows::class)->init($this);
 
-    /** @var \Hubleto\App\Community\Calendar\Manager $calendarManager */
-    $calendarManager = $this->getService(\Hubleto\App\Community\Calendar\Manager::class);
-    $calendarManager->addCalendar($this, 'price-lists', Calendar::class);
+    // calendars (Calendar app)
+    $this->getService(Initializers\Calendars::class)->init($this);
 
-    /** @var \Hubleto\App\Community\Dashboards\Manager $dashboardManager */
-    $dashboardManager = $this->getService(\Hubleto\App\Community\Dashboards\Manager::class);
-    $dashboardManager->addBoard($this, $this->translate('Expiring price lists'), 'price-lists/board/expiring');
-    $dashboardManager->addBoard($this, $this->translate('Margin warnings'), 'price-lists/board/margin-warnings');
+    // boards of dashboards (Dashboards app)
+    $this->getService(Initializers\Boards::class)->init($this);
 
     // event listeners (every listener returns on its first line unless the model is of interest)
     /** @var EventListeners\ApplyAndAuditItemPrice $applyAndAudit */

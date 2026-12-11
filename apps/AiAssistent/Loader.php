@@ -11,27 +11,15 @@ class Loader extends \Hubleto\Erp\App
   {
     parent::init();
 
-    // Add app routes.
-    $this->router()->get([
-      '/^ai-assistant\/?$/' => Controllers\Home::class,
-      '/^ai-assistant\/settings\/?$/' => Controllers\Settings::class,
-    ]);
+    // routes
+    $this->getService(Initializers\Routes::class)->init($this);
     
-    $this->router()->get([
-      '/^api\/ai-assistant\/chat\/?$/' => Controllers\Chat::class,
-    ]);
 
     // DO NOT DELETE FOLLOWING LINE, OR `php hubleto` WILL NOT GENERATE CODE HERE
     //@hubleto-cli:routes
 
-    // Add placeholder for custom settings.
-    // This will be displayed in the Settings app, under the "All settings" card.
-    $settingsApp = $this->appManager()->getApp(\Hubleto\App\Community\Settings\Loader::class);
-    $settingsApp->addSetting($this, [
-      'title' => $this->translate('AI Assistant'),
-      'icon' => 'fas fa-robot',
-      'url' => 'settings/ai-assistant',
-    ]);
+    // settings (Settings app)
+    $this->getService(Initializers\Settings::class)->init($this);
 
     // Add app menu item
     $appMenu = $this->getService(\Hubleto\App\Community\Desktop\AppMenuManager::class);

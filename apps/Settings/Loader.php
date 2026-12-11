@@ -21,49 +21,11 @@ class Loader extends \Hubleto\Erp\App
     // $this->setConfigAsInteger('sidebarOrder', 0);
     $this->getService(PermissionsManager::class)->init();
 
-    $this->router()->crud('settings/users', Controllers\Users::class);
-    $this->router()->crud('settings/currency-rates', Controllers\CurrencyRates::class);
-    $this->router()->crud('settings/vat-rates', Controllers\VatRates::class);
+    // routes
+    $this->getService(Initializers\Routes::class)->init($this);
 
-    $this->router()->get([
-      '/^settings\/?$/' => Controllers\Dashboard::class,
-      '/^settings\/log-viewer\/?$/' => Controllers\LogViewer::class,
-      '/^settings\/about-me\/?$/' => Controllers\AboutMe::class,
-      '/^settings\/update-password\/?$/' => Controllers\UpdatePassword::class,
-      '/^settings\/apps\/?$/' => Controllers\Apps::class,
-      '/^settings\/user-roles\/?$/' => Controllers\UserRoles::class,
-      '/^settings\/companies\/?$/' => Controllers\Companies::class,
-      '/^settings\/general\/?$/' => Controllers\General::class,
-      '/^settings\/activity-types\/?$/' => Controllers\ActivityTypes::class,
-      '/^settings\/countries\/?$/' => Controllers\Countries::class,
-      '/^settings\/currencies\/?$/' => Controllers\Currencies::class,
-      '/^settings\/sidebar\/?$/' => Controllers\Sidebar::class,
-      '/^settings\/permissions\/?$/' => Controllers\Permissions::class,
-      '/^settings\/role-permissions\/?$/' => Controllers\RolePermissions::class,
-      '/^settings\/teams\/?$/' => Controllers\Teams::class,
-      '/^settings\/theme\/?$/' => Controllers\Theme::class,
-      '/^settings\/localization\/?$/' => Controllers\Localization::class,
-      '/^settings\/config\/?$/' => Controllers\Config::class,
-      '/^settings\/get-permissions\/?$/' => Controllers\Api\GetPermissions::class,
-      '/^settings\/save-permissions\/?$/' => Controllers\Api\SavePermissions::class,
-      '/^settings\/update-default-permissions\/?$/' => Controllers\UpdateDefaultPermissions::class,
-    ]);
-
-
-
-    $this->addSetting($this, ['title' => $this->translate('Users'), 'icon' => 'fas fa-user', 'url' => 'settings/users']);
-    $this->addSetting($this, ['title' => $this->translate('Roles'), 'icon' => 'fas fa-user-group', 'url' => 'settings/user-roles']);
-    $this->addSetting($this, ['title' => $this->translate('Your companies'), 'icon' => 'fas fa-id-card', 'url' => 'settings/companies']);
-    // $this->addSetting($this, ['title' => $this->translate('General settings'), 'icon' => 'fas fa-cog', 'url' => 'settings/general']);
-    $this->addSetting($this, ['title' => $this->translate('Permissions list'), 'icon' => 'fas fa-shield-halved', 'url' => 'settings/permissions']);
-    $this->addSetting($this, ['title' => $this->translate('Role permissions'), 'icon' => 'fas fa-user-shield', 'url' => 'settings/role-permissions']);
-    $this->addSetting($this, ['title' => $this->translate('Activity types'), 'icon' => 'fas fa-layer-group', 'url' => 'settings/activity-types']);
-    $this->addSetting($this, ['title' => $this->translate('Countries'), 'icon' => 'fas fa-globe', 'url' => 'settings/countries']);
-    $this->addSetting($this, ['title' => $this->translate('Currencies'), 'icon' => 'fas fa-dollar-sign', 'url' => 'settings/currencies']);
-    $this->addSetting($this, ['title' => $this->translate('Localization'), 'icon' => 'fas fa-earth-europe', 'url' => 'settings/localization']);
-    $this->addSetting($this, ['title' => $this->translate('Platform config'), 'icon' => 'fas fa-hammer', 'url' => 'settings/config']);
-    $this->addSetting($this, ['title' => $this->translate('Sidebar'), 'icon' => 'fas fa-bars', 'url' => 'settings/sidebar']);
-    $this->addSetting($this, ['title' => $this->translate('Teams'), 'icon' => 'fas fa-users', 'url' => 'settings/teams']);
+    // settings (Settings app)
+    $this->getService(Initializers\Settings::class)->init($this);
   }
 
   /**

@@ -20,10 +20,8 @@ class Loader extends \Hubleto\Erp\App
   {
     parent::init();
 
-    $this->router()->get([
-      '/^usage\/?$/' => Controllers\Home::class,
-      '/^usage\/log\/?$/' => Controllers\Log::class,
-    ]);
+    // routes
+    $this->getService(Initializers\Routes::class)->init($this);
 
     $this->eventManager()->addEventListener(
       'onControllerBeforeInit',

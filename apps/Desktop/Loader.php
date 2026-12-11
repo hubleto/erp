@@ -2,8 +2,6 @@
 
 namespace Hubleto\App\Community\Desktop;
 
-use Hubleto\App\Community\Desktop\Services\Sidebar;
-
 class Loader extends \Hubleto\Erp\App
 {
   public const DEFAULT_INSTALLATION_CONFIG = [
@@ -33,21 +31,8 @@ class Loader extends \Hubleto\Erp\App
   {
     parent::init();
 
-    $this->router()->get([
-      '/^$/' => Controllers\Home::class,
-      '/^desktop\/api\/set-sidebar-group-collapsed\/?$/' => Controllers\Api\SetSidebarGroupCollapsed::class,
-      '/^desktop\/api\/update-sidebar-badge-numbers\/?$/' => Controllers\Api\UpdateSidebarBadgeNumbers::class,
-    ]);
-
-    /** @var Sidebar */
-    $sidebarService = $this->getService(Sidebar::class);
-
-    $sidebarGroups = $sidebarService->getSidebarGroups();
-    foreach ($sidebarGroups as $key => $group) {
-      $this->router()->get([
-        '/^~\/' . $key . '$/' => ['controller' => $group['controller'] ?? Controllers\SidebarGroup::class, 'vars' => ['group' => $key]],
-      ]);
-    }
+    // routes
+    $this->getService(Initializers\Routes::class)->init($this);
 
     $this->setConfigAsInteger('sidebarOrder', 0);
 

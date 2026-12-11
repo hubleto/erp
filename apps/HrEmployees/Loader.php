@@ -8,13 +8,11 @@ class Loader extends \Hubleto\Erp\App
   {
     parent::init();
 
-    $this->router()->crud('hr-employees', Controllers\Employees::class);
-    $this->router()->crud('hr-employees/employment-types', Controllers\EmploymentTypes::class);
-    $this->router()->crud('hr-employees/employment-statuses', Controllers\EmploymentStatuses::class);
-    $this->router()->crud('hr-employees/work-locations', Controllers\WorkLocations::class);
+    // routes
+    $this->getService(Initializers\Routes::class)->init($this);
 
-    $workflowManager = $this->getService(\Hubleto\App\Community\Workflow\Services\Manager::class);
-    $workflowManager->addWorkflowGroup($this, 'hr_employees', Workflow::class);
+    // workflows (Workflow app)
+    $this->getService(Initializers\Workflows::class)->init($this);
   }
 
   public function renderSecondSidebar(): string

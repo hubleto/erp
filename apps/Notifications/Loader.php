@@ -2,7 +2,6 @@
 
 namespace Hubleto\App\Community\Notifications;
 
-
 class Loader extends \Hubleto\Erp\App
 {
 
@@ -16,12 +15,8 @@ class Loader extends \Hubleto\Erp\App
   {
     parent::init();
 
-    $this->router()->get([
-      '/^notifications\/?$/' => Controllers\Notifications::class,
-      '/^notifications\/settings\/?$/' => Controllers\Settings::class,
-      '/^notifications\/api\/mark-as-read\/?$/' => Controllers\Api\MarkAsRead::class,
-      '/^notifications\/api\/mark-as-unread\/?$/' => Controllers\Api\MarkAsUnread::class,
-    ]);
+    // routes
+    $this->getService(Initializers\Routes::class)->init($this);
 
     $this->cronManager()->addCron(Crons\DailyDigest::class);
 
@@ -35,16 +30,11 @@ class Loader extends \Hubleto\Erp\App
       $this->getService(EventListeners\EmailNotifications::class)
     );
 
-    /** @var \Hubleto\App\Community\Settings\Loader */
-    $settingsApp = $this->appManager()->getApp(\Hubleto\App\Community\Settings\Loader::class);
-    $settingsApp->addSetting($this, [
-      'title' => $this->translate('Notifications'),
-      'icon' => 'fas fa-bell',
-      'url' => 'notifications/settings',
-    ]);
+    // settings (Settings app)
+    $this->getService(Initializers\Settings::class)->init($this);
 
     // triggers, actions and examples of automats (Automat app)
-    $this->getService(Automats::class)->init($this);
+    $this->getService(Initializers\Automats::class)->init($this);
   }
 
   /**

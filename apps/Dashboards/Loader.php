@@ -15,15 +15,8 @@ class Loader extends \Hubleto\Erp\App
   {
     parent::init();
 
-    $this->router()->get([
-      '/^dashboards\/api\/sort-panels\/?$/' => Controllers\Api\SortPanels::class,
-      '/^dashboards\/api\/set-panel-width\/?$/' => Controllers\Api\SetPanelWidth::class,
-      '/^dashboards\/api\/describe-board\/?$/' => Controllers\Api\DescribeBoard::class,
-
-      '/^dashboards\/~(\/(?<dashboardSlug>[^\/]+))?\/?$/' => Controllers\Dashboard::class,
-      '/^dashboards(\/(?<recordId>\d+))?\/?$/' => Controllers\Dashboards::class,
-      '/^dashboards\/add\/?$/' => ['controller' => Controllers\Dashboards::class, 'vars' => ['recordId' => -1]],
-    ]);
+    // routes
+    $this->getService(Initializers\Routes::class)->init($this);
   }
 
   /**

@@ -8,22 +8,14 @@ class Loader extends \Hubleto\Erp\App
   {
     parent::init();
 
-    $this->router()->get(['hr-recruitment' => Controllers\Home::class]);
+    // routes
+    $this->getService(Initializers\Routes::class)->init($this);
 
-    $this->router()->crud('hr-recruitment/applications', Controllers\Applications::class);
-    $this->router()->crud('hr-recruitment/candidates', Controllers\Candidates::class);
-    $this->router()->crud('hr-recruitment/employment-types', Controllers\EmploymentTypes::class);
-    $this->router()->crud('hr-recruitment/interviews', Controllers\Interviews::class);
-    $this->router()->crud('hr-recruitment/job-openings', Controllers\JobOpenings::class);
-    $this->router()->crud('hr-recruitment/work-locations', Controllers\WorkLocations::class);
+    // calendars (Calendar app)
+    $this->getService(Initializers\Calendars::class)->init($this);
 
-    $calendarManager = $this->getService(\Hubleto\App\Community\Calendar\Manager::class);
-    if ($calendarManager) {
-      $calendarManager->addCalendar($this, 'hr-interviews', Calendar::class);
-    }
-
-    $workflowManager = $this->getService(\Hubleto\App\Community\Workflow\Services\Manager::class);
-    $workflowManager->addWorkflowGroup($this, 'hr_recruitment', Workflow::class);
+    // workflows (Workflow app)
+    $this->getService(Initializers\Workflows::class)->init($this);
   }
 
   public function renderSecondSidebar(): string

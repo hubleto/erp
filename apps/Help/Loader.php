@@ -21,12 +21,8 @@ class Loader extends \Hubleto\Erp\App
 
     $this->setConfigAsInteger('sidebarOrder', 0);
 
-    $this->router()->get([
-      '/^help\/?$/' => Controllers\Help::class,
-      '/^help\/api\/welcome-guide-previous-step\/?$/' => Controllers\Api\WelcomeGuidePreviousStep::class,
-      '/^help\/api\/welcome-guide-next-step\/?$/' => Controllers\Api\WelcomeGuideNextStep::class,
-      '/^help\/search\/?$/' => Controllers\Search::class,
-    ]);
+    // routes
+    $this->getService(Initializers\Routes::class)->init($this);
 
     $this->contextHelp = $this->collectExtendibles('ContextHelp');
   }

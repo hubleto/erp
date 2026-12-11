@@ -17,7 +17,8 @@ class Loader extends \Hubleto\Erp\App
   {
     parent::init();
     $this->setConfigAsInteger('sidebarOrder', 0);
-    $this->router()->get([ '/^about\/?$/' => Controllers\About::class ]);
+    // routes
+    $this->getService(Initializers\Routes::class)->init($this);
   }
 
 }

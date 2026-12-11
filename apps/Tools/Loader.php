@@ -17,9 +17,8 @@ class Loader extends \Hubleto\Erp\App
   public function init(): void
   {
     parent::init();
-    $this->router()->get([
-      '/^tools\/?$/' => Controllers\Dashboard::class,
-    ]);
+    // routes
+    $this->getService(Initializers\Routes::class)->init($this);
 
     $this->tools = $this->collectExtendibles('Tools');
   }

@@ -18,40 +18,20 @@ class Loader extends \Hubleto\Erp\App
   {
     parent::init();
 
-    $this->router()->get([
-      '/^calendar\/api\/get-calendar-events\/?$/' => Controllers\Api\GetCalendarEvents::class,
-      '/^calendar\/api\/get-shared-calendars\/?$/' => Controllers\Api\GetSharedCalendars::class,
-      '/^calendar\/api\/stop-sharing-calendar\/?$/' => Controllers\Api\StopSharingCalendar::class,
-      '/^calendar\/api\/set-initial-view\/?$/' => Controllers\Api\SetInitialView::class,
+    // routes
+    $this->getService(Initializers\Routes::class)->init($this);
 
-      '/^calendar\/?$/' => Controllers\Calendar::class,
-      '/^calendar(\/(?<key>\w+))?\/ics\/?$/' => Controllers\IcsCalendar::class,
-      '/^calendar\/share\/?$/' => Controllers\Share::class,
-      '/^calendar\/settings\/?$/' => Controllers\Settings::class,
-      '/^calendar\/boards\/reminders\/?$/' => Controllers\Boards\Reminders::class,
-    ]);
+    // settings (Settings app)
+    $this->getService(Initializers\Settings::class)->init($this);
 
-    /** @var \Hubleto\App\Community\Settings\Loader $settingsApp */
-    $settingsApp = $this->appManager()->getApp(\Hubleto\App\Community\Settings\Loader::class);
-    $settingsApp->addSetting($this, [
-      'title' => $this->translate('Calendar'),
-      'icon' => 'fas fa-calendar',
-      'url' => 'calendar/settings',
-    ]);
+    // boards of dashboards (Dashboards app)
+    $this->getService(Initializers\Boards::class)->init($this);
 
-    $boards = $this->getService(\Hubleto\App\Community\Dashboards\Manager::class);
-    $boards->addBoard(
-      $this,
-      $this->translate('Reminders'),
-      'calendar/boards/reminders'
-    );
-
-    /** @var \Hubleto\App\Community\Calendar\Manager $calendarManager */
-    $calendarManager = $this->getService(\Hubleto\App\Community\Calendar\Manager::class);
-    $calendarManager->addCalendar($this, 'calendar', Calendar::class);
+    // calendars (Calendar app)
+    $this->getService(Initializers\Calendars::class)->init($this);
 
     // triggers, actions and examples of automats (Automat app)
-    $this->getService(Automats::class)->init($this);
+    $this->getService(Initializers\Automats::class)->init($this);
   }
 
   /**

@@ -15,15 +15,8 @@ class Loader extends \Hubleto\Erp\App
   {
     parent::init();
 
-    $this->router()->get([
-      '/^cashdesk\/?$/' => Controllers\Home::class,
-
-      '/^cashdesk\/cash-registers(\/(?<recordId>\d+))?\/?$/' => Controllers\CashRegisters::class,
-      '/^cashdesk\/cash-registers\/add\/?$/' => ['controller' => Controllers\CashRegisters::class, 'vars' => ['recordId' => -1]],
-
-      '/^cashdesk\/receipts(\/(?<recordId>\d+))?\/?$/' => Controllers\Receipts::class,
-      '/^cashdesk\/receipts\/add\/?$/' => ['controller' => Controllers\Receipts::class, 'vars' => ['recordId' => -1]],
-    ]);
+    // routes
+    $this->getService(Initializers\Routes::class)->init($this);
 
   }
 

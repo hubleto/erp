@@ -17,10 +17,8 @@ class Loader extends \Hubleto\Erp\App
   {
     parent::init();
 
-    $this->router()->crud('products', Controllers\Products::class);
-    $this->router()->crud('products/categories', Controllers\Categories::class);
-    $this->router()->crud('products/groups', Controllers\Groups::class);
-    $this->router()->crud('products/units', Controllers\Units::class);
+    // routes
+    $this->getService(Initializers\Routes::class)->init($this);
 
     $appMenu = $this->getService(\Hubleto\App\Community\Desktop\AppMenuManager::class);
     $appMenu->addItem($this, 'products', $this->translate('Products'), 'fas fa-cart-shopping');

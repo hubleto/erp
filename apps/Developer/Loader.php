@@ -15,12 +15,8 @@ class Loader extends \Hubleto\Erp\App
   {
     parent::init();
 
-    $this->router()->get([
-      '/^developer\/?$/' => Controllers\Dashboard::class,
-      '/^developer\/check-db-consistency\/?$/' => Controllers\CheckDbConsistency::class,
-      '/^developer\/upgrade-models\/?$/' => Controllers\UpgradeModels::class,
-      '/^developer\/form-designer\/?$/' => Controllers\FormDesigner::class,
-    ]);
+    // routes
+    $this->getService(Initializers\Routes::class)->init($this);
 
   }
 

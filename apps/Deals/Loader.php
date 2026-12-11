@@ -2,7 +2,6 @@
 
 namespace Hubleto\App\Community\Deals;
 
-
 class Loader extends \Hubleto\Erp\App
 {
 
@@ -16,57 +15,26 @@ class Loader extends \Hubleto\Erp\App
   {
     parent::init();
 
-    $this->router()->crud('deals', Controllers\Deals::class);
+    // routes
+    $this->getService(Initializers\Routes::class)->init($this);
 
-    $this->router()->get([
-      '/^deals\/api\/log-activity\/?$/' => Controllers\Api\LogActivity::class,
-      '/^deals\/api\/get-preview-vars\/?$/' => Controllers\Api\GetPreviewVars::class,
-      '/^deals\/api\/create-from-lead\/?$/' => Controllers\Api\CreateFromLead::class,
-      '/^deals\/api\/generate-quotation-pdf\/?$/' => Controllers\Api\GenerateQuotationPdf::class,
-      '/^deals\/api\/generate-invoice\/?$/' => Controllers\Api\GenerateInvoice::class,
-      '/^deals\/api\/set-parent-lead\/?$/' => Controllers\Api\SetParentLead::class,
-
-      '/^deals\/boards\/deal-warnings\/?$/' => Controllers\Boards\DealWarnings::class,
-      '/^deals\/boards\/most-valuable-deals\/?$/' => Controllers\Boards\MostValuableDeals::class,
-      '/^deals\/boards\/deal-value-by-result\/?$/' => Controllers\Boards\DealValueByResult::class,
-
-      '/^deals\/tags\/?$/' => Controllers\Tags::class,
-      '/^deals\/lost-reasons\/?$/' => Controllers\LostReasons::class,
-
-      '/^deals\/plan\/?$/' => Controllers\Plan::class,
-    ]);
     
     $this->addSearchSwitch('d', 'deals');
 
-    /** @var \Hubleto\App\Community\Settings\Loader $settingsApp */
-    $settingsApp = $this->appManager()->getApp(\Hubleto\App\Community\Settings\Loader::class);
-    $settingsApp->addSetting($this, [
-      'title' => $this->translate('Deal Tags'),
-      'icon' => 'fas fa-tags',
-      'url' => 'deals/tags',
-    ]);
-    $settingsApp->addSetting($this, [
-      'title' => $this->translate('Deal Lost Reasons'),
-      'icon' => 'fas fa-tags',
-      'url' => 'deals/lost-reasons',
-    ]);
+    // settings (Settings app)
+    $this->getService(Initializers\Settings::class)->init($this);
 
-    /** @var \Hubleto\App\Community\Calendar\Manager */
-    $calendarManager = $this->getService(\Hubleto\App\Community\Calendar\Manager::class);
-    $calendarManager->addCalendar($this, 'deals', Calendar::class);
+    // calendars (Calendar app)
+    $this->getService(Initializers\Calendars::class)->init($this);
 
-    /** @var \Hubleto\App\Community\Workflow\Services\Manager */
-    $workflowManager = $this->getService(\Hubleto\App\Community\Workflow\Services\Manager::class);
-    $workflowManager->addWorkflowGroup($this, 'deals', Workflow::class);
+    // workflows (Workflow app)
+    $this->getService(Initializers\Workflows::class)->init($this);
 
-    /** @var \Hubleto\App\Community\Dashboards\Manager */
-    $dashboardManager = $this->getService(\Hubleto\App\Community\Dashboards\Manager::class);
-    $dashboardManager->addBoard($this, $this->translate('Deal warnings'), 'deals/boards/deal-warnings');
-    $dashboardManager->addBoard($this, $this->translate('Most valuable deals'), 'deals/boards/most-valuable-deals');
-    $dashboardManager->addBoard($this, $this->translate('Deal value by result'), 'deals/boards/deal-value-by-result');
+    // boards of dashboards (Dashboards app)
+    $this->getService(Initializers\Boards::class)->init($this);
 
     // triggers, actions and examples of automats (Automat app)
-    $this->getService(Automats::class)->init($this);
+    $this->getService(Initializers\Automats::class)->init($this);
   }
 
   public function installApp(int $round): void

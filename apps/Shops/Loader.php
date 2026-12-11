@@ -15,7 +15,8 @@ class Loader extends \Hubleto\Erp\App
   {
     parent::init();
 
-    $this->router()->crud('shops', Controllers\Shops::class);
+    // routes
+    $this->getService(Initializers\Routes::class)->init($this);
 
   }
 

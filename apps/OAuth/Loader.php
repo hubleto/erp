@@ -15,17 +15,11 @@ class Loader extends \Hubleto\Erp\App
   {
     parent::init();
 
-    $this->router()->get([
-      '/^oauth\/authorize\/?$/' => Controllers\Authorize::class,
-      '/^oauth\/token\/?$/' => Controllers\Token::class,
-    ]);
+    // routes
+    $this->getService(Initializers\Routes::class)->init($this);
 
-    $settingsApp = $this->appManager()->getApp(\Hubleto\App\Community\Settings\Loader::class);
-    $settingsApp->addSetting($this, [
-      'title' => $this->translate('OAuth'),
-      'icon' => 'fas fa-table',
-      'url' => 'settings/oauth',
-    ]);
+    // settings (Settings app)
+    $this->getService(Initializers\Settings::class)->init($this);
   }
 
   public function installApp(int $round): void

@@ -13,7 +13,7 @@ use Hubleto\App\Community\Orders\Models\Item;
  *   - `updatedRecord`: the order item, including related records (e.g. ORDER), with `updatedModel` = Item.
  *   - `invoiceItem`: { id } of the invoice item created for the order item.
  *
- * Registered in Automats.php of the app (Automat Services\Manager::addTrigger()). Used only when the Automat app is enabled.
+ * Registered in Initializers/Automats.php of the app (Automat Services\Manager::addTrigger()). Used only when the Automat app is enabled.
  */
 class OnOrderItemPreparedForInvoice extends \Hubleto\Framework\EventListener implements \Hubleto\Framework\Interfaces\EventListenerInterface
 {

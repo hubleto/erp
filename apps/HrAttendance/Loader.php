@@ -8,16 +8,16 @@ class Loader extends \Hubleto\Erp\App
   {
     parent::init();
 
-    $this->router()->crud('hr-attendance', Controllers\Attendances::class);
-    $this->router()->crud('hr-attendance/shifts', Controllers\Shifts::class);
+    // routes
+    $this->getService(Initializers\Routes::class)->init($this);
 
     $menu = $this->getService(\Hubleto\App\Community\Desktop\AppMenuManager::class);
     if ($menu) {
       $menu->addItem($this, 'hr-attendance', $this->translate('Attendance'), 'fas fa-clock');
     }
 
-    $workflowManager = $this->getService(\Hubleto\App\Community\Workflow\Services\Manager::class);
-    $workflowManager->addWorkflowGroup($this, 'hr_attendance', Workflow::class);
+    // workflows (Workflow app)
+    $this->getService(Initializers\Workflows::class)->init($this);
   }
 
   public function renderSecondSidebar(): string

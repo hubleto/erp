@@ -2,7 +2,6 @@
 
 namespace Hubleto\App\Community\Leads;
 
-
 class Loader extends \Hubleto\Erp\App
 {
 
@@ -16,47 +15,20 @@ class Loader extends \Hubleto\Erp\App
   {
     parent::init();
 
-    $this->router()->crud('leads', Controllers\Leads::class);
+    // routes
+    $this->getService(Initializers\Routes::class)->init($this);
 
-    $this->router()->get([
-      '/^leads\/api\/log-activity\/?$/' => Controllers\Api\LogActivity::class,
-      '/^leads\/api\/save-bulk-status-change\/?$/' => Controllers\Api\SaveBulkStatusChange::class,
+    // settings (Settings app)
+    $this->getService(Initializers\Settings::class)->init($this);
 
-      '/^leads\/boards\/lead-value-by-score\/?$/' => Controllers\Boards\LeadValueByScore::class,
-      '/^leads\/boards\/lead-warnings\/?$/' => Controllers\Boards\LeadWarnings::class,
+    // calendars (Calendar app)
+    $this->getService(Initializers\Calendars::class)->init($this);
 
-      '/^leads\/settings\/?$/' => Controllers\Settings::class,
+    // workflows (Workflow app)
+    $this->getService(Initializers\Workflows::class)->init($this);
 
-      '/^leads\/tags\/?$/' => Controllers\Tags::class,
-      '/^leads\/lost-reasons\/?$/' => Controllers\LostReasons::class,
-
-      '/^leads\/plan\/?$/' => Controllers\Plan::class,
-    ]);
-
-    $settingsApp = $this->appManager()->getApp(\Hubleto\App\Community\Settings\Loader::class);
-    $settingsApp->addSetting($this, [
-      'title' => $this->translate('Lead Tags'),
-      'icon' => 'fas fa-tags',
-      'url' => 'leads/tags',
-    ]);
-    // $settingsApp->addSetting($this, [
-    //   'title' => $this->translate('Lead Lost Reasons'),
-    //   'icon' => 'fas fa-tags',
-    //   'url' => 'leads/lost-reasons',
-    // ]);
-
-    /** @var \Hubleto\App\Community\Calendar\Manager */
-    $calendarManager = $this->getService(\Hubleto\App\Community\Calendar\Manager::class);
-    $calendarManager->addCalendar($this, 'leads', Calendar::class);
-
-    /** @var \Hubleto\App\Community\Workflow\Services\Manager */
-    $workflowManager = $this->getService(\Hubleto\App\Community\Workflow\Services\Manager::class);
-    $workflowManager->addWorkflowGroup($this, 'leads', Workflow::class);
-
-    /** @var \Hubleto\App\Community\Dashboards\Manager */
-    $boards = $this->getService(\Hubleto\App\Community\Dashboards\Manager::class);
-    $boards->addBoard( $this, $this->translate('Lead value by score'), 'leads/boards/lead-value-by-score');
-    $boards->addBoard( $this, $this->translate('Lead warnings'), 'leads/boards/lead-warnings');
+    // boards of dashboards (Dashboards app)
+    $this->getService(Initializers\Boards::class)->init($this);
 
     /** @var \Hubleto\App\Community\Desktop\AppMenuManager */
     $appMenu = $this->getService(\Hubleto\App\Community\Desktop\AppMenuManager::class);
@@ -64,7 +36,7 @@ class Loader extends \Hubleto\Erp\App
     $appMenu->addItem($this, 'leads/archive', $this->translate('Archived leads'), 'fas fa-box-archive');
 
     // triggers, actions and examples of automats (Automat app)
-    $this->getService(Automats::class)->init($this);
+    $this->getService(Initializers\Automats::class)->init($this);
   }
 
   public function installApp(int $round): void

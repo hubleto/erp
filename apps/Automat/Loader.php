@@ -2,7 +2,6 @@
 
 namespace Hubleto\App\Community\Automat;
 
-
 class Loader extends \Hubleto\Erp\App
 {
 
@@ -16,25 +15,14 @@ class Loader extends \Hubleto\Erp\App
   {
     parent::init();
 
-    $this->router()->crud('automats', Controllers\Automats::class);
+    // routes
+    $this->getService(Initializers\Routes::class)->init($this);
 
-    $this->router()->get([
-      '/^automats\/api\/get-model-fields\/?$/' => Controllers\Api\GetModelFields::class,
-      '/^automats\/api\/get-examples\/?$/' => Controllers\Api\GetExamples::class,
-      '/^automats\/api\/get-actions\/?$/' => Controllers\Api\GetActions::class,
-      '/^automats\/api\/get-triggers\/?$/' => Controllers\Api\GetTriggers::class,
-      '/^automats\/api\/get-lookup-options\/?$/' => Controllers\Api\GetLookupOptions::class,
-    ]);
-
-    $settingsApp = $this->appManager()->getApp(\Hubleto\App\Community\Settings\Loader::class);
-    $settingsApp->addSetting($this, [
-      'title' => $this->translate('Automats'),
-      'icon' => 'fas fa-robot',
-      'url' => 'automats'
-    ]);
+    // settings (Settings app)
+    $this->getService(Initializers\Settings::class)->init($this);
 
     // triggers, actions and examples of automats (Automat app)
-    $this->getService(Automats::class)->init($this);
+    $this->getService(Initializers\Automats::class)->init($this);
   }
 
   /**

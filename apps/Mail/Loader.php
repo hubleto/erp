@@ -19,27 +19,8 @@ class Loader extends \Hubleto\Erp\App
   {
     parent::init();
 
-    $this->router()->get([
-      '/^mail\/?$/' => Controllers\Home::class,
-
-      '/^mail\/(?<idAccount>\d+)\/(?<idMailbox>\d+)?\/?$/' => Controllers\Mails::class,
-      '/^mail\/(?<idAccount>\d+)\/(?<idMailbox>\d+)\/?(?<recordId>\d+)?\/?$/' => Controllers\Mails::class,
-
-      '/^mail\/accounts\/?(?<idAccount>\d+)?\/?$/' => Controllers\Accounts::class,
-      '/^mail\/accounts\/add\/?$/' => ['controller' => Controllers\Accounts::class, 'vars' => ['recordId' => -1]],
-
-      '/^mail\/scheduled\/?$/' => Controllers\Scheduled::class,
-      '/^mail\/scheduled\/send\/?$/' => Controllers\SendScheduled::class,
-      '/^mail\/sent\/?$/' => Controllers\Sent::class,
-      '/^mail\/get\/?$/' => Controllers\Get::class,
-      '/^mail\/mailboxes\/?$/' => Controllers\Mailboxes::class,
-
-      '/^mail\/templates\/?(?<recordId>\d+)?\/?$/' => Controllers\Templates::class,
-      '/^mail\/templates\/add\/?$/' => ['controller' => Controllers\Templates::class, 'vars' => ['recordId' => -1]],
-
-      '/^mail\/api\/mark-as-read\/?$/' => Controllers\Api\MarkAsRead::class,
-      '/^mail\/api\/mark-as-unread\/?$/' => Controllers\Api\MarkAsUnread::class,
-    ]);
+    // routes
+    $this->getService(Initializers\Routes::class)->init($this);
 
     $this->cronManager()->addCron(Crons\GetMails::class);
     $this->cronManager()->addCron(Crons\SendMails::class);

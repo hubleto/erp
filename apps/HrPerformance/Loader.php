@@ -8,20 +8,16 @@ class Loader extends \Hubleto\Erp\App
   {
     parent::init();
 
-    $this->router()->get(['hr-performance' => Controllers\Home::class]);
-
-    $this->router()->crud('hr-performance/courses', Controllers\Courses::class);
-    $this->router()->crud('hr-performance/goals', Controllers\Goals::class);
-    $this->router()->crud('hr-performance/learnings', Controllers\Learnings::class);
-    $this->router()->crud('hr-performance/reviews', Controllers\Reviews::class);
+    // routes
+    $this->getService(Initializers\Routes::class)->init($this);
 
     $menu = $this->getService(\Hubleto\App\Community\Desktop\AppMenuManager::class);
     if ($menu) {
       $menu->addItem($this, 'hr-performance', $this->translate('Performance & development'), 'fas fa-chart-line');
     }
 
-    $workflowManager = $this->getService(\Hubleto\App\Community\Workflow\Services\Manager::class);
-    $workflowManager->addWorkflowGroup($this, 'hr_performance', Workflow::class);
+    // workflows (Workflow app)
+    $this->getService(Initializers\Workflows::class)->init($this);
   }
 
   public function renderSecondSidebar(): string

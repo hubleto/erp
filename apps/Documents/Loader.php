@@ -15,44 +15,11 @@ class Loader extends \Hubleto\Erp\App
   {
     parent::init();
 
-    $this->router()->get([
-      '/^documents\/api\/get-folder-content\/?$/' => Controllers\Api\GetFolderContent::class,
-      '/^documents\/api\/get-preview-html\/?$/' => Controllers\Api\GetPreviewHtml::class,
-      '/^documents\/api\/get-preview-vars\/?$/' => Controllers\Api\GetPreviewVars::class,
-      '/^documents\/api\/generate-pdf\/?$/' => Controllers\Api\GeneratePdf::class,
+    // routes
+    $this->getService(Initializers\Routes::class)->init($this);
 
-      '/^documents\/?$/' => Controllers\Documents::class,
-
-      '/^documents\/files\/?$/' => Controllers\FileBrowser::class,
-      '/^documents\/files\/list\/?$/' => Controllers\Files::class,
-      '/^documents\/files\/download\/?$/' => Controllers\DownloadFile::class,
-
-      '/^documents(\/(?<recordId>\d+))?\/?$/' => Controllers\Documents::class,
-      '/^documents\/add\/?$/' => ['controller' => Controllers\Documents::class, 'vars' => ['recordId' => -1]],
-
-      '/^documents\/review-results(\/(?<recordId>\d+))?\/?$/' => Controllers\ReviewResults::class,
-      '/^documents\/review-results\/add\/?$/' => ['controller' => Controllers\ReviewResults::class, 'vars' => ['recordId' => -1]],
-
-      '/^documents\/versions(\/(?<recordId>\d+))?\/?$/' => Controllers\Versions::class,
-      '/^documents\/versions\/add\/?$/' => ['controller' => Controllers\Versions::class, 'vars' => ['recordId' => -1]],
-
-      '/^documents\/reviews(\/(?<recordId>\d+))?\/?$/' => Controllers\Reviews::class,
-      '/^documents\/reviews\/add\/?$/' => ['controller' => Controllers\Reviews::class, 'vars' => ['recordId' => -1]],
-
-      '/^documents\/folders(\/(?<recordId>\d+))?\/?$/' => Controllers\Folders::class,
-      '/^documents\/folders\/add\/?$/' => ['controller' => Controllers\Folders::class, 'vars' => ['recordId' => -1]],
-
-      '/^documents\/templates(\/(?<recordId>\d+))?\/?$/' => Controllers\Templates::class,
-      '/^documents\/templates\/add\/?$/' => ['controller' => Controllers\Templates::class, 'vars' => ['recordId' => -1]],
-    ]);
-
-    /** @var \Hubleto\App\Community\Settings\Loader $settingsApp */
-    $settingsApp = $this->appManager()->getApp(\Hubleto\App\Community\Settings\Loader::class);
-    $settingsApp->addSetting($this, [
-      'title' => $this->translate('Document review results'),
-      'icon' => 'fas fa-spell-check',
-      'url' => 'documents/review-results',
-    ]);
+    // settings (Settings app)
+    $this->getService(Initializers\Settings::class)->init($this);
   }
 
   public function getRootFolderId(): int|null

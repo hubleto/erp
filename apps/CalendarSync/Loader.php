@@ -2,9 +2,6 @@
 
 namespace Hubleto\App\Community\CalendarSync;
 
-use Hubleto\App\Community\CalendarSync\Controllers\Google;
-use Hubleto\App\Community\CalendarSync\Controllers\Home;
-use Hubleto\App\Community\CalendarSync\Controllers\Ics;
 
 class Loader extends \Hubleto\Erp\App
 {
@@ -24,23 +21,14 @@ class Loader extends \Hubleto\Erp\App
 
     $this->setConfigAsInteger('sidebarOrder', 0);
 
-    $this->router()->get([
-      '/^settings\/calendar-sources\/google\/?$/' => Google::class,
-      '/^settings\/calendar-sources\/?$/' => Home::class,
-      '/^settings\/calendar-sources\/ics\/?$/' => Ics::class,
-    ]);
+    // routes
+    $this->getService(Initializers\Routes::class)->init($this);
 
-    /** @var \Hubleto\App\Community\Settings\Loader $settingsApp */
-    $settingsApp = $this->appManager()->getApp(\Hubleto\App\Community\Settings\Loader::class);
-    $settingsApp->addSetting($this, [
-      'title' => $this->translate('Calendar sources'),
-      'icon' => 'fas fa-calendar',
-      'url' => 'settings/calendar-sources',
-    ]);
+    // settings (Settings app)
+    $this->getService(Initializers\Settings::class)->init($this);
 
-    /** @var \Hubleto\App\Community\Calendar\Manager $calendarManager */
-    $calendarManager = $this->getService(\Hubleto\App\Community\Calendar\Manager::class);
-    $calendarManager->addCalendar($this, 'sync', Calendar::class);
+    // calendars (Calendar app)
+    $this->getService(Initializers\Calendars::class)->init($this);
   }
 
   public function installApp(int $round): void

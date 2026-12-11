@@ -17,50 +17,25 @@ class Loader extends \Hubleto\Erp\App
   {
     parent::init();
 
-    $this->router()->crud('orders', Controllers\Orders::class);
-    $this->router()->crud('orders/items', Controllers\Items::class);
-    $this->router()->crud('orders/quotes', Controllers\Quotes::class);
-
-    $this->router()->get([
-      '/^orders\/api\/generate-invoice\/?$/' => Controllers\Api\GenerateInvoice::class,
-      '/^orders\/api\/log-activity\/?$/' => Controllers\Api\LogActivity::class,
-      '/^orders\/api\/create-from-deal\/?$/' => Controllers\Api\CreateFromDeal::class,
-      '/^orders\/api\/set-parent-deal\/?$/' => Controllers\Api\SetParentDeal::class,
-      '/^orders\/api\/get-item\/?$/' => Controllers\Api\GetItem::class,
-      '/^orders\/api\/prepare-item-for-invoice\/?$/' => Controllers\Api\PrepareItemForInvoice::class,
-      '/^orders\/api\/prepare-items-for-invoice\/?$/' => Controllers\Api\PrepareItemsForInvoice::class,
-      '/^orders\/api\/get-statistics\/?$/' => Controllers\Api\GetStatistics::class,
-
-      '/^orders\/boards\/order-warnings\/?$/' => Controllers\Boards\OrderWarnings::class,
-
-      '/^orders\/orders-awaiting-invoice\/?$/' => Controllers\OrdersAwaitingInvoice::class,
-
-      '/^orders\/states\/?$/' => Controllers\States::class,
-    ]);
+    // routes
+    $this->getService(Initializers\Routes::class)->init($this);
 
     $this->addSearchSwitch('o', 'orders');
 
-    /** @var \Hubleto\App\Community\Workflow\Services\Manager $workflowManager */
-    $workflowManager = $this->getService(\Hubleto\App\Community\Workflow\Services\Manager::class);
-    $workflowManager->addWorkflowGroup($this, 'orders', Workflow::class);
+    // workflows (Workflow app)
+    $this->getService(Initializers\Workflows::class)->init($this);
 
-    $settingsApp = $this->appManager()->getApp(\Hubleto\App\Community\Settings\Loader::class);
-    // $settingsApp->addSetting($this, [
-    //   'title' => $this->translate('Order states'),
-    //   'icon' => 'fas fa-file-lines',
-    //   'url' => 'orders/states',
-    // ]);
+    // settings (Settings app)
+    $this->getService(Initializers\Settings::class)->init($this);
 
-    /** @var \Hubleto\App\Community\Calendar\Manager $calendarManager */
-    $calendarManager = $this->getService(\Hubleto\App\Community\Calendar\Manager::class);
-    $calendarManager->addCalendar($this, 'orders', Calendar::class);
+    // calendars (Calendar app)
+    $this->getService(Initializers\Calendars::class)->init($this);
 
-    /** @var \Hubleto\App\Community\Dashboards\Manager $dashboardManager */
-    $dashboardManager = $this->getService(\Hubleto\App\Community\Dashboards\Manager::class);
-    $dashboardManager->addBoard($this, $this->translate('Order warnings'), 'orders/boards/order-warnings');
+    // boards of dashboards (Dashboards app)
+    $this->getService(Initializers\Boards::class)->init($this);
 
     // triggers, actions and examples of automats (Automat app)
-    $this->getService(Automats::class)->init($this);
+    $this->getService(Initializers\Automats::class)->init($this);
   }
 
   /**

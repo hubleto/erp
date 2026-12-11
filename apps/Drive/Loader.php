@@ -15,15 +15,9 @@ class Loader extends \Hubleto\Erp\App
   {
     parent::init();
 
-    $this->router()->crud('drive/files', Controllers\Files::class);
+    // routes
+    $this->getService(Initializers\Routes::class)->init($this);
 
-    $this->router()->get([
-      '/^drive\/api\/get-file-info\/?$/' => Controllers\Api\GetFileInfo::class,
-      '/^drive\/api\/upload-file\/?$/' => Controllers\Api\UploadFile::class,
-      '/^drive\/api\/get-folder-content\/?$/' => Controllers\Api\GetFolderContent::class,
-      '/^drive\/download\/?$/' => Controllers\Download::class,
-      '/^drive\/?$/' => Controllers\Home::class,
-    ]);
   }
 
   public function installApp(int $round): void

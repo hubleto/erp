@@ -15,28 +15,11 @@ class Loader extends \Hubleto\Erp\App
   {
     parent::init();
 
-    $this->router()->get([
-      '/^contacts\/api\/get-customer-contacts\/?$/' => Controllers\Api\GetCustomerContacts::class,
-      '/^contacts\/api\/check-primary-contact\/?$/' => Controllers\Api\CheckPrimaryContact::class,
+    // routes
+    $this->getService(Initializers\Routes::class)->init($this);
 
-      '/^contacts\/?$/' => Controllers\Contacts::class,
-      '/^contacts\/add\/?$/' => ['controller' => Controllers\Contacts::class, 'vars' => ['recordId' => -1]],
-      '/^contacts(\/(?<recordId>\d+))?\/?$/' => Controllers\Contacts::class,
-      '/^contacts\/add?\/?$/' => ['controller' => Controllers\Contacts::class, 'vars' => [ 'recordId' => -1 ]],
-      '/^contacts\/tags\/?$/' => Controllers\Tags::class,
-      '/^contacts\/tags\/add\/?$/' => Controllers\Tags::class, 'vars' => [ 'recordId' => -1 ],
-      '/^contacts\/categories\/?$/' => Controllers\Categories::class,
-      '/^contacts\/import\/?$/' => Controllers\Import::class,
-    ]);
-
-    /** @var \Hubleto\App\Community\Settings\Loader $settingsApp */
-    $settingsApp = $this->appManager()->getApp(\Hubleto\App\Community\Settings\Loader::class);
-    // $settingsApp->addSetting($this, ['title' => $this->translate('Contact Categories'), 'icon' => 'fas fa-phone', 'url' => 'contacts/categories']);
-    $settingsApp->addSetting($this, [
-      'title' => $this->translate('Contact Tags'),
-      'icon' => 'fas fa-tags',
-      'url' => 'contacts/tags',
-    ]);
+    // settings (Settings app)
+    $this->getService(Initializers\Settings::class)->init($this);
 
   }
 

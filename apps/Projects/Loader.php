@@ -2,7 +2,6 @@
 
 namespace Hubleto\App\Community\Projects;
 
-
 class Loader extends \Hubleto\Erp\App
 {
 
@@ -16,35 +15,19 @@ class Loader extends \Hubleto\Erp\App
   {
     parent::init();
 
-    $this->router()->crud('projects', Controllers\Projects::class);
-    $this->router()->crud('projects/rates', Controllers\ProjectsRates::class);
-    $this->router()->crud('projects/tasks', Controllers\ProjectsTasks::class);
-    $this->router()->crud('projects/tasks/milestones', Controllers\MilestonesTasks::class);
-    $this->router()->crud('projects/orders', Controllers\ProjectsOrders::class);
-    $this->router()->crud('projects/milestones', Controllers\Milestones::class);
+    // routes
+    $this->getService(Initializers\Routes::class)->init($this);
 
-    $this->router()->get([
-      '/^projects\/api\/convert-deal-to-project\/?$/' => Controllers\Api\ConvertDealToProject::class,
-      '/^projects\/api\/create-from-order\/?$/' => Controllers\Api\CreateFromOrder::class,
-      '/^projects\/api\/get-statistics\/?$/' => Controllers\Api\GetStatistics::class,
-      '/^projects\/api\/set-parent-order\/?$/' => Controllers\Api\SetParentOrder::class,
-      '/^projects\/api\/get-monthly-overview\/?$/' => Controllers\Api\GetMonthlyOverview::class,
-
-      '/^projects\/monthly-summary\/?$/' => Controllers\MonthlySummary::class,
-    ]);
-
-    /** @var \Hubleto\App\Community\Workflow\Services\Manager $workflowManager */
-    $workflowManager = $this->getService(\Hubleto\App\Community\Workflow\Services\Manager::class);
-    $workflowManager->addWorkflowGroup($this, 'projects', Workflow::class);
+    // workflows (Workflow app)
+    $this->getService(Initializers\Workflows::class)->init($this);
 
     $this->addSearchSwitch('p', 'projects');
 
-    /** @var \Hubleto\App\Community\Calendar\Manager $calendarManager */
-    $calendarManager = $this->getService(\Hubleto\App\Community\Calendar\Manager::class);
-    $calendarManager->addCalendar($this, 'projects', Calendar::class);
+    // calendars (Calendar app)
+    $this->getService(Initializers\Calendars::class)->init($this);
 
     // triggers, actions and examples of automats (Automat app)
-    $this->getService(Automats::class)->init($this);
+    $this->getService(Initializers\Automats::class)->init($this);
   }
 
   // upgradeSchema

@@ -5,7 +5,7 @@ namespace Hubleto\App\Community\Notifications\Integrations;
 use Hubleto\App\Community\Notifications\Counter;
 
 /**
- * Integration of the Notifications app with the Desktop app: the second sidebar and the badge number in the sidebar. Registered by Loader::init().
+ * Integration of the Notifications app with the Desktop app: the second sidebar and the badge number in the sidebar. Initialized by the Desktop app when it needs it.
  */
 class Desktop extends \Hubleto\Erp\Core
 {

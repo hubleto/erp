@@ -23,15 +23,18 @@ class Loader extends \Hubleto\Erp\App
 
     // routes
     $this->getService(Routes::class)->init($this);
+  }
 
-    // settings (Settings app)
-    $this->getService(Integrations\Settings::class)->init($this);
-
-    // tools (Tools app)
-    $this->getService(Integrations\Tools::class)->init($this);
-
-    // second sidebar (Desktop app)
-    $this->getService(Integrations\Desktop::class)->init($this);
+  /**
+   * Returns settings registered by apps in their Integrations\Settings (initialized only when needed)
+   * or directly by addSetting().
+   *
+   * @return array
+   */
+  public function getSettings(): array
+  {
+    $this->appManager()->initIntegrations('Settings');
+    return parent::getSettings();
   }
 
   public function installApp(int $round): void

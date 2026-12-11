@@ -3,7 +3,7 @@
 namespace Hubleto\App\Community\Deals\Integrations;
 
 /**
- * Integration of the Deals app with the Mail app: variables for mail templates. Registered by Loader::init().
+ * Integration of the Deals app with the Mail app: variables for mail templates. Initialized by the Mail app when it needs it.
  */
 class Mail extends \Hubleto\Erp\Core
 {

@@ -12,7 +12,7 @@ use Hubleto\App\Community\Deals\Models\Deal;
 
 /**
  * Triggers, actions and examples of automats (Automat app) provided by the Deals app.
- * Registered by Loader::init(). See Hubleto\App\Community\Automat\Services\Manager for the formats.
+ * Initialized by the Automat app when it needs it. See Hubleto\App\Community\Automat\Services\Manager for the formats.
  */
 class Automat extends \Hubleto\Erp\Core
 {

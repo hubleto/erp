@@ -119,9 +119,9 @@ class Sidebar extends Core
    */
   public function getDesktopIntegration(AppInterface $app, string $method): mixed
   {
-    $integrationClass = $app->namespace . '\\Integrations\\Desktop';
-    if (class_exists($integrationClass) && method_exists($integrationClass, $method)) {
-      return $this->getService($integrationClass);
+    $integration = $this->appManager()->getIntegration($app, 'Desktop');
+    if ($integration && method_exists($integration, $method)) {
+      return $integration;
     } else {
       return null;
     }

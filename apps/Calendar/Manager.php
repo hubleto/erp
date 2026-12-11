@@ -27,6 +27,7 @@ class Manager extends \Hubleto\Erp\Core
    */
   public function getCalendars(): array
   {
+    $this->appManager()->initIntegrations('Calendar');
     return $this->calendars;
   }
 
@@ -38,6 +39,7 @@ class Manager extends \Hubleto\Erp\Core
    */
   public function getCalendarsSorted(): array
   {
+    $this->appManager()->initIntegrations('Calendar');
     $calendars = $this->calendars;
 
     uasort($calendars, function($a, $b) {
@@ -59,6 +61,7 @@ class Manager extends \Hubleto\Erp\Core
    */
   public function getCalendar(string $calendarClass): \Hubleto\Erp\Calendar
   {
+    $this->appManager()->initIntegrations('Calendar');
     return $this->calendars[$calendarClass];
   }
 

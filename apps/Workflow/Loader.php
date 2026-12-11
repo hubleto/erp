@@ -21,22 +21,10 @@ class Loader extends \Hubleto\Erp\App
     // routes
     $this->getService(Routes::class)->init($this);
 
-    // settings (Settings app)
-    $this->getService(Integrations\Settings::class)->init($this);
-
-    // boards of dashboards (Dashboards app)
-    $this->getService(Integrations\Dashboards::class)->init($this);
-
     $this->eventManager()->addEventListener(
       'onModelAfterUpdate',
       $this->getService(EventListeners\SaveWorkflowHistory::class)
     );
-
-    // triggers, actions and examples of automats (Automat app)
-    $this->getService(Integrations\Automat::class)->init($this);
-
-    // app menu and second sidebar (Desktop app)
-    $this->getService(Integrations\Desktop::class)->init($this);
   }
 
   /**

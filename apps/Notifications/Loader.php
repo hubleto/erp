@@ -29,15 +29,6 @@ class Loader extends \Hubleto\Erp\App
       'onSendEmailNotification',
       $this->getService(EventListeners\EmailNotifications::class)
     );
-
-    // settings (Settings app)
-    $this->getService(Integrations\Settings::class)->init($this);
-
-    // triggers, actions and examples of automats (Automat app)
-    $this->getService(Integrations\Automat::class)->init($this);
-
-    // second sidebar (Desktop app)
-    $this->getService(Integrations\Desktop::class)->init($this);
   }
 
   /**

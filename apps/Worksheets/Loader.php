@@ -18,14 +18,8 @@ class Loader extends \Hubleto\Erp\App
     // routes
     $this->getService(Routes::class)->init($this);
 
-    // boards of dashboards (Dashboards app)
-    $this->getService(Integrations\Dashboards::class)->init($this);
-
-    // app menu and second sidebar (Desktop app)
-    $this->getService(Integrations\Desktop::class)->init($this);
-
-    // triggers, actions and examples of automats (Automat app)
-    $this->getService(Integrations\Automat::class)->init($this);
+    // listener of the trigger of automats (Automat app)
+    $this->getService(\Hubleto\App\Community\Automat\Services\Manager::class)->addTriggerListener(Automats\Triggers\OnWorksheetAdded::TRIGGER, Automats\Triggers\OnWorksheetAdded::class);
   }
 
   public function installApp(int $round): void

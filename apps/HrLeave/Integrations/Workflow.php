@@ -5,7 +5,7 @@ namespace Hubleto\App\Community\HrLeave\Integrations;
 use Hubleto\App\Community\HrLeave\Workflow as AppWorkflow;
 
 /**
- * Workflows of the HrLeave app (Workflow app). Registered by Loader::init().
+ * Workflows of the HrLeave app (Workflow app). Initialized by the Workflow app when it needs it.
  */
 class Workflow extends \Hubleto\Erp\Core
 {

@@ -35,7 +35,6 @@ class Loader extends \Hubleto\Erp\App
     $this->getService(Routes::class)->init($this);
 
     $this->setConfigAsInteger('sidebarOrder', 0);
-
   }
 
 }

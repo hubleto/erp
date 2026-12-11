@@ -10,7 +10,7 @@ use Hubleto\Framework\Interfaces\AppInterface;
  *   - price calculator consumers: apps which read the config key `priceCalculatorService`.
  *
  * Apps register them in the class Integrations\PriceLists of the app (AppName/Integrations/PriceLists.php),
- * whose init() is called from Loader::init() with `$this->getService(Integrations\PriceLists::class)->init($this);`, e.g.:
+ * whose init() is called only when the PriceLists app needs it (AppManager::initIntegrations()), e.g.:
  *
  *   $priceListsManager = $this->getService(\Hubleto\App\Community\PriceLists\Services\Manager::class);
  *   $priceListsManager->addItemAdapter($this->app, Models\Item::class, [ 'productField' => 'id_product', ... ]);
@@ -55,6 +55,7 @@ class Manager extends \Hubleto\Erp\Core
    */
   public function getItemAdapters(): array
   {
+    $this->appManager()->initIntegrations('PriceLists');
     return $this->itemAdapters;
   }
 
@@ -84,6 +85,7 @@ class Manager extends \Hubleto\Erp\Core
    */
   public function getPriceCalculatorConsumers(): array
   {
+    $this->appManager()->initIntegrations('PriceLists');
     return $this->priceCalculatorConsumers;
   }
 

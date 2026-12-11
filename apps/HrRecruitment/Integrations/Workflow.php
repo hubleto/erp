@@ -5,7 +5,7 @@ namespace Hubleto\App\Community\HrRecruitment\Integrations;
 use Hubleto\App\Community\HrRecruitment\Workflow as AppWorkflow;
 
 /**
- * Workflows of the HrRecruitment app (Workflow app). Registered by Loader::init().
+ * Workflows of the HrRecruitment app (Workflow app). Initialized by the Workflow app when it needs it.
  */
 class Workflow extends \Hubleto\Erp\Core
 {

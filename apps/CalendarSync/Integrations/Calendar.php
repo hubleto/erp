@@ -5,7 +5,7 @@ namespace Hubleto\App\Community\CalendarSync\Integrations;
 use Hubleto\App\Community\CalendarSync\Calendar as AppCalendar;
 
 /**
- * Calendars of the CalendarSync app (Calendar app). Registered by Loader::init().
+ * Calendars of the CalendarSync app (Calendar app). Initialized by the Calendar app when it needs it.
  */
 class Calendar extends \Hubleto\Erp\Core
 {

@@ -10,15 +10,6 @@ class Loader extends \Hubleto\Erp\App
 
     // routes
     $this->getService(Routes::class)->init($this);
-
-    // calendars (Calendar app)
-    $this->getService(Integrations\Calendar::class)->init($this);
-
-    // workflows (Workflow app)
-    $this->getService(Integrations\Workflow::class)->init($this);
-
-    // second sidebar (Desktop app)
-    $this->getService(Integrations\Desktop::class)->init($this);
   }
 
   public function installApp(int $round): void

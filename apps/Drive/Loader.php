@@ -17,7 +17,6 @@ class Loader extends \Hubleto\Erp\App
 
     // routes
     $this->getService(Routes::class)->init($this);
-
   }
 
   public function installApp(int $round): void

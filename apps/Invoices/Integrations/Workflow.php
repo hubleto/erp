@@ -5,7 +5,7 @@ namespace Hubleto\App\Community\Invoices\Integrations;
 use Hubleto\App\Community\Invoices\Workflow as AppWorkflow;
 
 /**
- * Workflows of the Invoices app (Workflow app). Registered by Loader::init().
+ * Workflows of the Invoices app (Workflow app). Initialized by the Workflow app when it needs it.
  */
 class Workflow extends \Hubleto\Erp\Core
 {

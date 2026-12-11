@@ -5,7 +5,7 @@ namespace Hubleto\App\Community\Tasks\Integrations;
 use Hubleto\App\Community\Tasks\Workflow as AppWorkflow;
 
 /**
- * Workflows of the Tasks app (Workflow app). Registered by Loader::init().
+ * Workflows of the Tasks app (Workflow app). Initialized by the Workflow app when it needs it.
  */
 class Workflow extends \Hubleto\Erp\Core
 {

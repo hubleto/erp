@@ -6,7 +6,9 @@ class Loader extends \Hubleto\Erp\App
 {
 
   // init
-  // Integrations of the app with other apps are in the Integrations folder, one class per integrated app.
+  // Integrations of the app with other apps are in the Integrations folder, one class per integrated app
+  // (e.g. Integrations\Settings, Integrations\Calendar, Integrations\Desktop). They are not initialized here:
+  // the integrated app initializes them only when it needs them.
   // Other available integrations (see community apps for examples):
   //   Integrations\Workflow (Workflow app), Integrations\Dashboards (Dashboards app),
   //   Integrations\Automat (Automat app), Integrations\Tools (Tools app).
@@ -16,15 +18,6 @@ class Loader extends \Hubleto\Erp\App
 
     // routes
     $this->getService(Routes::class)->init($this);
-
-    // settings (Settings app)
-    $this->getService(Integrations\Settings::class)->init($this);
-
-    // calendars (Calendar app)
-    $this->getService(Integrations\Calendar::class)->init($this);
-
-    // app menu and second sidebar (Desktop app)
-    $this->getService(Integrations\Desktop::class)->init($this);
   }
 
   // installApp

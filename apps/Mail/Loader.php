@@ -24,9 +24,6 @@ class Loader extends \Hubleto\Erp\App
     $this->cronManager()->addCron(Crons\SendMails::class);
 
     $this->sidebarView = '@Hubleto:App:Community:Mail/Sidebar.twig';
-
-    // app menu and second sidebar (Desktop app)
-    $this->getService(Integrations\Desktop::class)->init($this);
   }
 
   public function installApp(int $round): void

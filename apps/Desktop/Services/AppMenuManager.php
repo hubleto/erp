@@ -21,6 +21,10 @@ class AppMenuManager extends \Hubleto\Erp\Core
 
   public function getItems(): array
   {
+    // only the menu of the activated app is shown, so only its integration is needed
+    $activatedApp = $this->appManager()->getActivatedApp();
+    if ($activatedApp) $this->appManager()->getIntegration($activatedApp, 'Desktop');
+
     return $this->items;
   }
 

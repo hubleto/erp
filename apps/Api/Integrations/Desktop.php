@@ -3,7 +3,7 @@
 namespace Hubleto\App\Community\Api\Integrations;
 
 /**
- * Integration of the Api app with the Desktop app: items of the app menu and the second sidebar. Registered by Loader::init().
+ * Integration of the Api app with the Desktop app: items of the app menu and the second sidebar. Initialized by the Desktop app when it needs it.
  */
 class Desktop extends \Hubleto\Erp\Core
 {

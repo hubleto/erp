@@ -19,15 +19,6 @@ class Loader extends \Hubleto\Erp\App
     $this->getService(Routes::class)->init($this);
 
     $this->addSearchSwitch('i', 'invoices');
-
-    // workflows (Workflow app)
-    $this->getService(Integrations\Workflow::class)->init($this);
-
-    // app menu and second sidebar (Desktop app)
-    $this->getService(Integrations\Desktop::class)->init($this);
-
-    // pricing by price lists (PriceLists app)
-    $this->getService(Integrations\PriceLists::class)->init($this);
   }
 
   /**

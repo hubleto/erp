@@ -5,7 +5,7 @@ namespace Hubleto\App\Community\Tasks\Integrations;
 use Hubleto\App\Community\Tasks\Counter;
 
 /**
- * Integration of the Tasks app with the Desktop app: items of the app menu, the second sidebar and the badge number in the sidebar. Registered by Loader::init().
+ * Integration of the Tasks app with the Desktop app: items of the app menu, the second sidebar and the badge number in the sidebar. Initialized by the Desktop app when it needs it.
  */
 class Desktop extends \Hubleto\Erp\Core
 {

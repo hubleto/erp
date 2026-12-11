@@ -20,33 +20,6 @@ class Loader extends \Hubleto\Erp\App
 
     
     $this->addSearchSwitch('d', 'deals');
-
-    // settings (Settings app)
-    $this->getService(Integrations\Settings::class)->init($this);
-
-    // calendars (Calendar app)
-    $this->getService(Integrations\Calendar::class)->init($this);
-
-    // workflows (Workflow app)
-    $this->getService(Integrations\Workflow::class)->init($this);
-
-    // boards of dashboards (Dashboards app)
-    $this->getService(Integrations\Dashboards::class)->init($this);
-
-    // triggers, actions and examples of automats (Automat app)
-    $this->getService(Integrations\Automat::class)->init($this);
-
-    // app menu and second sidebar (Desktop app)
-    $this->getService(Integrations\Desktop::class)->init($this);
-
-    // mail template variables (Mail app)
-    $this->getService(Integrations\Mail::class)->init($this);
-
-    // product types (Products app)
-    $this->getService(Integrations\Products::class)->init($this);
-
-    // pricing by price lists (PriceLists app)
-    $this->getService(Integrations\PriceLists::class)->init($this);
   }
 
   public function installApp(int $round): void

@@ -6,7 +6,7 @@ use Hubleto\App\Community\Cashdesk\Models\Receipt;
 use Hubleto\App\Community\Cashdesk\Models\ReceiptItem;
 
 /**
- * Integration of the Cashdesk app with price lists (PriceLists app): receipt items can be priced by price lists. Registered by Loader::init().
+ * Integration of the Cashdesk app with price lists (PriceLists app): receipt items can be priced by price lists. Initialized by the PriceLists app when it needs it.
  */
 class PriceLists extends \Hubleto\Erp\Core
 {

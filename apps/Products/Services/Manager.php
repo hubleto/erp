@@ -9,7 +9,7 @@ use Hubleto\Framework\Interfaces\AppInterface;
  * next to the built-in types (Models\Product::TYPE_ENUM_VALUES).
  *
  * Apps register their product types in the class Integrations\Products of the app (AppName/Integrations/Products.php),
- * whose init() is called from Loader::init() with `$this->getService(Integrations\Products::class)->init($this);`, e.g.:
+ * whose init() is called only when the Products app needs it (AppManager::initIntegrations()), e.g.:
  *
  *   $productsManager = $this->getService(\Hubleto\App\Community\Products\Services\Manager::class);
  *   $productsManager->addProductType($this->app, 10, $this->app->translate('Subscription'));
@@ -41,6 +41,7 @@ class Manager extends \Hubleto\Erp\Core
    */
   public function getProductTypes(): array
   {
+    $this->appManager()->initIntegrations('Products');
     return $this->productTypes;
   }
 

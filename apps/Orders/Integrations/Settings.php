@@ -3,7 +3,7 @@
 namespace Hubleto\App\Community\Orders\Integrations;
 
 /**
- * Settings of the Orders app, shown in the Settings app. Registered by Loader::init().
+ * Settings of the Orders app, shown in the Settings app. Initialized by the Settings app when it needs it.
  */
 class Settings extends \Hubleto\Erp\Core
 {

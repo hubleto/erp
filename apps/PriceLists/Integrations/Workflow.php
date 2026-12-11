@@ -5,7 +5,7 @@ namespace Hubleto\App\Community\PriceLists\Integrations;
 use Hubleto\App\Community\PriceLists\Workflow as AppWorkflow;
 
 /**
- * Workflows of the PriceLists app (Workflow app). Registered by Loader::init().
+ * Workflows of the PriceLists app (Workflow app). Initialized by the Workflow app when it needs it.
  */
 class Workflow extends \Hubleto\Erp\Core
 {

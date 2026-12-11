@@ -19,21 +19,6 @@ class Loader extends \Hubleto\Erp\App
     $this->getService(Routes::class)->init($this);
 
     $this->addSearchSwitch('t', 'tasks');
-
-    // workflows (Workflow app)
-    $this->getService(Integrations\Workflow::class)->init($this);
-
-    // boards of dashboards (Dashboards app)
-    $this->getService(Integrations\Dashboards::class)->init($this);
-
-    // calendars (Calendar app)
-    $this->getService(Integrations\Calendar::class)->init($this);
-
-    // triggers, actions and examples of automats (Automat app)
-    $this->getService(Integrations\Automat::class)->init($this);
-
-    // app menu and second sidebar (Desktop app)
-    $this->getService(Integrations\Desktop::class)->init($this);
   }
 
   // upgradeSchema

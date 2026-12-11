@@ -18,20 +18,8 @@ class Loader extends \Hubleto\Erp\App
     // routes
     $this->getService(Routes::class)->init($this);
 
-    // workflows (Workflow app)
-    $this->getService(Integrations\Workflow::class)->init($this);
-
-    // settings (Settings app)
-    $this->getService(Integrations\Settings::class)->init($this);
-
-    // triggers, actions and examples of automats (Automat app)
-    $this->getService(Integrations\Automat::class)->init($this);
-
-    // app menu and second sidebar (Desktop app)
-    $this->getService(Integrations\Desktop::class)->init($this);
-
-    // mail template variables (Mail app)
-    $this->getService(Integrations\Mail::class)->init($this);
+    // listener of the trigger of automats (Automat app)
+    $this->getService(\Hubleto\App\Community\Automat\Services\Manager::class)->addTriggerListener(Automats\Triggers\OnEmailMarketingNewsletterSent::TRIGGER, Automats\Triggers\OnEmailMarketingNewsletterSent::class);
   }
 
   /**

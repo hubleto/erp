@@ -3,7 +3,7 @@
 namespace Hubleto\App\Community\Workflow\Integrations;
 
 /**
- * Boards of the Workflow app for dashboards (Dashboards app). Registered by Loader::init().
+ * Boards of the Workflow app for dashboards (Dashboards app). Initialized by the Dashboards app when it needs it.
  */
 class Dashboards extends \Hubleto\Erp\Core
 {

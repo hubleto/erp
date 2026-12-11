@@ -5,7 +5,7 @@ namespace Hubleto\App\Community\Leads\Integrations;
 use Hubleto\App\Community\Leads\Counter;
 
 /**
- * Integration of the Leads app with the Desktop app: items of the app menu, the second sidebar, the badge number in the sidebar and alerts. Registered by Loader::init().
+ * Integration of the Leads app with the Desktop app: items of the app menu, the second sidebar, the badge number in the sidebar and alerts. Initialized by the Desktop app when it needs it.
  */
 class Desktop extends \Hubleto\Erp\Core
 {

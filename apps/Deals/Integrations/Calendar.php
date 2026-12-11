@@ -5,7 +5,7 @@ namespace Hubleto\App\Community\Deals\Integrations;
 use Hubleto\App\Community\Deals\Calendar as AppCalendar;
 
 /**
- * Calendars of the Deals app (Calendar app). Registered by Loader::init().
+ * Calendars of the Deals app (Calendar app). Initialized by the Calendar app when it needs it.
  */
 class Calendar extends \Hubleto\Erp\Core
 {

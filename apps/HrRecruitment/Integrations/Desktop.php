@@ -3,7 +3,7 @@
 namespace Hubleto\App\Community\HrRecruitment\Integrations;
 
 /**
- * Integration of the HrRecruitment app with the Desktop app: the second sidebar. Registered by Loader::init().
+ * Integration of the HrRecruitment app with the Desktop app: the second sidebar. Initialized by the Desktop app when it needs it.
  */
 class Desktop extends \Hubleto\Erp\Core
 {

@@ -6,7 +6,7 @@ use Hubleto\App\Community\Deals\Models\Deal;
 use Hubleto\App\Community\Deals\Models\Item as DealItem;
 
 /**
- * Integration of the Deals app with price lists (PriceLists app): deal items can be priced by price lists and deals can use the price calculator of price lists. Registered by Loader::init().
+ * Integration of the Deals app with price lists (PriceLists app): deal items can be priced by price lists and deals can use the price calculator of price lists. Initialized by the PriceLists app when it needs it.
  */
 class PriceLists extends \Hubleto\Erp\Core
 {

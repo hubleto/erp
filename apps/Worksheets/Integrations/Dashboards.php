@@ -5,7 +5,7 @@ namespace Hubleto\App\Community\Worksheets\Integrations;
 use Hubleto\App\Community\Worksheets\Controllers;
 
 /**
- * Boards of the Worksheets app for dashboards (Dashboards app). Registered by Loader::init().
+ * Boards of the Worksheets app for dashboards (Dashboards app). Initialized by the Dashboards app when it needs it.
  */
 class Dashboards extends \Hubleto\Erp\Core
 {

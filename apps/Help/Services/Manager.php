@@ -8,7 +8,7 @@ use Hubleto\Framework\Interfaces\AppInterface;
  * Registry of context help: URLs of help pages for routes, shown in the desktop (see \Hubleto\Erp\Controller).
  *
  * Apps register their context help in the class Integrations\Help of the app (AppName/Integrations/Help.php),
- * whose init() is called from Loader::init() with `$this->getService(Integrations\Help::class)->init($this);`, e.g.:
+ * whose init() is called only when the Help app needs it (AppManager::initIntegrations()), e.g.:
  *
  *   $helpManager = $this->getService(\Hubleto\App\Community\Help\Services\Manager::class);
  *   $helpManager->addContextHelp($this->app, 'deals', [ 'en' => 'apps/deals', 'sk' => 'apps/deals' ]);
@@ -41,6 +41,7 @@ class Manager extends \Hubleto\Erp\Core
    */
   public function getContextHelp(): array
   {
+    $this->appManager()->initIntegrations('Help');
     return $this->contextHelp;
   }
 

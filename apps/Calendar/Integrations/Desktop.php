@@ -5,7 +5,7 @@ namespace Hubleto\App\Community\Calendar\Integrations;
 use Hubleto\App\Community\Calendar\Counter;
 
 /**
- * Integration of the Calendar app with the Desktop app: items of the app menu and the badge number in the sidebar. Registered by Loader::init().
+ * Integration of the Calendar app with the Desktop app: items of the app menu and the badge number in the sidebar. Initialized by the Desktop app when it needs it.
  */
 class Desktop extends \Hubleto\Erp\Core
 {

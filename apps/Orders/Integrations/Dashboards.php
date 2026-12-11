@@ -3,7 +3,7 @@
 namespace Hubleto\App\Community\Orders\Integrations;
 
 /**
- * Boards of the Orders app for dashboards (Dashboards app). Registered by Loader::init().
+ * Boards of the Orders app for dashboards (Dashboards app). Initialized by the Dashboards app when it needs it.
  */
 class Dashboards extends \Hubleto\Erp\Core
 {

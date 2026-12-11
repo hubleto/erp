@@ -9,6 +9,7 @@ class Manager extends \Hubleto\Erp\Core
 
   public function getBoards(): array
   {
+    $this->appManager()->initIntegrations('Dashboards');
     return $this->boards;
   }
 

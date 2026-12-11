@@ -19,12 +19,6 @@ class Loader extends \Hubleto\Erp\App
     $this->getService(Routes::class)->init($this);
 
     $this->addSearchSwitch('c', 'customers');
-
-    // calendars (Calendar app)
-    $this->getService(Integrations\Calendar::class)->init($this);
-
-    // settings (Settings app)
-    $this->getService(Integrations\Settings::class)->init($this);
   }
 
   /**

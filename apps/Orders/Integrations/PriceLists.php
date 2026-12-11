@@ -6,7 +6,7 @@ use Hubleto\App\Community\Orders\Models\Item as OrderItem;
 use Hubleto\App\Community\Orders\Models\Order;
 
 /**
- * Integration of the Orders app with price lists (PriceLists app): order items can be priced by price lists and orders can use the price calculator of price lists. Registered by Loader::init().
+ * Integration of the Orders app with price lists (PriceLists app): order items can be priced by price lists and orders can use the price calculator of price lists. Initialized by the PriceLists app when it needs it.
  */
 class PriceLists extends \Hubleto\Erp\Core
 {

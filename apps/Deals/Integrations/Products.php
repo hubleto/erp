@@ -3,7 +3,7 @@
 namespace Hubleto\App\Community\Deals\Integrations;
 
 /**
- * Integration of the Deals app with the Products app: additional product types. Registered by Loader::init().
+ * Integration of the Deals app with the Products app: additional product types. Initialized by the Products app when it needs it.
  */
 class Products extends \Hubleto\Erp\Core
 {

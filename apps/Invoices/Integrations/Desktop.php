@@ -5,7 +5,7 @@ namespace Hubleto\App\Community\Invoices\Integrations;
 use Hubleto\App\Community\Invoices\Counter;
 
 /**
- * Integration of the Invoices app with the Desktop app: items of the app menu, the second sidebar, the badge number in the sidebar and alerts. Registered by Loader::init().
+ * Integration of the Invoices app with the Desktop app: items of the app menu, the second sidebar, the badge number in the sidebar and alerts. Initialized by the Desktop app when it needs it.
  */
 class Desktop extends \Hubleto\Erp\Core
 {

@@ -3,7 +3,7 @@
 namespace Hubleto\App\Community\Developer\Integrations;
 
 /**
- * Tools of the Developer app, shown in the Tools app. Registered by Loader::init().
+ * Tools of the Developer app, shown in the Tools app. Initialized by the Tools app when it needs it.
  */
 class Tools extends \Hubleto\Erp\Core
 {

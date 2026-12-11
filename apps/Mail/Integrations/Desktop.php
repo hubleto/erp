@@ -8,7 +8,7 @@ use Hubleto\App\Community\Mail\Models\Mail;
 use Hubleto\App\Community\Mail\Counter;
 
 /**
- * Integration of the Mail app with the Desktop app: items of the app menu, the second sidebar and the badge number in the sidebar. Registered by Loader::init().
+ * Integration of the Mail app with the Desktop app: items of the app menu, the second sidebar and the badge number in the sidebar. Initialized by the Desktop app when it needs it.
  */
 class Desktop extends \Hubleto\Erp\Core
 {

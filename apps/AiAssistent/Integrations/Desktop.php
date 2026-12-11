@@ -3,7 +3,7 @@
 namespace Hubleto\App\Community\AiAssistent\Integrations;
 
 /**
- * Integration of the AiAssistent app with the Desktop app: items of the app menu and the second sidebar. Registered by Loader::init().
+ * Integration of the AiAssistent app with the Desktop app: items of the app menu and the second sidebar. Initialized by the Desktop app when it needs it.
  */
 class Desktop extends \Hubleto\Erp\Core
 {

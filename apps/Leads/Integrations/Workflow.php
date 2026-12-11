@@ -5,7 +5,7 @@ namespace Hubleto\App\Community\Leads\Integrations;
 use Hubleto\App\Community\Leads\Workflow as AppWorkflow;
 
 /**
- * Workflows of the Leads app (Workflow app). Registered by Loader::init().
+ * Workflows of the Leads app (Workflow app). Initialized by the Workflow app when it needs it.
  */
 class Workflow extends \Hubleto\Erp\Core
 {

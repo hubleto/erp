@@ -17,9 +17,6 @@ class Loader extends \Hubleto\Erp\App
 
     // routes
     $this->getService(Routes::class)->init($this);
-
-    // app menu (Desktop app)
-    $this->getService(Integrations\Desktop::class)->init($this);
   }
 
   /**

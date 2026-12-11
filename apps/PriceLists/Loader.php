@@ -31,18 +31,6 @@ class Loader extends \Hubleto\Erp\App
 
     $this->addSearchSwitch('pl', 'price lists');
 
-    // settings (Settings app)
-    $this->getService(Integrations\Settings::class)->init($this);
-
-    // workflows (Workflow app)
-    $this->getService(Integrations\Workflow::class)->init($this);
-
-    // calendars (Calendar app)
-    $this->getService(Integrations\Calendar::class)->init($this);
-
-    // boards of dashboards (Dashboards app)
-    $this->getService(Integrations\Dashboards::class)->init($this);
-
     // event listeners (every listener returns on its first line unless the model is of interest)
     /** @var EventListeners\ApplyAndAuditItemPrice $applyAndAudit */
     $applyAndAudit = $this->getService(EventListeners\ApplyAndAuditItemPrice::class);
@@ -69,12 +57,6 @@ class Loader extends \Hubleto\Erp\App
     // crons
     $this->cronManager()->addCron(Crons\ActivateAndExpire::class);
     $this->cronManager()->addCron(Crons\WarnAboutExpiry::class);
-
-    // app menu and second sidebar (Desktop app)
-    $this->getService(Integrations\Desktop::class)->init($this);
-
-    // tools (Tools app)
-    $this->getService(Integrations\Tools::class)->init($this);
   }
 
   /**

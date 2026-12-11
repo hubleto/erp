@@ -5,7 +5,7 @@ namespace Hubleto\App\Community\EmailMarketing\Integrations;
 use Hubleto\App\Community\EmailMarketing\Workflow as AppWorkflow;
 
 /**
- * Workflows of the EmailMarketing app (Workflow app). Registered by Loader::init().
+ * Workflows of the EmailMarketing app (Workflow app). Initialized by the Workflow app when it needs it.
  */
 class Workflow extends \Hubleto\Erp\Core
 {

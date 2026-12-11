@@ -38,20 +38,12 @@ class ActionHelper extends Core
   }
 
   /**
-   * Returns the ID of the user who triggered the automat (saved the record or signed in), or 0.
-   */
-  public function triggeringUserId(): int
-  {
-    return (int) $this->authProvider()->getUserId();
-  }
-
-  /**
    * Returns the user ID from the argument. If the argument is empty, returns the user who triggered the automat.
    */
   public function userArgument(array $arguments, string $name): int
   {
     $idUser = $this->intArgument($arguments, $name);
-    return $idUser > 0 ? $idUser : $this->triggeringUserId();
+    return $idUser > 0 ? $idUser : (int) $this->authProvider()->getUserId();
   }
 
   /**
@@ -147,16 +139,6 @@ class ActionHelper extends Core
 
     $recordUrl = $model->getRecordDetailUrl($this->updatedRecord($arguments));
     return $recordUrl == '' ? '' : $this->env()->projectUrl . '/' . $recordUrl;
-  }
-
-  /**
-   * Throws an exception (= the action fails) if the community app is not enabled.
-   */
-  public function requireApp(string $appShortName): void
-  {
-    if (!$this->appManager()->getCommunityApp($appShortName)) {
-      throw new \Exception('the ' . $appShortName . ' app is not enabled.');
-    }
   }
 
   /**

@@ -25,7 +25,7 @@ class CreateTask extends Core implements AutomatActionInterface
     /** @var ActionHelper */
     $helper = $this->getService(ActionHelper::class);
 
-    $helper->requireApp('Tasks');
+    $this->appManager()->requireApp('Tasks');
 
     $idDeveloper = $helper->userArgument($arguments, 'idDeveloper');
     $idTester = $helper->userArgument($arguments, 'idTester');

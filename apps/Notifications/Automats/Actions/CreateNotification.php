@@ -27,7 +27,7 @@ class CreateNotification extends Core implements AutomatActionInterface
     /** @var ActionHelper */
     $helper = $this->getService(ActionHelper::class);
 
-    $helper->requireApp('Notifications');
+    $this->appManager()->requireApp('Notifications');
 
     $automatName = $helper->automatName($arguments);
     $updatedRecord = $helper->updatedRecord($arguments);

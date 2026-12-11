@@ -24,7 +24,7 @@ class AddCalendarEvent extends Core implements AutomatActionInterface
     /** @var ActionHelper */
     $helper = $this->getService(ActionHelper::class);
 
-    $helper->requireApp('Calendar');
+    $this->appManager()->requireApp('Calendar');
 
     $idResponsible = $helper->userArgument($arguments, 'idResponsible');
     if ($idResponsible <= 0) {

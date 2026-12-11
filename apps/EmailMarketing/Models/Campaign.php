@@ -166,15 +166,14 @@ class Campaign extends \Hubleto\Erp\Model
    */
   public function getRelationsIncludedInLoadTableData(): array|null
   {
-    $recordId = $this->router()->urlParamAsInteger('recordId');
-    $relations = ['TAGS', 'TAGS.TAG', 'SCHEDULES', 'SCHEDULES.EMAIL'];
-    if ($recordId > 0) $relations[] = ['EMAILS'];
-    return $relations;
+    // cards of campaigns show names and colors of tags and subjects of scheduled emails
+    return ['TAGS', 'TAGS.TAG', 'SCHEDULES', 'SCHEDULES.EMAIL'];
   }
 
   public function getMaxReadLevelForLoadTableData(): int
   {
-    return 3;
+    // TAG and EMAIL (level 2) are loaded without their relations
+    return 2;
   }
 
   /**
@@ -185,12 +184,14 @@ class Campaign extends \Hubleto\Erp\Model
    */
   public function getRelationsIncludedInLoadFormData(): array|null
   {
-    return ['TAGS', 'SCHEDULES'];
+    // the form edits tags; schedules are shown in TableCampaignsSchedules, which loads them itself
+    return ['TAGS'];
   }
 
   public function getMaxReadLevelForLoadFormData(): int
   {
-    return 3;
+    // tags (level 1) are loaded without their relations
+    return 1;
   }
 
   /**

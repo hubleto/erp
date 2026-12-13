@@ -12,7 +12,7 @@ use Hubleto\Erp\Core;
 /**
  * Sends an email to a selected user from a selected email account of the Mail app, using the SMTP of the account.
  * The email is stored in the Mail app (see Mail::createAndSend()).
- * Accepts arbitrary arguments, all of them are listed in the email (like SendEmailToAdministrator).
+ * Accepts arbitrary arguments, all of them are listed in the email, together with the saved record.
  *
  * Arguments:
  *   - senderAccount: ID of the email account (Mail\Models\Account) the email is sent from.
@@ -53,10 +53,7 @@ class SendEmail extends Core implements AutomatActionInterface
 
     $subject = $helper->stringArgument($arguments, 'subject', $this->translate('Automat notification'));
 
-    // the same body as the notification to administrators, without arguments configuring the email
-    $body = $this->getService(SendEmailToAdministrator::class)->renderBody(
-      array_diff_key($arguments, array_flip(self::EMAIL_ARGUMENTS))
-    );
+    $body = $this->renderBody($arguments);
 
     /** @var Mail */
     $mMail = $this->getModel(Mail::class);
@@ -73,6 +70,70 @@ class SendEmail extends Core implements AutomatActionInterface
     ]);
 
     if ($idMail <= 0) throw new \Exception('the email to ' . $to . ' was not sent.');
+  }
+
+  /**
+   * Renders the HTML body of the email. The same logic as in SendEmailToAdministrator: simple arguments
+   * go to "Details", each array gets its own table, the saved record is formatted by
+   * ActionHelper::formatSavedRecordToHtml(). Arguments configuring the email are left out.
+   */
+  public function renderBody(array $arguments): string
+  {
+    $titles = [
+      'details' => $this->translate('Details'),
+      'user' => $this->translate('Signed-in user'),
+      'signIn' => $this->translate('Sign-in'),
+      'updatedRecord' => $this->translate('Saved record'),
+      'email' => $this->translate('Email'),
+      'newsletter' => $this->translate('Newsletter'),
+      'invoiceItem' => $this->translate('Invoice item'),
+    ];
+
+    // simple values go to "Details", each array gets its own table
+    $sections = ['details' => []];
+    foreach ($arguments as $name => $value) {
+      if (in_array($name, array_merge(self::EMAIL_ARGUMENTS, ['automat']), true)) continue;
+      if ($name == 'updatedRecord' && isset($arguments['user'])) continue; // same as `user` for sign-in
+      if (is_array($value)) $sections[$name] = $value;
+      else $sections['details'][$name] = $value;
+    }
+
+    /** @var ActionHelper */
+    $helper = $this->getService(ActionHelper::class);
+    $automatName = $helper->automatName($arguments);
+
+    $html = '<div style="font-family:Arial,sans-serif;font-size:14px;color:#222;">';
+    $html .= '<p>' . $this->translate('Automat') . ' <b>' . htmlspecialchars($automatName) . '</b> '
+      . $this->translate('was executed on') . ' ' . date('Y-m-d H:i:s') . '.</p>';
+
+    foreach ($sections as $name => $rows) {
+      if (empty($rows)) continue;
+
+      $html .= '<h3 style="margin:20px 0 6px 0;">' . htmlspecialchars($titles[$name] ?? $name) . '</h3>';
+
+      // the saved record: titles of columns, values of lookups, related records and a link to the record
+      if ($name == 'updatedRecord') {
+        $html .= $helper->formatSavedRecordToHtml($arguments);
+        continue;
+      }
+
+      $html .= '<table cellpadding="6" style="border-collapse:collapse;font-size:13px;">';
+      foreach ($rows as $key => $value) {
+        if (is_array($value)) $value = json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        if (is_bool($value)) $value = $value ? 'yes' : 'no';
+        $html .= '<tr style="border-bottom:1px solid #ddd;">'
+          . '<td style="color:#666;vertical-align:top;">' . htmlspecialchars((string) $key) . '</td>'
+          . '<td>' . htmlspecialchars((string) $value) . '</td>'
+          . '</tr>';
+      }
+      $html .= '</table>';
+    }
+
+    $html .= '<p style="margin-top:20px;font-size:12px;color:#888;">'
+      . $this->translate('Sent automatically by Hubleto. Do not reply.') . '</p>';
+    $html .= '</div>';
+
+    return $html;
   }
 
   /**

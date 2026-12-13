@@ -75,7 +75,9 @@ class SendEmailToAdministrator extends Core implements AutomatActionInterface
       else $sections['details'][$name] = $value;
     }
 
-    $automatName = $this->getService(ActionHelper::class)->automatName($arguments);
+    /** @var ActionHelper */
+    $helper = $this->getService(ActionHelper::class);
+    $automatName = $helper->automatName($arguments);
 
     $html = '<div style="font-family:Arial,sans-serif;font-size:14px;color:#222;">';
     $html .= '<p>' . $this->translate('Automat') . ' <b>' . htmlspecialchars($automatName) . '</b> '
@@ -85,6 +87,13 @@ class SendEmailToAdministrator extends Core implements AutomatActionInterface
       if (empty($rows)) continue;
 
       $html .= '<h3 style="margin:20px 0 6px 0;">' . htmlspecialchars($titles[$name] ?? $name) . '</h3>';
+
+      // the saved record: titles of columns, values of lookups, related records and a link to the record
+      if ($name == 'updatedRecord') {
+        $html .= $helper->formatSavedRecordToHtml($arguments);
+        continue;
+      }
+
       $html .= '<table cellpadding="6" style="border-collapse:collapse;font-size:13px;">';
       foreach ($rows as $key => $value) {
         if (is_array($value)) $value = json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);

@@ -161,6 +161,160 @@ class ActionHelper extends Core
   }
 
   /**
+   * Formats the saved record (argument `updatedRecord`) as HTML for emails:
+   *   - a table of fields with titles of columns, values of lookups (`_LOOKUP[id_*]`) instead of IDs,
+   *     labels of enum values and ✔ / ✘ for booleans,
+   *   - related records loaded with the saved record (relations with `_LEVEL` = 1): a table for a single
+   *     related record (e.g. CUSTOMER), a list for more records (e.g. ITEMS),
+   *   - a button "Open record" linking to the record (detail URL of the model, see updatedRecordUrl()).
+   * Internal values (`_LOOKUP`, `_ENUM`, `_LEVEL`, ...), passwords and empty values are left out.
+   *
+   * @return string Empty string if there is no saved record.
+   */
+  public function formatSavedRecordToHtml(array $arguments): string
+  {
+    $record = $this->updatedRecord($arguments);
+    if (empty($record)) return '';
+
+    $model = $this->updatedModel($arguments);
+
+    $html = $this->formatRecordFieldsToHtml($model, $record);
+
+    // related records, only the first level (relations of related records are left out)
+    foreach ($record as $relationName => $related) {
+      if (str_starts_with((string) $relationName, '_') || !is_array($related) || empty($related)) continue;
+      if ($model && isset($model->getColumns()[$relationName])) continue; // a column with an array value (e.g. JSON), not a relation
+
+      $relation = $model ? ($model->relations[$relationName] ?? null) : null;
+      $relatedModel = $this->getModelOrNull((string) ($relation[1] ?? ''));
+
+      if (array_is_list($related)) {
+        // more related records (e.g. ITEMS): a list of their lookup values
+        $items = [];
+        foreach ($related as $relatedRecord) {
+          if (!is_array($relatedRecord) || ($relatedRecord['_LEVEL'] ?? 1) != 1) continue;
+          $label = trim((string) ($relatedRecord['_LOOKUP'] ?? ''));
+          $items[] = '<li>' . htmlspecialchars($label != '' ? $label : '#' . ($relatedRecord['id'] ?? '?')) . '</li>';
+        }
+        if (empty($items)) continue;
+
+        $html .= '<h4 style="margin:16px 0 6px 0;">' . htmlspecialchars($this->humanizeRelationName((string) $relationName)) . '</h4>';
+        $html .= '<ul style="margin:0;padding-left:20px;font-size:13px;">' . implode('', $items) . '</ul>';
+      } else {
+        // one related record (e.g. CUSTOMER): a table of its fields, titled as the lookup column (e.g. "Customer")
+        if (($related['_LEVEL'] ?? 1) != 1) continue;
+        $fields = $this->formatRecordFieldsToHtml($relatedModel, $related);
+        if ($fields == '') continue;
+
+        // the lookup column of this model: 3rd item for BELONGS_TO ([.., 'id_customer', 'id']), 4th for HAS_ONE ([.., 'id', 'id_contact'])
+        $column = null;
+        foreach ([$relation[2] ?? '', $relation[3] ?? ''] as $key) {
+          if ($model && $key != '' && $key != 'id' && isset($model->getColumns()[$key])) {
+            $column = $model->getColumns()[$key];
+            break;
+          }
+        }
+        $title = $column ? $column->getTitle() : $this->humanizeRelationName((string) $relationName);
+        $label = trim((string) ($related['_LOOKUP'] ?? ''));
+
+        $html .= '<h4 style="margin:16px 0 6px 0;">' . htmlspecialchars($title . ($label != '' ? ': ' . $label : '')) . '</h4>';
+        $html .= $fields;
+      }
+    }
+
+    $recordUrl = $this->updatedRecordUrl($arguments);
+    if ($recordUrl != '') {
+      $html .= '<p style="margin:20px 0;"><a href="' . htmlspecialchars($recordUrl) . '" style="display:inline-block;padding:8px 16px;'
+        . 'background:#2563eb;color:#ffffff;text-decoration:none;border-radius:4px;font-weight:bold;">'
+        . htmlspecialchars($this->translate('Open record')) . '</a></p>';
+    }
+
+    return $html;
+  }
+
+  /**
+   * Returns a table of fields of a record (see formatSavedRecordToHtml()), or an empty string if no field has a value.
+   * Without the model, keys are used as titles and only `id_*` fields are treated as lookups.
+   */
+  protected function formatRecordFieldsToHtml(null|\Hubleto\Framework\Model $model, array $record): string
+  {
+    $columns = $model ? $model->getColumns() : [];
+    $keys = $model ? array_keys($columns) : array_keys($record);
+
+    $rows = '';
+    foreach ($keys as $key) {
+      $key = (string) $key;
+      if (str_starts_with($key, '_') || !array_key_exists($key, $record)) continue;
+
+      $column = $columns[$key] ?? null;
+      if ($column instanceof \Hubleto\Framework\Db\Column\Password) continue;
+
+      $valueHtml = $this->formatFieldValueToHtml($column, $key, $record);
+      if ($valueHtml === null) continue;
+
+      $rows .= '<tr style="border-bottom:1px solid #ddd;">'
+        . '<td style="color:#666;vertical-align:top;">' . htmlspecialchars($column ? $column->getTitle() : $key) . '</td>'
+        . '<td>' . $valueHtml . '</td>'
+        . '</tr>';
+    }
+
+    return $rows == '' ? '' : '<table cellpadding="6" style="border-collapse:collapse;font-size:13px;">' . $rows . '</table>';
+  }
+
+  /**
+   * Returns HTML of the value of a field (escaped), or null if the value is empty.
+   */
+  protected function formatFieldValueToHtml(mixed $column, string $key, array $record): null|string
+  {
+    $value = $record[$key];
+
+    if ($column instanceof \Hubleto\Framework\Db\Column\Boolean) {
+      return (bool) $value
+        ? '<span style="color:#16a34a;">&#10004;</span>'
+        : '<span style="color:#dc2626;">&#10008;</span>';
+    }
+
+    // related records are formatted separately
+    if (is_array($value) && !($column instanceof \Hubleto\Framework\Db\Column\Json)) return null;
+
+    if ($value === null || $value === '') return null;
+
+    $isLookup = $column ? $column instanceof \Hubleto\Framework\Db\Column\Lookup : str_starts_with($key, 'id_');
+    if ($isLookup) {
+      if ((int) $value <= 0) return null;
+      $lookup = trim((string) ($record['_LOOKUP[' . $key . ']'] ?? ''));
+      return htmlspecialchars($lookup != '' ? $lookup : '#' . $value);
+    }
+
+    // label of an enum value, loaded with the record or from the column
+    $enum = trim((string) ($record['_ENUM[' . $key . ']'] ?? ''));
+    if ($enum == '' && $column && !is_array($value)) $enum = trim((string) ($column->getEnumValues()[$value] ?? ''));
+    if ($enum != '') return htmlspecialchars($enum);
+
+    if (is_array($value)) $value = json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+    return nl2br(htmlspecialchars((string) $value));
+  }
+
+  /**
+   * Returns the model of the given class, or null if the class is not a model.
+   */
+  protected function getModelOrNull(string $modelClass): null|\Hubleto\Framework\Model
+  {
+    if ($modelClass == '' || !class_exists($modelClass) || !is_subclass_of($modelClass, \Hubleto\Framework\Model::class)) return null;
+    $model = $this->getModel($modelClass);
+    return $model instanceof \Hubleto\Framework\Model ? $model : null;
+  }
+
+  /**
+   * Returns a readable name of a relation, e.g. 'Workflow step' for WORKFLOW_STEP.
+   */
+  protected function humanizeRelationName(string $relationName): string
+  {
+    return ucfirst(strtolower(str_replace('_', ' ', $relationName)));
+  }
+
+  /**
    * Writes a message to the log, prefixed with 'Automat <short name of the action class>: ',
    * and adds an entry to the log of automats (Models\Log), browsable in the Automat app.
    *

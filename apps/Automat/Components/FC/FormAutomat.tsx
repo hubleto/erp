@@ -15,6 +15,7 @@ import {
 import { useAutomatActions } from './useAutomatActions';
 import { useAutomatTriggers } from './useAutomatTriggers';
 import TriggerPicker from './TriggerPicker';
+import TableLogs from './TableLogs';
 
 export interface FormAutomatProps extends FormProps {}
 
@@ -345,6 +346,20 @@ const TabHelp = (props: FormAutomatProps) => {
   </div>;
 }
 
+/** TabLogs: entries of the log of automats written by this automat */
+const TabLogs = (props: FormAutomatProps) => {
+  const form = React.useContext(FormMetaContext);
+  return form.id > 0 ?
+    <TableLogs
+      uid={props.uid + '_table_logs'}
+      tag={props.uid + '_table_logs'}
+      parentForm={form}
+      idAutomat={form.id}
+      readonly={true}
+    />
+  : <div className='alert alert-info'>{t('The log is available after the automat is saved.')}</div>;
+}
+
 /** FormAutomat */
 const FormAutomat = (props: FormAutomatProps) => {
   return <Form
@@ -359,6 +374,7 @@ const FormAutomat = (props: FormAutomatProps) => {
       conditions: {title: T.translate('Conditions'), icon: 'fas fa-filter', content: () => <TabConditions {...props} />},
       actions: {title: T.translate('Actions'), icon: 'fas fa-bolt', content: () => <TabActions {...props} />},
       examples: {title: T.translate('Examples'), icon: 'fas fa-lightbulb', content: () => <TabExamples {...props} />},
+      logs: {title: T.translate('Log'), icon: 'fas fa-file-lines', content: () => <TabLogs {...props} />},
       help: {title: T.translate('How it works'), icon: 'fas fa-circle-question', content: () => <TabHelp {...props} />},
     }}
     {...props}

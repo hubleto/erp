@@ -89,6 +89,11 @@ class Log extends \Hubleto\Erp\Model
 
     $description->ui['title'] = '';
     $description->show(['header', 'fulltextSearch', 'columnSearch', 'footer']);
+
+    // log of one automat (nested table in the automat form): the automat is the same in all rows
+    if ($this->router()->urlParamAsInteger('idAutomat') > 0) {
+      unset($description->columns['id_automat']);
+    }
     $description->permissions['canCreate'] = false;
     $description->permissions['canUpdate'] = false;
     $description->permissions['canDelete'] = false;

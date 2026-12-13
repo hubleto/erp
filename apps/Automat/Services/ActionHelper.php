@@ -2,6 +2,7 @@
 
 namespace Hubleto\App\Community\Automat\Services;
 
+use Hubleto\App\Community\Automat\Models\Log;
 use Hubleto\Erp\Core;
 
 /**
@@ -17,6 +18,24 @@ use Hubleto\Erp\Core;
  */
 class ActionHelper extends Core
 {
+
+  /**
+   * Arguments added by the trigger and the runner (`updatedModel`, `updatedRecord`, `automat`, ...)
+   * of the automat whose actions are being executed. Set by Runner, used by log().
+   */
+  protected array $runContext = [];
+
+  /**
+   * Sets the context of the automat whose actions are being executed. Called by Runner.
+   *
+   * @param array $context Empty array when no automat is being executed.
+   *
+   * @return void
+   */
+  public function setRunContext(array $context): void
+  {
+    $this->runContext = $context;
+  }
 
   /**
    * Returns a trimmed string argument, or $default if the argument is missing or empty.
@@ -142,20 +161,58 @@ class ActionHelper extends Core
   }
 
   /**
-   * Writes a message to the log, prefixed with 'Automat <short name of the action class>: '.
+   * Writes a message to the log, prefixed with 'Automat <short name of the action class>: ',
+   * and adds an entry to the log of automats (Models\Log), browsable in the Automat app.
    *
    * @param string $level debug, info, warning or error
    */
   public function log(object $action, string $level, string $message): void
   {
     $parts = explode('\\', get_class($action));
-    $message = 'Automat ' . end($parts) . ': ' . $message;
+    $prefixedMessage = 'Automat ' . end($parts) . ': ' . $message;
 
     switch ($level) {
-      case 'error': $this->logger()->error($message); break;
-      case 'warning': $this->logger()->warning($message); break;
-      case 'debug': $this->logger()->debug($message); break;
-      default: $this->logger()->info($message); break;
+      case 'error': $this->logger()->error($prefixedMessage); break;
+      case 'warning': $this->logger()->warning($prefixedMessage); break;
+      case 'debug': $this->logger()->debug($prefixedMessage); break;
+      default: $this->logger()->info($prefixedMessage); break;
+    }
+
+    $this->addLogEntry(get_class($action), $level, $message);
+  }
+
+  /**
+   * Adds an entry to the log of automats (Models\Log). The automat, the record and the user
+   * are taken from the context of the running automat (see setRunContext()).
+   * Failures are only written to the application log, so they never stop the action.
+   *
+   * @param string $actionClass Class of the action writing the message.
+   * @param string $level debug, info, warning or error (other values are stored as info)
+   * @param string $message
+   *
+   * @return void
+   */
+  public function addLogEntry(string $actionClass, string $level, string $message): void
+  {
+    try {
+      $idAutomat = (int) ($this->runContext['automat']['id'] ?? 0);
+      $recordId = (int) ($this->updatedRecord($this->runContext)['id'] ?? 0);
+      $idUser = (int) $this->authProvider()->getUserId();
+
+      /** @var Log */
+      $mLog = $this->getModel(Log::class);
+      $mLog->record->recordCreate([
+        'logged_on' => date('Y-m-d H:i:s'),
+        'level' => isset(Log::ENUM_LEVELS[$level]) ? $level : Log::LEVEL_INFO,
+        'id_automat' => $idAutomat > 0 ? $idAutomat : null,
+        'action' => $actionClass,
+        'message' => $message,
+        'record_model' => $this->updatedModelClass($this->runContext),
+        'record_id' => $recordId > 0 ? $recordId : null,
+        'id_user' => $idUser > 0 ? $idUser : null,
+      ]);
+    } catch (\Throwable $e) {
+      $this->logger()->error('Automat: adding an entry to the log of automats failed: ' . $e->getMessage());
     }
   }
 

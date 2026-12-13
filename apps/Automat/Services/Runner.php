@@ -110,6 +110,12 @@ class Runner extends \Hubleto\Erp\Core
       // Actions are executed one by one. An action fails by throwing an exception. When an action fails,
       // the remaining actions of the automat are skipped, so that the automat does not continue half-done.
       $actions = $automat['actions'] ?? [];
+
+      // actions write to the log of automats using ActionHelper::log(), which needs the automat and the record
+      /** @var ActionHelper */
+      $actionHelper = $this->getService(ActionHelper::class);
+      $actionHelper->setRunContext($automatContext);
+
       foreach ($actions as $index => $action) {
         $actionClass = (string) ($action['action'] ?? '');
         $actionLabel = 'action ' . ($index + 1) . '/' . count($actions) . ' (' . $actionClass . ')';
@@ -134,6 +140,9 @@ class Runner extends \Hubleto\Erp\Core
           break;
         }
       }
+
+      // each action catches its exceptions above, so the context is always cleared here
+      $actionHelper->setRunContext([]);
 
     }
   }

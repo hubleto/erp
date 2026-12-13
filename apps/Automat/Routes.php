@@ -22,6 +22,7 @@ class Routes extends \Hubleto\Erp\Core
     $this->app = $app;
 
     $this->router()->crud('automats', Controllers\Automats::class);
+    $this->router()->crud('automats/logs', Controllers\Logs::class);
 
     $this->router()->get([
       '/^automats\/api\/get-model-fields\/?$/' => Controllers\Api\GetModelFields::class,

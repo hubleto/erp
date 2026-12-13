@@ -35,6 +35,7 @@ class Loader extends \Hubleto\Erp\App
     if ($round == 1) {
       $mAutomat = $this->getModel(Models\Automat::class);
       $mAutomat->upgradeSchema();
+      $this->getModel(Models\Log::class)->upgradeSchema();
     }
   }
 

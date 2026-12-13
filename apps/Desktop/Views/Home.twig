@@ -103,8 +103,8 @@
       <img src="{{ logoUrl }}" class="w-48 m-4 mx-auto">
     </div>
 
-    {% if hubleto.appManager().isAppInstalled('Hubleto\\App\\Community\\Usage') %}
-      {% set recentlyUsed = hubleto.getService('Hubleto\\App\\Community\\Usage\\Logger').getRecentlyUsedAppNamespaces() %}
+    {% if hubleto.appManager().isAppInstalled('Hubleto\\App\\Community\\Logs') %}
+      {% set recentlyUsed = hubleto.getService('Hubleto\\App\\Community\\Logs\\Services\\RequestLogger').getRecentlyUsedAppNamespaces() %}
       {% if recentlyUsed|length > 0 %}
         <div class="mb-2 hidden m:block dark:text-gray-200">
           <div><small>{{ translate('Recently used apps') }}</small></div>

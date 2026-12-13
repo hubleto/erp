@@ -1,0 +1,7 @@
+namespace: Hubleto\App\Community\Logs
+appType: community
+sidebarGroup: maintenance
+rootUrlSlug: logs
+name: Logs
+icon: fas fa-file-lines
+highlight: Request, record and file logs

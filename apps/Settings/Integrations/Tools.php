@@ -21,13 +21,7 @@ class Tools extends \Hubleto\Erp\Core
   {
     $this->app = $app;
 
-    /** @var \Hubleto\App\Community\Tools\Services\Integrations */
-    $toolsIntegrations = $this->getService(\Hubleto\App\Community\Tools\Services\Integrations::class);
-    $toolsIntegrations->addTool($this->app, [
-      'title' => $this->app->translate('Log viewer'),
-      'icon' => 'fas fa-screwdriver-wrench',
-      'url' => 'settings/log-viewer',
-    ]);
+    // The log viewer was moved to the Logs app (logs/usage).
   }
 
 }

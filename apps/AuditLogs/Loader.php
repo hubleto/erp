@@ -18,20 +18,7 @@ class Loader extends \Hubleto\Erp\App
     // routes
     $this->getService(Routes::class)->init($this);
 
-    $this->eventManager()->addEventListener(
-      'onModelAfterCreate',
-      $this->getService(EventListeners\LogCreatedRecord::class)
-    );
-
-    $this->eventManager()->addEventListener(
-      'onModelAfterUpdate',
-      $this->getService(EventListeners\LogUpdatedRecord::class)
-    );
-
-    $this->eventManager()->addEventListener(
-      'onModelAfterDelete',
-      $this->getService(EventListeners\LogDeletedRecord::class)
-    );
+    // Records are logged by the Logs app (table logs_records), audit_logs is kept for browsing older entries.
   }
 
   /**

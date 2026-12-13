@@ -23,10 +23,7 @@ class Loader extends \Hubleto\Erp\App
     // routes
     $this->getService(Routes::class)->init($this);
 
-    $this->eventManager()->addEventListener(
-      'onControllerBeforeInit',
-      $this->getService(EventListeners\LogUsage::class)
-    );
+    // Requests are logged by the Logs app (table logs_requests), usage_log is kept for browsing older entries.
   }
 
   public function installApp(int $round): void

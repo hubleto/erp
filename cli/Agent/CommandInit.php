@@ -10,7 +10,7 @@ class CommandInit extends \Hubleto\Erp\Cli\Agent\Command
     'crm' => [
       \Hubleto\App\Community\AiAssistent\Loader::class => [ 'sidebarOrder' => 0 ],
       \Hubleto\App\Community\Desktop\Loader::class => [ 'sidebarOrder' => 0 ],
-      \Hubleto\App\Community\Usage\Loader::class => [ 'sidebarOrder' => 0 ],
+      // \Hubleto\App\Community\Usage\Loader::class => [ 'sidebarOrder' => 0 ],
       \Hubleto\App\Community\Mail\Loader::class => [ 'sidebarOrder' => 125 ],
       \Hubleto\App\Community\Notifications\Loader::class => [ 'sidebarOrder' => 125 ],
       \Hubleto\App\Community\Documents\Loader::class => [ 'sidebarOrder' => 120 ],
@@ -52,7 +52,8 @@ class CommandInit extends \Hubleto\Erp\Cli\Agent\Command
       \Hubleto\App\Community\Auth\Loader::class => ['sidebarOrder' => 0],
       \Hubleto\App\Community\Crypto\Loader::class => [ ],
       \Hubleto\App\Community\Api\Loader::class => [ 'sidebarOrder' => 99993 ],
-      \Hubleto\App\Community\AuditLogs\Loader::class => [ 'sidebarOrder' => 99994 ],
+      // \Hubleto\App\Community\AuditLogs\Loader::class => [ 'sidebarOrder' => 99994 ],
+      \Hubleto\App\Community\Logs\Loader::class => [ 'sidebarOrder' => 99995 ],
       \Hubleto\App\Community\Settings\Loader::class => [ 'sidebarOrder' => 99990 ],
     ],
     'help' => [

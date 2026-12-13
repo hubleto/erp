@@ -1,0 +1,8 @@
+<h1 class="app-main-title">{{ translate('Requests') }}</h1>
+<hblreact-logs-table-request-logs
+  string:tag="logs-table-request-logs"
+  int:record-id="{{ viewParams.recordId }}"
+  string:fulltext-search='{{ viewParams.q }}'
+  json:column-search='{{ viewParams.search|json_encode }}'
+  json:filters='{{ viewParams.filters|json_encode }}'
+></hblreact-logs-table-request-logs>

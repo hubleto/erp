@@ -1,0 +1,87 @@
+<h1 class="app-main-title">{{ translate('Usage') }}</h1>
+
+{% set step = viewParams.step %}
+{% set log = viewParams.log %}
+{% set steps = [
+  { title: translate('Select log'), url: '?' },
+  { title: translate('Browse by date'), url: '?log=' ~ log },
+  { title: translate('Show log'), url: '' },
+] %}
+
+<div class="p-2">
+  <div class="flex flex-wrap gap-2 items-center mb-4">
+    {% for s in steps %}
+      {% if not loop.first %}<i class="fas fa-chevron-right opacity-50"></i>{% endif %}
+      {% if loop.index < step %}
+        <a href="{{ s.url }}" class="btn btn-transparent">
+          <span class="icon"><i class="fas fa-check"></i></span>
+          <span class="text">{{ loop.index }}. {{ s.title }}</span>
+        </a>
+      {% elseif loop.index == step %}
+        <span class="btn btn-primary">
+          <span class="icon">{{ loop.index }}</span>
+          <span class="text">{{ s.title }}</span>
+        </span>
+      {% else %}
+        <span class="btn btn-transparent opacity-50">
+          <span class="icon">{{ loop.index }}</span>
+          <span class="text">{{ s.title }}</span>
+        </span>
+      {% endif %}
+    {% endfor %}
+  </div>
+
+  {% if step == 1 %}
+    <div class="flex flex-wrap gap-2">
+      {% for key, l in viewParams.logs %}
+        <a href="?log={{ key }}" class="btn btn-primary-outline btn-square btn-large w-48">
+          <span class="icon"><i class="{{ l.icon }}"></i></span>
+          <span class="text">{{ l.title }}</span>
+        </a>
+      {% endfor %}
+    </div>
+  {% elseif step == 2 %}
+    <div class="card">
+      <div class="card-header">{{ viewParams.logs[log].title }}</div>
+      <div class="card-body">
+        {% for month, dates in viewParams.datesByMonth %}
+          <div class="mb-4">
+            <div class="font-bold mb-1">{{ month }}</div>
+            <div class="flex flex-wrap gap-1">
+              {% for d in dates %}
+                <a href="?log={{ log }}&date={{ d }}" class="btn btn-transparent btn-small" title="{{ d }}">
+                  <span class="text">{{ d|slice(8, 2) }}</span>
+                </a>
+              {% endfor %}
+            </div>
+          </div>
+        {% else %}
+          <div>{{ translate('No log files found.') }}</div>
+        {% endfor %}
+      </div>
+    </div>
+  {% else %}
+    <div class="card">
+      <div class="card-header flex gap-2 items-center">
+        {% if viewParams.olderDate %}
+          <a href="?log={{ log }}&date={{ viewParams.olderDate }}" class="btn btn-transparent btn-small" title="{{ translate('Previous day') }}">
+            <span class="icon"><i class="fas fa-chevron-left"></i></span>
+            <span class="text">{{ viewParams.olderDate }}</span>
+          </a>
+        {% endif %}
+        <div class="grow text-center">{{ viewParams.logs[log].title }}: {{ viewParams.date }}</div>
+        {% if viewParams.newerDate %}
+          <a href="?log={{ log }}&date={{ viewParams.newerDate }}" class="btn btn-transparent btn-small" title="{{ translate('Next day') }}">
+            <span class="text">{{ viewParams.newerDate }}</span>
+            <span class="icon"><i class="fas fa-chevron-right"></i></span>
+          </a>
+        {% endif %}
+      </div>
+      <div class="card-body">
+        <hblreact-logs-log-content
+          string:content='{{ viewParams.logFileContent }}'
+        ></hblreact-logs-log-content>
+      </div>
+    </div>
+  {% endif %}
+</div>

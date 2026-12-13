@@ -162,12 +162,12 @@ class ActionHelper extends Core
 
   /**
    * Formats the saved record (argument `updatedRecord`) as HTML for emails:
-   *   - a table of fields with titles of columns, values of lookups (`_LOOKUP[id_*]`) instead of IDs,
-   *     labels of enum values and ✔ / ✘ for booleans,
-   *   - related records loaded with the saved record (relations with `_LEVEL` = 1): a table for a single
-   *     related record (e.g. CUSTOMER), a list for more records (e.g. ITEMS),
-   *   - a button "Open record" linking to the record (detail URL of the model, see updatedRecordUrl()).
-   * Internal values (`_LOOKUP`, `_ENUM`, `_LEVEL`, ...), passwords and empty values are left out.
+   *   - a button "Open record" linking to the record (detail URL of the model, see updatedRecordUrl()),
+   *   - a table of fields of the record (`_LEVEL` = 0) with titles of columns, values of lookups (`_LOOKUP[id_*]`)
+   *     instead of IDs, labels of enum values and ✔ / ✘ for booleans,
+   *   - related records (`_LEVEL` = 1) in a smaller font: a related record (e.g. CUSTOMER) right under the value of
+   *     its lookup column (e.g. "Customer"), a list of related records (e.g. ITEMS) in an extra row.
+   * Deeper levels, internal values (`_LOOKUP`, `_ENUM`, `_LEVEL`, ...), passwords and empty values are left out.
    *
    * @return string Empty string if there is no saved record.
    */
@@ -178,15 +178,24 @@ class ActionHelper extends Core
 
     $model = $this->updatedModel($arguments);
 
-    $html = $this->formatRecordFieldsToHtml($model, $record);
+    $html = '';
 
-    // related records, only the first level (relations of related records are left out)
+    $recordUrl = $this->updatedRecordUrl($arguments);
+    if ($recordUrl != '') {
+      $html .= '<p style="margin:0 0 12px 0;"><a href="' . htmlspecialchars($recordUrl) . '" style="display:inline-block;padding:8px 16px;'
+        . 'background:#2563eb;color:#ffffff;text-decoration:none;border-radius:4px;font-weight:bold;">'
+        . htmlspecialchars($this->translate('Open record')) . '</a></p>';
+    }
+
+    // related records (`_LEVEL` = 1), their relations (`_LEVEL` = 2) are left out
+    $relatedHtmlByColumn = [];
+    $extraRows = [];
     foreach ($record as $relationName => $related) {
-      if (str_starts_with((string) $relationName, '_') || !is_array($related) || empty($related)) continue;
+      $relationName = (string) $relationName;
+      if (str_starts_with($relationName, '_') || !is_array($related) || empty($related)) continue;
       if ($model && isset($model->getColumns()[$relationName])) continue; // a column with an array value (e.g. JSON), not a relation
 
       $relation = $model ? ($model->relations[$relationName] ?? null) : null;
-      $relatedModel = $this->getModelOrNull((string) ($relation[1] ?? ''));
 
       if (array_is_list($related)) {
         // more related records (e.g. ITEMS): a list of their lookup values
@@ -198,48 +207,69 @@ class ActionHelper extends Core
         }
         if (empty($items)) continue;
 
-        $html .= '<h4 style="margin:16px 0 6px 0;">' . htmlspecialchars($this->humanizeRelationName((string) $relationName)) . '</h4>';
-        $html .= '<ul style="margin:0;padding-left:20px;font-size:13px;">' . implode('', $items) . '</ul>';
+        $extraRows[$this->humanizeRelationName($relationName)] =
+          '<ul style="margin:0;padding-left:16px;font-size:11px;color:#555;">' . implode('', $items) . '</ul>';
       } else {
-        // one related record (e.g. CUSTOMER): a table of its fields, titled as the lookup column (e.g. "Customer")
+        // one related record (e.g. CUSTOMER): a compact table of its fields
         if (($related['_LEVEL'] ?? 1) != 1) continue;
-        $fields = $this->formatRecordFieldsToHtml($relatedModel, $related);
-        if ($fields == '') continue;
+        $relatedHtml = $this->formatRecordFieldsToHtml($this->getModelOrNull((string) ($relation[1] ?? '')), $related, [], [], true);
+        if ($relatedHtml == '') continue;
 
-        // the lookup column of this model: 3rd item for BELONGS_TO ([.., 'id_customer', 'id']), 4th for HAS_ONE ([.., 'id', 'id_contact'])
-        $column = null;
-        foreach ([$relation[2] ?? '', $relation[3] ?? ''] as $key) {
-          if ($model && $key != '' && $key != 'id' && isset($model->getColumns()[$key])) {
-            $column = $model->getColumns()[$key];
-            break;
-          }
+        $columnKey = $this->getRelationLookupColumn($model, $record, $relationName, $relation);
+        if ($columnKey != '') {
+          $relatedHtmlByColumn[$columnKey] = $relatedHtml;
+        } else {
+          $label = trim((string) ($related['_LOOKUP'] ?? ''));
+          $extraRows[$this->humanizeRelationName($relationName) . ($label != '' ? ': ' . $label : '')] = $relatedHtml;
         }
-        $title = $column ? $column->getTitle() : $this->humanizeRelationName((string) $relationName);
-        $label = trim((string) ($related['_LOOKUP'] ?? ''));
-
-        $html .= '<h4 style="margin:16px 0 6px 0;">' . htmlspecialchars($title . ($label != '' ? ': ' . $label : '')) . '</h4>';
-        $html .= $fields;
       }
     }
 
-    $recordUrl = $this->updatedRecordUrl($arguments);
-    if ($recordUrl != '') {
-      $html .= '<p style="margin:20px 0;"><a href="' . htmlspecialchars($recordUrl) . '" style="display:inline-block;padding:8px 16px;'
-        . 'background:#2563eb;color:#ffffff;text-decoration:none;border-radius:4px;font-weight:bold;">'
-        . htmlspecialchars($this->translate('Open record')) . '</a></p>';
-    }
+    $html .= $this->formatRecordFieldsToHtml($model, $record, $relatedHtmlByColumn, $extraRows);
 
     return $html;
   }
 
   /**
+   * Returns the lookup column of the record for a relation (e.g. `id_customer` for CUSTOMER), or an empty string.
+   * It is the 3rd item of a BELONGS_TO relation ([.., 'id_customer', 'id']) or the 4th of a HAS_ONE relation ([.., 'id', 'id_contact']).
+   * Without the model, `id_<relation name>` is used if the record has it.
+   */
+  protected function getRelationLookupColumn(null|\Hubleto\Framework\Model $model, array $record, string $relationName, null|array $relation): string
+  {
+    if (!$model) {
+      $key = 'id_' . strtolower($relationName);
+      return array_key_exists($key, $record) ? $key : '';
+    }
+
+    foreach ([$relation[2] ?? '', $relation[3] ?? ''] as $key) {
+      if ($key != '' && $key != 'id' && isset($model->getColumns()[$key])) return (string) $key;
+    }
+
+    return '';
+  }
+
+  /**
    * Returns a table of fields of a record (see formatSavedRecordToHtml()), or an empty string if no field has a value.
    * Without the model, keys are used as titles and only `id_*` fields are treated as lookups.
+   *
+   * @param array<string, string> $relatedHtmlByColumn HTML of related records, shown under the value of the column.
+   * @param array<string, string> $extraRows HTML of related records which belong to no column, added as rows [ title => HTML ].
+   * @param bool $compact Smaller font and padding, for related records.
    */
-  protected function formatRecordFieldsToHtml(null|\Hubleto\Framework\Model $model, array $record): string
+  protected function formatRecordFieldsToHtml(
+    null|\Hubleto\Framework\Model $model,
+    array $record,
+    array $relatedHtmlByColumn = [],
+    array $extraRows = [],
+    bool $compact = false
+  ): string
   {
     $columns = $model ? $model->getColumns() : [];
     $keys = $model ? array_keys($columns) : array_keys($record);
+
+    $rowStyle = $compact ? 'border-bottom:1px solid #eee;' : 'border-bottom:1px solid #ddd;';
+    $titleStyle = 'color:' . ($compact ? '#888' : '#666') . ';vertical-align:top;';
 
     $rows = '';
     foreach ($keys as $key) {
@@ -252,13 +282,24 @@ class ActionHelper extends Core
       $valueHtml = $this->formatFieldValueToHtml($column, $key, $record);
       if ($valueHtml === null) continue;
 
-      $rows .= '<tr style="border-bottom:1px solid #ddd;">'
-        . '<td style="color:#666;vertical-align:top;">' . htmlspecialchars($column ? $column->getTitle() : $key) . '</td>'
-        . '<td>' . $valueHtml . '</td>'
+      $rows .= '<tr style="' . $rowStyle . '">'
+        . '<td style="' . $titleStyle . '">' . htmlspecialchars($column ? $column->getTitle() : $key) . '</td>'
+        . '<td style="vertical-align:top;">' . $valueHtml . ($relatedHtmlByColumn[$key] ?? '') . '</td>'
         . '</tr>';
     }
 
-    return $rows == '' ? '' : '<table cellpadding="6" style="border-collapse:collapse;font-size:13px;">' . $rows . '</table>';
+    foreach ($extraRows as $title => $html) {
+      $rows .= '<tr style="' . $rowStyle . '">'
+        . '<td style="' . $titleStyle . '">' . htmlspecialchars((string) $title) . '</td>'
+        . '<td style="vertical-align:top;">' . $html . '</td>'
+        . '</tr>';
+    }
+
+    if ($rows == '') return '';
+
+    return $compact
+      ? '<table cellpadding="2" style="border-collapse:collapse;font-size:11px;color:#555;margin-top:4px;">' . $rows . '</table>'
+      : '<table cellpadding="6" style="border-collapse:collapse;font-size:13px;">' . $rows . '</table>';
   }
 
   /**

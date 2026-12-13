@@ -22,7 +22,7 @@ class Routes extends \Hubleto\Erp\Core
     $this->app = $app;
 
     $this->router()->get([
-      '/^tools\/?$/' => Controllers\Dashboard::class,
+      '/^tools\/?$/' => Controllers\Home::class,
     ]);
   }
 

@@ -2,7 +2,7 @@
   <div class="card-header">
     <h1 class="app-main-title">{{ translate('Tools') }}</h1>
   </div>
-  <div class="card-body flex gap-2 flex-wrap grid md:grid-cols-3">
+  <div class="card-body gap-2 flex-wrap grid md:grid-cols-3">
     {% for tool in viewParams.tools %}
       <a href="{{ config.projectUrl }}/{{ tool.url }}" class="btn btn-square btn-large btn-transparent">
         <span class="icon"><i class="{{ tool.icon }}"></i></span>

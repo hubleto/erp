@@ -78,7 +78,7 @@ export interface ArgumentDefinition {
    * the type of the field (yes/no, number, date, enum values, lookup, ...).
    * 'user' = ID of a user, selected from active users. Empty = the user who triggered the automat.
    * 'userSelect' = ID of a user, selected with the standard user selector (UserSelect). Empty = no user.
-   * 'lookup' = ID of a record of the model in `lookupModel`, selected from records of the model.
+   * 'lookup' = ID of a record of the model in `lookupModel`, selected with the standard lookup input (LookupInput).
    * 'workflowStepTag' = tag of a workflow step, selected with the workflow selector.
    */
   type?: 'text' | 'select' | 'field' | 'fieldValue' | 'user' | 'userSelect' | 'lookup' | 'workflowStepTag',

@@ -2,7 +2,7 @@
 
 namespace Hubleto\App\Community\Tools\Controllers;
 
-class Dashboard extends \Hubleto\Erp\Controller
+class Home extends \Hubleto\Erp\Controller
 {
   public function getBreadcrumbs(): array
   {
@@ -18,7 +18,7 @@ class Dashboard extends \Hubleto\Erp\Controller
     /** @var \Hubleto\App\Community\Tools\Services\Integrations */
     $toolsIntegrations = $this->getService(\Hubleto\App\Community\Tools\Services\Integrations::class);
     $this->viewParams['tools'] = $toolsIntegrations->getTools();
-    $this->setView('@Hubleto:App:Community:Tools/Dashboard.twig');
+    $this->setView('@Hubleto:App:Community:Tools/Home.twig');
   }
 
 }

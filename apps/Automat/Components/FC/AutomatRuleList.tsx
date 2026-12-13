@@ -14,6 +14,7 @@ import { useAutomatActions } from './useAutomatActions';
 import { useAutomatTriggers } from './useAutomatTriggers';
 import WorkflowStepTagInput from './WorkflowStepTagInput';
 import UserSelectInput from '@hubleto/react-ui/components/fc/Inputs/UserSelect';
+import LookupInput from '@hubleto/react-ui/components/fc/Inputs/Lookup';
 
 const componentName = 'AutomatRuleList';
 const parentApp = 'Hubleto/App/Community/Automat';
@@ -102,57 +103,23 @@ const UserInput = (props: { value: string, readonly: boolean, onChange: (value: 
 }
 
 /**
- * Select of a record for a lookup field (e.g. a customer for id_customer), with a search.
- * Records are loaded from `automats/api/get-lookup-options`. Empty value = no record.
+ * Standard lookup input (LookupInput) for a record of the model, e.g. a customer for id_customer.
+ * Used for lookup fields in conditions and for arguments of type 'lookup'. Empty value = no record.
+ * Records are loaded from `automats/api/get-lookup-options`, because automat arguments store plain record IDs
+ * and the standard lookup endpoint (api/record/lookup) returns encrypted IDs. The selected record is always
+ * included in the records, so that its label can be shown.
  */
-const LookupValueInput = (props: { model: string, value: string, readonly: boolean, onChange: (value: string) => void }) => {
-  const [search, setSearch] = React.useState<string>('');
-  const [options, setOptions] = React.useState<Array<{ id: number, label: string }> | null>(null);
-  const [error, setError] = React.useState<string>('');
+const AutomatLookupInput = (props: { uid: string, model: string, value: string, title?: string, readonly: boolean, onChange: (value: string) => void }) => {
   const value = props.value ? String(props.value) : '';
-
-  // Reloaded on each change of the search. The current value is always included in the options.
-  React.useEffect(() => {
-    let cancelled = false;
-    request.get(
-      'automats/api/get-lookup-options',
-      { model: props.model, search: search, selected: value || 0 },
-      (data: any) => {
-        if (cancelled) return;
-        if (data?.status == 'success' && Array.isArray(data.options)) {
-          setOptions(data.options);
-          setError('');
-        } else {
-          setOptions([]);
-          setError(String(data?.message ?? 'Failed to load records.'));
-        }
-      },
-      (err: any) => {
-        if (cancelled) return;
-        setOptions([]);
-        setError(String(err?.message ?? 'Failed to load records.'));
-      }
-    );
-    return () => { cancelled = true; };
-  }, [props.model, search]);
-
-  return <div className='flex flex-col gap-1 w-full'>
-    {props.readonly ? null : <input
-      type='text'
-      value={search}
-      placeholder={t('Search records...')}
-      onChange={(e) => setSearch(e.currentTarget.value)}
-    />}
-    <select
-      value={value}
-      disabled={props.readonly || options === null}
-      onChange={(e) => props.onChange(e.currentTarget.value)}
-    >
-      <option value=''>{options === null ? t('Loading records...') : t('-- Empty (no record) --')}</option>
-      {(options ?? []).map((o) => <option key={o.id} value={String(o.id)}>{o.label || ('#' + o.id)}</option>)}
-    </select>
-    {error ? <div className='text-sm text-red-600'>{t('Records could not be loaded')}: {error}</div> : null}
-  </div>;
+  return <LookupInput
+    uid={props.uid}
+    model={props.model}
+    endpoint={'automats/api/get-lookup-options?selected=' + encodeURIComponent(value)}
+    value={value ? Number(value) : null}
+    readonly={props.readonly}
+    description={props.title ? { title: props.title } : undefined}
+    onChange={(input: any, newValue: any) => props.onChange(newValue ? String(newValue) : '')}
+  />;
 }
 
 /**
@@ -214,7 +181,7 @@ const FieldValueInput = (props: { arg: ArgumentDefinition, fieldName: string, va
       return input('color');
     case 'lookup':
       return field.lookupModel
-        ? <LookupValueInput model={field.lookupModel} value={value} readonly={readonly} onChange={props.onChange} />
+        ? <AutomatLookupInput uid={'automat_field_value_' + arg.name} model={field.lookupModel} value={value} readonly={readonly} onChange={props.onChange} />
         : input('number', { step: 1 });
     case 'text':
       return <textarea
@@ -456,7 +423,14 @@ const RuleItemCard = (props: {
           onChange={(input: any, value: any) => setArgument(arg.name, value ? String(value) : '')}
         />;
       case 'lookup':
-        return <LookupValueInput model={arg.lookupModel ?? ''} value={args[arg.name] ?? ''} readonly={readonly} onChange={(v) => setArgument(arg.name, v)} />;
+        return <AutomatLookupInput
+          uid={'automat_argument_' + arg.name}
+          model={arg.lookupModel ?? ''}
+          value={args[arg.name] ?? ''}
+          title={t(arg.title)}
+          readonly={readonly}
+          onChange={(v) => setArgument(arg.name, v)}
+        />;
       case 'workflowStepTag':
         return <WorkflowStepTagInput value={args[arg.name] ?? ''} readonly={readonly} onChange={(v) => setArgument(arg.name, v)} />;
       case 'fieldValue':

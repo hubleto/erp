@@ -16,7 +16,7 @@ use Hubleto\App\Community\Automat\Services\Integrations;
 class GetActions extends \Hubleto\Erp\Controllers\ApiController
 {
 
-  const ARGUMENT_TYPES = ['text', 'select', 'field', 'fieldValue', 'user', 'userSelect', 'workflowStepTag'];
+  const ARGUMENT_TYPES = ['text', 'select', 'field', 'fieldValue', 'user', 'userSelect', 'lookup', 'workflowStepTag'];
 
   public function response(): array
   {
@@ -47,6 +47,7 @@ class GetActions extends \Hubleto\Erp\Controllers\ApiController
           'type' => in_array($type, self::ARGUMENT_TYPES) ? $type : 'text',
           'fieldScope' => ($argument['fieldScope'] ?? 'all') == 'own' ? 'own' : 'all',
           'fieldArgument' => (string) ($argument['fieldArgument'] ?? ''),
+          'lookupModel' => (string) ($argument['lookupModel'] ?? ''),
           'options' => is_array($argument['options'] ?? null) ? $argument['options'] : null,
           'defaultValue' => isset($argument['defaultValue']) ? (string) $argument['defaultValue'] : null,
           'emptyText' => isset($argument['emptyText']) ? (string) $argument['emptyText'] : null,

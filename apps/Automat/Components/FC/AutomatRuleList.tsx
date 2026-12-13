@@ -455,6 +455,8 @@ const RuleItemCard = (props: {
           description={{ title: t(arg.title) }}
           onChange={(input: any, value: any) => setArgument(arg.name, value ? String(value) : '')}
         />;
+      case 'lookup':
+        return <LookupValueInput model={arg.lookupModel ?? ''} value={args[arg.name] ?? ''} readonly={readonly} onChange={(v) => setArgument(arg.name, v)} />;
       case 'workflowStepTag':
         return <WorkflowStepTagInput value={args[arg.name] ?? ''} readonly={readonly} onChange={(v) => setArgument(arg.name, v)} />;
       case 'fieldValue':

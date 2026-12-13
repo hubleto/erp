@@ -4,6 +4,7 @@ namespace Hubleto\App\Community\Automat\Integrations;
 
 use Hubleto\App\Community\Automat\Automats\Triggers\OnModelAfterUpdate;
 use Hubleto\App\Community\Automat\Automats\Actions\LogMessage;
+use Hubleto\App\Community\Automat\Automats\Actions\SendEmail;
 use Hubleto\App\Community\Automat\Automats\Actions\SendEmailToAdministrator;
 use Hubleto\App\Community\Automat\Automats\Actions\UpdateRecord;
 use Hubleto\App\Community\Automat\Services;
@@ -108,6 +109,58 @@ class Automat extends \Hubleto\Erp\Core
       'allowExtraArguments' => true,
       'summary' => $this->app->translate('send email to administrator: "{subject}"'),
     ]);
+
+    // sent using an email account of the Mail app
+    if ($this->appManager()->isAppEnabled('Hubleto\App\Community\Mail')) {
+      $automatIntegrations->addAction($this->app, [
+        'action' => SendEmail::class,
+        'title' => $this->app->translate('Send email to a user'),
+        'icon' => 'fas fa-paper-plane',
+        'description' => $this->app->translate(
+          'Sends an email to the selected user from the selected email account of the Mail app, using the SMTP of the account. '
+          . 'The email lists the arguments entered below and the data provided by the trigger in simple tables. '
+          . 'A copy of the email is stored in the Mail app.'
+        ),
+        'arguments' => [
+          [
+            'name' => 'senderAccount',
+            'title' => $this->app->translate('Sender account'),
+            'type' => 'lookup',
+            'lookupModel' => \Hubleto\App\Community\Mail\Models\Account::class,
+            'hint' => $this->app->translate('Email account (Mail app) the email is sent from. Its SMTP settings are used.'),
+          ],
+          [
+            'name' => 'to',
+            'title' => $this->app->translate('To'),
+            'type' => 'userSelect',
+            'hint' => $this->app->translate('User who receives the email.'),
+          ],
+          [
+            'name' => 'cc',
+            'title' => $this->app->translate('CC'),
+            'type' => 'userSelect',
+            'hint' => $this->app->translate('Optional. User who receives a copy of the email.'),
+            'emptyText' => $this->app->translate('(nobody)'),
+          ],
+          [
+            'name' => 'bcc',
+            'title' => $this->app->translate('BCC'),
+            'type' => 'userSelect',
+            'hint' => $this->app->translate('Optional. User who receives a hidden copy of the email.'),
+            'emptyText' => $this->app->translate('(nobody)'),
+          ],
+          [
+            'name' => 'subject',
+            'title' => $this->app->translate('Subject'),
+            'placeholder' => $this->app->translate('e.g. A deal was won'),
+            'hint' => $this->app->translate('Optional. Default is "Automat notification".'),
+            'emptyText' => $this->app->translate('Automat notification'),
+          ],
+        ],
+        'allowExtraArguments' => true,
+        'summary' => $this->app->translate('send email to {to}: "{subject}"'),
+      ]);
+    }
 
     $automatIntegrations->addExample($this->app, [
       'name' => $this->app->translate('Log saved records'),

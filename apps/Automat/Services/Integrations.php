@@ -182,7 +182,8 @@ class Integrations extends \Hubleto\Erp\Core implements \Hubleto\Framework\Inter
    *         `fieldScope` 'own' excludes fields of related records), 'fieldValue' (value for the field selected in the
    *         argument named in `fieldArgument`; the input depends on the type of the field: yes/no, number, date,
    *         enum values, lookup, ...), 'user' (ID of a user, empty = the user who triggered the automat),
-   *         'userSelect' (ID of a user selected with the standard user selector, empty = no user) or
+   *         'userSelect' (ID of a user selected with the standard user selector, empty = no user),
+   *         'lookup' (ID of a record of the model in `lookupModel`, e.g. \Hubleto\App\Community\Mail\Models\Account::class) or
    *         'workflowStepTag' (tag of a workflow step selected with the workflow selector)
    *       - defaultValue: prefilled value of a new action.
    *       - emptyText: shown in the summary when the argument is empty.

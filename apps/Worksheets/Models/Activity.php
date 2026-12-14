@@ -168,6 +168,42 @@ class Activity extends \Hubleto\Erp\Model
     return $description;
   }
 
+  /**
+   * Renders HTML preview of the activity (e.g. for emails sent by automats).
+   * Worker, project, task, worked hours and description are highlighted at the top,
+   * followed by the default preview (see Model::renderRecordHtmlPreview()).
+   *
+   * @param int $id ID of the activity.
+   *
+   * @return string Empty string if the activity does not exist.
+   */
+  public function renderRecordHtmlPreview(int $id): string
+  {
+    $html = '';
+
+    $record = $this->record->prepareReadQuery()->where($this->table . '.id', $id)->first()?->toArray();
+    if (!is_array($record)) return $html;
+
+    $columns = $this->getColumns();
+
+    $rows = '';
+    foreach (['id_worker', 'virt_project', 'id_task', 'worked_hours', 'description'] as $columnName) {
+      $valueHtml = $this->renderRecordValueHtmlPreview($columnName, $record);
+      if ($valueHtml === null) continue;
+
+      $rows .= '<tr style="border-bottom:1px solid #bfdbfe;">'
+        . '<td style="color:#666;vertical-align:top;">' . htmlspecialchars($columns[$columnName]->getTitle()) . '</td>'
+        . '<td style="vertical-align:top;font-size:15px;font-weight:bold;">' . $valueHtml . '</td>'
+        . '</tr>';
+    }
+
+    if ($rows == '') return $html;
+
+    return '<table cellpadding="6" style="border-collapse:collapse;font-size:13px;margin:0 0 12px 0;'
+      . 'background:#eff6ff;border-left:4px solid #2563eb;">' . $rows . '</table>'
+      . $html;
+  }
+
   public function validateDateDiff(array $record): void
   {
     $days = date_diff(new \DateTimeImmutable($record['date_worked']), new \DateTimeImmutable())->days;

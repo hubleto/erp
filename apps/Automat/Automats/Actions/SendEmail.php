@@ -74,8 +74,9 @@ class SendEmail extends Core implements AutomatActionInterface
 
   /**
    * Renders the HTML body of the email. The same logic as in SendEmailToAdministrator: simple arguments
-   * go to "Details", each array gets its own table, the saved record is formatted by
-   * ActionHelper::formatSavedRecordToHtml(). Arguments configuring the email are left out.
+   * go to "Details", each array gets its own table, the saved record is rendered by its model
+   * (Model::renderRecordHtmlPreview()), with ActionHelper::formatSavedRecordToHtml() as a fallback.
+   * Arguments configuring the email are left out.
    */
   public function renderBody(array $arguments): string
   {
@@ -112,8 +113,11 @@ class SendEmail extends Core implements AutomatActionInterface
       $html .= '<h3 style="margin:20px 0 6px 0;">' . htmlspecialchars($titles[$name] ?? $name) . '</h3>';
 
       // the saved record: titles of columns, values of lookups, related records and a link to the record
+      // rendered by the model of the record, or from data of the trigger if the record cannot be loaded (e.g. it was deleted)
       if ($name == 'updatedRecord') {
-        $html .= $helper->formatSavedRecordToHtml($arguments);
+        $model = $helper->updatedModel($arguments);
+        $recordHtml = $model ? $model->renderRecordHtmlPreview($helper->updatedRecordId($arguments)) : '';
+        $html .= $recordHtml != '' ? $recordHtml : $helper->formatSavedRecordToHtml($arguments);
         continue;
       }
 

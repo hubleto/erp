@@ -89,8 +89,11 @@ class SendEmailToAdministrator extends Core implements AutomatActionInterface
       $html .= '<h3 style="margin:20px 0 6px 0;">' . htmlspecialchars($titles[$name] ?? $name) . '</h3>';
 
       // the saved record: titles of columns, values of lookups, related records and a link to the record
+      // rendered by the model of the record, or from data of the trigger if the record cannot be loaded (e.g. it was deleted)
       if ($name == 'updatedRecord') {
-        $html .= $helper->formatSavedRecordToHtml($arguments);
+        $model = $helper->updatedModel($arguments);
+        $recordHtml = $model ? $model->renderRecordHtmlPreview($helper->updatedRecordId($arguments)) : '';
+        $html .= $recordHtml != '' ? $recordHtml : $helper->formatSavedRecordToHtml($arguments);
         continue;
       }
 

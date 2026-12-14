@@ -4,7 +4,7 @@ namespace Hubleto\App\Community\Tools;
 
 class Loader extends \Hubleto\Erp\App
 {
-  public bool $canBeDisabled = false;
+  // public bool $canBeDisabled = false;
 
   /**
    * Inits the app: adds routes, settings, calendars, event listeners, menu items, ...

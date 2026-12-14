@@ -26,7 +26,7 @@ class Routes extends \Hubleto\Erp\Core
 
     $this->router()->get([
       '/^logs\/?$/' => Controllers\Home::class,
-      '/^logs\/usage\/?$/' => Controllers\LogViewer::class,
+      '/^logs\/file-log\/?$/' => Controllers\FileLog::class,
     ]);
   }
 

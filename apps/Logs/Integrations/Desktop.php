@@ -39,7 +39,7 @@ class Desktop extends \Hubleto\Erp\Core
       <div class="flex flex-col gap-2">
         ' . $this->app->secondSidebarButton('logs/requests', 'fas fa-globe', 'Requests') . '
         ' . $this->app->secondSidebarButton('logs/records', 'fas fa-clipboard-list', 'Records') . '
-        ' . $this->app->secondSidebarButton('logs/usage', 'fas fa-chart-line', 'Usage') . '
+        ' . $this->app->secondSidebarButton('logs/file-log', 'fas fa-file', 'File log') . '
         ' . $automatButton . '
       </div>
     ';

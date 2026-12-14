@@ -2,7 +2,7 @@
 
 namespace Hubleto\App\Community\Logs\Controllers;
 
-class LogViewer extends \Hubleto\Erp\Controller
+class FileLog extends \Hubleto\Erp\Controller
 {
 
   /**
@@ -129,7 +129,7 @@ class LogViewer extends \Hubleto\Erp\Controller
     $this->viewParams['log'] = $log;
     $this->viewParams['step'] = $step;
 
-    $this->setView('@Hubleto:App:Community:Logs/LogViewer.twig');
+    $this->setView('@Hubleto:App:Community:Logs/FileLog.twig');
   }
 
 }

@@ -24,6 +24,7 @@ class Routes extends \Hubleto\Erp\Core
     $this->router()->crud('settings/users', Controllers\Users::class);
     $this->router()->crud('settings/currency-rates', Controllers\CurrencyRates::class);
     $this->router()->crud('settings/vat-rates', Controllers\VatRates::class);
+    $this->router()->crud('settings/countries', Controllers\Countries::class);
 
     $this->router()->get([
       '/^settings\/?$/' => Controllers\Dashboard::class,
@@ -34,7 +35,6 @@ class Routes extends \Hubleto\Erp\Core
       '/^settings\/companies\/?$/' => Controllers\Companies::class,
       '/^settings\/general\/?$/' => Controllers\General::class,
       '/^settings\/activity-types\/?$/' => Controllers\ActivityTypes::class,
-      '/^settings\/countries\/?$/' => Controllers\Countries::class,
       '/^settings\/currencies\/?$/' => Controllers\Currencies::class,
       '/^settings\/sidebar\/?$/' => Controllers\Sidebar::class,
       '/^settings\/permissions\/?$/' => Controllers\Permissions::class,

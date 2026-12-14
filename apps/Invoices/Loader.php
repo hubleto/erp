@@ -37,7 +37,27 @@ class Loader extends \Hubleto\Erp\App
       $this->getModel(Models\Invoice::class)->upgradeSchema();
       $this->getModel(Models\Profile::class)->upgradeSchema();
       $this->getModel(Models\Item::class)->upgradeSchema();
+      $this->installDefaultWorkflow();
     }
+  }
+
+  /**
+   * Creates the default workflow of invoices (group 'invoices') if there is none. The tag 'invoice-issued'
+   * marks invoices which are issued, e.g. ready to be posted to the ledger.
+   *
+   * @return void
+   */
+  public function installDefaultWorkflow(): void
+  {
+    if (!$this->appManager()->isAppInstalled('Hubleto\App\Community\Workflow')) return;
+
+    /** @var \Hubleto\App\Community\Workflow\Models\Workflow $mWorkflow */
+    $mWorkflow = $this->getModel(\Hubleto\App\Community\Workflow\Models\Workflow::class);
+    $mWorkflow->installDefaultWorkflow('invoices', $this->translate('Invoices'), [
+      ['name' => $this->translate('Draft'), 'tag' => 'invoice-draft', 'color' => '#838383'],
+      ['name' => $this->translate('Issued'), 'tag' => 'invoice-issued', 'color' => '#3068a5'],
+      ['name' => $this->translate('Paid'), 'tag' => 'invoice-paid', 'color' => '#008000'],
+    ]);
   }
 
   public function generateDemoData(): void

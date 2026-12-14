@@ -24,6 +24,91 @@ class Model extends \Hubleto\Framework\Model
   public bool $disableAuditLog = false;
 
   /**
+   * Records without a company (id_company is NULL) are readable in all companies (shared records).
+   * Set to false for models whose records must always belong to a company.
+   */
+  public bool $allowSharedCompanyRecords = true;
+
+  /**
+   * For models without the column id_company whose records belong to a company through a parent record:
+   * name of the BELONGS_TO relation to the parent having id_company (e.g. 'INVOICE' for invoice items).
+   * Reading is then limited to records whose parent belongs to the active company.
+   */
+  public ?string $companyThroughRelation = null;
+
+  /**
+   * Name of the BELONGS_TO relation to a parent record whose `is_readonly` makes also this record read-only
+   * (e.g. 'INVOICE' for invoice items). Records with their own column `is_readonly` set are always read-only.
+   */
+  public ?string $readonlyThroughRelation = null;
+
+  /** @var array<string, bool> Cache of is_readonly of parent records, see isRecordReadonly(). */
+  protected array $readonlyParentsCache = [];
+
+  /**
+   * For models with a read-only copy of id_company taken from a parent record: name of the BELONGS_TO relation
+   * to the parent (e.g. 'LEDGER'). Before create and update, id_company is copied from the parent and the access
+   * of the user to the parent's company is checked, see fillCompanyFromParent().
+   */
+  public ?string $companyFromParentRelation = null;
+
+  /**
+   * Copies id_company from the parent record given by $companyFromParentRelation. Throws an exception if the
+   * parent belongs to a company which the user cannot access.
+   *
+   * @param array $record Record being saved.
+   *
+   * @return array Record with id_company set.
+   */
+  public function fillCompanyFromParent(array $record): array
+  {
+    if (empty($this->companyFromParentRelation)) return $record;
+    $relation = $this->relations[$this->companyFromParentRelation] ?? null;
+    if (!is_array($relation) || ($relation[0] ?? '') != self::BELONGS_TO) return $record;
+
+    $foreignKey = (string) ($relation[2] ?? '');
+    $idParent = (int) ($record[$foreignKey] ?? 0);
+    if ($idParent <= 0) return $record;
+
+    /** @var \Hubleto\Framework\Model $parentModel */
+    $parentModel = $this->getModel($relation[1]);
+    $parent = $parentModel->record->newQuery()->where('id', $idParent)->first(); // unscoped: the company is checked below
+    if (!$parent) throw new \Exception($this->translate('Parent record was not found.'));
+
+    $idCompany = (int) ($parent->id_company ?? 0);
+    if ($idCompany > 0) {
+      $this->getService(\Hubleto\Erp\Services\CompanyContext::class)->assertCanAccessCompany($idCompany);
+      $record['id_company'] = $idCompany;
+    }
+
+    return $record;
+  }
+
+  /**
+   * Fills id_company from the parent record (see $companyFromParentRelation).
+   *
+   * @param array $record
+   *
+   * @return array
+   */
+  public function onBeforeCreate(array $record): array
+  {
+    return $this->fillCompanyFromParent(parent::onBeforeCreate($record));
+  }
+
+  /**
+   * Fills id_company from the parent record (see $companyFromParentRelation).
+   *
+   * @param array $record
+   *
+   * @return array
+   */
+  public function onBeforeUpdate(array $record): array
+  {
+    return $this->fillCompanyFromParent(parent::onBeforeUpdate($record));
+  }
+
+  /**
    * [Description for describeColumns]
    *
    * @return array
@@ -44,6 +129,12 @@ class Model extends \Hubleto\Framework\Model
           ->setDefaultVisible()
         ;
       }
+    }
+
+    // new records belong to the active company of the user by default
+    if (isset($columns['id_company']) && $columns['id_company']->getDefaultValue() === null) {
+      $idActiveCompany = (int) ($this->authProvider()->getUser()['id_active_company'] ?? 0);
+      if ($idActiveCompany > 0) $columns['id_company']->setDefaultValue($idActiveCompany);
     }
 
     return $columns;
@@ -75,6 +166,16 @@ class Model extends \Hubleto\Framework\Model
     $hasIdManager = isset($record['id_manager']);
     $hasIdTeam = isset($record['id_team']);
     $hasIdCompany = isset($record['id_company']);
+
+    // a stored record without a company is not shared if the model does not allow it
+    if (
+      !$hasIdCompany
+      && !$this->allowSharedCompanyRecords
+      && (int) ($record['id'] ?? 0) > 0
+      && $this->hasColumn('id_company')
+    ) {
+      $hasIdCompany = true;
+    }
 
     $idOwner = $record['id_owner'] ?? 0;
     $idManager = $record['id_manager'] ?? 0;
@@ -126,7 +227,49 @@ class Model extends \Hubleto\Framework\Model
 
     $permissions = [true, $canRead, $canModify, $canModify];
 
+    // read-only records (e.g. posted to the ledger) cannot be changed or deleted,
+    // children of read-only records cannot even be created
+    if ($this->isRecordReadonly($record)) {
+      if ((int) ($record['id'] ?? 0) <= 0) $permissions[0] = false;
+      $permissions[2] = false;
+      $permissions[3] = false;
+    }
+
     return $permissions;
+  }
+
+  /**
+   * True if the record is read-only: its column `is_readonly` is set, or the parent record
+   * referenced by $readonlyThroughRelation is read-only.
+   *
+   * @param array $record
+   *
+   * @return bool
+   */
+  public function isRecordReadonly(array $record): bool
+  {
+    if (!empty($record['is_readonly'])) return true;
+
+    if (empty($this->readonlyThroughRelation)) return false;
+
+    $relation = $this->relations[$this->readonlyThroughRelation] ?? null;
+    if (!is_array($relation) || ($relation[0] ?? '') != self::BELONGS_TO) return false;
+
+    $parentModelClass = (string) ($relation[1] ?? '');
+    $foreignKey = (string) ($relation[2] ?? '');
+    $idParent = (int) ($record[$foreignKey] ?? 0);
+    if ($idParent <= 0 || $parentModelClass == '') return false;
+
+    $cacheKey = $parentModelClass . ':' . $idParent;
+    if (!isset($this->readonlyParentsCache[$cacheKey])) {
+      $parentModel = $this->getModel($parentModelClass);
+      $this->readonlyParentsCache[$cacheKey] =
+        $parentModel->hasColumn('is_readonly')
+        && (bool) $parentModel->record->where($parentModel->table . '.id', $idParent)->value('is_readonly')
+      ;
+    }
+
+    return $this->readonlyParentsCache[$cacheKey];
   }
 
   /**

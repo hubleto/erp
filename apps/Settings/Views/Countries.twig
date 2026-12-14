@@ -1,6 +1,10 @@
 <h1 class='app-main-title'>{{ translate('Settings') }} > {{ translate('Countries') }}</h1>
 
-<hblreact-table
+<hblreact-settings-table-countries
+  string:tag="table-countries"
   int:record-id="{{ viewParams.recordId }}"
-  string:model="Hubleto/App/Community/Settings/Models/Country"
-></hblreact-table>
+  string:fulltext-search='{{ viewParams.q }}'
+  json:column-search='{{ viewParams.search|json_encode }}'
+  json:filters='{{ viewParams.filters|json_encode }}'
+  string:form-active-tab-uid='{{ viewParams.tab }}'
+></hblreact-settings-table-countries>

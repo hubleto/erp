@@ -35,7 +35,7 @@ class GenerateDemoData extends \Hubleto\Erp\Cli\Agent\Command
       'zip' => '06182',
       'city' => 'Hartford',
       'region' => 'Connecticut',
-      'country' => 'US',
+      'id_country' => (int) $this->getModel(\Hubleto\App\Community\Settings\Models\Country::class)->record->where('code', 'USA')->value('id'),
     ]);
 
     $mCompany->record->recordCreate([
@@ -47,7 +47,7 @@ class GenerateDemoData extends \Hubleto\Erp\Cli\Agent\Command
       'zip' => '99999999',
       'city' => 'Munchen',
       'region' => 'Bavaria',
-      'country' => 'DE',
+      'id_country' => (int) $this->getModel(\Hubleto\App\Community\Settings\Models\Country::class)->record->where('code', 'DEU')->value('id'),
     ]);
 
     $idCompany = 1; // plati za predpokladu, ze tento command sa spusta hned po CommandInit

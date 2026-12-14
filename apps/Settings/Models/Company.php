@@ -5,12 +5,17 @@ namespace Hubleto\App\Community\Settings\Models;
 use Hubleto\Framework\Db\Column\Varchar;
 use Hubleto\Framework\Db\Column\Image;
 use Hubleto\Framework\Db\Column\Color;
+use Hubleto\Framework\Db\Column\Lookup;
 
 class Company extends \Hubleto\Erp\Model
 {
   public string $table = 'companies';
   public string $recordManagerClass = RecordManagers\Company::class;
   public ?string $lookupSqlValue = '{%TABLE%}.name';
+
+  public array $relations = [
+    'COUNTRY' => [ self::BELONGS_TO, Country::class, 'id_country', 'id' ],
+  ];
 
   public function describeColumns(): array
   {
@@ -25,7 +30,7 @@ class Company extends \Hubleto\Erp\Model
       'zip' => (new Varchar($this, $this->translate('ZIP'))),
       'city' => (new Varchar($this, $this->translate('City'))),
       'region' => (new Varchar($this, $this->translate('Region'))),
-      'country' => (new Varchar($this, $this->translate('Country'))),
+      'id_country' => (new Lookup($this, $this->translate('Country'), Country::class)),
       'logo' => (new Image($this, $this->translate('Logo'))),
       'brand_color_primary' => (new Color($this, $this->translate('Brand color - primary'))),
       'brand_color_secondary' => (new Color($this, $this->translate('Brand color - secondary'))),

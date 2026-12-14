@@ -12,6 +12,85 @@ class RecordManager extends \Hubleto\Framework\RecordManager
   // prepareReadQuery() overrides need no change: they call the parent, which reads the flag.
   protected bool $filterByActiveUser = true;
 
+  // False only while prepareReadQueryOfAllCompanies() runs.
+  protected bool $filterByActiveCompany = true;
+
+  /**
+   * Same as prepareReadQuery(), but the records are not limited to the active company of the user.
+   * Only for system tasks which must see data of all companies, never for data shown to users.
+   */
+  public function prepareReadQueryOfAllCompanies(mixed $query = null, int $level = 0, array|null $includeRelations = null): mixed
+  {
+    $this->filterByActiveCompany = false;
+    try {
+      $query = $this->prepareReadQuery($query, $level, $includeRelations);
+    } finally {
+      $this->filterByActiveCompany = true;
+    }
+    return $query;
+  }
+
+  /**
+   * Limits the query to records of the active company of the signed-in user:
+   * by the column id_company, or by the parent record given in the model's $companyThroughRelation.
+   * Without a signed-in user (CLI, cron), nothing is limited.
+   *
+   * @param mixed $query
+   *
+   * @return mixed
+   */
+  public function addCompanyScopeToQuery(mixed $query): mixed
+  {
+    if (!$this->filterByActiveCompany) return $query;
+
+    $hubleto = \Hubleto\Framework\Loader::getGlobalApp();
+
+    /** @var \Hubleto\Erp\Services\CompanyContext $companyContext */
+    $companyContext = $hubleto->getService(\Hubleto\Erp\Services\CompanyContext::class);
+    if (!$companyContext->isUserSignedIn()) return $query;
+
+    $allowShared = (bool) ($this->model->allowSharedCompanyRecords ?? true);
+
+    if ($this->model->hasColumn('id_company')) {
+      return $companyContext->scopeQuery($query, $this->table, $allowShared);
+    }
+
+    $throughRelation = $this->model->companyThroughRelation ?? null;
+    if (!empty($throughRelation)) {
+      // the parent is scoped by its own rules (its id_company or, recursively, its own parent)
+      $parentModelClass = (string) ($this->model->relations[$throughRelation][1] ?? '');
+      $parentModel = $parentModelClass == '' ? null : $hubleto->getModel($parentModelClass);
+      if (!$parentModel || !($parentModel->record instanceof self)) return $query;
+
+      $scopeParent = function ($q) use ($parentModel) {
+        $parentModel->record->addCompanyScopeToQuery($q);
+      };
+
+      if ($allowShared) {
+        // records without a parent are shared
+        return $query->where(function ($q) use ($throughRelation, $scopeParent) {
+          $q->whereHas($throughRelation, $scopeParent)->orWhereDoesntHave($throughRelation);
+        });
+      } else {
+        return $query->whereHas($throughRelation, $scopeParent);
+      }
+    }
+
+    return $query;
+  }
+
+  /**
+   * Lookups offer only records of the active company (see addCompanyScopeToQuery()).
+   *
+   * @param string $search
+   *
+   * @return mixed
+   */
+  public function prepareLookupQuery(string $search): mixed
+  {
+    return $this->addCompanyScopeToQuery(parent::prepareLookupQuery($search));
+  }
+
   /**
    * Same as prepareReadQuery(), but the records are not limited to the ones the active user owns or manages.
    * For places where a setting permits a user to see records of other users, e.g. calendars of other users.
@@ -68,6 +147,8 @@ class RecordManager extends \Hubleto\Framework\RecordManager
 
     $query = parent::prepareReadQuery($query, $level, $includeRelations);
 
+    $query = $this->addCompanyScopeToQuery($query);
+
     $hasIdOwner = $this->model->hasColumn('id_owner');
     $hasIdManager = $this->model->hasColumn('id_manager');
     $hasIdTeam = $this->model->hasColumn('id_team');
@@ -117,8 +198,8 @@ class RecordManager extends \Hubleto\Framework\RecordManager
           }
         });
       } elseif ($hasIdTeam) {
-        $query = $query->where(function($q) use ($idUser, $hasSharedWith) {
-          $q->where($this->table . '.id_team', $idUser);
+        $query = $query->where(function($q) use ($idUser, $userTeams, $hasSharedWith) {
+          $q->whereIn($this->table . '.id_team', $userTeams);
           if ($hasSharedWith) {
             $q->orWhereRaw("JSON_CONTAINS_PATH({$this->table}.shared_with, 'one', '$.\"{$idUser}\"')");
           }

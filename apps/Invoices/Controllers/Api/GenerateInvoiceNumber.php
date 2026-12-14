@@ -79,11 +79,46 @@ class GenerateInvoiceNumber extends \Hubleto\Erp\Controllers\ApiController
       ->where('id', $idInvoice)
       ->update(['number' => $number, 'vs' => $variableSymbol]);
 
+    $this->moveToIssuedWorkflowStep((int) $invoice->id_workflow, (int) $invoice->id_workflow_step, $idInvoice);
+
     return [
       'status' => 'success',
       'idInvoice' => $idInvoice,
       'number' => $number,
       'variableSymbol' => $variableSymbol,
     ];
+  }
+
+  /**
+   * Moves an issued invoice from its draft step (tag 'invoice-draft' or no step) to the step tagged
+   * 'invoice-issued' of its workflow, if the workflow has such step.
+   *
+   * @param int $idWorkflow
+   * @param int $idWorkflowStep
+   * @param int $idInvoice
+   *
+   * @return void
+   */
+  protected function moveToIssuedWorkflowStep(int $idWorkflow, int $idWorkflowStep, int $idInvoice): void
+  {
+    if ($idWorkflow <= 0 || !$this->appManager()->isAppInstalled('Hubleto\App\Community\Workflow')) return;
+
+    /** @var \Hubleto\App\Community\Workflow\Models\WorkflowStep $mWorkflowStep */
+    $mWorkflowStep = $this->getModel(\Hubleto\App\Community\Workflow\Models\WorkflowStep::class);
+
+    $currentTag = $idWorkflowStep > 0 ? (string) $mWorkflowStep->record->where('id', $idWorkflowStep)->value('tag') : '';
+    if ($currentTag != '' && $currentTag != 'invoice-draft') return;
+
+    $idIssuedStep = (int) $mWorkflowStep->record
+      ->where('id_workflow', $idWorkflow)
+      ->where('tag', 'invoice-issued')
+      ->value('id')
+    ;
+
+    if ($idIssuedStep > 0) {
+      /** @var Invoice */
+      $mInvoice = $this->getModel(Invoice::class);
+      $mInvoice->record->where('id', $idInvoice)->update(['id_workflow_step' => $idIssuedStep]);
+    }
   }
 }

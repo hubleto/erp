@@ -11,6 +11,7 @@ class Payment extends \Hubleto\Erp\Model
 {
   public string $table = 'invoice_payments';
   public string $recordManagerClass = RecordManagers\Payment::class;
+  public ?string $companyThroughRelation = 'INVOICE';
   public ?string $lookupSqlValue = '{%TABLE%}.date_payment';
   public ?string $lookupUrlDetail = 'invoices/payments/{%ID%}';
   public ?string $lookupUrlAdd = 'invoices/payments/add';

@@ -228,8 +228,9 @@ class AuthProvider extends \Hubleto\Framework\Services\AuthProvider
     $userPermissions = @json_decode($user['permissions'] ?? '', true);
     if (!is_array($userPermissions)) $userPermissions = [];
 
-    if (!empty($userPermissions['companies']) && is_array($userPermissions['companies'][$idActiveCompany])) {
-      $permissions = $userPermissions['companies'][$idActiveCompany];
+    // permissions specific for the active company replace the general ones
+    if (!empty($userPermissions['companies']) && is_array($userPermissions['companies'][$idActiveCompany] ?? null)) {
+      $userPermissions = $userPermissions['companies'][$idActiveCompany];
     }
 
     $role = $user['ROLES'][0] ?? null;
@@ -258,8 +259,8 @@ class AuthProvider extends \Hubleto\Framework\Services\AuthProvider
   public function isTeamMember(int $idTeam): bool
   {
     $user = $this->getUser();
-    foreach ($user['TEAMS'] as $team) {
-      if ($team['id'] ?? 0 == $idTeam) {
+    foreach ($user['TEAMS'] ?? [] as $team) {
+      if ((int) ($team['id'] ?? 0) == $idTeam) {
         return true;
       }
     }

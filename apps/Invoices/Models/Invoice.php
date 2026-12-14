@@ -12,6 +12,7 @@ use Hubleto\Framework\Db\Column\Varchar;
 use Hubleto\Framework\Db\Column\Integer;
 use Hubleto\Framework\Db\Column\File;
 use Hubleto\Framework\Db\Column\Virtual;
+use Hubleto\Framework\Db\Column\Boolean;
 
 use Hubleto\App\Community\Customers\Models\Customer;
 
@@ -57,6 +58,9 @@ class Invoice extends \Hubleto\Erp\Model {
   public string $table = 'invoices';
   public ?string $lookupSqlValue = '{%TABLE%}.number';
   public string $recordManagerClass = RecordManagers\Invoice::class;
+
+  /** Invoices are read only in the company of their invoicing profile (see \Hubleto\Erp\Model::$companyThroughRelation). */
+  public ?string $companyThroughRelation = 'PROFILE';
   public ?string $lookupUrlAdd = 'invoices/add';
   public ?string $lookupUrlDetail = 'invoices/{%ID%}';
 
@@ -135,6 +139,8 @@ class Invoice extends \Hubleto\Erp\Model {
       'id_template' => (new Lookup($this, $this->translate('Template'), Template::class)),
       'id_document' => (new Lookup($this, $this->translate('Document'), Document::class)),
       'pdf' => (new File($this, $this->translate('PDF'))),
+      'is_readonly' => (new Boolean($this, $this->translate('Read-only')))->setReadonly()
+        ->setHint($this->translate('Set when the invoice is posted to the ledger. A read-only invoice and its items cannot be changed.')),
       'virt_items' => (new Virtual($this, $this->translate('Items')))->setDefaultVisible()
         ->setProperty('sql', "
           SELECT

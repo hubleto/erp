@@ -33,6 +33,10 @@ class Item extends \Hubleto\Erp\Model
   public ?string $lookupUrlAdd = 'invoices/items/add';
   public ?string $lookupUrlDetail = 'invoices/items/{%ID%}';
 
+  /** Items of a read-only invoice (e.g. posted to the ledger) are read-only too. */
+  public ?string $readonlyThroughRelation = 'INVOICE';
+  public ?string $companyThroughRelation = 'INVOICE';
+
   public array $relations = [
     'INVOICE' => [ self::BELONGS_TO, Invoice::class, "id_invoice" ],
     'CUSTOMER' => [ self::BELONGS_TO, Customer::class, "id_customer" ],

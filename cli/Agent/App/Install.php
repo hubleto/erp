@@ -20,7 +20,22 @@ class Install extends \Hubleto\Erp\Cli\Agent\Command
 
     require_once($this->env()->projectFolder . "/ConfigEnv.php");
 
+    $installedBefore = array_keys($this->appManager()->getInstalledAppNamespaces());
+
+    // round 1: tables and configuration of the app and of its not yet installed dependencies
     $this->appManager()->installApp(1, $appNamespace, [], $forceInstall);
+
+    // rounds 2 and 3 (default permissions, foreign keys) for every app installed in round 1,
+    // in the order of installation, so that dependencies are completed too
+    $installedNow = array_diff(array_keys($this->appManager()->getInstalledAppNamespaces()), $installedBefore);
+    if ($forceInstall && !in_array($appNamespace, $installedNow)) $installedNow[] = $appNamespace;
+
+    foreach ([2, 3] as $round) {
+      foreach ($installedNow as $installedAppNamespace) {
+        $this->appManager()->installApp($round, $installedAppNamespace, [], true);
+      }
+    }
+
     $this->terminal()->cyan("{$appNamespace} installed successfully. Run `npm install & npm run build` to compile its React components.\n");
   }
 }

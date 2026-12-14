@@ -369,6 +369,10 @@ class Loader extends \Hubleto\Erp\App
           "id" => $country[0],
           "name" => $country[1],
           "code" => $country[2],
+          "iso2" => Models\Country::ISO_ALPHA2[$country[2]] ?? null,
+          "is_eu" => isset(Models\Country::EU_VAT_ID_PREFIXES[$country[2]]),
+          "vat_id_prefix" => Models\Country::EU_VAT_ID_PREFIXES[$country[2]] ?? null,
+          "is_active" => true,
         ]);
       }
 

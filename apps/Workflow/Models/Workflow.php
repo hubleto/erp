@@ -44,6 +44,45 @@ class Workflow extends \Hubleto\Erp\Model
     return $description;
   }
 
+  /**
+   * Creates the default workflow of a group if the group has no workflow yet. Used by apps when they are installed.
+   *
+   * @param string $group Workflow group, e.g. 'invoices'.
+   * @param string $name Name of the workflow.
+   * @param array $steps List of steps: [ 'name' => ..., 'tag' => ..., 'color' => ... ], in their order.
+   * @param bool $showInKanban
+   *
+   * @return int Id of the existing or created workflow.
+   */
+  public function installDefaultWorkflow(string $group, string $name, array $steps, bool $showInKanban = false): int
+  {
+    $idWorkflow = (int) $this->record->where('group', $group)->value('id');
+    if ($idWorkflow > 0) return $idWorkflow;
+
+    $idWorkflow = (int) $this->record->recordCreate([
+      'name' => $name,
+      'show_in_kanban' => $showInKanban,
+      'order' => (int) $this->record->max('order') + 1,
+      'group' => $group,
+    ])['id'];
+
+    /** @var WorkflowStep $mWorkflowStep */
+    $mWorkflowStep = $this->getModel(WorkflowStep::class);
+
+    $order = 1;
+    foreach ($steps as $step) {
+      $mWorkflowStep->record->recordCreate([
+        'id_workflow' => $idWorkflow,
+        'name' => (string) ($step['name'] ?? ''),
+        'order' => $order++,
+        'color' => (string) ($step['color'] ?? '#344556'),
+        'tag' => (string) ($step['tag'] ?? ''),
+      ]);
+    }
+
+    return $idWorkflow;
+  }
+
   public function getDefaultWorkflowInGroup(string $group): array
   {
     $defaultWorkflow = $this->record->where('group', $group)->with('STEPS')->first()?->toArray();

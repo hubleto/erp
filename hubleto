@@ -8,6 +8,13 @@ if (!isset($config) || !is_array($config)) $config = [];
 
 $config['sessionSalt'] = 'hubleto-cli-agent';
 
+// autoloaders of app repositories (external apps), the same as in boot.php
+foreach ((array) ($config['appRepositories'] ?? []) as $appRepository) {
+  if (is_dir($appRepository) && is_file($appRepository . '/autoload.php')) {
+    require_once($appRepository . '/autoload.php');
+  }
+}
+
 $hubleto = new \Hubleto\Erp\Loader($config);
 $hubleto->init();
 

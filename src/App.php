@@ -31,6 +31,23 @@ class App extends \Hubleto\Framework\App
     return [];
   }
 
+  /**
+   * Generates demo data of the app: runs the class <app namespace>\Demo\GenerateDemoData
+   * (see Interfaces\DemoDataGeneratorInterface) if the app has it. Apps may still override this method.
+   *
+   * @return void
+   */
+  public function generateDemoData(): void
+  {
+    $generatorClass = $this->namespace . '\\Demo\\GenerateDemoData';
+    if (class_exists($generatorClass)) {
+      $generator = $this->getService($generatorClass);
+      if ($generator instanceof Interfaces\DemoDataGeneratorInterface) {
+        $generator->generate();
+      }
+    }
+  }
+
   function secondSidebarTitle(): string
   {
     return '

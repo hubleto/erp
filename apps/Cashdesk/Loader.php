@@ -33,7 +33,26 @@ class Loader extends \Hubleto\Erp\App
       $this->getModel(Models\CashRegister::class)->upgradeSchema();
       $this->getModel(Models\Receipt::class)->upgradeSchema();
       $this->getModel(Models\ReceiptItem::class)->upgradeSchema();
+      $this->installDefaultWorkflow();
     }
+  }
+
+  /**
+   * Creates the default workflow of receipts (group 'receipts') if there is none. The tag 'receipt-closed'
+   * marks closed receipts, e.g. ready to be posted to the ledger.
+   *
+   * @return void
+   */
+  public function installDefaultWorkflow(): void
+  {
+    if (!$this->appManager()->isAppInstalled('Hubleto\App\Community\Workflow')) return;
+
+    /** @var \Hubleto\App\Community\Workflow\Models\Workflow $mWorkflow */
+    $mWorkflow = $this->getModel(\Hubleto\App\Community\Workflow\Models\Workflow::class);
+    $mWorkflow->installDefaultWorkflow('receipts', $this->translate('Receipts'), [
+      ['name' => $this->translate('Open'), 'tag' => 'receipt-open', 'color' => '#838383'],
+      ['name' => $this->translate('Closed'), 'tag' => 'receipt-closed', 'color' => '#008000'],
+    ]);
   }
 
   /**

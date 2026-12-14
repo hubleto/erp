@@ -1,9 +1,13 @@
-<h1 class="app-main-title">{{ translate('Records') }}</h1>
+<h1 class="app-main-title">
+  {{ translate('Records') }}
+  {% if viewParams.filteredAppName %} &gt; {{ viewParams.filteredAppName }}{% endif %}
+</h1>
 <hblreact-logs-table-record-logs
   string:tag="logs-table-record-logs"
   int:record-id="{{ viewParams.recordId }}"
   string:fulltext-search='{{ viewParams.q }}'
   json:column-search='{{ viewParams.search|json_encode }}'
   json:filters='{{ viewParams.filters|json_encode }}'
+  json:endpoint-params='{{ {modelPrefix: viewParams.modelPrefix}|json_encode }}'
   string:form-active-tab-uid='{{ viewParams.tab }}'
 ></hblreact-logs-table-record-logs>

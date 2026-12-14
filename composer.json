@@ -8,6 +8,9 @@
         "source": "https://github.com/hubleto/erp"
     },
     "keywords": ["hubleto", "crm", "erp", "application", "hub"],
+    "require": {
+        "ext-bcmath": "*"
+    },
     "autoload": {
         "psr-4": {
             "Hubleto\\Erp\\": "src",

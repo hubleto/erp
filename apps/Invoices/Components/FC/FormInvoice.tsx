@@ -129,6 +129,7 @@ const TabDefault = (props: FormInvoiceProps) => {
   const totalPayments: number = useRecordField('total_payments', 0);
 
   const number: string = useRecordField('number', '');
+  const isReadonly: boolean = useRecordField('is_readonly', false);
   const vs: string = useRecordField('vs', '');
   const cs: string = useRecordField('cs', '');
   const ss: string = useRecordField('ss', '');
@@ -165,6 +166,10 @@ const TabDefault = (props: FormInvoiceProps) => {
       <div className='flex flex-col md:flex-row gap-2'>
         <div className="flex flex-5 gap-2">
           <div className='flex-1 min-w-80'>
+          {isReadonly ? <div className='alert alert-info my-2'>
+            <i className='fas fa-lock mr-2'></i>
+            {T.translate('This invoice is posted to the ledger and is read-only. Reverse the posting to edit it.')}
+          </div> : null}
           {number == '' ? <div className='alert badge-warning my-2'>
             <button
               className='btn btn-warning btn-large'

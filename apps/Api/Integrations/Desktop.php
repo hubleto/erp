@@ -47,6 +47,7 @@ class Desktop extends \Hubleto\Erp\Core
       ' . $this->app->secondSidebarTitle() . '
       <div class="flex flex-col gap-2">
         ' . $this->app->secondSidebarButton('api/oauth', 'fas fa-shield-halved', 'OAuth') . '
+        ' . $this->app->secondSidebarButton('api/security', 'fas fa-network-wired', 'Security') . '
         ' . $this->app->secondSidebarButton('api/keys', 'fas fa-key', 'Keys') . '
         ' . $this->app->secondSidebarButton('api/usages','fas fa-check-double', 'Usage log') . '
       </div>

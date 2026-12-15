@@ -20,6 +20,7 @@ use Hubleto\Framework\Db\Column\Virtual;
 use Hubleto\App\Community\Projects\Models\Project;
 use Hubleto\App\Community\Auth\Models\User;
 use Hubleto\Framework\Exceptions\GeneralException;
+use Hubleto\App\Community\Api\Services\IpFilter;
 
 use Hubleto\App\Community\Workflow\Models\Workflow;
 use Hubleto\App\Community\Workflow\Models\WorkflowStep;
@@ -70,8 +71,17 @@ class Key extends \Hubleto\Erp\Model
           'Used only when OAuth is configured (API > OAuth). If set, the access token sent with the API calls must have this scope.'
         )),
       'notes' => (new Text($this, $this->translate('Notes'))),
-      'ip_address_blacklist' => (new Varchar($this, $this->translate('IP Address blacklist'))),
-      'ip_address_whitelist' => (new Varchar($this, $this->translate('IP Address whitelist'))),
+      'ip_address_blacklist' => (new Text($this, $this->translate('IP Address blacklist')))
+        ->setHint($this->translate(
+          'API calls from these addresses are refused, even if they are in the whitelist. One IP address or CIDR range per line '
+          . '(or separated by commas), e.g. 203.0.113.7, 10.0.0.0/8, 2001:db8::/32. Text after # is a comment.'
+        )),
+      'ip_address_whitelist' => (new Text($this, $this->translate('IP Address whitelist')))
+        ->setHint($this->translate(
+          'If not empty, API calls are allowed only from these addresses. One IP address or CIDR range per line '
+          . '(or separated by commas), e.g. 203.0.113.7, 10.0.0.0/8, 2001:db8::/32. Text after # is a comment. '
+          . 'App-wide lists are in API > Security.'
+        )),
       'id_created_by' => (new Lookup($this, $this->translate('Created by'), User::class))->setReactComponent('InputUserSelect')->setDefaultVisible()->setRequired()->setDefaultValue($this->authProvider()->getUserId()),
       'created' => (new DateTime($this, $this->translate('Created')))->setReadonly()->setDefaultValue(date("Y-m-d H:i:s")),
     ]);
@@ -128,6 +138,7 @@ class Key extends \Hubleto\Erp\Model
   {
     $this->permissionsManager()->throwIfNotAdministrator();
     $this->validateOnBehalfOfUser($record);
+    $this->validateIpLists($record);
     return parent::onBeforeCreate($record);
   }
 
@@ -142,6 +153,7 @@ class Key extends \Hubleto\Erp\Model
   {
     $this->permissionsManager()->throwIfNotAdministrator();
     $this->validateOnBehalfOfUser($record);
+    $this->validateIpLists($record);
     return parent::onBeforeUpdate($record);
   }
 
@@ -185,6 +197,31 @@ class Key extends \Hubleto\Erp\Model
 
     if ($this->permissionsManager()->isAdministrator((array) ($user['ROLES'] ?? []), (int) ($user['type'] ?? 0))) {
       throw new GeneralException($this->translate('The user on behalf of whom the API calls run can not be an administrator.'));
+    }
+  }
+
+  /**
+   * Validates the IP lists of a saved record: each entry must be an IP address or a CIDR range (see Services\IpFilter).
+   *
+   * @param array $record
+   *
+   * @throws GeneralException If a list contains an invalid entry.
+   *
+   * @return void
+   */
+  public function validateIpLists(array $record): void
+  {
+    /** @var IpFilter */
+    $ipFilter = $this->getService(IpFilter::class);
+
+    foreach (['ip_address_whitelist', 'ip_address_blacklist'] as $column) {
+      $invalidEntries = $ipFilter->getInvalidEntries((string) ($record[$column] ?? ''));
+      if (count($invalidEntries) > 0) {
+        throw new GeneralException($this->translate(
+          'Invalid IP address or CIDR range: {{ entries }}',
+          ['entries' => implode(', ', $invalidEntries)]
+        ));
+      }
     }
   }
 

@@ -29,6 +29,7 @@ class Routes extends \Hubleto\Erp\Core
       '/^api\/?$/' => Controllers\Home::class,
       '/^api\/call\/?$/' => Controllers\Call::class,
       '/^api\/oauth\/?$/' => Controllers\OAuth::class,
+      '/^api\/security\/?$/' => Controllers\Security::class,
       '/^api\/keys\/(?<recordId>\d+)\/test\/?$/' => Controllers\TestKey::class,
     ]);
   }

@@ -7,7 +7,7 @@ use Hubleto\App\Community\Api\Models\RecordManagers\Key as KeyRecord;
 use Hubleto\Framework\Exceptions\GeneralException;
 
 /**
- * Validates API calls made via `api/call`: the API key, the target app and controller, and the permissions of the key.
+ * Validates API calls made via `api/call`: the IP address, the API key, the target app and controller, and the permissions of the key.
  * Every validation throws GeneralException whose code is the HTTP status code of the response.
  * Messages are in English only, they are returned to external callers.
  */
@@ -54,6 +54,55 @@ class Validator extends \Hubleto\Erp\Core
     }
 
     return $keyRecord;
+  }
+
+  /**
+   * Validates the IP address of the caller against the app-wide IP lists (config `api/ipWhitelist`, `api/ipBlacklist`).
+   * Runs before the API key is looked up, so blocked addresses cost no database query.
+   *
+   * @param string $ip IP address of the caller.
+   *
+   * @throws GeneralException With code 403 if the IP address is not allowed.
+   *
+   * @return void
+   */
+  public function validateGlobalIp(string $ip): void
+  {
+    $allowed = $this->getService(IpFilter::class)->isAllowed(
+      $ip,
+      $this->config()->getAsString('api/ipWhitelist'),
+      $this->config()->getAsString('api/ipBlacklist')
+    );
+
+    if (!$allowed) {
+      $this->logger()->warning('Api call: IP address ' . $ip . ' is not allowed by the app-wide IP lists.');
+      throw new GeneralException('Access denied.', 403);
+    }
+  }
+
+  /**
+   * Validates the IP address of the caller against the IP lists of the API key.
+   * Fails with the same response as an invalid key, so a caller from a not allowed address can not tell whether the key is valid.
+   *
+   * @param KeyRecord $keyRecord Record of the API key, as returned by validateApiKey().
+   * @param string $ip IP address of the caller.
+   *
+   * @throws GeneralException With code 401 if the IP address is not allowed.
+   *
+   * @return void
+   */
+  public function validateKeyIp(KeyRecord $keyRecord, string $ip): void
+  {
+    $allowed = $this->getService(IpFilter::class)->isAllowed(
+      $ip,
+      (string) ($keyRecord->ip_address_whitelist ?? ''),
+      (string) ($keyRecord->ip_address_blacklist ?? '')
+    );
+
+    if (!$allowed) {
+      $this->logger()->warning('Api call: IP address ' . $ip . ' is not allowed by the IP lists of api-key:' . $keyRecord->id . '.');
+      throw new GeneralException('Invalid API key.', 401);
+    }
   }
 
   /**

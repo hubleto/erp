@@ -1,0 +1,43 @@
+<h1 class="app-main-title">{{ translate('Security') }}</h1>
+
+<form action="" method="POST">
+  <input type="hidden" name="csrfToken" value="{{ viewParams.csrfToken }}" />
+  <div class="m-0 md:m-20 card">
+    <div class="card-header">
+      {{ translate('App-wide IP lists of the API') }}
+    </div>
+    <div class="card-body flex flex-col gap-2">
+      <div class="alert alert-info flex-col items-start">
+        <div>
+          {{ translate('These lists apply to all API keys and are checked before the API key. Each API key can have its own lists too.') }}<br/>
+          {{ translate('The blacklist wins over the whitelist. An empty whitelist allows all addresses.') }}<br/>
+          {{ translate('One IP address or CIDR range per line (or separated by commas), e.g. 203.0.113.7, 10.0.0.0/8, 2001:db8::/32. Text after # is a comment.') }}<br/>
+          {{ translate('The lists apply only to the API (api/call), not to signing in to Hubleto.') }}
+        </div>
+      </div>
+
+      {% for error in viewParams.errors %}
+        <div class="alert alert-danger">{{ error }}</div>
+      {% endfor %}
+      {% if viewParams.message %}
+        <div class="alert alert-success">{{ viewParams.message }}</div>
+      {% endif %}
+
+      <div>
+        <label>{{ translate('IP whitelist') }}</label>
+        <textarea name="ipWhitelist" rows="6" class="font-mono">{{ viewParams.ipWhitelist }}</textarea>
+      </div>
+      <div>
+        <label>{{ translate('IP blacklist') }}</label>
+        <textarea name="ipBlacklist" rows="6" class="font-mono">{{ viewParams.ipBlacklist }}</textarea>
+      </div>
+      <div class="text-sm text-gray-500">{{ translate('Your current IP address') }}: {{ viewParams.currentIp }}</div>
+      <div>
+        <button type="submit" name="action" value="save" class="btn btn-save">
+          <span class="icon"><i class="fas fa-check"></i></span>
+          <span class="text">{{ translate('Save') }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</form>

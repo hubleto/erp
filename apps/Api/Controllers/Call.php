@@ -2,7 +2,7 @@
 
 namespace Hubleto\App\Community\Api\Controllers;
 
-useHubleto\App\Community\Auth\Services\OAuthJwksProvider;
+use Hubleto\App\Community\Auth\Services\OAuthJwksProvider;
 use Hubleto\App\Community\Auth\Services\OAuthTokenValidator;
 use Hubleto\App\Community\Api\Services\OnBehalfOfUser;
 use Hubleto\App\Community\Api\Services\Validator;
@@ -48,7 +48,8 @@ class Call extends \Hubleto\Erp\Controllers\ApiController
 
   /**
    * Validates the API call, runs the target API controller on behalf of the user of the API key and logs the usage.
-   * Order of validations: signed-in session (400), parameters (400), API key (401), OAuth token (401, only if configured),
+   * Order of validations: signed-in session (400), app-wide IP lists (403), parameters (400), API key (401),
+   * IP lists of the key (401), OAuth token (401, only if configured),
    * app and controller (404), permissions of the key (403), user of the key (403), permissions of the user (403).
    * Messages are in English only. Error details are returned only if the `api/debug` config is set.
    *
@@ -94,7 +95,7 @@ class Call extends \Hubleto\Erp\Controllers\ApiController
   }
 
   /**
-   * Reads the parameters of the call and validates them, the API key and the OAuth authentication.
+   * Reads the parameters of the call and validates them, the IP address, the API key and the OAuth authentication.
    *
    * @throws GeneralException With the HTTP status code (see REJECTION_STATUS_CODES) if the call is rejected.
    *
@@ -107,6 +108,12 @@ class Call extends \Hubleto\Erp\Controllers\ApiController
       throw new GeneralException('API calls can not be made from a signed-in session.', 400);
     }
 
+    /** @var Validator */
+    $validator = $this->getService(Validator::class);
+
+    $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+    $validator->validateGlobalIp($ip);
+
     $router = $this->router();
 
     $key = $router->urlParamAsString('key');
@@ -118,10 +125,8 @@ class Call extends \Hubleto\Erp\Controllers\ApiController
       throw new GeneralException('Missing app or controller.', 400);
     }
 
-    /** @var Validator */
-    $validator = $this->getService(Validator::class);
-
     $keyRecord = $validator->validateApiKey($key);
+    $validator->validateKeyIp($keyRecord, $ip);
     $this->authenticateWithOAuth($keyRecord);
 
     return [

@@ -60,6 +60,15 @@ class Key extends \Hubleto\Erp\Model
           . '(e.g. "API - E-shop") with a role that grants only what the integration needs. '
           . 'Administrators can not be selected. If this user is deactivated, the key stops working.'
         )),
+      'oauth_client_id' => (new Varchar($this, $this->translate('OAuth client ID')))
+        ->setHint($this->translate(
+          'Used only when OAuth is configured (API > OAuth). Recommended. The access token sent with the API calls must be issued '
+          . 'to this client of the OAuth server. If empty, tokens of any client of the OAuth server are accepted with this key.'
+        )),
+      'oauth_required_scope' => (new Varchar($this, $this->translate('OAuth required scope')))
+        ->setHint($this->translate(
+          'Used only when OAuth is configured (API > OAuth). If set, the access token sent with the API calls must have this scope.'
+        )),
       'notes' => (new Text($this, $this->translate('Notes'))),
       'ip_address_blacklist' => (new Varchar($this, $this->translate('IP Address blacklist'))),
       'ip_address_whitelist' => (new Varchar($this, $this->translate('IP Address whitelist'))),
@@ -168,6 +177,7 @@ class Key extends \Hubleto\Erp\Model
       throw new GeneralException($this->translate('Select the user on behalf of whom the API calls run.'));
     }
 
+    /** @disregard P1013 */
     $user = $this->authProvider()->createUserModel()->loadUser($idUser);
     if (empty($user['id'])) {
       throw new GeneralException($this->translate('The user on behalf of whom the API calls run must be active.'));

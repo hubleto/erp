@@ -2,24 +2,43 @@
 
 namespace Hubleto\App\Community\Api\Controllers;
 
-// Example of usage:
-
-// POST {projectUrl}/api/call
-//   -H 'Content-type: application/json'
-//   -d '{
-//     "key": "{apiKey}",
-//     "app": "Hubleto\\App\\Community\\Contacts",
-//     "controller": "GetContacts",
-//     "vars": {}
-//   }'
-
+useHubleto\App\Community\Auth\Services\OAuthJwksProvider;
+use Hubleto\App\Community\Auth\Services\OAuthTokenValidator;
 use Hubleto\App\Community\Api\Services\OnBehalfOfUser;
 use Hubleto\App\Community\Api\Services\Validator;
+use Hubleto\App\Community\Api\Models\RecordManagers\Key as KeyRecord;
 use Hubleto\App\Community\Api\Models\Usage;
-use Hubleto\App\Community\Api\OAuth;
 use Hubleto\Framework\Exceptions\GeneralException;
 use Hubleto\Framework\Exceptions\NotEnoughPermissionsException;
 
+/**
+ * Entry point for external systems that call Hubleto (`api/call`).
+ *
+ * How it works
+ *   - Every call needs an API key (see Models\Key). The key decides which API controllers may be called (Models\Permission)
+ *     and the user on behalf of whom the calls run (`id_on_behalf_of_user`): permissions and record-level restrictions of that user apply.
+ *   - Calls from a session of a signed-in user are refused. Use the "Test" tab of the key form instead (Controllers\TestKey).
+ *
+ * OAuth (optional, configured in API > OAuth)
+ *   Hubleto is NOT an OAuth server here, it does not issue tokens. It only validates tokens issued by another OAuth server
+ *   (e.g. Keycloak, Entra ID, Auth0, Okta). In OAuth terms, Hubleto's API is a "resource server", not an "authorization server".
+ *   1. The external system (e.g. an e-shop) is registered as a client on that OAuth server. Hubleto never sees its client secret.
+ *   2. The external system gets an access token from that OAuth server (usually with the client credentials grant).
+ *   3. The external system calls `api/call` with its API key and the header `Authorization: Bearer <access token>`.
+ *   4. Hubleto validates the token locally, with no request to the OAuth server per call (Auth app, Services\OAuthTokenValidator):
+ *      - the signature is checked with the public keys of the OAuth server (its JWKS, fetched once and cached for an hour,
+ *        or a public key configured in the settings, see Services\OAuthJwksProvider);
+ *      - then the issuer, audience and expiration are checked, and the client id and scope required by the key
+ *        (`oauth_client_id`, `oauth_required_scope`), if set.
+ *   The settings only say which OAuth server to trust: issuer, audience, and the JWKS URI or a static public key.
+ *   If OAuth is not configured, calls are authenticated by the API key only.
+ *
+ * Example of a call (with OAuth configured):
+ *   curl -X POST '{projectUrl}/api/call' \
+ *     -H 'Content-Type: application/json' \
+ *     -H 'Authorization: Bearer {accessToken}' \
+ *     -d '{"key": "{apiKey}", "app": "Hubleto\\App\\Community\\Contacts", "controller": "GetContacts", "vars": {}}'
+ */
 class Call extends \Hubleto\Erp\Controllers\ApiController
 {
   public bool $requiresAuthenticatedUser = false;
@@ -29,8 +48,8 @@ class Call extends \Hubleto\Erp\Controllers\ApiController
 
   /**
    * Validates the API call, runs the target API controller on behalf of the user of the API key and logs the usage.
-   * Order of validations: signed-in session (400), parameters (400), API key (401), app and controller (404),
-   * permissions of the key (403), OAuth (401, only if configured), user of the key (403), permissions of the user (403).
+   * Order of validations: signed-in session (400), parameters (400), API key (401), OAuth token (401, only if configured),
+   * app and controller (404), permissions of the key (403), user of the key (403), permissions of the user (403).
    * Messages are in English only. Error details are returned only if the `api/debug` config is set.
    *
    * @return array
@@ -41,10 +60,7 @@ class Call extends \Hubleto\Erp\Controllers\ApiController
 
     try {
       $call = $this->validateCall();
-
-      /** @var OnBehalfOfUser */
-      $onBehalfOfUser = $this->getService(OnBehalfOfUser::class);
-      $output = $onBehalfOfUser->run($call['key'], fn() => $this->runTargetController($call));
+      $output = $this->execute($call);
     } catch (\Throwable $e) {
       if ($e instanceof GeneralException && in_array($e->getCode(), self::REJECTION_STATUS_CODES, true)) {
         return $this->errorResponse($e->getCode(), $e->getMessage());
@@ -78,11 +94,11 @@ class Call extends \Hubleto\Erp\Controllers\ApiController
   }
 
   /**
-   * Reads the parameters of the call and validates them, the API key, the target controller and the OAuth authentication.
+   * Reads the parameters of the call and validates them, the API key and the OAuth authentication.
    *
    * @throws GeneralException With the HTTP status code (see REJECTION_STATUS_CODES) if the call is rejected.
    *
-   * @return array{key: \Hubleto\App\Community\Api\Models\RecordManagers\Key, app: string, controller: string, controllerClassName: string, vars: array}
+   * @return array{key: KeyRecord, app: string, controller: string, vars: array}
    */
   private function validateCall(): array
   {
@@ -106,24 +122,44 @@ class Call extends \Hubleto\Erp\Controllers\ApiController
     $validator = $this->getService(Validator::class);
 
     $keyRecord = $validator->validateApiKey($key);
-    $validator->validateAppAndController($app, $controller);
-    $validator->validatePermission($keyRecord, $app, $controller);
-
-    $this->authenticateWithOAuth();
+    $this->authenticateWithOAuth($keyRecord);
 
     return [
       'key' => $keyRecord,
       'app' => $app,
       'controller' => $controller,
-      'controllerClassName' => $validator->getFullControllerClassName($app, $controller),
       'vars' => $vars,
     ];
   }
 
   /**
+   * Validates the target controller and the permissions of the key, and runs the target controller on behalf of the user of the key.
+   * Used also by Controllers\TestKey.
+   *
+   * @param array{key: KeyRecord, app: string, controller: string, vars: array} $call Call with an authenticated key.
+   *
+   * @throws GeneralException With the HTTP status code (see REJECTION_STATUS_CODES) if the call is rejected.
+   *
+   * @return array Output of the target controller.
+   */
+  protected function execute(array $call): array
+  {
+    /** @var Validator */
+    $validator = $this->getService(Validator::class);
+
+    $validator->validateAppAndController($call['app'], $call['controller']);
+    $validator->validatePermission($call['key'], $call['app'], $call['controller']);
+    $call['controllerClassName'] = $validator->getFullControllerClassName($call['app'], $call['controller']);
+
+    /** @var OnBehalfOfUser */
+    $onBehalfOfUser = $this->getService(OnBehalfOfUser::class);
+    return $onBehalfOfUser->run($call['key'], fn() => $this->runTargetController($call));
+  }
+
+  /**
    * Runs the target API controller. Must be called on behalf of the user of the API key (see OnBehalfOfUser).
    *
-   * @param array $call Validated call, see validateCall().
+   * @param array $call Validated call, see execute().
    *
    * @throws GeneralException With code 403 if the user of the API key is not allowed to run the target controller.
    *
@@ -190,7 +226,7 @@ class Call extends \Hubleto\Erp\Controllers\ApiController
    *
    * @return array
    */
-  private function parseVars(mixed $vars): array
+  protected function parseVars(mixed $vars): array
   {
     if ($vars === null || $vars === '') {
       return [];
@@ -208,29 +244,59 @@ class Call extends \Hubleto\Erp\Controllers\ApiController
   }
 
   /**
-   * Authenticates against the configured OAuth server. Does nothing if OAuth is not configured (`api/oauth/tokenEndpoint` is empty).
+   * Authenticates the caller with the access token of the configured OAuth server (header `Authorization: Bearer <token>`).
+   * Does nothing if OAuth is not configured (see OAuthJwksProvider::isConfigured()).
+   * If the key has `oauth_client_id` or `oauth_required_scope`, the token must have this client id or scope.
+   * Runs before AuthProvider::startActAs(), because the JWKS cache is stored in config.
    *
-   * @throws GeneralException With code 401 if the OAuth authentication fails.
+   * @param KeyRecord $key Validated API key.
+   *
+   * @throws GeneralException With code 401 if the OAuth authentication fails. The reason is only logged.
    *
    * @return void
    */
-  private function authenticateWithOAuth(): void
+  private function authenticateWithOAuth(KeyRecord $key): void
   {
-    $tokenEndpoint = $this->config()->getAsString('api/oauth/tokenEndpoint');
-    if (empty($tokenEndpoint)) {
+    if (!$this->getService(OAuthJwksProvider::class)->isConfigured()) {
       return;
     }
 
-    $clientId = $this->config()->getAsString('api/oauth/clientId', $this->config()->getAsString('accountUid'));
-    $clientSecret = $this->config()->getAsString('api/oauth/clientSecret');
-
     try {
-      $oauth = new OAuth($tokenEndpoint, $clientId, $clientSecret);
-      $oauth->decodeAccessToken($oauth->obtainAccessToken());
+      $token = $this->getBearerToken();
+      if ($token === '') {
+        throw new GeneralException('Missing bearer token.');
+      }
+
+      /** @var OAuthTokenValidator */
+      $tokenValidator = $this->getService(OAuthTokenValidator::class);
+      $claims = $tokenValidator->validate($token);
+
+      $requiredClientId = (string) ($key->oauth_client_id ?? '');
+      if ($requiredClientId !== '' && !hash_equals($requiredClientId, $tokenValidator->getClientId($claims))) {
+        throw new GeneralException('Client id of the token does not match the API key.');
+      }
+
+      $requiredScope = (string) ($key->oauth_required_scope ?? '');
+      if ($requiredScope !== '' && !$tokenValidator->hasScope($claims, $requiredScope)) {
+        throw new GeneralException('Token does not have the scope required by the API key.');
+      }
     } catch (\Throwable $e) {
-      $this->logger()->warning('Api call: OAuth authentication failed: ' . $e->getMessage());
+      $this->logger()->warning('Api call: OAuth authentication failed (api-key:' . $key->id . '): ' . $e->getMessage());
+      header('WWW-Authenticate: Bearer');
       throw new GeneralException('OAuth authentication failed.', 401);
     }
+  }
+
+  /**
+   * Returns the bearer token from the `Authorization` header, or '' if there is none.
+   * Note: some setups (e.g. Apache with PHP-FPM/CGI) do not pass the header to PHP without additional configuration.
+   *
+   * @return string
+   */
+  private function getBearerToken(): string
+  {
+    $header = (string) ($_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '');
+    return preg_match('/^Bearer\s+(\S+)\s*$/i', $header, $m) ? $m[1] : '';
   }
 
   /**

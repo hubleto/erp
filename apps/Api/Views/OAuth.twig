@@ -1,39 +1,69 @@
 <h1 class="app-main-title">{{ translate('OAuth') }}</h1>
 
 <form action="" method="POST">
-  <input type="hidden" name="submitted" value="1" />
+  <input type="hidden" name="csrfToken" value="{{ viewParams.csrfToken }}" />
   <div class="m-0 md:m-20 card">
     <div class="card-header">
-      {{ translate('OAuth credentials') }}
+      {{ translate('Authentication of API callers with OAuth') }}
     </div>
     <div class="card-body flex flex-col gap-2">
       <div class="alert alert-info flex-col items-start">
         <div>
-          {{ translate('You need to configure OAuth server access.') }}<br/>
-          {{ translate('Hubleto will use this server to authenticate itself against configured OAuth provider.') }}<br/>
-          {{ translate('You may use your own OAuth server or you may use Hubleto authentication service.') }}
+          {{ translate('When OAuth is configured, each API call must send a valid API key and an access token issued by this OAuth server (header `Authorization: Bearer <token>`).') }}<br/>
+          {{ translate('The token is validated locally with the public keys of the OAuth server. Only RS256, RS384 and RS512 signatures are supported.') }}<br/>
+          {{ translate('Leave the issuer and the public key empty to turn OAuth off. API calls are then authenticated by the API key only.') }}
         </div>
-        <a href="#" class="btn btn-primary">
-          <span class="text">{{ translate('Create account in Hubleto authentication service') }}</span>
-        </a>
+      </div>
+
+      {% for error in viewParams.errors %}
+        <div class="alert alert-danger">{{ error }}</div>
+      {% endfor %}
+      {% if viewParams.message %}
+        <div class="alert alert-success">{{ viewParams.message }}</div>
+      {% endif %}
+      {% if viewParams.testResult %}
+        <div class="alert {{ viewParams.testResult.ok ? 'alert-success' : 'alert-danger' }} flex-col items-start">
+          <div>{{ viewParams.testResult.message }}</div>
+          {% if viewParams.testResult.jwksUri %}
+            <div>{{ translate('JWKS URI') }}: {{ viewParams.testResult.jwksUri }}</div>
+          {% endif %}
+          {% for keyId in viewParams.testResult.keyIds %}
+            <div>{{ translate('Key') }}: {{ keyId }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <div>
+        <label>{{ translate('Issuer') }}</label>
+        <input type="text" name="issuer" value="{{ viewParams.issuer }}" placeholder="https://auth.example.com/realms/example"></input>
+        <div class="text-sm text-gray-500">{{ translate('Must match the `iss` claim of the tokens. Public keys are read from its discovery document (/.well-known/openid-configuration).') }}</div>
       </div>
       <div>
-        <label>{{ translate('OAuth provider token endpoint') }}</label>
-        <input type="text" name="tokenEndpoint" value="{{ viewParams.tokenEndpoint }}"></input>
+        <label>{{ translate('Audience') }}</label>
+        <input type="text" name="audience" value="{{ viewParams.audience }}" placeholder="{{ viewParams.defaultAudience }}"></input>
+        <div class="text-sm text-gray-500">{{ translate('Must be in the `aud` claim of the tokens. If empty, your Hubleto account UID is used.') }}</div>
       </div>
       <div>
-        <label>{{ translate('OAuth client ID (by default, this is your Hubleto Account UID)') }}</label>
-        <input type="text" name="clientId" value="{{ viewParams.clientId }}"></input>
+        <label>{{ translate('JWKS URI (optional)') }}</label>
+        <input type="text" name="jwksUri" value="{{ viewParams.jwksUri }}"></input>
+        <div class="text-sm text-gray-500">{{ translate('Only for OAuth servers without a discovery document.') }}</div>
       </div>
       <div>
-        <label>{{ translate('OAuth client secret (from your OAuth provider)') }}</label>
-        <input type="text" name="clientSecret" value="{{ viewParams.clientSecret }}"></input>
+        <label>{{ translate('Public key in PEM format (optional)') }}</label>
+        <textarea name="publicKeyPem" rows="6" class="font-mono">{{ viewParams.publicKeyPem }}</textarea>
+        <div class="text-sm text-gray-500">{{ translate('Used instead of the JWKS, for an OAuth server that publishes no JWKS. The issuer is then checked only if it is set.') }}</div>
       </div>
-      <div>
-        <button type="submit" class="btn btn-save">
+      <div class="flex gap-2">
+        <button type="submit" name="action" value="save" class="btn btn-save">
           <span class="icon"><i class="fas fa-check"></i></span>
           <span class="text">{{ translate('Save') }}</span>
         </button>
+        {% if viewParams.isConfigured %}
+          <button type="submit" name="action" value="test" class="btn btn-transparent">
+            <span class="icon"><i class="fas fa-plug"></i></span>
+            <span class="text">{{ translate('Test saved settings') }}</span>
+          </button>
+        {% endif %}
       </div>
     </div>
   </div>

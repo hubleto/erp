@@ -63,10 +63,10 @@ class Loader extends \Hubleto\Erp\App
       $mCurrencyRate = $this->getModel(Models\CurrencyRate::class);
       $mVatRate = $this->getModel(Models\VatRate::class);
 
+      $mCountry->upgradeSchema(); // before Company: Company_0003 joins `countries`
       $mCompany->upgradeSchema();
       $mPermission->upgradeSchema();
       $mRolePermission->upgradeSchema();
-      $mCountry->upgradeSchema();
       $mSetting->upgradeSchema();
       $mActivityTypes->upgradeSchema();
       $mCurrency->upgradeSchema();

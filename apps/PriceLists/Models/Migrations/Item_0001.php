@@ -48,7 +48,7 @@ class Item_0001 extends \Hubleto\Framework\Migration
     $this->addForeignKey('price_lists_items', 'id_group', 'product_groups', onDelete: 'CASCADE');
     $this->addForeignKey('price_lists_items', 'id_unit', 'product_units', onDelete: 'SET NULL');
     $this->addForeignKey('price_lists_items', 'id_supplier', 'suppliers', onDelete: 'SET NULL');
-    $this->addForeignKey('price_lists_items', 'id_vat_rate', 'price_lists_vat_rates', onDelete: 'SET NULL');
+    $this->addForeignKey('price_lists_items', 'id_vat_rate', 'vat_rates', onDelete: 'SET NULL');
     $this->addForeignKey('price_lists_items', 'id_base_price_list', 'price_lists', onDelete: 'SET NULL');
   }
 

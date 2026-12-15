@@ -14,16 +14,6 @@ class Company_0003 extends Migration
   public function upgradeSchema(): void
   {
     $this->addColumn('companies', 'id_country', 'int(8) NULL default NULL', index: true);
-
-    $this->db->execute('update `companies` c
-      inner join `countries` co on (
-        lower(trim(c.`country`)) = lower(co.`name`)
-        or upper(trim(c.`country`)) = co.`code`
-        or upper(trim(c.`country`)) = co.`iso2`
-      )
-      set c.`id_country` = co.`id`
-      where ifnull(c.`country`, \'\') != \'\'');
-
     $this->dropColumn('companies', 'country');
   }
 

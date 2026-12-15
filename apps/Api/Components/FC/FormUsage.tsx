@@ -14,10 +14,16 @@ const T = new Translator(parentApp + '/Loader', 'Components/' + componentName);
 const TabDefault = (props: FormUsageProps) => {
   return <>
     <Input field='id_key' />
+    <Input field='app' />
     <Input field='controller' />
     <Input field='used_on' />
     <Input field='ip_address' />
     <Input field='status' />
+    <Input field='http_status' />
+    <Input field='error' />
+    <Input field='duration_ms' />
+    <Input field='user_agent' />
+    <Input field='request_id' />
   </>;
 }
 

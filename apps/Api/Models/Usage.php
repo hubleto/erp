@@ -17,8 +17,22 @@ use Hubleto\Framework\Db\Column\Text;
 use Hubleto\Framework\Db\Column\Varchar;
 
 
+/**
+ * Log of API calls (api/call), written by Controllers\Call. Also used to count calls for the rate limits (see Services\RateLimiter).
+ */
 class Usage extends \Hubleto\Erp\Model
 {
+  /** The call is running (the row is inserted before the target controller runs and updated after it). */
+  public const STATUS_PENDING = 0;
+  /** The target controller ran successfully. */
+  public const STATUS_SUCCESS = 1;
+  /** The target controller returned an error, or an unexpected error occurred. */
+  public const STATUS_ERROR = 2;
+  /** The call was refused (invalid parameters, API key, IP address, OAuth token or permissions). */
+  public const STATUS_DENIED = 3;
+  /** The call was refused, because the rate limit of the API key was exceeded. */
+  public const STATUS_RATE_LIMITED = 4;
+
   public string $table = 'api_usages';
   public bool $readonlyWhileUserActingIsActive = true;
   public string $recordManagerClass = RecordManagers\Usage::class;
@@ -32,18 +46,29 @@ class Usage extends \Hubleto\Erp\Model
   public function describeColumns(): array
   {
     return array_merge(parent::describeColumns(), [
-      'id_key' => (new Lookup($this, $this->translate('Key'), Key::class))->setDefaultVisible()->setRequired()->setReadonly(),
-      'app' => (new Varchar($this, $this->translate('App')))->setDefaultVisible()->setRequired()->addIndex('INDEX `app` (`app`)')->setReadonly(),
-      'controller' => (new Varchar($this, $this->translate('Controller')))->setDefaultVisible()->setRequired()->addIndex('INDEX `controller` (`controller`)')->setReadonly(),
-      'used_on' => (new DateTime($this, $this->translate('Used on')))->setReadonly()->setDefaultValue(date("Y-m-d H:i:s"))->setReadonly(),
+      'id_key' => (new Lookup($this, $this->translate('Key'), Key::class))->setDefaultVisible()->setReadonly(),
+      'app' => (new Varchar($this, $this->translate('App')))->setDefaultVisible()->addIndex('INDEX `app` (`app`)')->setReadonly(),
+      'controller' => (new Varchar($this, $this->translate('Controller')))->setDefaultVisible()->addIndex('INDEX `controller` (`controller`)')->setReadonly(),
+      'used_on' => (new DateTime($this, $this->translate('Used on')))->setDefaultVisible()->setDefaultValue(date("Y-m-d H:i:s"))->setReadonly(),
       'ip_address' => (new Varchar($this, $this->translate('IP address')))->setDefaultVisible()->addIndex('INDEX `ip_address` (`ip_address`)')->setReadonly(),
-      'status' => (new Varchar($this, $this->translate('Status'))->setReadonly())
+      'status' => (new Varchar($this, $this->translate('Status')))
+        ->setDefaultVisible()
+        ->setReadonly()
         ->setEnumValues([
-          0 => $this->translate('Unknown'),
-          1 => $this->translate('Success'),
-          2 => $this->translate('Error'),
+          self::STATUS_PENDING => $this->translate('Running'),
+          self::STATUS_SUCCESS => $this->translate('Success'),
+          self::STATUS_ERROR => $this->translate('Error'),
+          self::STATUS_DENIED => $this->translate('Denied'),
+          self::STATUS_RATE_LIMITED => $this->translate('Rate limited'),
         ])
       ,
+      'http_status' => (new Integer($this, $this->translate('HTTP status')))->setDefaultVisible()->setReadonly(),
+      'error' => (new Varchar($this, $this->translate('Error')))->setDefaultVisible()->setReadonly(),
+      'duration_ms' => (new Integer($this, $this->translate('Duration (ms)')))->setReadonly(),
+      'user_agent' => (new Varchar($this, $this->translate('User agent')))->setReadonly(),
+      'request_id' => (new Varchar($this, $this->translate('Request ID')))
+        ->setReadonly()
+        ->setHint($this->translate('Sent to the caller in the header X-Request-Id, to find the call in this log.')),
     ]);
   }
 

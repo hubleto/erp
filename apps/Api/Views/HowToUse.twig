@@ -43,16 +43,18 @@ Authorization: Bearer &lt;access token&gt;     # only if OAuth is configured
 
       <div><b>{{ translate('Response') }}</b></div>
       <div>{{ translate('The response is the JSON returned by the API controller, with HTTP status 200. A refused call gets an HTTP error status and a short message, which intentionally does not tell the exact reason.') }}</div>
-      <pre class="text-xs bg-blue-50 p-2 whitespace-pre-wrap">{"status": "error", "error": "Invalid API key."}</pre>
+      <pre class="text-xs bg-blue-50 p-2 whitespace-pre-wrap">{"status": "error", "error": "Invalid API key.", "requestId": "3f9a1c0b7d2e4a65"}</pre>
       <div><b>{{ translate('Checks of each call, in this order') }}</b></div>
       {% set checks = [
         ['405', 'Method', 'Only POST requests are accepted.'],
         ['400', 'Session', 'Calls from a browser where a user is signed in are refused.'],
         ['403', 'App-wide IP lists', 'The IP address of the caller must be allowed by the lists in API > Settings. Checked before the key, so blocked addresses cost no database query.'],
-        ['400', 'Parameters', 'The body must contain app and controller, and vars must be a JSON object.'],
+        ['429', 'Failed authentications', 'Too many calls from the IP address were refused with HTTP status 401 in the last minutes (limit in API > Settings).'],
         ['401', 'API key', 'The key from the header X-Api-Key must exist, be enabled, and be valid now (valid from, valid until).'],
         ['401', 'IP lists of the key', 'The IP address of the caller must be allowed by the lists of the key. A not allowed address gets the same response as an invalid key.'],
         ['401', 'OAuth access token', 'Only if OAuth is configured in API > Settings, see chapter 3.'],
+        ['429', 'Rate limit of the key', 'The key may make at most the set number of calls in its period (minute, hour or day). The header Retry-After says when to try again.'],
+        ['400', 'Parameters', 'The body must contain app and controller, and vars must be a JSON object.'],
         ['404', 'App and controller', 'The app must be enabled and the controller must be an API controller of the app.'],
         ['403', 'Permissions of the key', 'The key must have a permission for the app and the controller (tab Permissions).'],
         ['403', 'User of the key', 'The user on behalf of whom the calls run must be active and must not be an administrator.'],
@@ -79,7 +81,7 @@ Authorization: Bearer &lt;access token&gt;     # only if OAuth is configured
       <ol class="list-decimal ml-6 flex flex-col gap-1">
         <li>{{ translate('Create a dedicated user for the integration (e.g. "API - E-shop") with a role that grants only what the integration needs. Enable only the apps the integration uses. Administrators can not be used for API keys.') }}</li>
         <li>{{ translate('In API > Keys, add a key. The tab Examples fills in typical configurations.') }}</li>
-        <li>{{ translate('Select the user on behalf of whom the calls run, and set the validity (valid from, valid until). Without valid until, the key never expires.') }}</li>
+        <li>{{ translate('Select the user on behalf of whom the calls run, and set the validity (valid from, valid until). Without valid until, the key never expires. Set the rate limit, e.g. 60 calls per minute (0 = unlimited).') }}</li>
         <li>{{ translate('Optionally, restrict the IP addresses (IP whitelist and blacklist of the key). App-wide lists are in API > Settings.') }}</li>
         <li>{{ translate('Save the key and click Generate key. Copy the key and give it to the integration. It is shown only once: only its hash is stored.') }}</li>
         <li>{{ translate('In the tab Permissions, add the API controllers the key may call: the namespace of the app (e.g. Hubleto\\App\\Community\\Contacts) and the name of the controller (e.g. GetCustomerContacts).') }}</li>
@@ -90,7 +92,7 @@ Authorization: Bearer &lt;access token&gt;     # only if OAuth is configured
         <li>{{ translate('Rotate key: creates a new key with the same settings and permissions. The current key stays valid for 7 days at most, so the integration can switch without an outage. Rotate keys regularly, e.g. every 90 days.') }}</li>
         <li>{{ translate('Generate new key: the current key stops working immediately. Use it when the key may have leaked.') }}</li>
         <li>{{ translate('Disable the key to stop the integration temporarily. Deactivating the user of the key stops all its keys.') }}</li>
-        <li>{{ translate('The calls are logged in API > Usage log and in the tab Usage of the key. Changes made by API calls are marked in the audit log with the key that made them.') }}</li>
+        <li>{{ translate('The calls are logged in API > Usage log and in the tab Usage of the key, also refused ones, with the HTTP status and the error. Each response has the header X-Request-Id: use it to find the call in the usage log. Changes made by API calls are marked in the audit log with the key that made them.') }}</li>
       </ul>
     </div>
   </div>
@@ -160,6 +162,7 @@ curl -X POST '{{ apiUrl }}' \
         <li>{{ translate('On Windows (PowerShell, cmd), quote the JSON with double quotes and escape the inner double quotes, or save the body to a file and use -d @body.json.') }}</li>
         <li>{{ translate('HTTP 401 with a valid key: check valid from, valid until, enabled, the IP lists of the key and the OAuth token. Refusals by the IP lists and by OAuth are written to the log of Hubleto.') }}</li>
         <li>{{ translate('HTTP 403: add the API controller to the permissions of the key, and check that the user of the key has access to the app.') }}</li>
+        <li>{{ translate('HTTP 429: wait the number of seconds in the header Retry-After. The headers X-RateLimit-Limit and X-RateLimit-Remaining show the rate limit of the key.') }}</li>
       </ul>
     </div>
   </div>

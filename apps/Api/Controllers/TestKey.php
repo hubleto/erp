@@ -11,7 +11,7 @@ use Hubleto\Framework\Exceptions\GeneralException;
  * Test of an API key from the "Test" tab of the key form (route `api/keys/{id}/test`), for administrators only.
  * Runs the same steps as `api/call` after the authentication of the key: validation of the target controller,
  * permissions of the key, and the target controller on behalf of the user of the key.
- * Skipped: the API key itself (enabled, validity), OAuth, and IP lists. The usage is not logged.
+ * Skipped: the API key itself (enabled, validity), OAuth, IP lists and rate limits. The usage is not logged.
  * The response has always HTTP status 200. The status of a real call is in `httpStatus`.
  */
 class TestKey extends Call

@@ -29,6 +29,8 @@ class KeySecret extends \Hubleto\Erp\Controllers\ApiController
     'id_on_behalf_of_user',
     'oauth_client_id',
     'oauth_required_scope',
+    'rate_limit_max_requests',
+    'rate_limit_period',
     'ip_address_whitelist',
     'ip_address_blacklist',
   ];

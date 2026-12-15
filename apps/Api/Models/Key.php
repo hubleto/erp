@@ -27,6 +27,9 @@ use Hubleto\App\Community\Workflow\Models\WorkflowStep;
 
 class Key extends \Hubleto\Erp\Model
 {
+  /** Rate limit of new keys: calls per period (`rate_limit_period`, default 1 minute). Existing keys have 0 (unlimited). */
+  public const DEFAULT_RATE_LIMIT_MAX_REQUESTS = 60;
+
   public string $table = 'api_keys';
   public bool $readonlyWhileUserActingIsActive = true;
   public string $recordManagerClass = RecordManagers\Key::class;
@@ -77,6 +80,19 @@ class Key extends \Hubleto\Erp\Model
         ->setHint($this->translate(
           'Used only when OAuth is configured (API > Settings). If set, the access token sent with the API calls must have this scope.'
         )),
+      'rate_limit_max_requests' => (new Integer($this, $this->translate('Rate limit')))
+        ->setDefaultValue(self::DEFAULT_RATE_LIMIT_MAX_REQUESTS)
+        ->setHint($this->translate(
+          'Maximum number of API calls with this key in one period. 0 = unlimited. '
+          . 'Further calls are refused with HTTP status 429 until older calls leave the period.'
+        )),
+      'rate_limit_period' => (new Integer($this, $this->translate('Rate limit period')))
+        ->setEnumValues([
+          60 => $this->translate('per minute'),
+          3600 => $this->translate('per hour'),
+          86400 => $this->translate('per day'),
+        ])
+        ->setDefaultValue(60),
       'notes' => (new Text($this, $this->translate('Notes'))),
       'ip_address_blacklist' => (new Text($this, $this->translate('IP Address blacklist')))
         ->setHint($this->translate(
@@ -146,6 +162,7 @@ class Key extends \Hubleto\Erp\Model
     $this->permissionsManager()->throwIfNotAdministrator();
     $this->validateOnBehalfOfUser($record);
     $this->validateIpLists($record);
+    $this->validateRateLimit($record);
     return parent::onBeforeCreate($record);
   }
 
@@ -161,6 +178,7 @@ class Key extends \Hubleto\Erp\Model
     $this->permissionsManager()->throwIfNotAdministrator();
     $this->validateOnBehalfOfUser($record);
     $this->validateIpLists($record);
+    $this->validateRateLimit($record);
     return parent::onBeforeUpdate($record);
   }
 
@@ -229,6 +247,30 @@ class Key extends \Hubleto\Erp\Model
           ['entries' => implode(', ', $invalidEntries)]
         ));
       }
+    }
+  }
+
+  /**
+   * Validates the rate limit of a saved record: the maximum must not be negative and the period must be one of the offered values.
+   * Skipped for columns that the record does not contain.
+   *
+   * @param array $record
+   *
+   * @throws GeneralException If the rate limit is not valid.
+   *
+   * @return void
+   */
+  public function validateRateLimit(array $record): void
+  {
+    if (array_key_exists('rate_limit_max_requests', $record) && (int) $record['rate_limit_max_requests'] < 0) {
+      throw new GeneralException($this->translate('Rate limit can not be negative. Use 0 for unlimited.'));
+    }
+
+    if (
+      array_key_exists('rate_limit_period', $record)
+      && !array_key_exists((int) $record['rate_limit_period'], $this->getColumn('rate_limit_period')->getEnumValues())
+    ) {
+      throw new GeneralException($this->translate('Invalid rate limit period.'));
     }
   }
 

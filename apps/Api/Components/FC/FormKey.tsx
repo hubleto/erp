@@ -104,6 +104,8 @@ const TabDefault = (props: FormKeyProps) => {
     <Input field='id_on_behalf_of_user' />
     <Input field='oauth_client_id' />
     <Input field='oauth_required_scope' />
+    <Input field='rate_limit_max_requests' />
+    <Input field='rate_limit_period' />
     <Input field='notes' />
     <Input field='ip_address_blacklist' />
     <Input field='ip_address_whitelist' />
@@ -141,7 +143,7 @@ const TabTest = (props: FormKeyProps) => {
 
   return form.id > 0 ? <>
     <div className='alert alert-info mb-2'>
-      {T.translate('The test runs the API controller on the server, on behalf of the user of this key, with the permissions of this key. The checks of the key itself (enabled, valid from, valid until), of the OAuth access token and of the IP lists are skipped. The API controller really runs, so it may change data. The usage is not logged.')}
+      {T.translate('The test runs the API controller on the server, on behalf of the user of this key, with the permissions of this key. The checks of the key itself (enabled, valid from, valid until), of the OAuth access token, of the IP lists and of the rate limits are skipped. The API controller really runs, so it may change data. The usage is not logged.')}
     </div>
     <table className='table-default dense'>
       <thead>
@@ -252,14 +254,14 @@ const TabExamples = (props: FormKeyProps) => {
     {
       icon: 'fa-cart-shopping',
       title: T.translate('E-shop: read customers and contacts'),
-      description: T.translate('Valid for 1 year. The e-shop reads customers and their contacts.'),
-      values: {...noOAuth, is_enabled: 1, valid_until: dateTimeInDays(365), notes: T.translate('E-shop integration. Permissions to add: Hubleto\\App\\Community\\Customers / GetCustomer, Hubleto\\App\\Community\\Contacts / GetCustomerContacts.')},
+      description: T.translate('Valid for 1 year, at most 120 calls per minute. The e-shop reads customers and their contacts.'),
+      values: {...noOAuth, is_enabled: 1, valid_until: dateTimeInDays(365), rate_limit_max_requests: 120, rate_limit_period: 60, notes: T.translate('E-shop integration. Permissions to add: Hubleto\\App\\Community\\Customers / GetCustomer, Hubleto\\App\\Community\\Contacts / GetCustomerContacts.')},
     },
     {
       icon: 'fa-file-signature',
       title: T.translate('Web form: log activities of leads'),
-      description: T.translate('Valid for 1 year. A contact form on the website logs activities of leads.'),
-      values: {...noOAuth, is_enabled: 1, valid_until: dateTimeInDays(365), notes: T.translate('Web form integration. Permissions to add: Hubleto\\App\\Community\\Leads / LogActivity.')},
+      description: T.translate('Valid for 1 year, at most 100 calls per hour. A contact form on the website logs activities of leads.'),
+      values: {...noOAuth, is_enabled: 1, valid_until: dateTimeInDays(365), rate_limit_max_requests: 100, rate_limit_period: 3600, notes: T.translate('Web form integration. Permissions to add: Hubleto\\App\\Community\\Leads / LogActivity.')},
     },
     {
       icon: 'fa-file-invoice',
@@ -313,7 +315,7 @@ const TabExamples = (props: FormKeyProps) => {
 
   return <>
     <div className='alert alert-info mb-2'>
-      {T.translate('Each example fills in the fields of the key (validity, enabled, OAuth, notes). Then check the values, select the user on behalf of whom the calls run, save the key, generate the API key and add the permissions listed in the notes in the tab Permissions.')}
+      {T.translate('Each example fills in the fields of the key (validity, enabled, OAuth, rate limit, notes). Then check the values, select the user on behalf of whom the calls run, save the key, generate the API key and add the permissions listed in the notes in the tab Permissions.')}
     </div>
     <div className='grid grid-cols-1 md:grid-cols-2 gap-2'>
       {examples.map((example: KeyExample, index: number) =>

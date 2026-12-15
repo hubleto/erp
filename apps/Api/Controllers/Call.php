@@ -5,6 +5,7 @@ namespace Hubleto\App\Community\Api\Controllers;
 use Hubleto\App\Community\Auth\Services\OAuthJwksProvider;
 use Hubleto\App\Community\Auth\Services\OAuthTokenValidator;
 use Hubleto\App\Community\Api\Services\OnBehalfOfUser;
+use Hubleto\App\Community\Api\Services\RateLimiter;
 use Hubleto\App\Community\Api\Services\Validator;
 use Hubleto\App\Community\Api\Models\RecordManagers\Key as KeyRecord;
 use Hubleto\App\Community\Api\Models\Usage;
@@ -20,6 +21,9 @@ use Hubleto\Framework\Exceptions\NotEnoughPermissionsException;
  *   - The key decides which API controllers may be called (Models\Permission), from which IP addresses (IP lists of the key
  *     and app-wide IP lists in API > Settings), and the user on behalf of whom the calls run (`id_on_behalf_of_user`): permissions and record-level restrictions of that user apply.
  *   - Calls from a session of a signed-in user are refused. Use the "Test" tab of the key form instead (Controllers\TestKey).
+ *   - Calls are logged in the usage log (Models\Usage), also refused ones. The log is used for the rate limit of the key
+ *     and for the limit of failed authentications per IP address (Services\RateLimiter). Over a limit, the call gets HTTP status 429.
+ *   - Each response has the header X-Request-Id, stored in the usage log. Error responses contain it as `requestId`.
  *
  * OAuth (optional, configured in API > Settings)
  *   Hubleto is NOT an OAuth server here, it does not issue tokens. It only validates tokens issued by another OAuth server
@@ -47,13 +51,20 @@ class Call extends \Hubleto\Erp\Controllers\ApiController
   public bool $requiresAuthenticatedUser = false;
 
   /** HTTP status codes used for rejected calls. A GeneralException with one of these codes rejects the call. */
-  public const REJECTION_STATUS_CODES = [400, 401, 403, 404, 405];
+  public const REJECTION_STATUS_CODES = [400, 401, 403, 404, 405, 429];
+
+  /** ID of this call, sent to the caller in the header X-Request-Id and stored in the usage log. */
+  private string $requestId = '';
+
+  /** Row of the usage log of this call. NULL until the call is logged (see validateCall()). Contains `id` once it is inserted. */
+  private ?array $usage = null;
 
   /**
    * Validates the API call, runs the target API controller on behalf of the user of the API key and logs the usage.
-   * Order of validations: method (405), signed-in session (400), app-wide IP lists (403), parameters (400), API key (401),
-   * IP lists of the key (401), OAuth token (401, only if configured),
+   * Order of validations: method (405), signed-in session (400), app-wide IP lists (403), failed authentications of the IP address (429),
+   * API key (401), IP lists of the key (401), OAuth token (401, only if configured), rate limit of the key (429), parameters (400),
    * app and controller (404), permissions of the key (403), user of the key (403), permissions of the user (403).
+   * Calls refused by the first four validations are not logged, so they cost no database write.
    * Messages are in English only. Error details are returned only if the `api/debug` config is set.
    *
    * @return array
@@ -61,16 +72,30 @@ class Call extends \Hubleto\Erp\Controllers\ApiController
   public function renderJson(): array
   {
     $debug = $this->config()->getAsBool('api/debug');
+    $startedAt = microtime(true);
+
+    $this->requestId = bin2hex(random_bytes(8));
+    header('X-Request-Id: ' . $this->requestId);
 
     try {
       $call = $this->validateCall();
       $output = $this->execute($call);
+
+      $httpStatus = (int) (http_response_code() ?: 200);
+      $failed = ($output['status'] ?? '') == 'error';
+      $usageStatus = $failed ? Usage::STATUS_ERROR : Usage::STATUS_SUCCESS;
+      $error = $failed ? (string) ($output['message'] ?? $output['error'] ?? '') : '';
     } catch (\Throwable $e) {
       if ($e instanceof GeneralException && in_array($e->getCode(), self::REJECTION_STATUS_CODES, true)) {
-        return $this->errorResponse($e->getCode(), $e->getMessage());
+        $httpStatus = (int) $e->getCode();
+        $usageStatus = $httpStatus === 429 ? Usage::STATUS_RATE_LIMITED : Usage::STATUS_DENIED;
+        $output = $this->errorResponse($httpStatus, $e->getMessage());
       } else {
-        return $this->internalErrorResponse($e, $debug);
+        $httpStatus = 500;
+        $usageStatus = Usage::STATUS_ERROR;
+        $output = $this->internalErrorResponse($e, $debug);
       }
+      $error = $e->getMessage();
     }
 
     if (!$debug) {
@@ -78,27 +103,14 @@ class Call extends \Hubleto\Erp\Controllers\ApiController
     }
 
     // after the acting has stopped: the Usage model is read-only while acting
-    try {
-      /** @var Usage */
-      $mUsage = $this->getModel(Usage::class);
-      $mUsage->record->recordCreate([
-        'id_key' => $call['key']->id,
-        'app' => $call['app'],
-        'controller' => $call['controller'],
-        'used_on' => date("Y-m-d H:i:s"),
-        'ip_address' => $_SERVER['REMOTE_ADDR'] ?? '',
-        'status' => (($output['status'] ?? '') == 'error' ? 2 : 1),
-      ]);
-    } catch (\Throwable $e) {
-      // the target controller has already run, its output is returned anyway
-      $this->logger()->error('Api call: usage could not be logged: ' . $e->getMessage());
-    }
+    $this->finishUsage($usageStatus, $httpStatus, $error, $startedAt);
 
     return $output;
   }
 
   /**
-   * Reads the parameters of the call and validates them, the IP address, the API key and the OAuth authentication.
+   * Reads the parameters of the call and validates them, the IP address, the API key, the OAuth authentication and the rate limits.
+   * Inserts the row of the usage log before the target controller runs, so running calls count for the rate limit.
    *
    * @throws GeneralException With the HTTP status code (see REJECTION_STATUS_CODES) if the call is rejected.
    *
@@ -119,24 +131,49 @@ class Call extends \Hubleto\Erp\Controllers\ApiController
     /** @var Validator */
     $validator = $this->getService(Validator::class);
 
+    /** @var RateLimiter */
+    $rateLimiter = $this->getService(RateLimiter::class);
+
     $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
     $validator->validateGlobalIp($ip);
+    $rateLimiter->checkFailedAuthentications($ip);
 
+    // from here on, the call is logged
     $router = $this->router();
 
     // the key only from the header: keys in URLs or bodies end up in logs of web servers and proxies
     $key = trim((string) ($_SERVER['HTTP_X_API_KEY'] ?? ''));
     $app = trim($router->urlParamAsString('app'), '\\');
     $controller = trim($router->urlParamAsString('controller'), '\\');
+
+    $this->usage = [
+      'id_key' => null,
+      'app' => substr($app, 0, 255),
+      'controller' => substr($controller, 0, 255),
+      'used_on' => date('Y-m-d H:i:s'),
+      'ip_address' => $ip,
+      'user_agent' => substr((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 255),
+      'request_id' => $this->requestId,
+      'status' => Usage::STATUS_PENDING,
+    ];
+
+    $keyRecord = $validator->validateApiKey($key);
+    $this->usage['id_key'] = (int) $keyRecord->id;
+
+    $validator->validateKeyIp($keyRecord, $ip);
+    $this->authenticateWithOAuth($keyRecord);
+    $rateLimiter->checkKey($keyRecord);
+
+    // parameters only after the authentication: callers without a valid key always get 401, which counts as a failed authentication
     $vars = $this->parseVars($router->getUrlParams()['vars'] ?? null);
 
     if (empty($app) || empty($controller)) {
       throw new GeneralException('Missing app or controller.', 400);
     }
 
-    $keyRecord = $validator->validateApiKey($key);
-    $validator->validateKeyIp($keyRecord, $ip);
-    $this->authenticateWithOAuth($keyRecord);
+    /** @var Usage */
+    $mUsage = $this->getModel(Usage::class);
+    $this->usage['id'] = (int) $mUsage->record->recordCreate($this->usage)['id'];
 
     return [
       'key' => $keyRecord,
@@ -314,6 +351,41 @@ class Call extends \Hubleto\Erp\Controllers\ApiController
   }
 
   /**
+   * Writes the result of the call to the usage log: updates the row inserted in validateCall(), or inserts it if the call
+   * was refused before. Does nothing if the call is not logged. Errors are only logged, the response is returned anyway.
+   *
+   * @param int $status Status of the call (Usage::STATUS_*).
+   * @param int $httpStatus HTTP status of the response.
+   * @param string $error Error message, empty on success.
+   * @param float $startedAt Start of the call (microtime(true)).
+   *
+   * @return void
+   */
+  private function finishUsage(int $status, int $httpStatus, string $error, float $startedAt): void
+  {
+    if ($this->usage === null) return;
+
+    $usage = array_merge($this->usage, [
+      'status' => $status,
+      'http_status' => $httpStatus,
+      'error' => substr($error, 0, 255),
+      'duration_ms' => (int) round((microtime(true) - $startedAt) * 1000),
+    ]);
+
+    try {
+      /** @var Usage */
+      $mUsage = $this->getModel(Usage::class);
+      if (isset($usage['id'])) {
+        $mUsage->record->recordUpdate($usage);
+      } else {
+        $mUsage->record->recordCreate($usage);
+      }
+    } catch (\Throwable $e) {
+      $this->logger()->error('Api call: usage could not be logged: ' . $e->getMessage());
+    }
+  }
+
+  /**
    * Sets the HTTP status code and returns the response of a rejected call.
    *
    * @param int $statusCode HTTP status code.
@@ -327,6 +399,7 @@ class Call extends \Hubleto\Erp\Controllers\ApiController
     return [
       "status" => "error",
       "error" => $message,
+      "requestId" => $this->requestId,
     ];
   }
 

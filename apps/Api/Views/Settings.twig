@@ -37,6 +37,19 @@
 
   <div class="card">
     <div class="card-header">
+      {{ translate('Failed authentications') }}
+    </div>
+    <div class="card-body flex flex-col gap-2">
+      <div>
+        <label>{{ translate('Maximum failed authentications from one IP address in {{ minutes }} minutes', {'minutes': viewParams.failedAuthenticationsPeriodMinutes}) }}</label>
+        <input type="number" min="0" step="1" name="maxFailedAuthentications" value="{{ viewParams.maxFailedAuthentications }}" placeholder="{{ viewParams.defaultMaxFailedAuthentications }}"></input>
+        <div class="text-sm text-gray-500">{{ translate('Calls refused with HTTP status 401 (invalid API key, IP address not allowed by the key, invalid OAuth token). Over the limit, all calls from the IP address are refused with HTTP status 429 until older failures leave the period. 0 = unlimited. If empty, the default applies.') }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
       {{ translate('Authentication of API callers with OAuth') }}
     </div>
     <div class="card-body flex flex-col gap-2">

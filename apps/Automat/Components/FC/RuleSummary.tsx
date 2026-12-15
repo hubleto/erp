@@ -1,13 +1,11 @@
 import React from 'react';
 import Translator from '@hubleto/react-ui/core/Translator';
-import {
-  type RuleItem, type RuleKind,
-  findTrigger, summarizeItem,
-} from './AutomatCatalog';
-import { useAutomatActions } from './useAutomatActions';
-import { useAutomatTriggers } from './useAutomatTriggers';
+import { type RuleItem } from './Interfaces';
+import { findTrigger, summarizeAction, summarizeCondition } from './Catalog';
+import { useAutomatActions } from './Hooks/useAutomatActions';
+import { useAutomatTriggers } from './Hooks/useAutomatTriggers';
 
-const componentName = 'AutomatRuleSummary';
+const componentName = 'RuleSummary';
 const parentApp = 'Hubleto/App/Community/Automat';
 const T = new Translator(parentApp + '/Loader', 'Components/' + componentName);
 const t = (s: string) => T.translate(s);
@@ -46,7 +44,7 @@ export const describeTrigger = (trigger: string, recordModel: string): string =>
 export const isAutomatEnabled = (value: any): boolean => (value === undefined || value === null || value === '' || value == 1);
 
 /** Plain-language WHEN / IF / THEN overview of an automat. Used in the form and in table cards. */
-const AutomatRuleSummary = (props: {
+const RuleSummary = (props: {
   trigger: string,
   recordModel: string,
   conditions: Array<RuleItem>,
@@ -63,9 +61,13 @@ const AutomatRuleSummary = (props: {
     <div className='grow'>{content}</div>
   </div>;
 
-  const list = (kind: RuleKind, items: Array<RuleItem>, joiner: string) => items.map((item, i) => <div key={i}>
+  const list = (
+    items: Array<RuleItem>,
+    summarize: (item: RuleItem, t: (s: string) => string) => string,
+    joiner: string,
+  ) => items.map((item, i) => <div key={i}>
     {i > 0 ? <span className='text-gray-500 text-sm'>{joiner} </span> : null}
-    {summarizeItem(kind, item, t)}
+    {summarize(item, t)}
   </div>);
 
   const disabled = props.enabled === false;
@@ -84,14 +86,14 @@ const AutomatRuleSummary = (props: {
       )}
       {line(t('IF'), 'badge-info', props.conditions.length == 0
         ? <i className='text-gray-500'>{t('always (no conditions)')}</i>
-        : list('condition', props.conditions, t('and'))
+        : list(props.conditions, summarizeCondition, t('and'))
       )}
       {line(t('THEN'), 'badge-violet', props.actions.length == 0
         ? <i className='text-gray-500'>{t('nothing (no actions)')}</i>
-        : list('action', props.actions, t('then'))
+        : list(props.actions, summarizeAction, t('then'))
       )}
     </div>
   </div>;
 }
 
-export default AutomatRuleSummary;
+export default RuleSummary;

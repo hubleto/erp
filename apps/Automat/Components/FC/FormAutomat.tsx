@@ -5,15 +5,16 @@ import { type FormProps, type FormMeta } from '@hubleto/react-ui/components/fc/F
 import Form, { FormMetaContext } from '@hubleto/react-ui/components/fc/Form';
 import Input from '@hubleto/react-ui/components/fc/FormComponents/Input';
 import { useRecordField } from '@hubleto/react-ui/components/fc/FormRecordStore';
-import AutomatRuleList from './AutomatRuleList';
-import RuleSummary, { recordModelLabel, isAutomatEnabled } from './AutomatRuleSummary';
+import ConditionsEditor from './ConditionsEditor';
+import ActionsEditor from './ActionsEditor';
+import RuleSummary, { recordModelLabel, isAutomatEnabled } from './RuleSummary';
+import { type AutomatExample, type ActionDefinition } from './Interfaces';
 import {
-  type AutomatExample, type BlockDefinition,
   EVALUATORS, TRIGGER_ON_MODEL_AFTER_UPDATE,
   findTrigger, parseRuleList, serializeRuleList,
-} from './AutomatCatalog';
-import { useAutomatActions } from './useAutomatActions';
-import { useAutomatTriggers } from './useAutomatTriggers';
+} from './Catalog';
+import { useAutomatActions } from './Hooks/useAutomatActions';
+import { useAutomatTriggers } from './Hooks/useAutomatTriggers';
 import TriggerPicker from './TriggerPicker';
 import TableLogs from './TableLogs';
 
@@ -130,7 +131,7 @@ const TabConditions = (props: FormAutomatProps) => {
       </div>
     </div> : null}
 
-    <AutomatRuleList kind='condition' field='conditions' />
+    <ConditionsEditor field='conditions' />
     <JsonEditor field='conditions' />
   </div>;
 }
@@ -143,7 +144,7 @@ const TabActions = (props: FormAutomatProps) => {
       {' '}{t('Actions working with "the saved record" change the saved record passed by the trigger (e.g. the record that was just saved).')}
       {' '}{t('Changes made by actions are written directly to the database and do not start other automats.')}
     </div>
-    <AutomatRuleList kind='action' field='actions' />
+    <ActionsEditor field='actions' />
     <JsonEditor field='actions' />
   </div>;
 }
@@ -255,9 +256,9 @@ const TabHelp = (props: FormAutomatProps) => {
   const actionsState = useAutomatActions();
   const triggersState = useAutomatTriggers();
 
-  const blockList = (blocks: Array<BlockDefinition>) => <table className='table-default dense'>
+  const actionList = (actions: Array<ActionDefinition>) => <table className='table-default dense'>
     <tbody>
-      {blocks.map((b) => <tr key={b.className}>
+      {actions.map((b) => <tr key={b.className}>
         <td className='whitespace-nowrap'><i className={b.icon + ' mr-2'} /><b>{t(b.title)}</b></td>
         <td>{t(b.description)}</td>
         <td className='whitespace-nowrap'>{b.app ? <span className='badge badge-info'>{b.app}</span> : null}</td>
@@ -314,7 +315,7 @@ const TabHelp = (props: FormAutomatProps) => {
 
     <div className='card'>
       <div className='card-header'>{t('Available conditions')}</div>
-      <div className='card-body'>{blockList(EVALUATORS)}</div>
+      <div className='card-body'>{actionList(EVALUATORS)}</div>
     </div>
 
     <div className='card'>
@@ -323,7 +324,7 @@ const TabHelp = (props: FormAutomatProps) => {
         <div className='text-sm text-gray-500'>{t('Actions are provided by the enabled apps. Each app can register its own actions in its Integrations/Automat.php with addAction() of the Automat manager.')}</div>
         {actionsState.loading ? <div className='text-sm text-gray-500'><i className='fas fa-spinner fa-spin mr-2' />{t('Loading actions...')}</div> : null}
         {actionsState.error ? <div className='alert alert-danger'>{t('Actions could not be loaded')}: {actionsState.error}</div> : null}
-        {blockList(actionsState.actions)}
+        {actionList(actionsState.actions)}
       </div>
     </div>
 
@@ -339,7 +340,7 @@ const TabHelp = (props: FormAutomatProps) => {
           <li>{t('"Create a notification", "Create a task" and "Add a calendar event" require the Notifications, Tasks and Calendar apps. Records they create do not start other automats.')}</li>
           <li>{t('Users in "Create a task" and "Add a calendar event" are optional. If none is selected, the user who triggered the automat (saved the record or signed in) is used.')}</li>
           <li>{t('Every executed action is written to the log. If an action fails (e.g. the field does not exist or a required app is not enabled), the reason is written to the log as a warning and the remaining actions of the automat are skipped. Use the "Write a message to the log" action to test that your automat fires.')}</li>
-          <li>{t('Other apps can provide their own conditions and actions. Add them with the "Custom class" button.')}</li>
+          <li>{t('Apps can provide their own actions (registered in their Integrations/Automat.php). A condition or action whose class is not available (e.g. its app is disabled) is shown as unknown; edit it in "Edit as JSON".')}</li>
         </ul>
       </div>
     </div>

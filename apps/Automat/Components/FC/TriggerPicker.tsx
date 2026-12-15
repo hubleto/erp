@@ -3,8 +3,9 @@ import Translator from '@hubleto/react-ui/core/Translator';
 import { FormMetaContext } from '@hubleto/react-ui/components/fc/Form';
 import { useRecordField } from '@hubleto/react-ui/components/fc/FormRecordStore';
 import Modal from '@hubleto/react-ui/components/fc/Modal';
-import { type TriggerDefinition, TRIGGER_ON_MODEL_AFTER_UPDATE, findTrigger, parseRuleList } from './AutomatCatalog';
-import { useAutomatTriggers } from './useAutomatTriggers';
+import { type TriggerDefinition } from './Interfaces';
+import { TRIGGER_ON_MODEL_AFTER_UPDATE, findTrigger, parseRuleList } from './Catalog';
+import { useAutomatTriggers } from './Hooks/useAutomatTriggers';
 
 const componentName = 'TriggerPicker';
 const parentApp = 'Hubleto/App/Community/Automat';

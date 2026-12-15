@@ -1,18 +1,19 @@
 import React from 'react';
 import request from '@hubleto/react-ui/core/Request';
-import { type BlockDefinition, getActions, setActions } from './AutomatCatalog';
+import { type ActionDefinition } from '../Interfaces';
+import { getActions, setActions } from '../Catalog';
 
 export interface AutomatActionsState {
-  actions: Array<BlockDefinition>,
+  actions: Array<ActionDefinition>,
   loading: boolean,
   error: string,
 }
 
 let loaded: boolean = false;
-let pendingRequest: Promise<Array<BlockDefinition>> | null = null;
+let pendingRequest: Promise<Array<ActionDefinition>> | null = null;
 
 /** Loads actions registered by apps (Services\Manager::addAction()). Loaded only once per page. */
-const loadActions = (): Promise<Array<BlockDefinition>> => {
+const loadActions = (): Promise<Array<ActionDefinition>> => {
   if (!pendingRequest) {
     pendingRequest = new Promise((resolve, reject) => {
       request.get(
@@ -39,8 +40,8 @@ const loadActions = (): Promise<Array<BlockDefinition>> => {
 };
 
 /**
- * Returns actions available in automats. Components using catalogFor('action'), findBlock('action', ...)
- * or summarizeItem('action', ...) call this hook to be re-rendered when the actions are loaded.
+ * Returns actions available in automats. Components using getActions(), findAction()
+ * or summarizeAction() call this hook to be re-rendered when the actions are loaded.
  */
 export const useAutomatActions = (): AutomatActionsState => {
   const [state, setState] = React.useState<AutomatActionsState>({

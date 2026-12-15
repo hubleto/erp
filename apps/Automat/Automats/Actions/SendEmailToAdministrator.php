@@ -9,8 +9,8 @@ use Hubleto\Erp\Core;
 
 /**
  * Sends a notification email to all active users of type Administrator.
- * Accepts arbitrary arguments, all of them are listed in the email.
- * Optional argument `subject` is used as the subject of the email.
+ * Optional argument `subject` is used as the subject of the email, optional argument `message`
+ * at the beginning of the body. The body also contains the data provided by the trigger (e.g. the saved record).
  */
 class SendEmailToAdministrator extends Core implements AutomatActionInterface
 {
@@ -69,7 +69,7 @@ class SendEmailToAdministrator extends Core implements AutomatActionInterface
     // simple values go to "Details", each array gets its own table
     $sections = ['details' => []];
     foreach ($arguments as $name => $value) {
-      if (in_array($name, ['subject', 'automat'], true)) continue;
+      if (in_array($name, ['subject', 'message', 'automat'], true)) continue;
       if ($name == 'updatedRecord' && isset($arguments['user'])) continue; // same as `user` for sign-in
       if (is_array($value)) $sections[$name] = $value;
       else $sections['details'][$name] = $value;
@@ -80,6 +80,10 @@ class SendEmailToAdministrator extends Core implements AutomatActionInterface
     $automatName = $helper->automatName($arguments);
 
     $html = '<div style="font-family:Arial,sans-serif;font-size:14px;color:#222;">';
+
+    $message = $helper->stringArgument($arguments, 'message');
+    if ($message != '') $html .= '<p>' . nl2br(htmlspecialchars($message)) . '</p>';
+
     $html .= '<p>' . $this->translate('Automat') . ' <b>' . htmlspecialchars($automatName) . '</b> '
       . $this->translate('was executed on') . ' ' . date('Y-m-d H:i:s') . '.</p>';
 

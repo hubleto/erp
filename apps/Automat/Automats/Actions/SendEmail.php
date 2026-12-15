@@ -12,19 +12,20 @@ use Hubleto\Erp\Core;
 /**
  * Sends an email to a selected user from a selected email account of the Mail app, using the SMTP of the account.
  * The email is stored in the Mail app (see Mail::createAndSend()).
- * Accepts arbitrary arguments, all of them are listed in the email, together with the saved record.
+ * The body contains the message and the data provided by the trigger (e.g. the saved record).
  *
  * Arguments:
  *   - senderAccount: ID of the email account (Mail\Models\Account) the email is sent from.
  *   - to: ID of the user who receives the email.
  *   - cc, bcc: optional IDs of users who receive a copy of the email.
  *   - subject: optional subject of the email.
+ *   - message: optional message at the beginning of the body.
  */
 class SendEmail extends Core implements AutomatActionInterface
 {
 
-  /** Arguments configuring the email. Other arguments are listed in the body of the email. */
-  const EMAIL_ARGUMENTS = ['senderAccount', 'to', 'cc', 'bcc', 'subject'];
+  /** Arguments configuring the email. Other arguments (added by the trigger) are listed in the body of the email. */
+  const EMAIL_ARGUMENTS = ['senderAccount', 'to', 'cc', 'bcc', 'subject', 'message'];
 
   public function execute(array $arguments): void
   {
@@ -73,8 +74,8 @@ class SendEmail extends Core implements AutomatActionInterface
   }
 
   /**
-   * Renders the HTML body of the email. The same logic as in SendEmailToAdministrator: simple arguments
-   * go to "Details", each array gets its own table, the saved record is rendered by its model
+   * Renders the HTML body of the email. The same logic as in SendEmailToAdministrator: the message first,
+   * then simple arguments go to "Details", each array gets its own table, the saved record is rendered by its model
    * (Model::renderRecordHtmlPreview()), with ActionHelper::formatSavedRecordToHtml() as a fallback.
    * Arguments configuring the email are left out.
    */
@@ -104,6 +105,10 @@ class SendEmail extends Core implements AutomatActionInterface
     $automatName = $helper->automatName($arguments);
 
     $html = '<div style="font-family:Arial,sans-serif;font-size:14px;color:#222;">';
+
+    $message = $helper->stringArgument($arguments, 'message');
+    if ($message != '') $html .= '<p>' . nl2br(htmlspecialchars($message)) . '</p>';
+
     $html .= '<p>' . $this->translate('Automat') . ' <b>' . htmlspecialchars($automatName) . '</b> '
       . $this->translate('was executed on') . ' ' . date('Y-m-d H:i:s') . '.</p>';
 

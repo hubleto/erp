@@ -44,6 +44,7 @@ class Automat extends \Hubleto\Erp\Core
         ],
       ],
       'summary' => $this->app->translate('move record to workflow step "{tag}"'),
+      'editorComponent' => 'WorkflowSetWorkflowActionEditor', // registered in Loader.tsx
     ]);
   }
 

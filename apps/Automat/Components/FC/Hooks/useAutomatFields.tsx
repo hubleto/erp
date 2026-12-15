@@ -1,6 +1,6 @@
 import React from 'react';
 import request from '@hubleto/react-ui/core/Request';
-import { type FieldOption } from './AutomatCatalog';
+import { type FieldOption } from '../Interfaces';
 import { useAutomatTriggers } from './useAutomatTriggers';
 
 export interface AutomatFields {

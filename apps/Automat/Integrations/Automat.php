@@ -94,7 +94,7 @@ class Automat extends \Hubleto\Erp\Core
       'icon' => 'fas fa-envelope',
       'description' => $this->app->translate(
         'Sends a notification email to all active users of type Administrator. '
-        . 'The email lists the arguments entered below and the data provided by the trigger in simple tables '
+        . 'The email contains the message entered below and the data provided by the trigger in simple tables '
         . '(the saved record, or the signed-in user and sign-in details). Requires SMTP to be configured.'
       ),
       'arguments' => [
@@ -105,8 +105,13 @@ class Automat extends \Hubleto\Erp\Core
           'hint' => $this->app->translate('Optional. Default is "Automat notification".'),
           'emptyText' => $this->app->translate('Automat notification'),
         ],
+        [
+          'name' => 'message',
+          'title' => $this->app->translate('Message in body'),
+          'placeholder' => $this->app->translate('e.g. Please check this record.'),
+          'hint' => $this->app->translate('Optional. Shown at the beginning of the email, above the data provided by the trigger.'),
+        ],
       ],
-      'allowExtraArguments' => true,
       'summary' => $this->app->translate('send email to administrator: "{subject}"'),
     ]);
 
@@ -118,7 +123,7 @@ class Automat extends \Hubleto\Erp\Core
         'icon' => 'fas fa-paper-plane',
         'description' => $this->app->translate(
           'Sends an email to the selected user from the selected email account of the Mail app, using the SMTP of the account. '
-          . 'The email lists the arguments entered below and the data provided by the trigger in simple tables. '
+          . 'The email contains the message entered below and the data provided by the trigger in simple tables. '
           . 'A copy of the email is stored in the Mail app.'
         ),
         'arguments' => [
@@ -156,8 +161,13 @@ class Automat extends \Hubleto\Erp\Core
             'hint' => $this->app->translate('Optional. Default is "Automat notification".'),
             'emptyText' => $this->app->translate('Automat notification'),
           ],
+          [
+            'name' => 'message',
+            'title' => $this->app->translate('Message in body'),
+            'placeholder' => $this->app->translate('e.g. Please check this record.'),
+            'hint' => $this->app->translate('Optional. Shown at the beginning of the email, above the data provided by the trigger.'),
+          ],
         ],
-        'allowExtraArguments' => true,
         'summary' => $this->app->translate('send email to {to}: "{subject}"'),
       ]);
     }

@@ -1,15 +1,29 @@
 /**
- * Catalog of building blocks available in automats.
+ * Catalog of triggers, conditions and actions available in automats, and functions working with them.
  *
  * Each condition (evaluator) and action is identified by a fully qualified PHP class name.
  * The PHP side (Services/Runner.php) instantiates the class and passes `arguments` to it,
  * together with arguments added by the trigger: usually `updatedModel` and `updatedRecord` (the "saved record"),
  * other data of the trigger (see `arguments` of TriggerDefinition) and always `automat` = { id, name, trigger }.
  *
- * Triggers are registered by apps (Automat Services\Integrations::addTrigger() in Integrations/Automat.php of the app) and loaded from the `automats/api/get-triggers`
- * API, see useAutomatTriggers.tsx. Conditions (evaluators) are defined below. Actions are registered by apps
- * (Automat Services\Manager::addAction() in Integrations/Automat.php of the app) and loaded from the `automats/api/get-actions` API, see useAutomatActions.tsx.
+ * Contents:
+ *   - Triggers: registered by apps in PHP (Services\Integrations::addTrigger() in Integrations/Automat.php of the app),
+ *     loaded from the `automats/api/get-triggers` API by Hooks/useAutomatTriggers.tsx. See getTriggers(), findTrigger().
+ *   - Conditions: built-in evaluators in EVALUATORS. See findEvaluator(), createCondition(), summarizeCondition().
+ *   - Actions: registered by apps in PHP (Services\Integrations::addAction() in Integrations/Automat.php of the app),
+ *     loaded from the `automats/api/get-actions` API by Hooks/useAutomatActions.tsx. See getActions(), findAction(),
+ *     createAction(), summarizeAction(). An app may provide its own UI for its action: a React component
+ *     named in `editorComponent` of the action (see ActionsEditor.tsx).
+ *   - Configured conditions and actions: parseRuleList() and serializeRuleList() for the JSON in the `conditions`
+ *     and `actions` columns, argumentsOf(), renderSummary().
+ *
+ * Interfaces (TriggerDefinition, ActionDefinition, RuleItem, ...) are in Interfaces.tsx.
+ * The editors using the catalog are ConditionsEditor.tsx and ActionsEditor.tsx.
  */
+
+import {
+  type ActionDefinition, type ArgumentDefinition, type RuleItem, type TriggerDefinition,
+} from './Interfaces';
 
 const NS = 'Hubleto\\App\\Community\\Automat\\Automats\\';
 
@@ -18,31 +32,6 @@ export const CLASS_WORKFLOW_COMPARE = NS + 'Evaluators\\WorkflowCompare';
 
 /** Default trigger of a new automat. */
 export const TRIGGER_ON_MODEL_AFTER_UPDATE = 'onModelAfterUpdate';
-
-/** Trigger, as returned by the `automats/api/get-triggers` API. Texts are already translated. */
-export interface TriggerDefinition {
-  /** Name of the trigger (event), stored in the `trigger` column. */
-  trigger: string,
-  /** Name of the app which provides the trigger. */
-  app: string,
-  title: string,
-  icon: string,
-  description: string,
-  /** Text of the WHEN line in summaries. */
-  summary: string,
-  /** If true, the automat can be limited to a record model (the `model` column). */
-  recordModelSelectable: boolean,
-  /** Fixed record model of the "saved record" (fully qualified class). Empty = none. */
-  model: string,
-  /** Human readable name of `model`, e.g. "Worksheets > Activity". */
-  modelLabel: string,
-  /** Fixed fields of the "saved record", if it is not a record of a model (e.g. the signed-in user). */
-  fields: Array<FieldOption> | null,
-  /** Data passed to conditions and actions in addition to the saved record. */
-  arguments: Array<{ name: string, description: string }>,
-  /** Shown in the Conditions tab when there are no conditions. */
-  noConditionsText: string,
-}
 
 /**
  * Triggers provided by apps. Filled by useAutomatTriggers() from the `automats/api/get-triggers` API.
@@ -58,79 +47,6 @@ export const setTriggers = (triggers: Array<TriggerDefinition>): void => { loade
 export const findTrigger = (trigger: string): TriggerDefinition | null => {
   return loadedTriggers.find((d) => d.trigger == trigger) ?? null;
 };
-
-/** Argument names added by runner and triggers. They cannot be used as names of extra arguments. */
-export const reservedArgumentNames = (): Array<string> => {
-  const names = ['subject', 'updatedModel', 'updatedRecord', 'automat'];
-  loadedTriggers.forEach((d) => d.arguments.forEach((a) => { if (!names.includes(a.name)) names.push(a.name); }));
-  return names;
-};
-
-export type RuleKind = 'condition' | 'action';
-
-export interface ArgumentDefinition {
-  name: string,
-  title: string,
-  /**
-   * 'field' = field (column) of the record. Rendered as a select when the list of fields is known
-   * (record model is selected or trigger provides a fixed set of fields), otherwise as a text input.
-   * 'fieldValue' = value for the field selected in the argument `fieldArgument`. The input depends on
-   * the type of the field (yes/no, number, date, enum values, lookup, ...).
-   * 'user' = ID of a user, selected from active users. Empty = the user who triggered the automat.
-   * 'userSelect' = ID of a user, selected with the standard user selector (UserSelect). Empty = no user.
-   * 'lookup' = ID of a record of the model in `lookupModel`, selected with the standard lookup input (LookupInput).
-   * 'workflowStepTag' = tag of a workflow step, selected with the workflow selector.
-   */
-  type?: 'text' | 'select' | 'field' | 'fieldValue' | 'user' | 'userSelect' | 'lookup' | 'workflowStepTag',
-  /** For type 'lookup': class of the model of the records, e.g. 'Hubleto\\App\\Community\\Mail\\Models\\Account'. */
-  lookupModel?: string,
-  /** For type 'field': 'all' includes fields of related records (CUSTOMER.name), 'own' does not. */
-  fieldScope?: 'all' | 'own',
-  /** For type 'fieldValue': name of the argument with the field. */
-  fieldArgument?: string,
-  options?: { [value: string]: string } | null,
-  defaultValue?: string | null,
-  /** Shown in the summary when the argument is empty. */
-  emptyText?: string | null,
-  placeholder?: string,
-  hint?: string,
-}
-
-export interface BlockDefinition {
-  className: string,
-  /** Name of the app which provides the block (actions only). */
-  app?: string,
-  title: string,
-  icon: string,
-  description: string,
-  arguments: Array<ArgumentDefinition>,
-  /** If true, user can add any number of additional (arbitrary) arguments as key-value pairs. */
-  allowExtraArguments?: boolean,
-  /**
-   * Short, human readable description of the configured block. Either a function, or a template
-   * where `{name}` is replaced with the value of the argument (see renderSummary()).
-   */
-  summary: string | ((args: any, t: (s: string) => string) => string),
-}
-
-/** A field (column) which can be used in "Field" arguments. */
-export interface FieldOption {
-  value: string,
-  label: string,
-  /** Column type: boolean, int, decimal, varchar, text, lookup, date, datetime, ... */
-  type?: string,
-  relation?: boolean,
-  /** [ value => label ] if the field has a fixed list of values. */
-  enumValues?: { [value: string]: string } | null,
-  /** Model of the records the field refers to (lookup fields only). */
-  lookupModel?: string,
-}
-
-export interface RuleItem {
-  evaluator?: string,
-  action?: string,
-  arguments?: any,
-}
 
 export const OPERATORS: { [value: string]: string } = {
   '=': 'is equal to',
@@ -155,7 +71,7 @@ export const userLabel = (idUser: any, t: (s: string) => string): string => {
   return name || user.nick || user.email || (t('user') + ' #' + idUser);
 };
 
-export const EVALUATORS: Array<BlockDefinition> = [
+export const EVALUATORS: Array<ActionDefinition> = [
   {
     className: CLASS_RECORD_COMPARE,
     title: 'Field of the saved record',
@@ -192,21 +108,23 @@ export const EVALUATORS: Array<BlockDefinition> = [
 
 /**
  * Actions provided by apps. Filled by useAutomatActions() from the `automats/api/get-actions` API.
- * Components which use actions (catalogFor, findBlock, summarizeItem) must call useAutomatActions(),
+ * Components which use actions (getActions, findAction, summarizeAction) must call useAutomatActions(),
  * so that they are re-rendered when the actions are loaded.
  */
-let loadedActions: Array<BlockDefinition> = [];
+let loadedActions: Array<ActionDefinition> = [];
 
-export const getActions = (): Array<BlockDefinition> => loadedActions;
+export const getActions = (): Array<ActionDefinition> => loadedActions;
 
-export const setActions = (actions: Array<BlockDefinition>): void => { loadedActions = actions; };
+export const setActions = (actions: Array<ActionDefinition>): void => { loadedActions = actions; };
 
-export const classKeyFor = (kind: RuleKind): 'evaluator' | 'action' => (kind == 'condition' ? 'evaluator' : 'action');
+/** Definition of a condition (evaluator), or null if it is not in EVALUATORS (e.g. provided by another app). */
+export const findEvaluator = (className: string): ActionDefinition | null => {
+  return EVALUATORS.find((b) => b.className == className) ?? null;
+};
 
-export const catalogFor = (kind: RuleKind): Array<BlockDefinition> => (kind == 'condition' ? EVALUATORS : getActions());
-
-export const findBlock = (kind: RuleKind, className: string): BlockDefinition | null => {
-  return catalogFor(kind).find((b) => b.className == className) ?? null;
+/** Definition of an action, or null if it is not registered (or actions are not loaded yet). */
+export const findAction = (className: string): ActionDefinition | null => {
+  return getActions().find((b) => b.className == className) ?? null;
 };
 
 /** Returns item's arguments as a plain object (PHP may serialize an empty object as []). */
@@ -215,11 +133,21 @@ export const argumentsOf = (item: RuleItem): any => {
   return (a && typeof a === 'object' && !Array.isArray(a)) ? a : {};
 };
 
-/** Creates a new item with default argument values. */
-export const createItem = (kind: RuleKind, block: BlockDefinition | null): RuleItem => {
+/** Default values of arguments of a new condition or action. */
+const defaultArguments = (action: ActionDefinition): any => {
   const args: any = {};
-  if (block) block.arguments.forEach((arg) => { args[arg.name] = arg.defaultValue ?? ''; });
-  return { [classKeyFor(kind)]: block ? block.className : '', arguments: args };
+  action.arguments.forEach((arg) => { args[arg.name] = arg.defaultValue ?? ''; });
+  return args;
+};
+
+/** Creates a new condition with default argument values. */
+export const createCondition = (evaluator: ActionDefinition): RuleItem => {
+  return { evaluator: evaluator.className, arguments: defaultArguments(evaluator) };
+};
+
+/** Creates a new action with default argument values. */
+export const createAction = (action: ActionDefinition): RuleItem => {
+  return { action: action.className, arguments: defaultArguments(action) };
 };
 
 /**
@@ -257,37 +185,33 @@ const formatArgumentValue = (arg: ArgumentDefinition | undefined, value: any, t:
   return typeof value === 'object' ? JSON.stringify(value) : String(value);
 };
 
-/** Summary of a configured block. A template summary has `{name}` placeholders for arguments. */
-export const renderSummary = (block: BlockDefinition, args: any, t: (s: string) => string): string => {
-  if (typeof block.summary === 'function') return block.summary(args, t);
-  const template = block.summary || block.title;
+/** Summary of a configured condition or action. A template summary has `{name}` placeholders for arguments. */
+export const renderSummary = (action: ActionDefinition, args: any, t: (s: string) => string): string => {
+  if (typeof action.summary === 'function') return action.summary(args, t);
+  const template = action.summary || action.title;
   return template.replace(/\{([A-Za-z0-9_]+)\}/g, (match: string, name: string) => {
-    return formatArgumentValue(block.arguments.find((a) => a.name == name), args?.[name], t);
+    return formatArgumentValue(action.arguments.find((a) => a.name == name), args?.[name], t);
   });
 };
 
-/** Human readable one-line summary of a condition or action. */
-export const summarizeItem = (kind: RuleKind, item: RuleItem, t: (s: string) => string): string => {
-  const className = item?.[classKeyFor(kind)] ?? '';
-  const block = findBlock(kind, className);
-  if (block) return renderSummary(block, argumentsOf(item), t);
+/** Summary of a condition or action of an unknown class: short name of the class and the arguments. */
+const summarizeUnknownClass = (className: string, item: RuleItem, t: (s: string) => string): string => {
   const shortName = String(className).split('\\').pop();
   return (shortName ? shortName : t('(no class selected)')) + ' ' + JSON.stringify(argumentsOf(item));
 };
 
+/** Human readable one-line summary of a condition. */
+export const summarizeCondition = (item: RuleItem, t: (s: string) => string): string => {
+  const className = item?.evaluator ?? '';
+  const action = findEvaluator(className);
+  return action ? renderSummary(action, argumentsOf(item), t) : summarizeUnknownClass(className, item, t);
+};
+
 /**
- * Example of an automat, as returned by the `automats/api/get-examples` API.
- * Examples are registered by apps with Automat Services\Manager::addExample() in Integrations/Automat.php of the app. Texts are already translated.
+ * Human readable one-line summary of an action, from the summary of the action registered in PHP.
  */
-export interface AutomatExample {
-  /** Name of the app which provides the example. */
-  app?: string,
-  trigger: string,
-  /** Record model (fully qualified model class name) the example is meant for. Empty = any. */
-  model: string,
-  name: string,
-  title: string,
-  description: string,
-  conditions: Array<RuleItem>,
-  actions: Array<RuleItem>,
-}
+export const summarizeAction = (item: RuleItem, t: (s: string) => string): string => {
+  const className = item?.action ?? '';
+  const action = findAction(className);
+  return action ? renderSummary(action, argumentsOf(item), t) : summarizeUnknownClass(className, item, t);
+};

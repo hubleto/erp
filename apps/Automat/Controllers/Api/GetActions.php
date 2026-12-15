@@ -9,7 +9,7 @@ use Hubleto\App\Community\Automat\Services\Integrations;
  * Returns actions which can be used in automats. Actions are registered by apps with Services\Integrations::addAction().
  *
  * Request: automats/api/get-actions
- * Response: { status: 'success', actions: [ { className, app, title, icon, description, arguments, allowExtraArguments, summary }, ... ] }
+ * Response: { status: 'success', actions: [ { className, app, title, icon, description, arguments, summary, editorComponent }, ... ] }
  *
  * See Services\Integrations::addAction() for the format of an action definition.
  */
@@ -63,8 +63,8 @@ class GetActions extends \Hubleto\Erp\Controllers\ApiController
         'icon' => (string) ($item['icon'] ?? 'fas fa-bolt'),
         'description' => (string) ($item['description'] ?? ''),
         'arguments' => $arguments,
-        'allowExtraArguments' => (bool) ($item['allowExtraArguments'] ?? false),
         'summary' => (string) ($item['summary'] ?? ''),
+        'editorComponent' => (string) ($item['editorComponent'] ?? ''),
       ];
     }
 

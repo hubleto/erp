@@ -1,6 +1,7 @@
 import React from 'react';
 import request from '@hubleto/react-ui/core/Request';
-import { type TriggerDefinition, getTriggers, setTriggers } from './AutomatCatalog';
+import { type TriggerDefinition } from '../Interfaces';
+import { getTriggers, setTriggers } from '../Catalog';
 
 export interface AutomatTriggersState {
   triggers: Array<TriggerDefinition>,
@@ -39,8 +40,8 @@ const loadTriggers = (): Promise<Array<TriggerDefinition>> => {
 };
 
 /**
- * Returns triggers available in automats. Components using findTrigger(), describeTrigger()
- * or reservedArgumentNames() call this hook to be re-rendered when the triggers are loaded.
+ * Returns triggers available in automats. Components using findTrigger() or describeTrigger()
+ * call this hook to be re-rendered when the triggers are loaded.
  */
 export const useAutomatTriggers = (): AutomatTriggersState => {
   const [state, setState] = React.useState<AutomatTriggersState>({

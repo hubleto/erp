@@ -188,8 +188,12 @@ class Integrations extends \Hubleto\Erp\Core implements \Hubleto\Framework\Inter
    *       - defaultValue: prefilled value of a new action.
    *       - emptyText: shown in the summary when the argument is empty.
    *       - placeholder, hint
-   *   - allowExtraArguments: if true, the user can add any number of own arguments (name + value).
    *   - summary: one-line description of a configured action. `{name}` is replaced with the value of the argument.
+   *   - editorComponent: optional name of a React component which edits the arguments of the action instead of
+   *     the generic editor generated from `arguments`, e.g. 'WorkflowSetWorkflowActionEditor'. The app registers
+   *     the component in its Loader.tsx with globalThis.hubleto.registerReactComponent(). The component gets
+   *     props { definition, value, readonly, onChange } (see AutomatActionEditorProps in Automat/Components/FC/Interfaces.tsx)
+   *     and calls onChange() with the new arguments object. If the component is not registered, the generic editor is used.
    *
    * @param AppInterface $app App providing the action.
    * @param array $item Definition of the action.

@@ -50,6 +50,8 @@ class AuditLog extends \Hubleto\Erp\Model
       'priority' => (new Integer($this, $this->translate('Priority')))->setRequired()->setDefaultVisible(),
       'id_user' => (new Lookup($this, $this->translate('User'), User::class))->setReactComponent('InputUserSelect')->setReadonly()->setRequired()->setDefaultVisible(),
       'ip' => (new Varchar($this, $this->translate('IP')))->setRequired()->setReadonly()->setDefaultVisible(),
+      'acting_context' => (new Varchar($this, $this->translate('On behalf of user via')))->setReadonly()->setDefaultVisible()
+        ->setHint($this->translate('Set when the change was made on behalf of the user, e.g. `api-key:12` for an API call with the API key #12.')),
     ]);
   }
 

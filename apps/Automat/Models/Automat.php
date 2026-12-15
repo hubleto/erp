@@ -13,6 +13,7 @@ use Hubleto\Framework\Db\Column\Integer;
 class Automat extends \Hubleto\Erp\Model
 {
   public string $table = 'automats';
+  public bool $readonlyWhileUserActingIsActive = true;
   public string $recordManagerClass = RecordManagers\Automat::class;
   public ?string $lookupSqlValue = '{%TABLE%}.name';
 

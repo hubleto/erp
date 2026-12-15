@@ -9,6 +9,7 @@ use Hubleto\Framework\Db\Column\Lookup;
 class Country extends \Hubleto\Erp\Model
 {
   public string $table = 'countries';
+  public bool $readonlyWhileUserActingIsActive = true;
   public string $recordManagerClass = RecordManagers\Country::class;
   public ?string $lookupSqlValue = '{%TABLE%}.name';
   public ?string $lookupUrlDetail = 'settings/countries/{%ID%}';

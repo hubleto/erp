@@ -9,6 +9,7 @@ use Hubleto\Framework\Db\Column\Varchar;
 class ActivityType extends \Hubleto\Erp\Model
 {
   public string $table = 'activity_types';
+  public bool $readonlyWhileUserActingIsActive = true;
   public string $recordManagerClass = RecordManagers\ActivityType::class;
   public ?string $lookupSqlValue = '{%TABLE%}.name';
 

@@ -13,10 +13,12 @@ namespace Hubleto\App\Community\Api\Controllers;
 //     "vars": {}
 //   }'
 
+use Hubleto\App\Community\Api\Services\OnBehalfOfUser;
 use Hubleto\App\Community\Api\Services\Validator;
 use Hubleto\App\Community\Api\Models\Usage;
 use Hubleto\App\Community\Api\OAuth;
 use Hubleto\Framework\Exceptions\GeneralException;
+use Hubleto\Framework\Exceptions\NotEnoughPermissionsException;
 
 class Call extends \Hubleto\Erp\Controllers\ApiController
 {
@@ -26,8 +28,9 @@ class Call extends \Hubleto\Erp\Controllers\ApiController
   public const REJECTION_STATUS_CODES = [400, 401, 403, 404];
 
   /**
-   * Validates the API call, runs the target API controller and logs the usage.
-   * Order of validations: parameters (400), API key (401), app and controller (404), permissions of the key (403), OAuth (401, only if configured).
+   * Validates the API call, runs the target API controller on behalf of the user of the API key and logs the usage.
+   * Order of validations: signed-in session (400), parameters (400), API key (401), app and controller (404),
+   * permissions of the key (403), OAuth (401, only if configured), user of the key (403), permissions of the user (403).
    * Messages are in English only. Error details are returned only if the `api/debug` config is set.
    *
    * @return array
@@ -38,6 +41,10 @@ class Call extends \Hubleto\Erp\Controllers\ApiController
 
     try {
       $call = $this->validateCall();
+
+      /** @var OnBehalfOfUser */
+      $onBehalfOfUser = $this->getService(OnBehalfOfUser::class);
+      $output = $onBehalfOfUser->run($call['key'], fn() => $this->runTargetController($call));
     } catch (\Throwable $e) {
       if ($e instanceof GeneralException && in_array($e->getCode(), self::REJECTION_STATUS_CODES, true)) {
         return $this->errorResponse($e->getCode(), $e->getMessage());
@@ -46,26 +53,12 @@ class Call extends \Hubleto\Erp\Controllers\ApiController
       }
     }
 
+    if (!$debug) {
+      unset($output['trace']);
+    }
+
+    // after the acting has stopped: the Usage model is read-only while acting
     try {
-      $router = $this->router();
-
-      // the target controller gets only `vars` as its parameters
-      foreach (array_keys($router->getUrlParams()) as $paramName) {
-        $router->removeUrlParam((string) $paramName);
-      }
-      $router->setRouteVars($call['vars']);
-
-      /** @var \Hubleto\Erp\Controllers\ApiController */
-      $controllerObject = $this->getService($call['controllerClassName']);
-      $controllerObject->preInit();
-      $controllerObject->init();
-      $controllerObject->postInit();
-      $output = $controllerObject->renderJson();
-
-      if (!$debug) {
-        unset($output['trace']);
-      }
-
       /** @var Usage */
       $mUsage = $this->getModel(Usage::class);
       $mUsage->record->recordCreate([
@@ -76,11 +69,12 @@ class Call extends \Hubleto\Erp\Controllers\ApiController
         'ip_address' => $_SERVER['REMOTE_ADDR'] ?? '',
         'status' => (($output['status'] ?? '') == 'error' ? 2 : 1),
       ]);
-
-      return $output;
     } catch (\Throwable $e) {
-      return $this->internalErrorResponse($e, $debug);
+      // the target controller has already run, its output is returned anyway
+      $this->logger()->error('Api call: usage could not be logged: ' . $e->getMessage());
     }
+
+    return $output;
   }
 
   /**
@@ -92,6 +86,11 @@ class Call extends \Hubleto\Erp\Controllers\ApiController
    */
   private function validateCall(): array
   {
+    // API calls run on behalf of the user of the API key, never in a session of a signed-in user
+    if ($this->authProvider()->isUserInSession()) {
+      throw new GeneralException('API calls can not be made from a signed-in session.', 400);
+    }
+
     $router = $this->router();
 
     $key = $router->urlParamAsString('key');
@@ -119,6 +118,67 @@ class Call extends \Hubleto\Erp\Controllers\ApiController
       'controllerClassName' => $validator->getFullControllerClassName($app, $controller),
       'vars' => $vars,
     ];
+  }
+
+  /**
+   * Runs the target API controller. Must be called on behalf of the user of the API key (see OnBehalfOfUser).
+   *
+   * @param array $call Validated call, see validateCall().
+   *
+   * @throws GeneralException With code 403 if the user of the API key is not allowed to run the target controller.
+   *
+   * @return array Output of the target controller.
+   */
+  private function runTargetController(array $call): array
+  {
+    $router = $this->router();
+
+    // the target controller gets only `vars` as its parameters
+    foreach (array_keys($router->getUrlParams()) as $paramName) {
+      $router->removeUrlParam((string) $paramName);
+    }
+    $router->setRouteVars($call['vars']);
+
+    /** @var \Hubleto\Erp\Controllers\ApiController */
+    $controllerObject = $this->getService($call['controllerClassName']);
+
+    $this->throwIfTargetNotPermitted($controllerObject, $call['app']);
+
+    $controllerObject->preInit();
+    $controllerObject->init();
+    $controllerObject->postInit();
+
+    return $controllerObject->renderJson();
+  }
+
+  /**
+   * Checks that the active user (the user of the API key) may use the app of the target controller
+   * and has the permission of the target controller (same rule as in the Renderer).
+   *
+   * @param \Hubleto\Erp\Controllers\ApiController $controllerObject Target controller.
+   * @param string $appNamespace Namespace of the app of the target controller.
+   *
+   * @throws GeneralException With code 403 if the user is not allowed to run the target controller.
+   *
+   * @return void
+   */
+  private function throwIfTargetNotPermitted(\Hubleto\Erp\Controllers\ApiController $controllerObject, string $appNamespace): void
+  {
+    $permissionsManager = $this->permissionsManager();
+    $app = $this->appManager()->getApp($appNamespace);
+
+    try {
+      if ($app === null || !$permissionsManager->isAppPermittedForActiveUser($app)) {
+        throw new NotEnoughPermissionsException('App is not permitted for the user.');
+      }
+
+      if ($controllerObject->requiresAuthenticatedUser && !$controllerObject->permittedForAllUsers) {
+        $permissionsManager->check($controllerObject->permission);
+      }
+    } catch (NotEnoughPermissionsException $e) {
+      $this->logger()->warning('Api call: user #' . $this->authProvider()->getUserId() . ' can not run ' . get_class($controllerObject) . ': ' . $e->getMessage());
+      throw new GeneralException('The user of the API key is not allowed to run the API controller.', 403);
+    }
   }
 
   /**

@@ -9,6 +9,7 @@ use Hubleto\Framework\Db\Column\Varchar;
 class Source extends \Hubleto\Erp\Model
 {
   public string $table = 'calendar_sync_sources';
+  public bool $readonlyWhileUserActingIsActive = true;
   public string $recordManagerClass = RecordManagers\Source::class;
 
   public function describeColumns(): array

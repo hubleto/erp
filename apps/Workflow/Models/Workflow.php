@@ -10,6 +10,7 @@ use Hubleto\Framework\Db\Column\Integer;
 class Workflow extends \Hubleto\Erp\Model
 {
   public string $table = 'workflows';
+  public bool $readonlyWhileUserActingIsActive = true;
   public string $recordManagerClass = RecordManagers\Workflow::class;
   public ?string $lookupSqlValue = '{%TABLE%}.name';
 

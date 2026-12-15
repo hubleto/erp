@@ -8,6 +8,7 @@ use Hubleto\Framework\Db\Column\VarcBooleanhar;
 class Client extends \Hubleto\Erp\Model
 {
   public string $table = 'oauth_clients';
+  public bool $readonlyWhileUserActingIsActive = true;
   public string $recordManagerClass = RecordManagers\Client::class;
   public ?string $lookupSqlValue = 'concat("Client #", {%TABLE%}.id)';
 

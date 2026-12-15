@@ -41,6 +41,7 @@ class Logger extends Core
         'priority' => $priority,
         'id_user' => $this->authProvider()->getUserId(),
         'ip' => $_SERVER['REMOTE_ADDR'] ?? '',
+        'acting_context' => $this->authProvider()->getActAsContext(),
       ]);
     } catch (\Throwable $e) {
       // do nothing

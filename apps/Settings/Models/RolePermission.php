@@ -8,6 +8,7 @@ use Hubleto\Framework\Db\Column\Lookup;
 class RolePermission extends \Hubleto\Erp\Model
 {
   public string $table = 'role_permissions';
+  public bool $readonlyWhileUserActingIsActive = true;
   public string $recordManagerClass = RecordManagers\RolePermission::class;
 
   public array $relations = [

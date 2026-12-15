@@ -7,6 +7,7 @@ use Hubleto\Framework\Db\Column\Varchar;
 class RefreshToken extends \Hubleto\Erp\Model
 {
   public string $table = 'oauth_access_tokens';
+  public bool $readonlyWhileUserActingIsActive = true;
   public string $recordManagerClass = RecordManagers\RefreshToken::class;
   public ?string $lookupSqlValue = 'concat("RefreshToken #", {%TABLE%}.id)';
 

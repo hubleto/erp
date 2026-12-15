@@ -7,6 +7,7 @@ use Hubleto\Framework\Db\Column\Varchar;
 class Currency extends \Hubleto\Erp\Model
 {
   public string $table = 'currencies';
+  public bool $readonlyWhileUserActingIsActive = true;
   public string $recordManagerClass = RecordManagers\Currency::class;
   public ?string $lookupSqlValue = '{%TABLE%}.code';
 

@@ -11,6 +11,7 @@ use Hubleto\Framework\Models\User;
 class Setting extends \Hubleto\Erp\Model
 {
   public string $table = 'settings';
+  public bool $readonlyWhileUserActingIsActive = true;
   public string $recordManagerClass = RecordManagers\Setting::class;
 
   public function describeColumns(): array

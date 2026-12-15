@@ -22,6 +22,7 @@ class VatRate extends \Hubleto\Erp\Model
   public const TYPE_REVERSE_CHARGE = 6;
 
   public string $table = 'vat_rates';
+  public bool $readonlyWhileUserActingIsActive = true;
   public string $recordManagerClass = RecordManagers\VatRate::class;
   public ?string $lookupSqlValue = 'concat(ifnull({%TABLE%}.code, ""), " ", ifnull({%TABLE%}.percent, 0), "%")';
   public ?string $lookupUrlAdd = 'settings/vat-rates/add';

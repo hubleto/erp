@@ -20,6 +20,7 @@ use Hubleto\Framework\Db\Column\Varchar;
 class Usage extends \Hubleto\Erp\Model
 {
   public string $table = 'api_usages';
+  public bool $readonlyWhileUserActingIsActive = true;
   public string $recordManagerClass = RecordManagers\Usage::class;
   public ?string $lookupSqlValue = 'concat("Api usage #", {%TABLE%}.id)';
   public ?string $lookupUrlDetail = 'api/usages/{%ID%}';
@@ -53,6 +54,20 @@ class Usage extends \Hubleto\Erp\Model
     $description->show(['header', 'fulltextSearch', 'columnSearch', 'moreActionsButton']);
     $description->hide(['footer']);
     return $description;
+  }
+
+  /**
+   * Only administrators can read the usage log of API keys (see Loader::ADMIN_ONLY_PERMISSION).
+   * Records are written by Controllers\Call (via recordCreate(), which does not check these permissions).
+   *
+   * @param array $record
+   *
+   * @return array
+   */
+  public function getPermissions(array $record): array
+  {
+    if (!$this->permissionsManager()->isActiveUserAdministrator()) return [false, false, false, false];
+    return parent::getPermissions($record);
   }
 
 }

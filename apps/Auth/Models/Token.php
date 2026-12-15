@@ -26,6 +26,7 @@ class Token extends \Hubleto\Framework\Models\Token {
   public const string CODE_LOCKED = 'locked';
 
   public string $table = "tokens";
+  public bool $readonlyWhileUserActingIsActive = true;
   public ?string $lookupSqlValue = "{%TABLE%}.token";
   public $tokenTypes = [];
   public string $recordManagerClass = RecordManagers\Token::class;

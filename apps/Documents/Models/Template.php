@@ -8,6 +8,7 @@ use Hubleto\Framework\Db\Column\Text;
 class Template extends \Hubleto\Erp\Model
 {
   public string $table = 'documents_templates';
+  public bool $readonlyWhileUserActingIsActive = true;
   public string $recordManagerClass = RecordManagers\Template::class;
   public ?string $lookupSqlValue = '{%TABLE%}.name';
   public ?string $lookupUrlAdd = 'documents/templates/add';

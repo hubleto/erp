@@ -8,6 +8,7 @@ use Hubleto\Framework\Db\Column\Boolean;
 class AuthCode extends \Hubleto\Erp\Model
 {
   public string $table = 'oauth_auth_codes';
+  public bool $readonlyWhileUserActingIsActive = true;
   public string $recordManagerClass = RecordManagers\AuthCode::class;
   public ?string $lookupSqlValue = 'concat("AuthCode #", {%TABLE%}.id)';
 

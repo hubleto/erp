@@ -19,6 +19,7 @@ use Hubleto\Framework\Db\Column\Varchar;
 use Hubleto\Framework\Db\Column\Virtual;
 use Hubleto\App\Community\Projects\Models\Project;
 use Hubleto\App\Community\Auth\Models\User;
+use Hubleto\Framework\Exceptions\GeneralException;
 
 use Hubleto\App\Community\Workflow\Models\Workflow;
 use Hubleto\App\Community\Workflow\Models\WorkflowStep;
@@ -26,12 +27,14 @@ use Hubleto\App\Community\Workflow\Models\WorkflowStep;
 class Key extends \Hubleto\Erp\Model
 {
   public string $table = 'api_keys';
+  public bool $readonlyWhileUserActingIsActive = true;
   public string $recordManagerClass = RecordManagers\Key::class;
   public ?string $lookupSqlValue = 'concat(substr({%TABLE%}.key, 1, 8), " ...")';
   public ?string $lookupUrlDetail = 'api/keys/{%ID%}';
 
   public array $relations = [
     'PERMISSIONS' => [ self::HAS_MANY, Permission::class, 'id_key', 'id'],
+    'ON_BEHALF_OF_USER' => [ self::BELONGS_TO, User::class, 'id_on_behalf_of_user', 'id' ],
   ];
 
   /**
@@ -46,6 +49,17 @@ class Key extends \Hubleto\Erp\Model
       'key' => (new Varchar($this, $this->translate('Key')))->setDefaultVisible()->setReadonly()->setDefaultValue(\Hubleto\Framework\Helper::generateUuidV4())->addIndex('INDEX `key` (`key`)'),
       'valid_until' => (new DateTime($this, $this->translate('Valid until')))->setDefaultVisible()->setDefaultValue(date("Y-m-d H:i:s", strtotime("+14 days"))),
       'is_enabled' => (new Boolean($this, $this->translate('Enabled')))->setDefaultValue(true)->setDefaultVisible(),
+      'id_on_behalf_of_user' => (new Lookup($this, $this->translate('On behalf of user'), User::class))
+        ->setReactComponent('InputUserSelect')
+        ->setRequired()
+        ->setDefaultVisible()
+        ->setHint($this->translate(
+          'API calls made with this key run as this user. The user\'s roles and permissions decide '
+          . 'which data the calls can read and change, and records created by the calls are owned by this user '
+          . '(e.g. owner of an activity, issuer of an invoice). Use a dedicated user for each integration '
+          . '(e.g. "API - E-shop") with a role that grants only what the integration needs. '
+          . 'Administrators can not be selected. If this user is deactivated, the key stops working.'
+        )),
       'notes' => (new Text($this, $this->translate('Notes'))),
       'ip_address_blacklist' => (new Varchar($this, $this->translate('IP Address blacklist'))),
       'ip_address_whitelist' => (new Varchar($this, $this->translate('IP Address whitelist'))),
@@ -79,6 +93,89 @@ class Key extends \Hubleto\Erp\Model
   public function describeForm(): \Hubleto\Framework\Description\Form
   {
     return parent::describeForm();
+  }
+
+  /**
+   * Only administrators can read and manage API keys (see Loader::ADMIN_ONLY_PERMISSION).
+   *
+   * @param array $record
+   *
+   * @return array
+   */
+  public function getPermissions(array $record): array
+  {
+    if (!$this->permissionsManager()->isActiveUserAdministrator()) return [false, false, false, false];
+    return parent::getPermissions($record);
+  }
+
+  /**
+   * Only administrators can create API keys. Validates the on-behalf-of user.
+   *
+   * @param array $record
+   *
+   * @return array
+   */
+  public function onBeforeCreate(array $record): array
+  {
+    $this->permissionsManager()->throwIfNotAdministrator();
+    $this->validateOnBehalfOfUser($record);
+    return parent::onBeforeCreate($record);
+  }
+
+  /**
+   * Only administrators can update API keys. Validates the on-behalf-of user.
+   *
+   * @param array $record
+   *
+   * @return array
+   */
+  public function onBeforeUpdate(array $record): array
+  {
+    $this->permissionsManager()->throwIfNotAdministrator();
+    $this->validateOnBehalfOfUser($record);
+    return parent::onBeforeUpdate($record);
+  }
+
+  /**
+   * Only administrators can delete API keys.
+   *
+   * @param int $id
+   *
+   * @return int
+   */
+  public function onBeforeDelete(int $id): int
+  {
+    $this->permissionsManager()->throwIfNotAdministrator();
+    return parent::onBeforeDelete($id);
+  }
+
+  /**
+   * Validates `id_on_behalf_of_user` of a saved record: it must be an active user that is not an administrator,
+   * because API calls run as this user (see AuthProvider::startActAs()). Skipped if the record does not contain the column.
+   *
+   * @param array $record
+   *
+   * @throws GeneralException If the user is not set, does not exist, is not active or is an administrator.
+   *
+   * @return void
+   */
+  public function validateOnBehalfOfUser(array $record): void
+  {
+    if (!array_key_exists('id_on_behalf_of_user', $record)) return;
+
+    $idUser = (int) $record['id_on_behalf_of_user'];
+    if ($idUser <= 0) {
+      throw new GeneralException($this->translate('Select the user on behalf of whom the API calls run.'));
+    }
+
+    $user = $this->authProvider()->createUserModel()->loadUser($idUser);
+    if (empty($user['id'])) {
+      throw new GeneralException($this->translate('The user on behalf of whom the API calls run must be active.'));
+    }
+
+    if ($this->permissionsManager()->isAdministrator((array) ($user['ROLES'] ?? []), (int) ($user['type'] ?? 0))) {
+      throw new GeneralException($this->translate('The user on behalf of whom the API calls run can not be an administrator.'));
+    }
   }
 
 }

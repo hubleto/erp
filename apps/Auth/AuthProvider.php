@@ -96,6 +96,7 @@ class AuthProvider extends \Hubleto\Framework\Services\AuthProvider
    */
   public function getUser(): array
   {
+    if ($this->actingUser !== null) return $this->normalizeUserProfile($this->actingUser);
     return $this->normalizeUserProfile($this->getUserFromSession());
   }
 
@@ -168,7 +169,8 @@ class AuthProvider extends \Hubleto\Framework\Services\AuthProvider
       ->first()
       ->toArray();
 
-    if ($user['force_signout']) {
+    // forced sign-out applies to the session, not to acting as the user (e.g. API calls on behalf of the user)
+    if ($user['force_signout'] && !$this->isActingAs()) {
       $mUser->record->where($mUser->table . '.id', $user['id'])->update(['force_signout' => 0]);
       $this->signOut();
       return [];
@@ -240,8 +242,11 @@ class AuthProvider extends \Hubleto\Framework\Services\AuthProvider
       $rolePermissions = [];
     }
 
+    // defaults, when neither the user nor its role defines them: new users can read all records and modify none,
+    // administrators can modify all records
+    $isAdministrator = $this->permissionsManager()->isAdministrator($this->getRolesOfUser($user), (int) ($user['type'] ?? 0));
     $userPermissions['recordsRead'] = $userPermissions['recordsRead'] ?? ($rolePermissions['recordsRead'] ?? 'all');
-    $userPermissions['recordsModify'] = $userPermissions['recordsModify'] ?? ($rolePermissions['recordsModify'] ?? 'all');
+    $userPermissions['recordsModify'] = $userPermissions['recordsModify'] ?? ($rolePermissions['recordsModify'] ?? ($isAdministrator ? 'all' : 'none'));
 
     $this->userPermissionsCache[$idUser] = $userPermissions;
 

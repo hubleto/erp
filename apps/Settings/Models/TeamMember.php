@@ -11,6 +11,7 @@ use Hubleto\App\Community\Auth\Models\User;
 class TeamMember extends \Hubleto\Erp\Model
 {
   public string $table = 'teams_members';
+  public bool $readonlyWhileUserActingIsActive = true;
   public string $recordManagerClass = RecordManagers\TeamMember::class;
 
   public function describeColumns(): array

@@ -12,6 +12,7 @@ use Hubleto\Framework\Exceptions\RecordSaveException;
 class CurrencyRate extends \Hubleto\Erp\Model
 {
   public string $table = 'currency_rates';
+  public bool $readonlyWhileUserActingIsActive = true;
   public string $recordManagerClass = RecordManagers\CurrencyRate::class;
   public ?string $lookupSqlValue = 'concat("Rate #", {%TABLE%}.id, " ", ifnull({%TABLE%}.valid_from, ""))';
   public ?string $lookupUrlAdd = 'settings/currency-rates/add';

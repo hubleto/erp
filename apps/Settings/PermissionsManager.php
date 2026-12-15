@@ -195,10 +195,7 @@ class PermissionsManager extends \Hubleto\Framework\Services\PermissionsManager
       if (count($userRoles) == 0) $userRoles = $authProvider->getUserRoles();
       if ($userType == 0) $userType = $authProvider->getUserType();
 
-      $granted = false;
-
-      if (count(array_intersect($this->administratorRoles, $userRoles)) > 0) $granted = true;
-      if (in_array($userType, $this->administratorTypes)) $granted = true;
+      $granted = $this->isAdministrator($userRoles, $userType);
 
       if (!$granted) {
         $activatedApp = $this->appManager()->getActivatedApp();
@@ -206,7 +203,8 @@ class PermissionsManager extends \Hubleto\Framework\Services\PermissionsManager
       }
 
       if (!$granted && str_starts_with($permission, 'Hubleto/App')) {
-        $appsEnabled = $authProvider->getUserFromSession()['APPS'];
+        // getUser() (not the session): while acting as another user, apps of that user apply
+        $appsEnabled = $authProvider->getUser()['APPS'];
         foreach ($appsEnabled as $app) {
           if (str_starts_with($permission, str_replace('\\', '/', $app ?? ''))) {
             $granted = true;
@@ -253,8 +251,7 @@ class PermissionsManager extends \Hubleto\Framework\Services\PermissionsManager
     if (
       $this->grantAllPermissions
       || $app->permittedForAllUsers
-      || in_array($userType, $this->administratorTypes)
-      || count(array_intersect($this->administratorRoles, $userRoles)) > 0
+      || $this->isAdministrator($userRoles, $userType)
     ) {
       return true;
     }

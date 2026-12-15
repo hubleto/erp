@@ -17,6 +17,7 @@ use Hubleto\Framework\Db\Column\Json;
 class Profile extends \Hubleto\Erp\Model
 {
   public string $table = 'invoice_profiles';
+  public bool $readonlyWhileUserActingIsActive = true;
   public string $recordManagerClass = RecordManagers\Profile::class;
   public ?string $lookupSqlValue = '{%TABLE%}.name';
   public ?string $lookupUrlDetail = 'invoices/profiles/{%ID%}';

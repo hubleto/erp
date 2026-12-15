@@ -11,6 +11,7 @@ use Hubleto\App\Community\Deals\Models\Deal;
 class WorkflowStep extends \Hubleto\Erp\Model
 {
   public string $table = 'workflow_steps';
+  public bool $readonlyWhileUserActingIsActive = true;
   public string $recordManagerClass = RecordManagers\WorkflowStep::class;
   public ?string $lookupSqlValue = '{%TABLE%}.name';
 

@@ -50,6 +50,7 @@ class User extends UserModel implements UserModelInterface
   ];
 
   public string $table = 'users';
+  public bool $readonlyWhileUserActingIsActive = true;
   public string $recordManagerClass = RecordManagers\User::class;
   public ?string $lookupSqlValue = 'ifnull({%TABLE%}.nick, {%TABLE%}.email)';
 

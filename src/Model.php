@@ -205,8 +205,10 @@ class Model extends \Hubleto\Framework\Model
         $canRead = $isOwner || $isManager;
       } else if ($permissions['recordsRead'] == 'owned-managed-and-team') {
         $canRead = $isOwner || $isManager || $isTeamMember;
-      } else {
+      } else if ($permissions['recordsRead'] == 'all') {
         $canRead = true;
+      } else {
+        $canRead = false; // unknown value => no access
       }
 
       if ($permissions['recordsModify'] == 'owned') {
@@ -215,8 +217,10 @@ class Model extends \Hubleto\Framework\Model
         $canModify = $isOwner || $isManager;
       } else if ($permissions['recordsModify'] == 'owned-managed-and-team') {
         $canModify = $isOwner || $isManager || $isTeamMember;
-      } else {
+      } else if ($permissions['recordsModify'] == 'all') {
         $canModify = true;
+      } else {
+        $canModify = false; // 'none' or unknown value => no access
       }
 
       if (isset($sharedWith[$idUser])) {
@@ -226,6 +230,13 @@ class Model extends \Hubleto\Framework\Model
     }
 
     $permissions = [true, $canRead, $canModify, $canModify];
+
+    // models controlling security or configuration are read-only while acting as another user (e.g. API calls)
+    if ($this->readonlyWhileUserActingIsActive && $authProvider->isActingAs()) {
+      $permissions[0] = false;
+      $permissions[2] = false;
+      $permissions[3] = false;
+    }
 
     // read-only records (e.g. posted to the ledger) cannot be changed or deleted,
     // children of read-only records cannot even be created

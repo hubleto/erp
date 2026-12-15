@@ -7,6 +7,7 @@ use Hubleto\Framework\Db\Column\Varchar;
 class Scope extends \Hubleto\Erp\Model
 {
   public string $table = 'oauth_scopes';
+  public bool $readonlyWhileUserActingIsActive = true;
   public string $recordManagerClass = RecordManagers\Scope::class;
   public ?string $lookupSqlValue = 'concat("Scope #", {%TABLE%}.id)';
 

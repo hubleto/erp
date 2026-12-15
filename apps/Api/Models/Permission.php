@@ -20,6 +20,7 @@ use Hubleto\Framework\Db\Column\Varchar;
 class Permission extends \Hubleto\Erp\Model
 {
   public string $table = 'api_permissions';
+  public bool $readonlyWhileUserActingIsActive = true;
   public string $recordManagerClass = RecordManagers\Permission::class;
   public ?string $lookupSqlValue = 'concat("Api permission #", {%TABLE%}.id)';
   public ?string $lookupUrlDetail = 'api/permissions/{%ID%}';
@@ -44,6 +45,58 @@ class Permission extends \Hubleto\Erp\Model
     $description->show(['header', 'fulltextSearch', 'columnSearch', 'moreActionsButton']);
     $description->hide(['footer']);
     return $description;
+  }
+
+  /**
+   * Only administrators can read and manage permissions of API keys (see Loader::ADMIN_ONLY_PERMISSION).
+   *
+   * @param array $record
+   *
+   * @return array
+   */
+  public function getPermissions(array $record): array
+  {
+    if (!$this->permissionsManager()->isActiveUserAdministrator()) return [false, false, false, false];
+    return parent::getPermissions($record);
+  }
+
+  /**
+   * Only administrators can create permissions of API keys.
+   *
+   * @param array $record
+   *
+   * @return array
+   */
+  public function onBeforeCreate(array $record): array
+  {
+    $this->permissionsManager()->throwIfNotAdministrator();
+    return parent::onBeforeCreate($record);
+  }
+
+  /**
+   * Only administrators can update permissions of API keys.
+   *
+   * @param array $record
+   *
+   * @return array
+   */
+  public function onBeforeUpdate(array $record): array
+  {
+    $this->permissionsManager()->throwIfNotAdministrator();
+    return parent::onBeforeUpdate($record);
+  }
+
+  /**
+   * Only administrators can delete permissions of API keys.
+   *
+   * @param int $id
+   *
+   * @return int
+   */
+  public function onBeforeDelete(int $id): int
+  {
+    $this->permissionsManager()->throwIfNotAdministrator();
+    return parent::onBeforeDelete($id);
   }
 
 }

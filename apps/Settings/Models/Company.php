@@ -10,6 +10,7 @@ use Hubleto\Framework\Db\Column\Lookup;
 class Company extends \Hubleto\Erp\Model
 {
   public string $table = 'companies';
+  public bool $readonlyWhileUserActingIsActive = true;
   public string $recordManagerClass = RecordManagers\Company::class;
   public ?string $lookupSqlValue = '{%TABLE%}.name';
 

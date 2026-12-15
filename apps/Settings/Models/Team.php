@@ -12,6 +12,7 @@ use Hubleto\App\Community\Auth\Models\User;
 class Team extends \Hubleto\Erp\Model
 {
   public string $table = 'teams';
+  public bool $readonlyWhileUserActingIsActive = true;
   public string $recordManagerClass = RecordManagers\Team::class;
   public ?string $lookupSqlValue = '{%TABLE%}.name';
 

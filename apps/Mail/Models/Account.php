@@ -18,6 +18,7 @@ class Account extends \Hubleto\Erp\Model
 {
 
   public string $table = 'mails_accounts';
+  public bool $readonlyWhileUserActingIsActive = true;
   public string $recordManagerClass = RecordManagers\Account::class;
   public ?string $lookupSqlValue = '{%TABLE%}.name';
   public ?string $lookupUrlAdd = 'mail/accounts/add';

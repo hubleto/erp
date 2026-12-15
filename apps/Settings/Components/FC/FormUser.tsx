@@ -147,7 +147,7 @@ const TabDefault = (props: FormUserProps) => {
                           form.changeRecord({permissions: JSON.stringify(permissions)});
                         }}
                         disabled={!isAdministrator}
-                        value={permissions.recordsRead ?? 'owned'}
+                        value={permissions.recordsRead ?? 'all'}
                       >
                         <option value='owned'>{T.translate('Can read only owned records')}</option>
                         <option value='owned-and-managed'>{T.translate('Can read only owned and managed records')}</option>
@@ -164,8 +164,9 @@ const TabDefault = (props: FormUserProps) => {
                           form.changeRecord({permissions: JSON.stringify(permissions)});
                         }}
                         disabled={!isAdministrator}
-                        value={permissions.recordsModify ?? 'owned'}
+                        value={permissions.recordsModify ?? 'none'}
                       >
+                        <option value='none'>{T.translate('Cannot modify any records')}</option>
                         <option value='owned'>{T.translate('Can modify only owned records')}</option>
                         <option value='owned-and-managed'>{T.translate('Can modify only owned and managed records')}</option>
                         <option value='all'>{T.translate('Can modify all records')}</option>

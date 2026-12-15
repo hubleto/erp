@@ -8,6 +8,7 @@ use Hubleto\Framework\Db\Column\Boolean;
 class AccessToken extends \Hubleto\Erp\Model
 {
   public string $table = 'oauth_access_tokens';
+  public bool $readonlyWhileUserActingIsActive = true;
   public string $recordManagerClass = RecordManagers\AccessToken::class;
   public ?string $lookupSqlValue = 'concat("AccessToken #", {%TABLE%}.id)';
 

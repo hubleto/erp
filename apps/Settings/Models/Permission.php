@@ -7,6 +7,7 @@ use Hubleto\Framework\Db\Column\Varchar;
 class Permission extends \Hubleto\Erp\Model
 {
   public string $table = 'permissions';
+  public bool $readonlyWhileUserActingIsActive = true;
   public string $recordManagerClass = RecordManagers\Permission::class;
   public ?string $lookupSqlValue = '{%TABLE%}.permission';
 

@@ -8,6 +8,7 @@ use Hubleto\Framework\Db\Column\Lookup;
 class UserHasRole extends \Hubleto\Erp\Model
 {
   public string $table = 'user_has_roles';
+  public bool $readonlyWhileUserActingIsActive = true;
   public string $recordManagerClass = RecordManagers\UserHasRole::class;
 
   public function describeColumns(): array

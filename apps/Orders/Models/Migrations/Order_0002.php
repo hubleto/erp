@@ -9,14 +9,14 @@ class Order_0002 extends Migration
 
   public function upgradeSchema(): void
   {
-    $this->db->execute('alter table `orders` add `description_before` text');
-    $this->db->execute('alter table `orders` add `description_after` text');
+    $this->addColumn('orders', 'description_before', 'text');
+    $this->addColumn('orders', 'description_after', 'text');
   }
 
   public function downgradeSchema(): void
   {
-    $this->db->execute('alter table `orders` drop `description_before`');
-    $this->db->execute('alter table `orders` drop `description_after`');
+    $this->dropColumn('orders', 'description_before');
+    $this->dropColumn('orders', 'description_after');
   }
 
   public function upgradeForeignKeys(): void

@@ -9,32 +9,21 @@ class Account_0004 extends Migration
 
   public function upgradeSchema(): void
   {
-    $this->db->execute("alter table `mails_accounts` add `id_company` int(8)");
-    $this->db->execute("alter table `mails_accounts` add index(`id_company`)");
+    $this->addColumn('mails_accounts', 'id_company', 'int(8)', index: true);
   }
 
   public function downgradeSchema(): void
   {
-    $this->db->execute("alter table `mails_accounts` drop `id_company`");
+    $this->dropColumn('mails_accounts', 'id_company');
   }
 
   public function upgradeForeignKeys(): void
   {
-    $this->db->execute("
-      ALTER TABLE `mails_accounts`
-      ADD CONSTRAINT `fk__mails_accounts__id_company`
-      FOREIGN KEY (`id_company`)
-      REFERENCES `companies` (`id`)
-      ON DELETE RESTRICT
-      ON UPDATE RESTRICT
-    ");
+    $this->addForeignKey('mails_accounts', 'id_company', 'companies', name: 'fk__mails_accounts__id_company');
   }
 
   public function downgradeForeignKeys(): void
   {
-    $this->db->execute("
-      ALTER TABLE `deals`
-      DROP FOREIGN KEY `fk__mails_accounts__id_company`
-    ");
+    $this->dropForeignKey('mails_accounts', 'id_company', 'fk__mails_accounts__id_company');
   }
 }

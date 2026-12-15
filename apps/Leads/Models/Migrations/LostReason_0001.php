@@ -9,22 +9,16 @@ class LostReason_0001 extends Migration
 
   public function upgradeSchema(): void
   {
-    $this->db->execute("set foreign_key_checks = 0;
-drop table if exists `lead_lost_reasons`;
-set foreign_key_checks = 1;");
-    $this->db->execute("SET foreign_key_checks = 0;
-create table `lead_lost_reasons` (
- `id` int(8) primary key auto_increment,
- `reason` varchar(255) ,
- index `id` (`id`)) ENGINE = InnoDB;
-SET foreign_key_checks = 1;");
+    $this->dropTable('lead_lost_reasons');
+    $this->createTable('lead_lost_reasons', [
+      'id' => 'int(8) primary key auto_increment',
+      'reason' => 'varchar(255)',
+    ], ['id']);
   }
 
   public function downgradeSchema(): void
   {
-    $this->db->execute("set foreign_key_checks = 0;
-drop table if exists `lead_lost_reasons`;
-set foreign_key_checks = 1;");
+    $this->dropTable('lead_lost_reasons');
   }
 
   public function upgradeForeignKeys(): void

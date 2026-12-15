@@ -9,17 +9,15 @@ class Document_0004 extends Migration
 
   public function upgradeSchema(): void
   {
-    $this->db->execute('alter table `documents` add `model` varchar(255)');
-    $this->db->execute('alter table `documents` add index (`model`)');
+    $this->addColumn('documents', 'model', 'varchar(255)', index: true);
 
-    $this->db->execute('alter table `documents` add `record_id` int(8)');
-    $this->db->execute('alter table `documents` add index (`record_id`)');
+    $this->addColumn('documents', 'record_id', 'int(8)', index: true);
   }
 
   public function downgradeSchema(): void
   {
-    $this->db->execute('alter table `documents` drop `model`');
-    $this->db->execute('alter table `documents` drop `record_id`');
+    $this->dropColumn('documents', 'model');
+    $this->dropColumn('documents', 'record_id');
   }
 
   public function upgradeForeignKeys(): void

@@ -9,23 +9,17 @@ class Tag_0001 extends Migration
 
   public function upgradeSchema(): void
   {
-    $this->db->execute("set foreign_key_checks = 0;
-drop table if exists `customer_tags`;
-set foreign_key_checks = 1;");
-    $this->db->execute("SET foreign_key_checks = 0;
-create table `customer_tags` (
- `id` int(8) primary key auto_increment,
- `name` varchar(255) ,
- `color` char(10) ,
- index `id` (`id`)) ENGINE = InnoDB;
-SET foreign_key_checks = 1;");
+    $this->dropTable('customer_tags');
+    $this->createTable('customer_tags', [
+      'id' => 'int(8) primary key auto_increment',
+      'name' => 'varchar(255)',
+      'color' => 'char(10)',
+    ], ['id']);
   }
 
   public function downgradeSchema(): void
   {
-    $this->db->execute("set foreign_key_checks = 0;
-drop table if exists `customer_tags`;
-set foreign_key_checks = 1;");
+    $this->dropTable('customer_tags');
   }
 
   public function upgradeForeignKeys(): void

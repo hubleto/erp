@@ -9,32 +9,21 @@ class Payment_0002 extends Migration
 
   public function upgradeSchema(): void
   {
-    $this->db->execute("alter table `orders_payments` add `id_company` int(8)");
-    $this->db->execute("alter table `orders_payments` add index(`id_company`)");
+    $this->addColumn('orders_payments', 'id_company', 'int(8)', index: true);
   }
 
   public function downgradeSchema(): void
   {
-    $this->db->execute("alter table `orders_payments` drop `id_company`");
+    $this->dropColumn('orders_payments', 'id_company');
   }
 
   public function upgradeForeignKeys(): void
   {
-    $this->db->execute("
-      ALTER TABLE `orders_payments`
-      ADD CONSTRAINT `fk__orders_payments__id_company`
-      FOREIGN KEY (`id_company`)
-      REFERENCES `companies` (`id`)
-      ON DELETE RESTRICT
-      ON UPDATE RESTRICT
-    ");
+    $this->addForeignKey('orders_payments', 'id_company', 'companies', name: 'fk__orders_payments__id_company');
   }
 
   public function downgradeForeignKeys(): void
   {
-    $this->db->execute("
-      ALTER TABLE `deals`
-      DROP FOREIGN KEY `fk__orders_payments__id_company`
-    ");
+    $this->dropForeignKey('orders_payments', 'id_company', 'fk__orders_payments__id_company');
   }
 }

@@ -9,25 +9,21 @@ class Deal_0004 extends Migration
 
   public function upgradeSchema(): void
   {
-    $this->db->execute('alter table `deals` add `id_document` int(8)');
-    $this->db->execute('alter table `deals` add index(`id_document`)');
+    $this->addColumn('deals', 'id_document', 'int(8)', index: true);
   }
 
   public function downgradeSchema(): void
   {
-    $this->db->execute('alter table `deals` drop `id_document`');
+    $this->dropColumn('deals', 'id_document');
   }
 
   public function upgradeForeignKeys(): void
   {
-    $this->db->execute("
-      ALTER TABLE `deals` ADD CONSTRAINT `fk__deals__id_document` FOREIGN KEY (`id_document`)
-      REFERENCES `documents` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
-    ");
+    $this->addForeignKey('deals', 'id_document', 'documents', name: 'fk__deals__id_document');
   }
 
   public function downgradeForeignKeys(): void
   {
-    $this->db->execute("ALTER TABLE `deals` DROP FOREIGN KEY `fk__deals__id_document`;");
+    $this->dropForeignKey('deals', 'id_document', 'fk__deals__id_document');
   }
 }

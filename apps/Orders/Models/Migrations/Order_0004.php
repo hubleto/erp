@@ -9,13 +9,12 @@ class Order_0004 extends Migration
 
   public function upgradeSchema(): void
   {
-    $this->db->execute('alter table `orders` add `date_expiration` date');
-    $this->db->execute('alter table `orders` add index(`date_expiration`)');
+    $this->addColumn('orders', 'date_expiration', 'date', index: true);
   }
 
   public function downgradeSchema(): void
   {
-    $this->db->execute('alter table `orders` drop `date_expiration`');
+    $this->dropColumn('orders', 'date_expiration');
   }
 
   public function upgradeForeignKeys(): void

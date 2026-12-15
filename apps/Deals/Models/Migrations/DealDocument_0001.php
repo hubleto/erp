@@ -9,46 +9,28 @@ class DealDocument_0001 extends Migration
 
   public function upgradeSchema(): void
   {
-    $this->db->execute("set foreign_key_checks = 0;
-drop table if exists `deal_documents`;
-set foreign_key_checks = 1;");
-    $this->db->execute("SET foreign_key_checks = 0;
-create table `deal_documents` (
- `id` int(8) primary key auto_increment,
- `id_deal` int(8) NULL default NULL,
- `id_document` int(8) NULL default NULL,
- index `id` (`id`),
- index `id_deal` (`id_deal`),
- index `id_document` (`id_document`)) ENGINE = InnoDB;
-SET foreign_key_checks = 1;");
+    $this->dropTable('deal_documents');
+    $this->createTable('deal_documents', [
+      'id' => 'int(8) primary key auto_increment',
+      'id_deal' => 'int(8) NULL default NULL',
+      'id_document' => 'int(8) NULL default NULL',
+    ], ['id', 'id_deal', 'id_document']);
   }
 
   public function downgradeSchema(): void
   {
-    $this->db->execute("set foreign_key_checks = 0;
-drop table if exists `deal_documents`;
-set foreign_key_checks = 1;");
+    $this->dropTable('deal_documents');
   }
 
   public function upgradeForeignKeys(): void
   {
-    $this->db->execute("ALTER TABLE `deal_documents`
-          ADD CONSTRAINT `fk_2dcb03df8c6cf5b4eadc8767b2e18598`
-          FOREIGN KEY (`id_deal`)
-          REFERENCES `deals` (`id`)
-          ON DELETE CASCADE
-          ON UPDATE CASCADE; ALTER TABLE `deal_documents`
-          ADD CONSTRAINT `fk_f482c547b2b5f5570fa39bfb17a19b6c`
-          FOREIGN KEY (`id_document`)
-          REFERENCES `documents` (`id`)
-          ON DELETE CASCADE
-          ON UPDATE CASCADE;");
+    $this->addForeignKey('deal_documents', 'id_deal', 'deals', onDelete: 'CASCADE', onUpdate: 'CASCADE');
+    $this->addForeignKey('deal_documents', 'id_document', 'documents', onDelete: 'CASCADE', onUpdate: 'CASCADE');
   }
 
   public function downgradeForeignKeys(): void
   {
-    $this->db->execute("ALTER TABLE `deal_documents`
-          DROP FOREIGN KEY `fk_2dcb03df8c6cf5b4eadc8767b2e18598`; ALTER TABLE `deal_documents`
-          DROP FOREIGN KEY `fk_f482c547b2b5f5570fa39bfb17a19b6c`;");
+    $this->dropForeignKey('deal_documents', 'id_deal');
+    $this->dropForeignKey('deal_documents', 'id_document');
   }
 }

@@ -9,15 +9,14 @@ class Deal_0003 extends Migration
 
   public function upgradeSchema(): void
   {
-    $this->db->execute('alter table `deals` add `id_template` int(8)');
-    $this->db->execute('alter table `deals` add `pdf` varchar(255)');
-    $this->db->execute('alter table `deals` add index (`id_template`)');
+    $this->addColumn('deals', 'id_template', 'int(8)', index: true);
+    $this->addColumn('deals', 'pdf', 'varchar(255)');
   }
 
   public function downgradeSchema(): void
   {
-    $this->db->execute('alter table `deals` drop `id_template`');
-    $this->db->execute('alter table `deals` drop `pdf`');
+    $this->dropColumn('deals', 'id_template');
+    $this->dropColumn('deals', 'pdf');
   }
 
   public function upgradeForeignKeys(): void

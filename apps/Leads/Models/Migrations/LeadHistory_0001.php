@@ -9,38 +9,27 @@ class LeadHistory_0001 extends Migration
 
   public function upgradeSchema(): void
   {
-    $this->db->execute("
-      drop table if exists `lead_histories`;
-      create table `lead_histories` (
-        `id` int(8) primary key auto_increment,
-        `change_date` date ,
-        `id_lead` int(8) NULL default NULL,
-        `description` text ,
-        index `id` (`id`),
-        index `change_date` (`change_date`),
-        index `id_lead` (`id_lead`)
-      ) ENGINE = InnoDB;
-      ");
+    $this->dropTable('lead_histories');
+    $this->createTable('lead_histories', [
+      'id' => 'int(8) primary key auto_increment',
+      'change_date' => 'date',
+      'id_lead' => 'int(8) NULL default NULL',
+      'description' => 'text',
+    ], ['id', 'change_date', 'id_lead']);
   }
 
   public function downgradeSchema(): void
   {
-    $this->db->execute("drop table if exists `lead_histories`;");
+    $this->dropTable('lead_histories');
   }
 
   public function upgradeForeignKeys(): void
   {
-    $this->db->execute("
-      ALTER TABLE `lead_histories` ADD CONSTRAINT `fk_c2575eb82fed1bd49b9cbe99ccf61902` FOREIGN KEY (`id_lead`)
-      REFERENCES `leads` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-    ");
+    $this->addForeignKey('lead_histories', 'id_lead', 'leads');
   }
 
   public function downgradeForeignKeys(): void
   {
-    $this->db->execute("
-      ALTER TABLE `lead_histories`
-      DROP FOREIGN KEY `fk_c2575eb82fed1bd49b9cbe99ccf61902`;
-    ");
+    $this->dropForeignKey('lead_histories', 'id_lead');
   }
 }

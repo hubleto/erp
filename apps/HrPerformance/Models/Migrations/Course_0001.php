@@ -8,23 +8,21 @@ class Course_0001 extends Migration
 {
   public function upgradeSchema(): void
   {
-    $this->db->execute("CREATE TABLE IF NOT EXISTS `hr_courses` (
-      `id` int(8) primary key auto_increment,
-      `name` varchar(255),
-      `provider` varchar(255),
-      `delivery` varchar(255),
-      `duration_hours` int(8),
-      `url` varchar(255),
-      `is_active` int(1),
-      `description` text,
-      INDEX `name` (`name`),
-      INDEX `is_active` (`is_active`)
-    ) ENGINE=InnoDB");
+    $this->createTable('hr_courses', [
+      'id' => 'int(8) primary key auto_increment',
+      'name' => 'varchar(255)',
+      'provider' => 'varchar(255)',
+      'delivery' => 'varchar(255)',
+      'duration_hours' => 'int(8)',
+      'url' => 'varchar(255)',
+      'is_active' => 'int(1)',
+      'description' => 'text',
+    ], ['name', 'is_active'], ifNotExists: true);
   }
 
   public function downgradeSchema(): void
   {
-    $this->db->execute("DROP TABLE IF EXISTS `hr_courses`");
+    $this->dropTable('hr_courses');
   }
 
   public function upgradeForeignKeys(): void

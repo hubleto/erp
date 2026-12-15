@@ -12,12 +12,12 @@ class Invoice_0003 extends Migration
 
   public function upgradeSchema(): void
   {
-    $this->db->execute('alter table `invoices` add `is_readonly` tinyint(1) NOT NULL default 0');
+    $this->addColumn('invoices', 'is_readonly', 'tinyint(1) NOT NULL default 0');
   }
 
   public function downgradeSchema(): void
   {
-    $this->db->execute('alter table `invoices` drop `is_readonly`');
+    $this->dropColumn('invoices', 'is_readonly');
   }
 
   public function upgradeForeignKeys(): void

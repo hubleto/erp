@@ -9,12 +9,12 @@ class ProjectTask_0002 extends Migration
 
   public function upgradeSchema(): void
   {
-    $this->db->execute("ALTER TABLE `projects_tasks` add unique index `id_task_unique` (`id_task`);");
+    $this->addUnique('projects_tasks', 'id_task', 'id_task_unique');
   }
 
   public function downgradeSchema(): void
   {
-    $this->db->execute("ALTER TABLE `projects_tasks` drop index (`id_task_unique`);");
+    $this->dropIndex('projects_tasks', 'id_task_unique');
   }
 
   public function upgradeForeignKeys(): void

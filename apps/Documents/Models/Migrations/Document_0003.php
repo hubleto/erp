@@ -9,22 +9,21 @@ class Document_0003 extends Migration
 
   public function upgradeSchema(): void
   {
-    $this->db->execute("set foreign_key_checks = 0");
-    $this->db->execute('alter table `documents` drop `is_public`');
-    $this->db->execute('alter table `documents` drop `file`');
-    $this->db->execute('alter table `documents` drop `hyperlink`');
-    $this->db->execute('alter table `documents` drop `origin_link`');
-    $this->db->execute("set foreign_key_checks = 1");
+    $this->setForeignKeyChecks(false);
+    $this->dropColumn('documents', 'is_public');
+    $this->dropColumn('documents', 'file');
+    $this->dropColumn('documents', 'hyperlink');
+    $this->dropColumn('documents', 'origin_link');
+    $this->setForeignKeyChecks(true);
   }
 
   public function downgradeSchema(): void
   {
-    $this->db->execute('alter table `documents` add `is_public` int(1)');
-    $this->db->execute('alter table `documents` add index (`is_public`)');
+    $this->addColumn('documents', 'is_public', 'int(1)', index: true);
 
-    $this->db->execute('alter table `documents` add `file` varchar(255)');
-    $this->db->execute('alter table `documents` add `hyperlink` varchar(255)');
-    $this->db->execute('alter table `documents` add `origin_link` varchar(255)');
+    $this->addColumn('documents', 'file', 'varchar(255)');
+    $this->addColumn('documents', 'hyperlink', 'varchar(255)');
+    $this->addColumn('documents', 'origin_link', 'varchar(255)');
   }
 
   public function upgradeForeignKeys(): void

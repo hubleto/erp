@@ -9,14 +9,14 @@ class Deal_0002 extends Migration
 
   public function upgradeSchema(): void
   {
-    $this->db->execute('alter table `deals` add `description_before` text');
-    $this->db->execute('alter table `deals` add `description_after` text');
+    $this->addColumn('deals', 'description_before', 'text');
+    $this->addColumn('deals', 'description_after', 'text');
   }
 
   public function downgradeSchema(): void
   {
-    $this->db->execute('alter table `deals` drop `description_before`');
-    $this->db->execute('alter table `deals` drop `description_after`');
+    $this->dropColumn('deals', 'description_before');
+    $this->dropColumn('deals', 'description_after');
   }
 
   public function upgradeForeignKeys(): void

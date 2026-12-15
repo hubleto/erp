@@ -9,22 +9,20 @@ class ProductPackaging_0002 extends Migration
 
   public function upgradeSchema(): void
   {
-    $this->db->execute("ALTER TABLE `product_packagings`
-      ADD COLUMN `length` decimal(14, 4) NULL DEFAULT NULL,
-      ADD COLUMN `width` decimal(14, 4) NULL DEFAULT NULL,
-      ADD COLUMN `height` decimal(14, 4) NULL DEFAULT NULL,
-      ADD COLUMN `weight` decimal(14, 4) NULL DEFAULT NULL,
-      ADD COLUMN `description` text NULL DEFAULT NULL;");
+    $this->addColumn('product_packagings', 'length', 'decimal(14, 4) NULL DEFAULT NULL');
+    $this->addColumn('product_packagings', 'width', 'decimal(14, 4) NULL DEFAULT NULL');
+    $this->addColumn('product_packagings', 'height', 'decimal(14, 4) NULL DEFAULT NULL');
+    $this->addColumn('product_packagings', 'weight', 'decimal(14, 4) NULL DEFAULT NULL');
+    $this->addColumn('product_packagings', 'description', 'text NULL DEFAULT NULL');
   }
 
   public function downgradeSchema(): void
   {
-    $this->db->execute("ALTER TABLE `product_packagings`
-      DROP COLUMN `length`,
-      DROP COLUMN `width`,
-      DROP COLUMN `height`,
-      DROP COLUMN `weight`,
-      DROP COLUMN `description`;");
+    $this->dropColumn('product_packagings', 'length');
+    $this->dropColumn('product_packagings', 'width');
+    $this->dropColumn('product_packagings', 'height');
+    $this->dropColumn('product_packagings', 'weight');
+    $this->dropColumn('product_packagings', 'description');
   }
 
   public function upgradeForeignKeys(): void

@@ -9,44 +9,30 @@ class RequestLog_0001 extends Migration
 
   public function upgradeSchema(): void
   {
-    $this->db->execute("set foreign_key_checks = 0;
-drop table if exists `logs_requests`;
-set foreign_key_checks = 1;");
-    $this->db->execute("SET foreign_key_checks = 0;
-create table `logs_requests` (
- `id` int(8) primary key auto_increment,
- `datetime` datetime ,
- `ip` varchar(255) ,
- `route` varchar(255) ,
- `params` varchar(255) ,
- `message` varchar(255) ,
- `id_user` int(8) NULL default NULL,
- index `id` (`id`),
- index `datetime` (`datetime`),
- index `id_user` (`id_user`)) ENGINE = InnoDB;
-SET foreign_key_checks = 1;");
+    $this->dropTable('logs_requests');
+    $this->createTable('logs_requests', [
+      'id' => 'int(8) primary key auto_increment',
+      'datetime' => 'datetime',
+      'ip' => 'varchar(255)',
+      'route' => 'varchar(255)',
+      'params' => 'varchar(255)',
+      'message' => 'varchar(255)',
+      'id_user' => 'int(8) NULL default NULL',
+    ], ['id', 'datetime', 'id_user']);
   }
 
   public function downgradeSchema(): void
   {
-    $this->db->execute("set foreign_key_checks = 0;
-drop table if exists `logs_requests`;
-set foreign_key_checks = 1;");
+    $this->dropTable('logs_requests');
   }
 
   public function upgradeForeignKeys(): void
   {
-    $this->db->execute("ALTER TABLE `logs_requests`
-          ADD CONSTRAINT `fk_logs_requests_id_user`
-          FOREIGN KEY (`id_user`)
-          REFERENCES `users` (`id`)
-          ON DELETE RESTRICT
-          ON UPDATE RESTRICT;");
+    $this->addForeignKey('logs_requests', 'id_user', 'users', name: 'fk_logs_requests_id_user');
   }
 
   public function downgradeForeignKeys(): void
   {
-    $this->db->execute("ALTER TABLE `logs_requests`
-          DROP FOREIGN KEY `fk_logs_requests_id_user`;");
+    $this->dropForeignKey('logs_requests', 'id_user', 'fk_logs_requests_id_user');
   }
 }

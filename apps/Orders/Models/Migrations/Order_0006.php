@@ -9,32 +9,21 @@ class Order_0006 extends Migration
 
   public function upgradeSchema(): void
   {
-    $this->db->execute("alter table `orders` add `id_company` int(8)");
-    $this->db->execute("alter table `orders` add index(`id_company`)");
+    $this->addColumn('orders', 'id_company', 'int(8)', index: true);
   }
 
   public function downgradeSchema(): void
   {
-    $this->db->execute("alter table `orders` drop `id_company`");
+    $this->dropColumn('orders', 'id_company');
   }
 
   public function upgradeForeignKeys(): void
   {
-    $this->db->execute("
-      ALTER TABLE `orders`
-      ADD CONSTRAINT `fk__orders__id_company`
-      FOREIGN KEY (`id_company`)
-      REFERENCES `companies` (`id`)
-      ON DELETE RESTRICT
-      ON UPDATE RESTRICT
-    ");
+    $this->addForeignKey('orders', 'id_company', 'companies', name: 'fk__orders__id_company');
   }
 
   public function downgradeForeignKeys(): void
   {
-    $this->db->execute("
-      ALTER TABLE `deals`
-      DROP FOREIGN KEY `fk__orders__id_company`
-    ");
+    $this->dropForeignKey('orders', 'id_company', 'fk__orders__id_company');
   }
 }

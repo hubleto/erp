@@ -9,32 +9,21 @@ class Employee_0002 extends Migration
 
   public function upgradeSchema(): void
   {
-    $this->db->execute("alter table `hr_employees` add `id_company` int(8)");
-    $this->db->execute("alter table `hr_employees` add index(`id_company`)");
+    $this->addColumn('hr_employees', 'id_company', 'int(8)', index: true);
   }
 
   public function downgradeSchema(): void
   {
-    $this->db->execute("alter table `hr_employees` drop `id_company`");
+    $this->dropColumn('hr_employees', 'id_company');
   }
 
   public function upgradeForeignKeys(): void
   {
-    $this->db->execute("
-      ALTER TABLE `hr_employees`
-      ADD CONSTRAINT `fk__hr_employees__id_company`
-      FOREIGN KEY (`id_company`)
-      REFERENCES `companies` (`id`)
-      ON DELETE RESTRICT
-      ON UPDATE RESTRICT
-    ");
+    $this->addForeignKey('hr_employees', 'id_company', 'companies', name: 'fk__hr_employees__id_company');
   }
 
   public function downgradeForeignKeys(): void
   {
-    $this->db->execute("
-      ALTER TABLE `deals`
-      DROP FOREIGN KEY `fk__hr_employees__id_company`
-    ");
+    $this->dropForeignKey('hr_employees', 'id_company', 'fk__hr_employees__id_company');
   }
 }

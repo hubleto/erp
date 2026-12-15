@@ -9,13 +9,12 @@ class Document_0002 extends Migration
 
   public function upgradeSchema(): void
   {
-    $this->db->execute('alter table `documents` add `is_public` int(1)');
-    $this->db->execute('alter table `documents` add index (`is_public`)');
+    $this->addColumn('documents', 'is_public', 'int(1)', index: true);
   }
 
   public function downgradeSchema(): void
   {
-    $this->db->execute('alter table `documents` drop `is_public`');
+    $this->dropColumn('documents', 'is_public');
   }
 
   public function upgradeForeignKeys(): void

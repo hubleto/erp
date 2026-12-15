@@ -9,12 +9,12 @@ class OrderActivity_0003 extends Migration
 {
   public function upgradeSchema(): void
   {
-    $this->db->execute("ALTER TABLE `order_activities` ADD COLUMN `for_everyone` int(1) NOT NULL DEFAULT 0 AFTER `attendees`");
+    $this->addColumn('order_activities', 'for_everyone', 'int(1) NOT NULL DEFAULT 0', after: 'attendees');
   }
 
   public function downgradeSchema(): void
   {
-    $this->db->execute("ALTER TABLE `order_activities` DROP COLUMN `for_everyone`");
+    $this->dropColumn('order_activities', 'for_everyone');
   }
 
   public function upgradeForeignKeys(): void

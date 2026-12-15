@@ -9,32 +9,21 @@ class Customer_0003 extends Migration
 
   public function upgradeSchema(): void
   {
-    $this->db->execute("alter table `customers` add `id_company` int(8)");
-    $this->db->execute("alter table `customers` add index(`id_company`)");
+    $this->addColumn('customers', 'id_company', 'int(8)', index: true);
   }
 
   public function downgradeSchema(): void
   {
-    $this->db->execute("alter table `customers` drop `id_company`");
+    $this->dropColumn('customers', 'id_company');
   }
 
   public function upgradeForeignKeys(): void
   {
-    $this->db->execute("
-      ALTER TABLE `customers`
-      ADD CONSTRAINT `fk__customers__id_company`
-      FOREIGN KEY (`id_company`)
-      REFERENCES `companies` (`id`)
-      ON DELETE RESTRICT
-      ON UPDATE RESTRICT
-    ");
+    $this->addForeignKey('customers', 'id_company', 'companies', name: 'fk__customers__id_company');
   }
 
   public function downgradeForeignKeys(): void
   {
-    $this->db->execute("
-      ALTER TABLE `customers`
-      DROP FOREIGN KEY `fk__customers__id_company`
-    ");
+    $this->dropForeignKey('customers', 'id_company', 'fk__customers__id_company');
   }
 }

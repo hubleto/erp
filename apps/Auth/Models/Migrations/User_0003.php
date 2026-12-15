@@ -9,13 +9,12 @@ class User_0003 extends Migration
 
   public function upgradeSchema(): void
   {
-    $this->db->execute('alter table `users` add `password_last_change` datetime');
-    $this->db->execute('alter table `users` add index (`password_last_change`)');
+    $this->addColumn('users', 'password_last_change', 'datetime', index: true);
   }
 
   public function downgradeSchema(): void
   {
-    $this->db->execute('alter table `users` drop `password_last_change`');
+    $this->dropColumn('users', 'password_last_change');
   }
 
   public function upgradeForeignKeys(): void

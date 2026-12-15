@@ -9,13 +9,12 @@ class Item_0005 extends Migration
 
   public function upgradeSchema(): void
   {
-    $this->db->execute('alter table `orders_items` add `date_delivery` date');
-    $this->db->execute('alter table `orders_items` add index(`date_delivery`)');
+    $this->addColumn('orders_items', 'date_delivery', 'date', index: true);
   }
 
   public function downgradeSchema(): void
   {
-    $this->db->execute('alter table `orders_items` drop `date_delivery`');
+    $this->dropColumn('orders_items', 'date_delivery');
   }
 
   public function upgradeForeignKeys(): void

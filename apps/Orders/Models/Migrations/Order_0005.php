@@ -9,13 +9,12 @@ class Order_0005 extends Migration
 
   public function upgradeSchema(): void
   {
-    $this->db->execute('alter table `orders` add `date_next_invoice_expected` date');
-    $this->db->execute('alter table `orders` add index(`date_next_invoice_expected`)');
+    $this->addColumn('orders', 'date_next_invoice_expected', 'date', index: true);
   }
 
   public function downgradeSchema(): void
   {
-    $this->db->execute('alter table `orders` drop `date_next_invoice_expected`');
+    $this->dropColumn('orders', 'date_next_invoice_expected');
   }
 
   public function upgradeForeignKeys(): void

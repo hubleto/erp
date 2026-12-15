@@ -8,29 +8,25 @@ class Application_0002 extends Migration
 {
   public function upgradeSchema(): void
   {
-    $this->db->execute('ALTER TABLE `hr_applications`
-      ADD `id_workflow` int(8) NULL DEFAULT NULL,
-      ADD `id_workflow_step` int(8) NULL DEFAULT NULL,
-      ADD INDEX `id_workflow` (`id_workflow`),
-      ADD INDEX `id_workflow_step` (`id_workflow_step`)');
+    $this->addColumn('hr_applications', 'id_workflow', 'int(8) NULL DEFAULT NULL', index: true);
+    $this->addColumn('hr_applications', 'id_workflow_step', 'int(8) NULL DEFAULT NULL', index: true);
   }
 
   public function downgradeSchema(): void
   {
-    $this->db->execute('ALTER TABLE `hr_applications`
-      DROP COLUMN `id_workflow`,
-      DROP COLUMN `id_workflow_step`');
+    $this->dropColumn('hr_applications', 'id_workflow');
+    $this->dropColumn('hr_applications', 'id_workflow_step');
   }
 
   public function upgradeForeignKeys(): void
   {
-    $this->db->execute('ALTER TABLE `hr_applications` ADD CONSTRAINT `fk__hr_applications__id_workflow` FOREIGN KEY (`id_workflow`) REFERENCES `workflows` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT');
-    $this->db->execute('ALTER TABLE `hr_applications` ADD CONSTRAINT `fk__hr_applications__id_workflow_step` FOREIGN KEY (`id_workflow_step`) REFERENCES `workflow_steps` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT');
+    $this->addForeignKey('hr_applications', 'id_workflow', 'workflows', name: 'fk__hr_applications__id_workflow');
+    $this->addForeignKey('hr_applications', 'id_workflow_step', 'workflow_steps', name: 'fk__hr_applications__id_workflow_step');
   }
 
   public function downgradeForeignKeys(): void
   {
-    $this->db->execute('ALTER TABLE `hr_applications` DROP FOREIGN KEY `fk__hr_applications__id_workflow`');
-    $this->db->execute('ALTER TABLE `hr_applications` DROP FOREIGN KEY `fk__hr_applications__id_workflow_step`');
+    $this->dropForeignKey('hr_applications', 'id_workflow', 'fk__hr_applications__id_workflow');
+    $this->dropForeignKey('hr_applications', 'id_workflow_step', 'fk__hr_applications__id_workflow_step');
   }
 }

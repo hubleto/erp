@@ -9,13 +9,12 @@ class Campaign_0003 extends Migration
 
   public function upgradeSchema(): void
   {
-    $this->db->execute("alter table `email_marketing_campaigns` add `type` int(8)");
-    $this->db->execute("alter table `email_marketing_campaigns` add index (`type`)");
+    $this->addColumn('email_marketing_campaigns', 'type', 'int(8)', index: true);
   }
 
   public function downgradeSchema(): void
   {
-    $this->db->execute("alter table `email_marketing_campaigns` drop `type`");
+    $this->dropColumn('email_marketing_campaigns', 'type');
   }
 
   public function upgradeForeignKeys(): void

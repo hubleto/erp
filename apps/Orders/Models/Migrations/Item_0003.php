@@ -9,8 +9,8 @@ class Item_0003 extends Migration
 
   public function upgradeSchema(): void
   {
-    $this->db->execute('alter table `orders_items` add `attachment_1` varchar(255)');
-    $this->db->execute('alter table `orders_items` add `attachment_2` varchar(255)');
+    $this->addColumn('orders_items', 'attachment_1', 'varchar(255)');
+    $this->addColumn('orders_items', 'attachment_2', 'varchar(255)');
   }
 
   public function downgradeSchema(): void

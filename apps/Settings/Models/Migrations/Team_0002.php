@@ -9,32 +9,21 @@ class Team_0002 extends Migration
 
   public function upgradeSchema(): void
   {
-    $this->db->execute("alter table `teams` add `id_company` int(8)");
-    $this->db->execute("alter table `teams` add index(`id_company`)");
+    $this->addColumn('teams', 'id_company', 'int(8)', index: true);
   }
 
   public function downgradeSchema(): void
   {
-    $this->db->execute("alter table `teams` drop `id_company`");
+    $this->dropColumn('teams', 'id_company');
   }
 
   public function upgradeForeignKeys(): void
   {
-    $this->db->execute("
-      ALTER TABLE `teams`
-      ADD CONSTRAINT `fk__teams__id_company`
-      FOREIGN KEY (`id_company`)
-      REFERENCES `companies` (`id`)
-      ON DELETE RESTRICT
-      ON UPDATE RESTRICT
-    ");
+    $this->addForeignKey('teams', 'id_company', 'companies', name: 'fk__teams__id_company');
   }
 
   public function downgradeForeignKeys(): void
   {
-    $this->db->execute("
-      ALTER TABLE `deals`
-      DROP FOREIGN KEY `fk__teams__id_company`
-    ");
+    $this->dropForeignKey('teams', 'id_company', 'fk__teams__id_company');
   }
 }

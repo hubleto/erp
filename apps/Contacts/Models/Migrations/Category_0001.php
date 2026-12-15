@@ -9,22 +9,16 @@ class Category_0001 extends Migration
 
   public function upgradeSchema(): void
   {
-    $this->db->execute("set foreign_key_checks = 0;
-drop table if exists `contact_categories`;
-set foreign_key_checks = 1;");
-    $this->db->execute("SET foreign_key_checks = 0;
-create table `contact_categories` (
- `id` int(8) primary key auto_increment,
- `name` varchar(255) ,
- index `id` (`id`)) ENGINE = InnoDB;
-SET foreign_key_checks = 1;");
+    $this->dropTable('contact_categories');
+    $this->createTable('contact_categories', [
+      'id' => 'int(8) primary key auto_increment',
+      'name' => 'varchar(255)',
+    ], ['id']);
   }
 
   public function downgradeSchema(): void
   {
-    $this->db->execute("set foreign_key_checks = 0;
-drop table if exists `contact_categories`;
-set foreign_key_checks = 1;");
+    $this->dropTable('contact_categories');
   }
 
   public function upgradeForeignKeys(): void

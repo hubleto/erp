@@ -9,12 +9,12 @@ class Recipient_0003 extends Migration
 
   public function upgradeSchema(): void
   {
-    $this->db->execute("alter table `email_marketing_recipients` add `date_added` date");
+    $this->addColumn('email_marketing_recipients', 'date_added', 'date');
   }
 
   public function downgradeSchema(): void
   {
-    $this->db->execute("alter table `email_marketing_recipients` drop `date_added`");
+    $this->dropColumn('email_marketing_recipients', 'date_added');
   }
 
   public function upgradeForeignKeys(): void

@@ -9,13 +9,12 @@ class {{ model }}_{{ migrationCounter }} extends Migration
 
   public function upgradeSchema(): void
   {
-    {{ dropTableIfExists| raw }}
     {{ upgradeSchema|raw }}
   }
 
   public function downgradeSchema(): void
   {
-    {{ dropTableIfExists| raw }}
+    {{ downgradeSchema|raw }}
   }
 
   public function upgradeForeignKeys(): void

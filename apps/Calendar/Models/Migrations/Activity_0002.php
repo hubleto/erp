@@ -9,12 +9,12 @@ class Activity_0002 extends Migration
 {
   public function upgradeSchema(): void
   {
-    $this->db->execute("ALTER TABLE `activities` ADD COLUMN `attendees` text NULL DEFAULT NULL AFTER `id_owner`");
+    $this->addColumn('activities', 'attendees', 'text NULL DEFAULT NULL', after: 'id_owner');
   }
 
   public function downgradeSchema(): void
   {
-    $this->db->execute("ALTER TABLE `activities` DROP COLUMN `attendees`");
+    $this->dropColumn('activities', 'attendees');
   }
 
   public function upgradeForeignKeys(): void

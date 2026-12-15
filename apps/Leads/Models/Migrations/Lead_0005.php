@@ -9,32 +9,21 @@ class Lead_0005 extends Migration
 
   public function upgradeSchema(): void
   {
-    $this->db->execute("alter table `leads` add `id_company` int(8)");
-    $this->db->execute("alter table `leads` add index(`id_company`)");
+    $this->addColumn('leads', 'id_company', 'int(8)', index: true);
   }
 
   public function downgradeSchema(): void
   {
-    $this->db->execute("alter table `leads` drop `id_company`");
+    $this->dropColumn('leads', 'id_company');
   }
 
   public function upgradeForeignKeys(): void
   {
-    $this->db->execute("
-      ALTER TABLE `leads`
-      ADD CONSTRAINT `fk__leads__id_company`
-      FOREIGN KEY (`id_company`)
-      REFERENCES `companies` (`id`)
-      ON DELETE RESTRICT
-      ON UPDATE RESTRICT
-    ");
+    $this->addForeignKey('leads', 'id_company', 'companies', name: 'fk__leads__id_company');
   }
 
   public function downgradeForeignKeys(): void
   {
-    $this->db->execute("
-      ALTER TABLE `deals`
-      DROP FOREIGN KEY `fk__leads__id_company`
-    ");
+    $this->dropForeignKey('leads', 'id_company', 'fk__leads__id_company');
   }
 }

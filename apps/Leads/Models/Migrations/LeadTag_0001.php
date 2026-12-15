@@ -9,39 +9,28 @@ class LeadTag_0001 extends Migration
 
   public function upgradeSchema(): void
   {
-    $this->db->execute("
-      drop table if exists `cross_lead_tags`;
-      create table `cross_lead_tags` (
-        `id` int(8) primary key auto_increment,
-        `id_lead` int(8) NULL default NULL,
-        `id_tag` int(8) NULL default NULL,
-        index `id` (`id`),
-        index `id_lead` (`id_lead`),
-        index `id_tag` (`id_tag`)
-      ) ENGINE = InnoDB;
-    ");
+    $this->dropTable('cross_lead_tags');
+    $this->createTable('cross_lead_tags', [
+      'id' => 'int(8) primary key auto_increment',
+      'id_lead' => 'int(8) NULL default NULL',
+      'id_tag' => 'int(8) NULL default NULL',
+    ], ['id', 'id_lead', 'id_tag']);
   }
 
   public function downgradeSchema(): void
   {
-    $this->db->execute("drop table if exists `cross_lead_tags`;");
+    $this->dropTable('cross_lead_tags');
   }
 
   public function upgradeForeignKeys(): void
   {
-    $this->db->execute("
-      ALTER TABLE `cross_lead_tags` ADD CONSTRAINT `fk_0cf287ed9ea7a5ea64d06d603e01f12e` FOREIGN KEY (`id_lead`)
-      REFERENCES `leads` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
-      ALTER TABLE `cross_lead_tags` ADD CONSTRAINT `fk_a6eeb7a8de2bcde0892dcb956374de98` FOREIGN KEY (`id_tag`)
-      REFERENCES `lead_tags` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
-    ");
+    $this->addForeignKey('cross_lead_tags', 'id_lead', 'leads', onDelete: 'CASCADE', onUpdate: 'CASCADE');
+    $this->addForeignKey('cross_lead_tags', 'id_tag', 'lead_tags', onDelete: 'CASCADE', onUpdate: 'CASCADE');
   }
 
   public function downgradeForeignKeys(): void
   {
-    $this->db->execute("
-      ALTER TABLE `cross_lead_tags` DROP FOREIGN KEY `fk_0cf287ed9ea7a5ea64d06d603e01f12e`;
-      ALTER TABLE `cross_lead_tags` DROP FOREIGN KEY `fk_a6eeb7a8de2bcde0892dcb956374de98`;
-    ");
+    $this->dropForeignKey('cross_lead_tags', 'id_lead');
+    $this->dropForeignKey('cross_lead_tags', 'id_tag');
   }
 }

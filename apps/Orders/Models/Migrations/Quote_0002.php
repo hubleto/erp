@@ -9,32 +9,21 @@ class Quote_0002 extends Migration
 
   public function upgradeSchema(): void
   {
-    $this->db->execute("alter table `orders_quotes` add `id_company` int(8)");
-    $this->db->execute("alter table `orders_quotes` add index(`id_company`)");
+    $this->addColumn('orders_quotes', 'id_company', 'int(8)', index: true);
   }
 
   public function downgradeSchema(): void
   {
-    $this->db->execute("alter table `orders_quotes` drop `id_company`");
+    $this->dropColumn('orders_quotes', 'id_company');
   }
 
   public function upgradeForeignKeys(): void
   {
-    $this->db->execute("
-      ALTER TABLE `orders_quotes`
-      ADD CONSTRAINT `fk__orders_quotes__id_company`
-      FOREIGN KEY (`id_company`)
-      REFERENCES `companies` (`id`)
-      ON DELETE RESTRICT
-      ON UPDATE RESTRICT
-    ");
+    $this->addForeignKey('orders_quotes', 'id_company', 'companies', name: 'fk__orders_quotes__id_company');
   }
 
   public function downgradeForeignKeys(): void
   {
-    $this->db->execute("
-      ALTER TABLE `deals`
-      DROP FOREIGN KEY `fk__orders_quotes__id_company`
-    ");
+    $this->dropForeignKey('orders_quotes', 'id_company', 'fk__orders_quotes__id_company');
   }
 }

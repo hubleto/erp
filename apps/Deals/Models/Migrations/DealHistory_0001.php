@@ -9,41 +9,27 @@ class DealHistory_0001 extends Migration
 
   public function upgradeSchema(): void
   {
-    $this->db->execute("set foreign_key_checks = 0;
-drop table if exists `deal_histories`;
-set foreign_key_checks = 1;");
-    $this->db->execute("SET foreign_key_checks = 0;
-create table `deal_histories` (
- `id` int(8) primary key auto_increment,
- `change_date` date ,
- `id_deal` int(8) NULL default NULL,
- `description` varchar(255) ,
- index `id` (`id`),
- index `change_date` (`change_date`),
- index `id_deal` (`id_deal`)) ENGINE = InnoDB;
-SET foreign_key_checks = 1;");
+    $this->dropTable('deal_histories');
+    $this->createTable('deal_histories', [
+      'id' => 'int(8) primary key auto_increment',
+      'change_date' => 'date',
+      'id_deal' => 'int(8) NULL default NULL',
+      'description' => 'varchar(255)',
+    ], ['id', 'change_date', 'id_deal']);
   }
 
   public function downgradeSchema(): void
   {
-    $this->db->execute("set foreign_key_checks = 0;
-drop table if exists `deal_histories`;
-set foreign_key_checks = 1;");
+    $this->dropTable('deal_histories');
   }
 
   public function upgradeForeignKeys(): void
   {
-    $this->db->execute("ALTER TABLE `deal_histories`
-          ADD CONSTRAINT `fk_7581ba96cf7d146df3487f100865f31b`
-          FOREIGN KEY (`id_deal`)
-          REFERENCES `deals` (`id`)
-          ON DELETE RESTRICT
-          ON UPDATE RESTRICT;");
+    $this->addForeignKey('deal_histories', 'id_deal', 'deals');
   }
 
   public function downgradeForeignKeys(): void
   {
-    $this->db->execute("ALTER TABLE `deal_histories`
-          DROP FOREIGN KEY `fk_7581ba96cf7d146df3487f100865f31b`;");
+    $this->dropForeignKey('deal_histories', 'id_deal');
   }
 }

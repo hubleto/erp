@@ -8,37 +8,32 @@ class Learning_0001 extends Migration
 {
   public function upgradeSchema(): void
   {
-    $this->db->execute("CREATE TABLE IF NOT EXISTS `hr_learnings` (
-      `id` int(8) primary key auto_increment,
-      `id_user` int(8) NULL DEFAULT NULL,
-      `id_course` int(8) NULL DEFAULT NULL,
-      `date_assigned` date,
-      `date_due` date,
-      `date_completed` date,
-      `status` varchar(255),
-      `notes` text,
-      INDEX `id_user` (`id_user`),
-      INDEX `id_course` (`id_course`),
-      INDEX `date_assigned` (`date_assigned`),
-      INDEX `date_due` (`date_due`),
-      INDEX `status` (`status`)
-    ) ENGINE=InnoDB");
+    $this->createTable('hr_learnings', [
+      'id' => 'int(8) primary key auto_increment',
+      'id_user' => 'int(8) NULL DEFAULT NULL',
+      'id_course' => 'int(8) NULL DEFAULT NULL',
+      'date_assigned' => 'date',
+      'date_due' => 'date',
+      'date_completed' => 'date',
+      'status' => 'varchar(255)',
+      'notes' => 'text',
+    ], ['id_user', 'id_course', 'date_assigned', 'date_due', 'status'], ifNotExists: true);
   }
 
   public function downgradeSchema(): void
   {
-    $this->db->execute("DROP TABLE IF EXISTS `hr_learnings`");
+    $this->dropTable('hr_learnings');
   }
 
   public function upgradeForeignKeys(): void
   {
-    $this->db->execute("ALTER TABLE `hr_learnings` ADD CONSTRAINT `fk__hr_learnings__id_user` FOREIGN KEY (`id_user`) REFERENCES `users` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT");
-    $this->db->execute("ALTER TABLE `hr_learnings` ADD CONSTRAINT `fk__hr_learnings__id_course` FOREIGN KEY (`id_course`) REFERENCES `hr_courses` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT");
+    $this->addForeignKey('hr_learnings', 'id_user', 'users', name: 'fk__hr_learnings__id_user');
+    $this->addForeignKey('hr_learnings', 'id_course', 'hr_courses', name: 'fk__hr_learnings__id_course');
   }
 
   public function downgradeForeignKeys(): void
   {
-    $this->db->execute("ALTER TABLE `hr_learnings` DROP FOREIGN KEY `fk__hr_learnings__id_user`");
-    $this->db->execute("ALTER TABLE `hr_learnings` DROP FOREIGN KEY `fk__hr_learnings__id_course`");
+    $this->dropForeignKey('hr_learnings', 'id_user', 'fk__hr_learnings__id_user');
+    $this->dropForeignKey('hr_learnings', 'id_course', 'fk__hr_learnings__id_course');
   }
 }

@@ -9,16 +9,14 @@ class Notification_0002 extends Migration
 
   public function upgradeSchema(): void
   {
-    $this->db->execute("alter table `notifications` add `model` varchar(255)");
-    $this->db->execute("alter table `notifications` add `record_id` int(8)");
-    $this->db->execute("alter table `notifications` add index(`model`)");
-    $this->db->execute("alter table `notifications` add index(`record_id`)");
+    $this->addColumn('notifications', 'model', 'varchar(255)', index: true);
+    $this->addColumn('notifications', 'record_id', 'int(8)', index: true);
   }
 
   public function downgradeSchema(): void
   {
-    $this->db->execute("alter table `notifications` drop index `model`");
-    $this->db->execute("alter table `notifications` drop index `record_id`");
+    $this->dropIndex('notifications', 'model');
+    $this->dropIndex('notifications', 'record_id');
   }
 
   public function upgradeForeignKeys(): void

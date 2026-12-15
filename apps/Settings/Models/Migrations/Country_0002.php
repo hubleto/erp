@@ -13,15 +13,11 @@ class Country_0002 extends Migration
 
   public function upgradeSchema(): void
   {
-    $this->db->execute("alter table `countries`
-      add `iso2` varchar(2) NULL default NULL,
-      add `is_eu` tinyint(1) NOT NULL default 0,
-      add `vat_id_prefix` varchar(10) NULL default NULL,
-      add `id_currency` int(8) NULL default NULL,
-      add `is_active` tinyint(1) NOT NULL default 1,
-      add index `iso2` (`iso2`),
-      add index `id_currency` (`id_currency`)
-    ");
+    $this->addColumn('countries', 'iso2', 'varchar(2) NULL default NULL', index: true);
+    $this->addColumn('countries', 'is_eu', 'tinyint(1) NOT NULL default 0');
+    $this->addColumn('countries', 'vat_id_prefix', 'varchar(10) NULL default NULL');
+    $this->addColumn('countries', 'id_currency', 'int(8) NULL default NULL', index: true);
+    $this->addColumn('countries', 'is_active', 'tinyint(1) NOT NULL default 1');
 
     foreach (Country::ISO_ALPHA2 as $alpha3 => $alpha2) {
       $vatIdPrefix = Country::EU_VAT_ID_PREFIXES[$alpha3] ?? null;
@@ -34,21 +30,20 @@ class Country_0002 extends Migration
 
   public function downgradeSchema(): void
   {
-    $this->db->execute("alter table `countries` drop `iso2`, drop `is_eu`, drop `vat_id_prefix`, drop `id_currency`, drop `is_active`");
+    $this->dropColumn('countries', 'iso2');
+    $this->dropColumn('countries', 'is_eu');
+    $this->dropColumn('countries', 'vat_id_prefix');
+    $this->dropColumn('countries', 'id_currency');
+    $this->dropColumn('countries', 'is_active');
   }
 
   public function upgradeForeignKeys(): void
   {
-    $this->db->execute("ALTER TABLE `countries`
-      ADD CONSTRAINT `fk_countries_id_currency`
-      FOREIGN KEY (`id_currency`)
-      REFERENCES `currencies` (`id`)
-      ON DELETE SET NULL
-      ON UPDATE RESTRICT;");
+    $this->addForeignKey('countries', 'id_currency', 'currencies', onDelete: 'SET NULL', name: 'fk_countries_id_currency');
   }
 
   public function downgradeForeignKeys(): void
   {
-    $this->db->execute("ALTER TABLE `countries` DROP FOREIGN KEY `fk_countries_id_currency`;");
+    $this->dropForeignKey('countries', 'id_currency', 'fk_countries_id_currency');
   }
 }

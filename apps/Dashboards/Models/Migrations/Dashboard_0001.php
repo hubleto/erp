@@ -9,43 +9,29 @@ class Dashboard_0001 extends Migration
 
   public function upgradeSchema(): void
   {
-    $this->db->execute("set foreign_key_checks = 0;
-drop table if exists `dashboards`;
-set foreign_key_checks = 1;");
-    $this->db->execute("SET foreign_key_checks = 0;
-create table `dashboards` (
- `id` int(8) primary key auto_increment,
- `id_owner` int(8) NULL default NULL,
- `title` varchar(255) ,
- `slug` varchar(255) ,
- `color` char(10) ,
- `is_default` int(1) ,
- index `id` (`id`),
- index `id_owner` (`id_owner`),
- index `is_default` (`is_default`)) ENGINE = InnoDB;
-SET foreign_key_checks = 1;");
+    $this->dropTable('dashboards');
+    $this->createTable('dashboards', [
+      'id' => 'int(8) primary key auto_increment',
+      'id_owner' => 'int(8) NULL default NULL',
+      'title' => 'varchar(255)',
+      'slug' => 'varchar(255)',
+      'color' => 'char(10)',
+      'is_default' => 'int(1)',
+    ], ['id', 'id_owner', 'is_default']);
   }
 
   public function downgradeSchema(): void
   {
-    $this->db->execute("set foreign_key_checks = 0;
-drop table if exists `dashboards`;
-set foreign_key_checks = 1;");
+    $this->dropTable('dashboards');
   }
 
   public function upgradeForeignKeys(): void
   {
-    $this->db->execute("ALTER TABLE `dashboards`
-          ADD CONSTRAINT `fk_6a123364b2d42602b9c1b74c6db08d90`
-          FOREIGN KEY (`id_owner`)
-          REFERENCES `users` (`id`)
-          ON DELETE RESTRICT
-          ON UPDATE RESTRICT;");
+    $this->addForeignKey('dashboards', 'id_owner', 'users');
   }
 
   public function downgradeForeignKeys(): void
   {
-    $this->db->execute("ALTER TABLE `dashboards`
-          DROP FOREIGN KEY `fk_6a123364b2d42602b9c1b74c6db08d90`;");
+    $this->dropForeignKey('dashboards', 'id_owner');
   }
 }

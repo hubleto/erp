@@ -9,32 +9,21 @@ class Automat_0001 extends Migration
 
   public function upgradeSchema(): void
   {
-    $this->db->execute("
-      set foreign_key_checks = 0;
-      drop table if exists `automats`;
-      create table `automats` (
-        `id` int(8) primary key auto_increment,
-        `name` varchar(255),
-        `trigger` varchar(255),
-        `execution_order` int(255),
-        `description` varchar(255),
-        `conditions` json,
-        `actions` json,
-        index `id` (`id`),
-        index `trigger` (`trigger`),
-        index `execution_order` (`execution_order`)
-      ) ENGINE = InnoDB;
-      SET foreign_key_checks = 1;
-    ");
+    $this->dropTable('automats');
+    $this->createTable('automats', [
+      'id' => 'int(8) primary key auto_increment',
+      'name' => 'varchar(255)',
+      'trigger' => 'varchar(255)',
+      'execution_order' => 'int(255)',
+      'description' => 'varchar(255)',
+      'conditions' => 'json',
+      'actions' => 'json',
+    ], ['id', 'trigger', 'execution_order']);
   }
 
   public function downgradeSchema(): void
   {
-    $this->db->execute("
-      set foreign_key_checks = 0;
-      drop table if exists `automats`;
-      set foreign_key_checks = 1;
-    ");
+    $this->dropTable('automats');
   }
 
   public function upgradeForeignKeys(): void

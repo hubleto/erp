@@ -9,12 +9,12 @@ class Campaign_0004 extends Migration
 
   public function upgradeSchema(): void
   {
-    $this->db->execute("alter table `email_marketing_campaigns` add `mail_body_template` text");
+    $this->addColumn('email_marketing_campaigns', 'mail_body_template', 'text');
   }
 
   public function downgradeSchema(): void
   {
-    $this->db->execute("alter table `email_marketing_campaigns` drop `mail_body_template`");
+    $this->dropColumn('email_marketing_campaigns', 'mail_body_template');
   }
 
   public function upgradeForeignKeys(): void

@@ -9,14 +9,13 @@ class Automat_0003 extends Migration
 {
   public function upgradeSchema(): void
   {
-    $this->db->execute("ALTER TABLE `automats` ADD COLUMN `is_enabled` int(1) NOT NULL DEFAULT 1 AFTER `name`");
-    $this->db->execute("ALTER TABLE `automats` ADD INDEX `is_enabled` (`is_enabled`)");
+    $this->addColumn('automats', 'is_enabled', 'int(1) NOT NULL DEFAULT 1', index: true, after: 'name');
   }
 
   public function downgradeSchema(): void
   {
-    $this->db->execute("ALTER TABLE `automats` DROP INDEX `is_enabled`");
-    $this->db->execute("ALTER TABLE `automats` DROP COLUMN `is_enabled`");
+    $this->dropIndex('automats', 'is_enabled');
+    $this->dropColumn('automats', 'is_enabled');
   }
 
   public function upgradeForeignKeys(): void

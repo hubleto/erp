@@ -9,14 +9,12 @@ class Unit_0003 extends Migration
 
   public function upgradeSchema(): void
   {
-    $this->db->execute("ALTER TABLE `product_units`
-      ADD COLUMN `tare_weight` decimal(14, 4) NULL DEFAULT NULL;");
+    $this->addColumn('product_units', 'tare_weight', 'decimal(14, 4) NULL DEFAULT NULL');
   }
 
   public function downgradeSchema(): void
   {
-    $this->db->execute("ALTER TABLE `product_units`
-      DROP COLUMN `tare_weight`;");
+    $this->dropColumn('product_units', 'tare_weight');
   }
 
   public function upgradeForeignKeys(): void

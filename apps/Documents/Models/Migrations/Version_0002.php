@@ -9,33 +9,27 @@ class Version_0002 extends Migration
 
   public function upgradeSchema(): void
   {
-    $this->db->execute('alter table `documents_versions` add `version` int(8)');
-    $this->db->execute('alter table `documents_versions` add index (`version`)');
+    $this->addColumn('documents_versions', 'version', 'int(8)', index: true);
 
-    $this->db->execute('alter table `documents_versions` add `created_on` datetime');
-    $this->db->execute('alter table `documents_versions` add index (`created_on`)');
+    $this->addColumn('documents_versions', 'created_on', 'datetime', index: true);
 
-    $this->db->execute('alter table `documents_versions` add `id_created_by` int(8)');
-    $this->db->execute('alter table `documents_versions` add index (`id_created_by`)');
+    $this->addColumn('documents_versions', 'id_created_by', 'int(8)', index: true);
   }
 
   public function downgradeSchema(): void
   {
-    $this->db->execute('alter table `documents_versions` drop `version`');
-    $this->db->execute('alter table `documents_versions` drop `created_on`');
-    $this->db->execute('alter table `documents_versions` drop `id_created_by`');
+    $this->dropColumn('documents_versions', 'version');
+    $this->dropColumn('documents_versions', 'created_on');
+    $this->dropColumn('documents_versions', 'id_created_by');
   }
 
   public function upgradeForeignKeys(): void
   {
-    $this->db->execute("
-      ALTER TABLE `documents_versions` ADD CONSTRAINT `fk__documents_versions__id_created_by` FOREIGN KEY (`id_created_by`)
-        REFERENCES `users` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
-    ");
+    $this->addForeignKey('documents_versions', 'id_created_by', 'users', name: 'fk__documents_versions__id_created_by');
   }
 
   public function downgradeForeignKeys(): void
   {
-    $this->db->execute("ALTER TABLE `documents_versions` DROP FOREIGN KEY `fk__documents_versions__id_created_by`");
+    $this->dropForeignKey('documents_versions', 'id_created_by', 'fk__documents_versions__id_created_by');
   }
 }

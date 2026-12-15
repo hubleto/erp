@@ -62,16 +62,34 @@ class Migration extends \Hubleto\Erp\Cli\Agent\Command
         throw new \Exception("Model '{$class}' does not exist in app '{$appNamespace}'.");
       }
 
-      $createTableCommands = array_filter($sqlGenerator->getSqlCreateTableCommands($classObject));
-      $createIndexCommands = array_filter($sqlGenerator->getSqlCreateIndexesCommands($classObject));
-      $createFkCommands = array_filter($sqlGenerator->getSqlCreateForeignKeysCommands($classObject));
-      $dropFkCommands = array_filter($sqlGenerator->getSqlDropForeignKeysCommands($classObject));
+      $definition = $sqlGenerator->getMigrationDefinition($classObject);
+      $table = $this->exportValue($definition['table']);
 
-      $dropTableIfExists = join(";\n", $sqlGenerator->getSqlDropTableIfExists($classObject)) . ';';
+      $upgradeSchema = ['$this->dropTable(' . $table . ');', '$this->createTable(' . $table . ', ['];
+      foreach ($definition['columns'] as $column => $columnDefinition) {
+        $upgradeSchema[] = '  ' . $this->exportValue($column) . ' => ' . $this->exportValue($columnDefinition) . ',';
+      }
+      $createTableTail = ']';
+      if (!empty($definition['indexes']) || !empty($definition['uniques'])) {
+        $createTableTail .= ', ' . $this->exportIndexes($definition['indexes']);
+      }
+      if (!empty($definition['uniques'])) {
+        $createTableTail .= ', ' . $this->exportIndexes($definition['uniques']);
+      }
+      if (strtolower($definition['engine']) != 'innodb') {
+        $createTableTail .= ', engine: ' . $this->exportValue($definition['engine']);
+      }
+      $upgradeSchema[] = $createTableTail . ');';
 
-      $upgradeSchema = join(";\n", $createTableCommands) . ';';
-      if (!empty($createIndexCommands)) {
-        $upgradeSchema .= "\n\n" . join("; ", $createIndexCommands) . ';';
+      $upgradeForeignKeys = [];
+      $downgradeForeignKeys = [];
+      foreach ($definition['foreignKeys'] as $fk) {
+        $upgradeForeignKeys[] = '$this->addForeignKey(' . $table . ', ' . $this->exportValue($fk['column']) . ', ' . $this->exportValue($fk['refTable'])
+          . ($fk['refColumn'] == 'id' ? '' : ', refColumn: ' . $this->exportValue($fk['refColumn']))
+          . (strtoupper($fk['onDelete']) == 'RESTRICT' ? '' : ', onDelete: ' . $this->exportValue(strtoupper($fk['onDelete'])))
+          . (strtoupper($fk['onUpdate']) == 'RESTRICT' ? '' : ', onUpdate: ' . $this->exportValue(strtoupper($fk['onUpdate'])))
+          . ');';
+        $downgradeForeignKeys[] = '$this->dropForeignKey(' . $table . ', ' . $this->exportValue($fk['column']) . ');';
       }
 
       $migrationCounter = 1;
@@ -80,10 +98,10 @@ class Migration extends \Hubleto\Erp\Cli\Agent\Command
         'appNamespace' => $appNamespace,
         'model' => $className,
         'date' => date('Ymd'),
-        'dropTableIfExists' => !empty($dropTableIfExists) ? '$this->db->execute("' . $dropTableIfExists . '");' : '',
-        'upgradeSchema' => !empty($upgradeSchema) ? '$this->db->execute("' . $upgradeSchema . '");' : '',
-        'upgradeForeignKeys' => !empty(join("; ", $createFkCommands)) ? '$this->db->execute("' . join("; ", $createFkCommands) . ';'. '");' : '',
-        'downgradeForeignKeys' => !empty(join("; ", $dropFkCommands)) ? '$this->db->execute("' .join("; ", $dropFkCommands) . ';'. '");' : '',
+        'upgradeSchema' => join("\n    ", $upgradeSchema),
+        'downgradeSchema' => '$this->dropTable(' . $table . ');',
+        'upgradeForeignKeys' => join("\n    ", $upgradeForeignKeys),
+        'downgradeForeignKeys' => join("\n    ", $downgradeForeignKeys),
         'migrationCounter' => '0001',
       ];
 
@@ -103,6 +121,37 @@ class Migration extends \Hubleto\Erp\Cli\Agent\Command
     $this->terminal()->yellow("\n");
     $this->terminal()->yellow("💡  TIPS:\n");
     $this->terminal()->yellow("💡  -> Make sure to verify whether the generated migrations are correct.\n");
+  }
+
+  /**
+   * Exports a string as a PHP literal for generated code.
+   *
+   * @param string $value The value.
+   *
+   * @return string PHP literal, e.g. 'varchar(255)'.
+   */
+  private function exportValue(string $value): string
+  {
+    return var_export($value, true);
+  }
+
+  /**
+   * Exports a list of indexes as a PHP array literal in the format of Migration::createTable().
+   *
+   * @param array<string, array<string>> $indexes Index name => list of column names.
+   *
+   * @return string PHP array literal, e.g. ['id', 'uid' => 'token', 'name_code' => ['name', 'code']].
+   */
+  private function exportIndexes(array $indexes): string
+  {
+    $items = [];
+    foreach ($indexes as $name => $columns) {
+      $columnsCode = count($columns) == 1
+        ? $this->exportValue($columns[0])
+        : '[' . join(', ', array_map(fn($c) => $this->exportValue($c), $columns)) . ']';
+      $items[] = ($name === $columns[0] ? '' : $this->exportValue((string) $name) . ' => ') . $columnsCode;
+    }
+    return '[' . join(', ', $items) . ']';
   }
 
 }

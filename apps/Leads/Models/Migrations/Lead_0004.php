@@ -9,12 +9,12 @@ class Lead_0004 extends Migration
 
   public function upgradeSchema(): void
   {
-    $this->db->execute('alter table `leads` add `shared_with` text');
+    $this->addColumn('leads', 'shared_with', 'text');
   }
 
   public function downgradeSchema(): void
   {
-    $this->db->execute('alter table `leads` drop `shared_with`');
+    $this->dropColumn('leads', 'shared_with');
   }
 
   public function upgradeForeignKeys(): void

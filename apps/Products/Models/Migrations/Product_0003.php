@@ -9,18 +9,16 @@ class Product_0003 extends Migration
 
   public function upgradeSchema(): void
   {
-    $this->db->execute("ALTER TABLE `products`
-      DROP COLUMN `unit`,
-      DROP COLUMN `package_unit`,
-      DROP COLUMN `package_amount`;");
+    $this->dropColumn('products', 'unit');
+    $this->dropColumn('products', 'package_unit');
+    $this->dropColumn('products', 'package_amount');
   }
 
   public function downgradeSchema(): void
   {
-    $this->db->execute("ALTER TABLE `products`
-      ADD COLUMN `unit` varchar(255) NULL DEFAULT NULL,
-      ADD COLUMN `package_unit` varchar(255) NULL DEFAULT NULL,
-      ADD COLUMN `package_amount` decimal(14, 4) NULL DEFAULT NULL;");
+    $this->addColumn('products', 'unit', 'varchar(255) NULL DEFAULT NULL');
+    $this->addColumn('products', 'package_unit', 'varchar(255) NULL DEFAULT NULL');
+    $this->addColumn('products', 'package_amount', 'decimal(14, 4) NULL DEFAULT NULL');
   }
 
   public function upgradeForeignKeys(): void

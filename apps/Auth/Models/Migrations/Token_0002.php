@@ -13,12 +13,12 @@ class Token_0002 extends Migration
 
   public function upgradeSchema(): void
   {
-    $this->db->execute('alter table `tokens` add `attempts` int(8) not null default 0');
+    $this->addColumn('tokens', 'attempts', 'int(8) not null default 0');
   }
 
   public function downgradeSchema(): void
   {
-    $this->db->execute('alter table `tokens` drop `attempts`');
+    $this->dropColumn('tokens', 'attempts');
   }
 
   public function upgradeForeignKeys(): void

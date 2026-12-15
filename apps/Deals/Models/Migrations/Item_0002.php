@@ -9,16 +9,15 @@ class Item_0002 extends Migration
 
   public function upgradeSchema(): void
   {
-    $this->db->execute('alter table `deal_items` add `unit_price` double(20,4)');
-    $this->db->execute('alter table `deal_items` add `title` varchar(255)');
-    $this->db->execute('alter table `deal_items` add `position` int(8)');
-    $this->db->execute('alter table `deal_items` add index(`position`)');
+    $this->addColumn('deal_items', 'unit_price', 'double(20,4)');
+    $this->addColumn('deal_items', 'title', 'varchar(255)');
+    $this->addColumn('deal_items', 'position', 'int(8)', index: true);
   }
 
   public function downgradeSchema(): void
   {
-    $this->db->execute('alter table `deals` drop `unit_price`');
-    $this->db->execute('alter table `deals` drop `title`');
+    $this->dropColumn('deals', 'unit_price');
+    $this->dropColumn('deals', 'title');
   }
 
   public function upgradeForeignKeys(): void

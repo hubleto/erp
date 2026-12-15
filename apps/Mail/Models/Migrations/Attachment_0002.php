@@ -9,13 +9,12 @@ class Attachment_0002 extends Migration
 
   public function upgradeSchema(): void
   {
-    $this->db->execute("alter table `mails_attachments` add `size` int(20)");
-    $this->db->execute("alter table `mails_attachments` add index(`size`)");
+    $this->addColumn('mails_attachments', 'size', 'int(20)', index: true);
   }
 
   public function downgradeSchema(): void
   {
-    $this->db->execute("alter table `mails_attachments` drop `size`");
+    $this->dropColumn('mails_attachments', 'size');
   }
 
   public function upgradeForeignKeys(): void

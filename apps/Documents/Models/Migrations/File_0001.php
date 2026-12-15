@@ -9,45 +9,31 @@ class File_0001 extends Migration
 
   public function upgradeSchema(): void
   {
-    $this->db->execute("
-      set foreign_key_checks = 0;
-      drop table if exists `files`;
-      create table `files` (
-        `id` int(8) primary key auto_increment,
-        `uid` varchar(255),
-        `id_folder` int(8) NULL default NULL,
-        `name` varchar(255),
-        `file` varchar(255),
-        `hyperlink` varchar(255),
-        `origin_link` varchar(255),
-        `is_public` int(1),
-        index `id` (`id`),
-        index `id_folder` (`id_folder`),
-        index `is_public` (`is_public`)
-      ) ENGINE = InnoDB;
-      SET foreign_key_checks = 1;
-    ");
+    $this->dropTable('files');
+    $this->createTable('files', [
+      'id' => 'int(8) primary key auto_increment',
+      'uid' => 'varchar(255)',
+      'id_folder' => 'int(8) NULL default NULL',
+      'name' => 'varchar(255)',
+      'file' => 'varchar(255)',
+      'hyperlink' => 'varchar(255)',
+      'origin_link' => 'varchar(255)',
+      'is_public' => 'int(1)',
+    ], ['id', 'id_folder', 'is_public']);
   }
 
   public function downgradeSchema(): void
   {
-    $this->db->execute("
-      set foreign_key_checks = 0;
-      drop table if exists `files`;
-      set foreign_key_checks = 1;
-    ");
+    $this->dropTable('files');
   }
 
   public function upgradeForeignKeys(): void
   {
-    $this->db->execute("
-      ALTER TABLE `files` ADD CONSTRAINT `fk__files__id_folder` FOREIGN KEY (`id_folder`)
-        REFERENCES `folders` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
-    ");
+    $this->addForeignKey('files', 'id_folder', 'folders', name: 'fk__files__id_folder');
   }
 
   public function downgradeForeignKeys(): void
   {
-    $this->db->execute("ALTER TABLE `folders` DROP FOREIGN KEY `fk__files__id_folder`");
+    $this->dropForeignKey('files', 'id_folder', 'fk__files__id_folder');
   }
 }

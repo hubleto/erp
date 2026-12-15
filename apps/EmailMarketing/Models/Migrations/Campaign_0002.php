@@ -9,12 +9,12 @@ class Campaign_0002 extends Migration
 
   public function upgradeSchema(): void
   {
-    $this->db->execute("alter table `email_marketing_campaigns` add `shared_with` text");
+    $this->addColumn('email_marketing_campaigns', 'shared_with', 'text');
   }
 
   public function downgradeSchema(): void
   {
-    $this->db->execute("alter table `email_marketing_campaigns` drop `shared_with`");
+    $this->dropColumn('email_marketing_campaigns', 'shared_with');
   }
 
   public function upgradeForeignKeys(): void

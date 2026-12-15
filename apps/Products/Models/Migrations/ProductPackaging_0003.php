@@ -19,25 +19,13 @@ class ProductPackaging_0003 extends Migration
 
   public function upgradeForeignKeys(): void
   {
-    $this->db->execute("ALTER TABLE `product_packagings`
-      DROP FOREIGN KEY `fk_product_packagings_id_product`;
-    ALTER TABLE `product_packagings`
-      ADD CONSTRAINT `fk_product_packagings_id_product`
-      FOREIGN KEY (`id_product`)
-      REFERENCES `products` (`id`)
-      ON DELETE CASCADE
-      ON UPDATE RESTRICT;");
+    $this->dropForeignKey('product_packagings', 'id_product', 'fk_product_packagings_id_product');
+    $this->addForeignKey('product_packagings', 'id_product', 'products', onDelete: 'CASCADE', name: 'fk_product_packagings_id_product');
   }
 
   public function downgradeForeignKeys(): void
   {
-    $this->db->execute("ALTER TABLE `product_packagings`
-      DROP FOREIGN KEY `fk_product_packagings_id_product`;
-    ALTER TABLE `product_packagings`
-      ADD CONSTRAINT `fk_product_packagings_id_product`
-      FOREIGN KEY (`id_product`)
-      REFERENCES `products` (`id`)
-      ON DELETE RESTRICT
-      ON UPDATE RESTRICT;");
+    $this->dropForeignKey('product_packagings', 'id_product', 'fk_product_packagings_id_product');
+    $this->addForeignKey('product_packagings', 'id_product', 'products', name: 'fk_product_packagings_id_product');
   }
 }

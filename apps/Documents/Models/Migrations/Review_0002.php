@@ -9,27 +9,23 @@ class Review_0002 extends Migration
 
   public function upgradeSchema(): void
   {
-    $this->db->execute('alter table `documents_reviews` change `comments` `comment` text');
-    $this->db->execute('alter table `documents_reviews` add `id_review_result` int(8)');
-    $this->db->execute('alter table `documents_reviews` add index (`id_review_result`)');
+    $this->changeColumn('documents_reviews', 'comments', 'comment', 'text');
+    $this->addColumn('documents_reviews', 'id_review_result', 'int(8)', index: true);
   }
 
   public function downgradeSchema(): void
   {
-    $this->db->execute('alter table `documents_reviews` drop `id_review_result`');
-    $this->db->execute('alter table `documents_reviews` change `comment` `comments` text`');
+    $this->dropColumn('documents_reviews', 'id_review_result');
+    $this->changeColumn('documents_reviews', 'comment', 'comments', 'text`');
   }
 
   public function upgradeForeignKeys(): void
   {
-    $this->db->execute("
-      ALTER TABLE `documents_reviews` ADD CONSTRAINT `fk__documents_reviews__id_review_result` FOREIGN KEY (`id_review_result`)
-        REFERENCES `documents_review_results` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
-    ");
+    $this->addForeignKey('documents_reviews', 'id_review_result', 'documents_review_results', name: 'fk__documents_reviews__id_review_result');
   }
 
   public function downgradeForeignKeys(): void
   {
-    $this->db->execute("ALTER TABLE `documents_reviews` DROP FOREIGN KEY `fk__documents_reviews__id_review_result`");
+    $this->dropForeignKey('documents_reviews', 'id_review_result', 'fk__documents_reviews__id_review_result');
   }
 }

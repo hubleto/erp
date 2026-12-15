@@ -9,15 +9,14 @@ class Lead_0002 extends Migration
 
   public function upgradeSchema(): void
   {
-    $this->db->execute('alter table `leads` add `email` varchar(255) after `id`');
-    $this->db->execute('alter table `leads` add `phone` varchar(255) after `email`');
-    $this->db->execute('alter table `leads` add index (`email`)');
+    $this->addColumn('leads', 'email', 'varchar(255)', index: true, after: 'id');
+    $this->addColumn('leads', 'phone', 'varchar(255)', after: 'email');
   }
 
   public function downgradeSchema(): void
   {
-    $this->db->execute('alter table `leads` drop `email`');
-    $this->db->execute('alter table `leads` drop `phone`');
+    $this->dropColumn('leads', 'email');
+    $this->dropColumn('leads', 'phone');
   }
 
   public function upgradeForeignKeys(): void

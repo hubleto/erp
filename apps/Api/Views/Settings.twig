@@ -37,13 +37,36 @@
 
   <div class="card">
     <div class="card-header">
-      {{ translate('Failed authentications') }}
+      {{ translate('Protection') }}
     </div>
     <div class="card-body flex flex-col gap-2">
+      {% if viewParams.allowHttp %}
+        <div class="alert alert-warning">{{ translate('API calls over plain HTTP are allowed. API keys and data travel unencrypted. Use it only for development.') }}</div>
+      {% endif %}
+      <div>
+        <label>
+          <input type="checkbox" name="allowHttp" value="1" {{ viewParams.allowHttp ? 'checked' : '' }} />
+          {{ translate('Allow API calls over plain HTTP (only for development)') }}
+        </label>
+        <div class="text-sm text-gray-500">{{ translate('By default, API calls must use HTTPS. Calls over plain HTTP are refused with HTTP status 403.') }}</div>
+      </div>
       <div>
         <label>{{ translate('Maximum failed authentications from one IP address in {{ minutes }} minutes', {'minutes': viewParams.failedAuthenticationsPeriodMinutes}) }}</label>
         <input type="number" min="0" step="1" name="maxFailedAuthentications" value="{{ viewParams.maxFailedAuthentications }}" placeholder="{{ viewParams.defaultMaxFailedAuthentications }}"></input>
         <div class="text-sm text-gray-500">{{ translate('Calls refused with HTTP status 401 (invalid API key, IP address not allowed by the key, invalid OAuth token). Over the limit, all calls from the IP address are refused with HTTP status 429 until older failures leave the period. 0 = unlimited. If empty, the default applies.') }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      {{ translate('Usage log') }}
+    </div>
+    <div class="card-body flex flex-col gap-2">
+      <div>
+        <label>{{ translate('Keep the usage log for (days)') }}</label>
+        <input type="number" min="0" step="1" name="usageRetentionDays" value="{{ viewParams.usageRetentionDays }}" placeholder="{{ viewParams.defaultUsageRetentionDays }}"></input>
+        <div class="text-sm text-gray-500">{{ translate('Older calls are deleted once a day. The rate limits need the calls of the last day, so at least 1 day is kept. 0 = keep forever. If empty, the default applies.') }}</div>
       </div>
     </div>
   </div>

@@ -14,6 +14,9 @@ use Hubleto\Framework\Exceptions\GeneralException;
 class Validator extends \Hubleto\Erp\Core
 {
 
+  /** Controller of a permission that permits all API controllers of the app. */
+  public const ALL_CONTROLLERS = '*';
+
   /**
    * Returns the full class name of an API controller of an app.
    *
@@ -122,21 +125,67 @@ class Validator extends \Hubleto\Erp\Core
    */
   public function validateAppAndController(string $app, string $controller): void
   {
-    $className = $this->getFullControllerClassName($app, $controller);
-
-    if (
-      !preg_match('/^[A-Za-z0-9_\\\\]+$/', $app)
-      || !preg_match('/^[A-Za-z0-9_\\\\]+$/', $controller)
-      || $this->appManager()->getApp($app) === null
-      || !class_exists($className)
-      || !is_subclass_of($className, \Hubleto\Erp\Controllers\ApiController::class)
-    ) {
+    if (!$this->isApiController($app, $controller)) {
       throw new GeneralException('Unknown app or controller.', 404);
     }
   }
 
   /**
+   * Returns TRUE if the app is enabled and the controller is an API controller of the app (a subclass of ApiController
+   * in the `Controllers\Api` folder of the app).
+   *
+   * @param string $app Namespace of the app.
+   * @param string $controller Name of the controller in the `Controllers\Api` folder of the app.
+   *
+   * @return bool
+   */
+  public function isApiController(string $app, string $controller): bool
+  {
+    $className = $this->getFullControllerClassName($app, $controller);
+
+    return
+      preg_match('/^[A-Za-z0-9_\\\\]+$/', $app)
+      && preg_match('/^[A-Za-z0-9_\\\\]+$/', $controller)
+      && $this->appManager()->getApp($app) !== null
+      && class_exists($className)
+      && is_subclass_of($className, \Hubleto\Erp\Controllers\ApiController::class)
+    ;
+  }
+
+  /**
+   * Returns the API controllers of the enabled apps, for the picker in the permissions of a key.
+   *
+   * @return array<int, array{app: string, controllers: array<int, string>}> Apps with at least one API controller, sorted by namespace.
+   *   Controllers are names relative to the `Controllers\Api` folder of the app, e.g. `GetContacts`.
+   */
+  public function getApiControllers(): array
+  {
+    $result = [];
+
+    foreach ($this->appManager()->getEnabledApps() as $app) {
+      $prefix = $app->namespace . '\\Controllers\\Api\\';
+      $controllers = [];
+
+      foreach ($app->getAvailableControllerClasses() as $className) {
+        if (str_starts_with($className, $prefix) && is_subclass_of($className, \Hubleto\Erp\Controllers\ApiController::class)) {
+          $controllers[] = substr($className, strlen($prefix));
+        }
+      }
+
+      if (count($controllers) > 0) {
+        sort($controllers);
+        $result[] = ['app' => $app->namespace, 'controllers' => $controllers];
+      }
+    }
+
+    usort($result, fn($a, $b) => strcmp($a['app'], $b['app']));
+
+    return $result;
+  }
+
+  /**
    * Validates that the API key is permitted to call the controller of the app.
+   * A permission with the controller ALL_CONTROLLERS permits all API controllers of the app.
    *
    * @param KeyRecord $keyRecord Record of the API key, as returned by validateApiKey().
    * @param string $app Namespace of the app.
@@ -149,7 +198,7 @@ class Validator extends \Hubleto\Erp\Core
   public function validatePermission(KeyRecord $keyRecord, string $app, string $controller): void
   {
     foreach ($keyRecord->PERMISSIONS as $permission) {
-      if ($permission->app == $app && $permission->controller == $controller) {
+      if ($permission->app == $app && ($permission->controller == $controller || $permission->controller === self::ALL_CONTROLLERS)) {
         return;
       }
     }

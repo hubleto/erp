@@ -2,6 +2,7 @@
 
 namespace Hubleto\App\Community\Api\Controllers;
 
+use Hubleto\App\Community\Api\Crons\CleanUsages;
 use Hubleto\App\Community\Api\Services\Csrf;
 use Hubleto\App\Community\Api\Services\IpFilter;
 use Hubleto\App\Community\Api\Services\RateLimiter;
@@ -12,6 +13,8 @@ use Hubleto\App\Community\Auth\Services\OAuthTokenValidator;
  * Settings of `api/call`:
  *   - app-wide IP whitelist and blacklist, checked before the API key (see Services\Validator::validateGlobalIp());
  *   - limit of failed authentications per IP address (see Services\RateLimiter::checkFailedAuthentications());
+ *   - plain HTTP allowed (only for development, see Controllers\Call);
+ *   - how long the usage log is kept (see Crons\CleanUsages);
  *   - the OAuth server that authenticates callers (see Auth app, Services\OAuthTokenValidator).
  * Changes are saved only from a POST request with a valid CSRF token.
  */
@@ -23,6 +26,8 @@ class Settings extends \Hubleto\Erp\Controller
     'ipWhitelist' => 'api/ipWhitelist',
     'ipBlacklist' => 'api/ipBlacklist',
     'maxFailedAuthentications' => 'api/maxFailedAuthentications',
+    'allowHttp' => 'api/allowHttp',
+    'usageRetentionDays' => 'api/usageRetentionDays',
     'issuer' => 'api/oauth/issuer',
     'audience' => 'api/oauth/audience',
     'jwksUri' => 'api/oauth/jwksUri',
@@ -83,6 +88,7 @@ class Settings extends \Hubleto\Erp\Controller
     $this->viewParams['currentIp'] = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
     $this->viewParams['defaultMaxFailedAuthentications'] = RateLimiter::DEFAULT_MAX_FAILED_AUTHENTICATIONS;
     $this->viewParams['failedAuthenticationsPeriodMinutes'] = intdiv(RateLimiter::FAILED_AUTHENTICATIONS_PERIOD, 60);
+    $this->viewParams['defaultUsageRetentionDays'] = CleanUsages::DEFAULT_RETENTION_DAYS;
     $this->viewParams['defaultAudience'] = $this->config()->getAsString('accountUid');
     $this->viewParams['isOAuthConfigured'] = $this->getService(OAuthJwksProvider::class)->isConfigured();
     $this->viewParams['csrfToken'] = $csrf->getToken();
@@ -116,6 +122,10 @@ class Settings extends \Hubleto\Erp\Controller
 
     if ($values['maxFailedAuthentications'] !== '' && !ctype_digit($values['maxFailedAuthentications'])) {
       $errors[] = $this->translate('The limit of failed authentications must be a whole number (0 = unlimited).');
+    }
+
+    if ($values['usageRetentionDays'] !== '' && !ctype_digit($values['usageRetentionDays'])) {
+      $errors[] = $this->translate('The number of days to keep the usage log must be a whole number (0 = keep forever).');
     }
 
     foreach (['issuer', 'jwksUri'] as $input) {

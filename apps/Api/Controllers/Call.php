@@ -16,6 +16,7 @@ use Hubleto\Framework\Exceptions\NotEnoughPermissionsException;
  * Entry point for external systems that call Hubleto (`api/call`).
  *
  * How it works
+ *   - Calls must use HTTPS. Plain HTTP can be allowed only for development (API > Settings, config `api/allowHttp`).
  *   - Calls are POST requests with a JSON body: `app`, `controller` and `vars` (parameters of the controller).
  *   - Every call needs an API key, sent in the header `X-Api-Key` (see Models\Key). Only the hash of the key is stored (Services\KeyGenerator).
  *   - The key decides which API controllers may be called (Models\Permission), from which IP addresses (IP lists of the key
@@ -61,10 +62,10 @@ class Call extends \Hubleto\Erp\Controllers\ApiController
 
   /**
    * Validates the API call, runs the target API controller on behalf of the user of the API key and logs the usage.
-   * Order of validations: method (405), signed-in session (400), app-wide IP lists (403), failed authentications of the IP address (429),
+   * Order of validations: method (405), HTTPS (403), signed-in session (400), app-wide IP lists (403), failed authentications of the IP address (429),
    * API key (401), IP lists of the key (401), OAuth token (401, only if configured), rate limit of the key (429), parameters (400),
    * app and controller (404), permissions of the key (403), user of the key (403), permissions of the user (403).
-   * Calls refused by the first four validations are not logged, so they cost no database write.
+   * Calls refused by the first five validations are not logged, so they cost no database write.
    * Messages are in English only. Error details are returned only if the `api/debug` config is set.
    *
    * @return array
@@ -121,6 +122,11 @@ class Call extends \Hubleto\Erp\Controllers\ApiController
     if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
       header('Allow: POST');
       throw new GeneralException('Only POST is allowed.', 405);
+    }
+
+    // the API key and the data would travel in plain text. Plain HTTP can be allowed only for development (API > Settings).
+    if (!$this->isHttps() && !$this->config()->getAsBool('api/allowHttp')) {
+      throw new GeneralException('HTTPS is required.', 403);
     }
 
     // API calls run on behalf of the user of the API key, never in a session of a signed-in user
@@ -336,6 +342,17 @@ class Call extends \Hubleto\Erp\Controllers\ApiController
       header('WWW-Authenticate: Bearer');
       throw new GeneralException('OAuth authentication failed.', 401);
     }
+  }
+
+  /**
+   * Returns TRUE if the request came over HTTPS. There is no proxy in front of Hubleto, so headers like X-Forwarded-Proto are not trusted.
+   *
+   * @return bool
+   */
+  private function isHttps(): bool
+  {
+    $https = strtolower((string) ($_SERVER['HTTPS'] ?? ''));
+    return ($https !== '' && $https !== 'off') || (string) ($_SERVER['SERVER_PORT'] ?? '') === '443';
   }
 
   /**

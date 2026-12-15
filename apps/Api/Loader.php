@@ -24,6 +24,8 @@ class Loader extends \Hubleto\Erp\App
 
     // routes
     $this->getService(Routes::class)->init($this);
+
+    $this->cronManager()->addCron(Crons\CleanUsages::class);
   }
 
   // upgradeSchema

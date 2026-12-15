@@ -15,6 +15,8 @@ use Hubleto\Framework\Db\Column\Lookup;
 use Hubleto\Framework\Db\Column\Password;
 use Hubleto\Framework\Db\Column\Text;
 use Hubleto\Framework\Db\Column\Varchar;
+use Hubleto\Framework\Exceptions\GeneralException;
+use Hubleto\App\Community\Api\Services\Validator;
 
 
 class Permission extends \Hubleto\Erp\Model
@@ -33,8 +35,9 @@ class Permission extends \Hubleto\Erp\Model
   {
     return array_merge(parent::describeColumns(), [
       'id_key' => (new Lookup($this, $this->translate('Key'), Key::class))->setDefaultVisible()->setRequired()->setReadonly(),
-      'app' => (new Varchar($this, $this->translate('App')))->setDefaultVisible()->setRequired()->setHint($this->translate('Namespace of the app, e.g. `Hubleto\App\Community\Deals`.'))->setDefaultVisible(),
-      'controller' => (new Varchar($this, $this->translate('Controller')))->setDefaultVisible()->setRequired()->setDefaultVisible(),
+      'app' => (new Varchar($this, $this->translate('App')))->setDefaultVisible()->setRequired()->setHint($this->translate('Namespace of an enabled app, e.g. `Hubleto\App\Community\Deals`.'))->setDefaultVisible(),
+      'controller' => (new Varchar($this, $this->translate('Controller')))->setDefaultVisible()->setRequired()
+        ->setHint($this->translate('Name of an API controller of the app (in its folder Controllers/Api), e.g. `GetContacts`, or * for all API controllers of the app.')),
     ]);
   }
 
@@ -61,7 +64,7 @@ class Permission extends \Hubleto\Erp\Model
   }
 
   /**
-   * Only administrators can create permissions of API keys.
+   * Only administrators can create permissions of API keys. Validates the app and the controller.
    *
    * @param array $record
    *
@@ -70,11 +73,11 @@ class Permission extends \Hubleto\Erp\Model
   public function onBeforeCreate(array $record): array
   {
     $this->permissionsManager()->throwIfNotAdministrator();
-    return parent::onBeforeCreate($record);
+    return parent::onBeforeCreate($this->validateTarget($record));
   }
 
   /**
-   * Only administrators can update permissions of API keys.
+   * Only administrators can update permissions of API keys. Validates the app and the controller.
    *
    * @param array $record
    *
@@ -83,7 +86,7 @@ class Permission extends \Hubleto\Erp\Model
   public function onBeforeUpdate(array $record): array
   {
     $this->permissionsManager()->throwIfNotAdministrator();
-    return parent::onBeforeUpdate($record);
+    return parent::onBeforeUpdate($this->validateTarget($record));
   }
 
   /**
@@ -97,6 +100,39 @@ class Permission extends \Hubleto\Erp\Model
   {
     $this->permissionsManager()->throwIfNotAdministrator();
     return parent::onBeforeDelete($id);
+  }
+
+  /**
+   * Normalizes and validates the app and the controller of a saved record: the app must be enabled, and the controller must be
+   * an API controller of the app, or Validator::ALL_CONTROLLERS for all API controllers of the app.
+   * Skipped if the record does not contain both columns.
+   *
+   * @param array $record
+   *
+   * @throws GeneralException If the app or the controller is not valid.
+   *
+   * @return array The record with the app and the controller trimmed.
+   */
+  public function validateTarget(array $record): array
+  {
+    if (!array_key_exists('app', $record) || !array_key_exists('controller', $record)) return $record;
+
+    $record['app'] = trim((string) $record['app'], " \\\t\n\r");
+    $record['controller'] = trim((string) $record['controller'], " \\\t\n\r");
+
+    if ($this->appManager()->getApp($record['app']) === null) {
+      throw new GeneralException($this->translate('The app {{ app }} is not enabled.', ['app' => $record['app']]));
+    }
+
+    $isAllControllers = $record['controller'] === Validator::ALL_CONTROLLERS;
+    if (!$isAllControllers && !$this->getService(Validator::class)->isApiController($record['app'], $record['controller'])) {
+      throw new GeneralException($this->translate(
+        '{{ controller }} is not an API controller of the app {{ app }}.',
+        ['controller' => $record['controller'], 'app' => $record['app']]
+      ));
+    }
+
+    return $record;
   }
 
 }

@@ -25,6 +25,7 @@ use Hubleto\Framework\Exceptions\NotEnoughPermissionsException;
  *   - Calls are logged in the usage log (Models\Usage), also refused ones. The log is used for the rate limit of the key
  *     and for the limit of failed authentications per IP address (Services\RateLimiter). Over a limit, the call gets HTTP status 429.
  *   - Each response has the header X-Request-Id, stored in the usage log. Error responses contain it as `requestId`.
+ *   - `api/endpoints` (Controllers\Endpoints) lists the API controllers the key may call, authenticated the same way.
  *
  * OAuth (optional, configured in API > Settings)
  *   Hubleto is NOT an OAuth server here, it does not issue tokens. It only validates tokens issued by another OAuth server
@@ -110,14 +111,50 @@ class Call extends \Hubleto\Erp\Controllers\ApiController
   }
 
   /**
-   * Reads the parameters of the call and validates them, the IP address, the API key, the OAuth authentication and the rate limits.
+   * Authenticates the call (see authenticate()), then reads and validates its parameters.
    * Inserts the row of the usage log before the target controller runs, so running calls count for the rate limit.
    *
    * @throws GeneralException With the HTTP status code (see REJECTION_STATUS_CODES) if the call is rejected.
    *
    * @return array{key: KeyRecord, app: string, controller: string, vars: array}
    */
-  private function validateCall(): array
+  protected function validateCall(): array
+  {
+    $router = $this->router();
+    $app = trim($router->urlParamAsString('app'), '\\');
+    $controller = trim($router->urlParamAsString('controller'), '\\');
+
+    $keyRecord = $this->authenticate($app, $controller);
+
+    // parameters only after the authentication: callers without a valid key always get 401, which counts as a failed authentication
+    $vars = $this->parseVars($router->getUrlParams()['vars'] ?? null);
+
+    if (empty($app) || empty($controller)) {
+      throw new GeneralException('Missing app or controller.', 400);
+    }
+
+    $this->logPendingUsage();
+
+    return [
+      'key' => $keyRecord,
+      'app' => $app,
+      'controller' => $controller,
+      'vars' => $vars,
+    ];
+  }
+
+  /**
+   * Validates the method, HTTPS, the IP address, the API key, the OAuth authentication and the rate limits. Used also by Controllers\Endpoints.
+   * After the cheap checks (method, HTTPS, session, app-wide IP lists, failed authentications), the call is logged (see finishUsage()).
+   *
+   * @param string $app App to log in the usage log.
+   * @param string $controller Controller to log in the usage log.
+   *
+   * @throws GeneralException With the HTTP status code (see REJECTION_STATUS_CODES) if the call is rejected.
+   *
+   * @return KeyRecord The authenticated API key.
+   */
+  protected function authenticate(string $app, string $controller): KeyRecord
   {
     if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
       header('Allow: POST');
@@ -125,7 +162,7 @@ class Call extends \Hubleto\Erp\Controllers\ApiController
     }
 
     // the API key and the data would travel in plain text. Plain HTTP can be allowed only for development (API > Settings).
-    if (!$this->isHttps() && !$this->config()->getAsBool('api/allowHttp')) {
+    if (!$this->env()->isHttps() && !$this->config()->getAsBool('api/allowHttp')) {
       throw new GeneralException('HTTPS is required.', 403);
     }
 
@@ -145,12 +182,9 @@ class Call extends \Hubleto\Erp\Controllers\ApiController
     $rateLimiter->checkFailedAuthentications($ip);
 
     // from here on, the call is logged
-    $router = $this->router();
 
     // the key only from the header: keys in URLs or bodies end up in logs of web servers and proxies
     $key = trim((string) ($_SERVER['HTTP_X_API_KEY'] ?? ''));
-    $app = trim($router->urlParamAsString('app'), '\\');
-    $controller = trim($router->urlParamAsString('controller'), '\\');
 
     $this->usage = [
       'id_key' => null,
@@ -170,23 +204,20 @@ class Call extends \Hubleto\Erp\Controllers\ApiController
     $this->authenticateWithOAuth($keyRecord);
     $rateLimiter->checkKey($keyRecord);
 
-    // parameters only after the authentication: callers without a valid key always get 401, which counts as a failed authentication
-    $vars = $this->parseVars($router->getUrlParams()['vars'] ?? null);
+    return $keyRecord;
+  }
 
-    if (empty($app) || empty($controller)) {
-      throw new GeneralException('Missing app or controller.', 400);
-    }
-
+  /**
+   * Inserts the row of the usage log with the status 'pending'. It is updated when the call ends (see finishUsage()).
+   * Must be called after authenticate() and before AuthProvider::startActAs(): the Usage model is read-only while acting.
+   *
+   * @return void
+   */
+  protected function logPendingUsage(): void
+  {
     /** @var Usage */
     $mUsage = $this->getModel(Usage::class);
     $this->usage['id'] = (int) $mUsage->record->recordCreate($this->usage)['id'];
-
-    return [
-      'key' => $keyRecord,
-      'app' => $app,
-      'controller' => $controller,
-      'vars' => $vars,
-    ];
   }
 
   /**
@@ -257,6 +288,25 @@ class Call extends \Hubleto\Erp\Controllers\ApiController
    */
   private function throwIfTargetNotPermitted(\Hubleto\Erp\Controllers\ApiController $controllerObject, string $appNamespace): void
   {
+    $error = $this->getTargetPermissionError($controllerObject, $appNamespace);
+
+    if ($error !== '') {
+      $this->logger()->warning('Api call: user #' . $this->authProvider()->getUserId() . ' can not run ' . get_class($controllerObject) . ': ' . $error);
+      throw new GeneralException('The user of the API key is not allowed to run the API controller.', 403);
+    }
+  }
+
+  /**
+   * Returns why the active user (the user of the API key) may not run the target controller, or '' if the user may run it.
+   * Used also by Controllers\Endpoints.
+   *
+   * @param \Hubleto\Erp\Controllers\ApiController $controllerObject Target controller.
+   * @param string $appNamespace Namespace of the app of the target controller.
+   *
+   * @return string
+   */
+  protected function getTargetPermissionError(\Hubleto\Erp\Controllers\ApiController $controllerObject, string $appNamespace): string
+  {
     $permissionsManager = $this->permissionsManager();
     $app = $this->appManager()->getApp($appNamespace);
 
@@ -269,9 +319,10 @@ class Call extends \Hubleto\Erp\Controllers\ApiController
         $permissionsManager->check($controllerObject->permission);
       }
     } catch (NotEnoughPermissionsException $e) {
-      $this->logger()->warning('Api call: user #' . $this->authProvider()->getUserId() . ' can not run ' . get_class($controllerObject) . ': ' . $e->getMessage());
-      throw new GeneralException('The user of the API key is not allowed to run the API controller.', 403);
+      return $e->getMessage();
     }
+
+    return '';
   }
 
   /**
@@ -342,17 +393,6 @@ class Call extends \Hubleto\Erp\Controllers\ApiController
       header('WWW-Authenticate: Bearer');
       throw new GeneralException('OAuth authentication failed.', 401);
     }
-  }
-
-  /**
-   * Returns TRUE if the request came over HTTPS. There is no proxy in front of Hubleto, so headers like X-Forwarded-Proto are not trusted.
-   *
-   * @return bool
-   */
-  private function isHttps(): bool
-  {
-    $https = strtolower((string) ($_SERVER['HTTPS'] ?? ''));
-    return ($https !== '' && $https !== 'off') || (string) ($_SERVER['SERVER_PORT'] ?? '') === '443';
   }
 
   /**

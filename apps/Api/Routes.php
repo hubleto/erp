@@ -28,6 +28,7 @@ class Routes extends \Hubleto\Erp\Core
     $this->router()->get([
       '/^api\/?$/' => Controllers\Home::class,
       '/^api\/call\/?$/' => Controllers\Call::class,
+      '/^api\/endpoints\/?$/' => Controllers\Endpoints::class,
       '/^api\/settings\/?$/' => Controllers\Settings::class,
       '/^api\/how-to-use\/?$/' => Controllers\HowToUse::class,
       '/^api\/controllers\/?$/' => Controllers\ApiControllers::class,

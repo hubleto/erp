@@ -197,13 +197,29 @@ class Validator extends \Hubleto\Erp\Core
    */
   public function validatePermission(KeyRecord $keyRecord, string $app, string $controller): void
   {
+    if (!$this->isPermitted($keyRecord, $app, $controller)) {
+      throw new GeneralException('Not enough permissions to run the API controller.', 403);
+    }
+  }
+
+  /**
+   * Returns TRUE if the API key has a permission for the controller of the app (the controller itself or ALL_CONTROLLERS).
+   *
+   * @param KeyRecord $keyRecord Record of the API key, with its permissions.
+   * @param string $app Namespace of the app.
+   * @param string $controller Name of the controller in the `Controllers\Api` folder of the app.
+   *
+   * @return bool
+   */
+  public function isPermitted(KeyRecord $keyRecord, string $app, string $controller): bool
+  {
     foreach ($keyRecord->PERMISSIONS as $permission) {
       if ($permission->app == $app && ($permission->controller == $controller || $permission->controller === self::ALL_CONTROLLERS)) {
-        return;
+        return true;
       }
     }
 
-    throw new GeneralException('Not enough permissions to run the API controller.', 403);
+    return false;
   }
 
 }

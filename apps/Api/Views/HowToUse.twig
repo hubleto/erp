@@ -154,6 +154,12 @@ curl -X POST '{{ apiUrl }}' \
   -H "Authorization: Bearer $TOKEN" \
   -d '{"app": "Hubleto\\App\\Community\\Contacts", "controller": "GetCustomerContacts", "vars": {"idCustomer": 1}}'</pre>
 
+      <div><b>{{ translate('List the API controllers the key may call') }}</b></div>
+      <pre class="text-xs bg-yellow-50 p-2 whitespace-pre-wrap">curl -X POST '{{ config.projectUrl }}/api/endpoints' -H 'X-Api-Key: &lt;API key&gt;'
+
+# response: {"status": "success", "endpoints": [{"app": "Hubleto\\App\\Community\\Contacts", "controller": "GetCustomerContacts"}]}</pre>
+      <div>{{ translate('The list contains the API controllers of enabled apps that the key has a permission for and that the user of the key may run. It is checked like any other call (HTTPS, IP lists, OAuth, rate limit) and logged in the usage log.') }}</div>
+
       <div><b>{{ translate('Show the HTTP status and the headers of the response') }}</b></div>
       <pre class="text-xs bg-yellow-50 p-2 whitespace-pre-wrap">curl -i -X POST '{{ apiUrl }}' -H 'Content-Type: application/json' -H 'X-Api-Key: &lt;API key&gt;' \
   -d '{"app": "Hubleto\\App\\Community\\Contacts", "controller": "GetCustomerContacts", "vars": {}}'</pre>

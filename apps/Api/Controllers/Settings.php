@@ -3,18 +3,23 @@
 namespace Hubleto\App\Community\Api\Controllers;
 
 use Hubleto\App\Community\Api\Services\Csrf;
+use Hubleto\App\Community\Api\Services\IpFilter;
 use Hubleto\App\Community\Auth\Services\OAuthJwksProvider;
 use Hubleto\App\Community\Auth\Services\OAuthTokenValidator;
 
 /**
- * Settings of the OAuth server that authenticates callers of `api/call` (see Auth app, Services\OAuthTokenValidator).
+ * Settings of `api/call`:
+ *   - app-wide IP whitelist and blacklist, checked before the API key (see Services\Validator::validateGlobalIp());
+ *   - the OAuth server that authenticates callers (see Auth app, Services\OAuthTokenValidator).
  * Changes are saved only from a POST request with a valid CSRF token.
  */
-class OAuth extends \Hubleto\Erp\Controller
+class Settings extends \Hubleto\Erp\Controller
 {
 
   /** Config values edited by this controller (input name => config path). */
   public const SETTINGS = [
+    'ipWhitelist' => 'api/ipWhitelist',
+    'ipBlacklist' => 'api/ipBlacklist',
     'issuer' => 'api/oauth/issuer',
     'audience' => 'api/oauth/audience',
     'jwksUri' => 'api/oauth/jwksUri',
@@ -31,7 +36,7 @@ class OAuth extends \Hubleto\Erp\Controller
   }
 
   /**
-   * Saves the settings (action `save`) or tests the connection to the OAuth server (action `test`) and renders the settings.
+   * Saves the settings (action `save`) or tests the connection to the OAuth server (action `testOAuth`) and renders the settings.
    *
    * @return void
    */
@@ -63,8 +68,8 @@ class OAuth extends \Hubleto\Erp\Controller
           $this->saveSettings($values);
           $message = $this->translate('Settings were saved.');
         }
-      } elseif ($action === 'test') {
-        $testResult = $this->test();
+      } elseif ($action === 'testOAuth') {
+        $testResult = $this->testOAuth();
       }
     }
 
@@ -72,14 +77,15 @@ class OAuth extends \Hubleto\Erp\Controller
       $this->viewParams[$input] = $this->config()->getAsString($path);
     }
 
+    $this->viewParams['currentIp'] = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
     $this->viewParams['defaultAudience'] = $this->config()->getAsString('accountUid');
-    $this->viewParams['isConfigured'] = $this->getService(OAuthJwksProvider::class)->isConfigured();
+    $this->viewParams['isOAuthConfigured'] = $this->getService(OAuthJwksProvider::class)->isConfigured();
     $this->viewParams['csrfToken'] = $csrf->getToken();
     $this->viewParams['errors'] = $errors;
     $this->viewParams['message'] = $message;
     $this->viewParams['testResult'] = $testResult;
 
-    $this->setView('@Hubleto:App:Community:Api/OAuth.twig');
+    $this->setView('@Hubleto:App:Community:Api/Settings.twig');
   }
 
   /**
@@ -92,6 +98,16 @@ class OAuth extends \Hubleto\Erp\Controller
   public function validateSettings(array $values): array
   {
     $errors = [];
+
+    /** @var IpFilter */
+    $ipFilter = $this->getService(IpFilter::class);
+
+    foreach (['ipWhitelist', 'ipBlacklist'] as $input) {
+      $invalidEntries = $ipFilter->getInvalidEntries($values[$input]);
+      if (count($invalidEntries) > 0) {
+        $errors[] = $this->translate('Invalid IP address or CIDR range: {{ entries }}', ['entries' => implode(', ', $invalidEntries)]);
+      }
+    }
 
     foreach (['issuer', 'jwksUri'] as $input) {
       if (
@@ -116,7 +132,7 @@ class OAuth extends \Hubleto\Erp\Controller
 
   /**
    * Saves the settings. Empty values are deleted, so defaults apply (e.g. audience = account UID).
-   * Deletes the cached JWKS.
+   * Deletes the cached JWKS, because the OAuth server may have changed.
    *
    * @param array $values Validated values (input name => value).
    *
@@ -137,11 +153,11 @@ class OAuth extends \Hubleto\Erp\Controller
   }
 
   /**
-   * Tests the saved settings: reads the static public key, or fetches the JWKS (via discovery, if needed).
+   * Tests the saved OAuth settings: reads the static public key, or fetches the JWKS (via discovery, if needed).
    *
    * @return array{ok: bool, message: string, jwksUri: string, keyIds: array}
    */
-  public function test(): array
+  public function testOAuth(): array
   {
     /** @var OAuthJwksProvider */
     $jwksProvider = $this->getService(OAuthJwksProvider::class);

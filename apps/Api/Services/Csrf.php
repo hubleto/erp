@@ -3,8 +3,10 @@
 namespace Hubleto\App\Community\Api\Services;
 
 /**
- * CSRF protection of the settings forms of the Api app (e.g. Controllers\OAuth): a random token is stored
- * in the session once and rendered as a hidden input. A form submission is accepted only with this token.
+ * CSRF protection of the Api app:
+ *   - the settings form (Controllers\Settings): a random token is stored in the session once and rendered as a hidden input.
+ *     A form submission is accepted only with this token;
+ *   - JSON endpoints used by the UI (Controllers\TestKey, Controllers\KeySecret): only JSON POST requests are accepted.
  */
 class Csrf extends \Hubleto\Erp\Core
 {
@@ -40,6 +42,20 @@ class Csrf extends \Hubleto\Erp\Core
   {
     $expected = $this->sessionManager()->get(self::SESSION_PATH);
     return is_string($expected) && $expected !== '' && hash_equals($expected, $token);
+  }
+
+  /**
+   * Returns TRUE if the request is a POST with a JSON body. Protects JSON endpoints used by the UI (e.g. Controllers\TestKey):
+   * a cross-site HTML form can not send JSON, and a cross-site script can not send it without a CORS preflight.
+   *
+   * @return bool
+   */
+  public function isJsonPost(): bool
+  {
+    return
+      ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST'
+      && str_contains(strtolower($_SERVER['CONTENT_TYPE'] ?? ''), 'application/json')
+    ;
   }
 
 }

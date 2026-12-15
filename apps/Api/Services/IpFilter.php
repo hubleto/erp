@@ -3,7 +3,7 @@
 namespace Hubleto\App\Community\Api\Services;
 
 /**
- * IP whitelists and blacklists of the Api app: app-wide (config `api/ipWhitelist`, `api/ipBlacklist`, see Controllers\Security)
+ * IP whitelists and blacklists of the Api app: app-wide (config `api/ipWhitelist`, `api/ipBlacklist`, see Controllers\Settings)
  * and per API key (`ip_address_whitelist`, `ip_address_blacklist`).
  *
  * A list is a text with entries separated by commas, semicolons, spaces or new lines. An entry is an IP address (IPv4 or IPv6)

@@ -29,8 +29,9 @@ class Validator extends \Hubleto\Erp\Core
 
   /**
    * Validates the API key and returns its record, including its permissions.
-   * All failures (unknown, disabled or expired key) give the same message, so the response does not reveal which keys exist.
-   * A key without `valid_until` never expires.
+   * The key is looked up by its hash (see KeyGenerator).
+   * All failures (unknown, disabled, not yet valid or expired key) give the same message, so the response does not reveal which keys exist.
+   * A key without `valid_from` is valid immediately, a key without `valid_until` never expires.
    *
    * @param string $key The API key sent by the caller.
    *
@@ -43,11 +44,15 @@ class Validator extends \Hubleto\Erp\Core
     /** @var Key */
     $mKey = $this->getModel(Key::class);
 
-    $keyRecord = empty($key) ? null : $mKey->record->with('PERMISSIONS')->where('key', $key)->first();
+    $keyRecord = $key === '' ? null : $mKey->record->with('PERMISSIONS')
+      ->where('key_hash', $this->getService(KeyGenerator::class)->hash($key))
+      ->first()
+    ;
 
     if (
       !$keyRecord
       || !$keyRecord->is_enabled
+      || (!empty($keyRecord->valid_from) && strtotime((string) $keyRecord->valid_from) > time())
       || (!empty($keyRecord->valid_until) && strtotime((string) $keyRecord->valid_until) < time())
     ) {
       throw new GeneralException('Invalid API key.', 401);

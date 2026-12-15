@@ -19,8 +19,8 @@ const TableKeys = (props: TableKeysProps) => {
     baseUrlSlug='api/keys'
     formModalProps={{type: 'right wide'}}
     renderCell={(table: TableMeta, columnName: string, column: any, data: any, options: any) => {
-      if (columnName == "key") {
-        return data.key.substr(0, 8) + ' ...';
+      if (columnName == "key_prefix") {
+        return data.key_prefix ? data.key_prefix + '...' : '-';
       } else {
         return table.renderDefaultCell(columnName, column, data, options);
       }

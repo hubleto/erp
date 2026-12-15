@@ -15,11 +15,13 @@ use Hubleto\Framework\Exceptions\NotEnoughPermissionsException;
  * Entry point for external systems that call Hubleto (`api/call`).
  *
  * How it works
- *   - Every call needs an API key (see Models\Key). The key decides which API controllers may be called (Models\Permission)
- *     and the user on behalf of whom the calls run (`id_on_behalf_of_user`): permissions and record-level restrictions of that user apply.
+ *   - Calls are POST requests with a JSON body: `app`, `controller` and `vars` (parameters of the controller).
+ *   - Every call needs an API key, sent in the header `X-Api-Key` (see Models\Key). Only the hash of the key is stored (Services\KeyGenerator).
+ *   - The key decides which API controllers may be called (Models\Permission), from which IP addresses (IP lists of the key
+ *     and app-wide IP lists in API > Settings), and the user on behalf of whom the calls run (`id_on_behalf_of_user`): permissions and record-level restrictions of that user apply.
  *   - Calls from a session of a signed-in user are refused. Use the "Test" tab of the key form instead (Controllers\TestKey).
  *
- * OAuth (optional, configured in API > OAuth)
+ * OAuth (optional, configured in API > Settings)
  *   Hubleto is NOT an OAuth server here, it does not issue tokens. It only validates tokens issued by another OAuth server
  *   (e.g. Keycloak, Entra ID, Auth0, Okta). In OAuth terms, Hubleto's API is a "resource server", not an "authorization server".
  *   1. The external system (e.g. an e-shop) is registered as a client on that OAuth server. Hubleto never sees its client secret.
@@ -33,22 +35,23 @@ use Hubleto\Framework\Exceptions\NotEnoughPermissionsException;
  *   The settings only say which OAuth server to trust: issuer, audience, and the JWKS URI or a static public key.
  *   If OAuth is not configured, calls are authenticated by the API key only.
  *
- * Example of a call (with OAuth configured):
+ * Example of a call (the header `Authorization` only if OAuth is configured):
  *   curl -X POST '{projectUrl}/api/call' \
  *     -H 'Content-Type: application/json' \
+ *     -H 'X-Api-Key: {apiKey}' \
  *     -H 'Authorization: Bearer {accessToken}' \
- *     -d '{"key": "{apiKey}", "app": "Hubleto\\App\\Community\\Contacts", "controller": "GetContacts", "vars": {}}'
+ *     -d '{"app": "Hubleto\\App\\Community\\Contacts", "controller": "GetContacts", "vars": {}}'
  */
 class Call extends \Hubleto\Erp\Controllers\ApiController
 {
   public bool $requiresAuthenticatedUser = false;
 
   /** HTTP status codes used for rejected calls. A GeneralException with one of these codes rejects the call. */
-  public const REJECTION_STATUS_CODES = [400, 401, 403, 404];
+  public const REJECTION_STATUS_CODES = [400, 401, 403, 404, 405];
 
   /**
    * Validates the API call, runs the target API controller on behalf of the user of the API key and logs the usage.
-   * Order of validations: signed-in session (400), app-wide IP lists (403), parameters (400), API key (401),
+   * Order of validations: method (405), signed-in session (400), app-wide IP lists (403), parameters (400), API key (401),
    * IP lists of the key (401), OAuth token (401, only if configured),
    * app and controller (404), permissions of the key (403), user of the key (403), permissions of the user (403).
    * Messages are in English only. Error details are returned only if the `api/debug` config is set.
@@ -103,6 +106,11 @@ class Call extends \Hubleto\Erp\Controllers\ApiController
    */
   private function validateCall(): array
   {
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+      header('Allow: POST');
+      throw new GeneralException('Only POST is allowed.', 405);
+    }
+
     // API calls run on behalf of the user of the API key, never in a session of a signed-in user
     if ($this->authProvider()->isUserInSession()) {
       throw new GeneralException('API calls can not be made from a signed-in session.', 400);
@@ -116,7 +124,8 @@ class Call extends \Hubleto\Erp\Controllers\ApiController
 
     $router = $this->router();
 
-    $key = $router->urlParamAsString('key');
+    // the key only from the header: keys in URLs or bodies end up in logs of web servers and proxies
+    $key = trim((string) ($_SERVER['HTTP_X_API_KEY'] ?? ''));
     $app = trim($router->urlParamAsString('app'), '\\');
     $controller = trim($router->urlParamAsString('controller'), '\\');
     $vars = $this->parseVars($router->getUrlParams()['vars'] ?? null);

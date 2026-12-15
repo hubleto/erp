@@ -30,7 +30,7 @@ class Key extends \Hubleto\Erp\Model
   public string $table = 'api_keys';
   public bool $readonlyWhileUserActingIsActive = true;
   public string $recordManagerClass = RecordManagers\Key::class;
-  public ?string $lookupSqlValue = 'concat(substr({%TABLE%}.key, 1, 8), " ...")';
+  public ?string $lookupSqlValue = 'concat(ifnull({%TABLE%}.key_prefix, "-"), " ...")';
   public ?string $lookupUrlDetail = 'api/keys/{%ID%}';
 
   public array $relations = [
@@ -47,8 +47,15 @@ class Key extends \Hubleto\Erp\Model
   public function describeColumns(): array
   {
     return array_merge(parent::describeColumns(), [
-      'key' => (new Varchar($this, $this->translate('Key')))->setDefaultVisible()->setReadonly()->setDefaultValue(\Hubleto\Framework\Helper::generateUuidV4())->addIndex('INDEX `key` (`key`)'),
-      'valid_until' => (new DateTime($this, $this->translate('Valid until')))->setDefaultVisible()->setDefaultValue(date("Y-m-d H:i:s", strtotime("+14 days"))),
+      // only the hash of the key is stored (`key_hash`, see Services\KeyGenerator). It is not a column of the model,
+      // so it is not loaded to forms and tables and can not be changed by saving the form.
+      'key_prefix' => (new Varchar($this, $this->translate('Key')))
+        ->setDefaultVisible()
+        ->setReadonly()
+        ->setHint($this->translate('Beginning of the key, to recognize it. Only the hash of the key is stored, the key itself is shown only once, when it is generated.')),
+      'valid_from' => (new DateTime($this, $this->translate('Valid from')))
+        ->setHint($this->translate('If set, the key can not be used before this time. E.g. for a successor of a rotated key.')),
+      'valid_until' =>(new DateTime($this, $this->translate('Valid until')))->setDefaultVisible()->setDefaultValue(date("Y-m-d H:i:s", strtotime("+14 days"))),
       'is_enabled' => (new Boolean($this, $this->translate('Enabled')))->setDefaultValue(true)->setDefaultVisible(),
       'id_on_behalf_of_user' => (new Lookup($this, $this->translate('On behalf of user'), User::class))
         ->setReactComponent('InputUserSelect')
@@ -63,12 +70,12 @@ class Key extends \Hubleto\Erp\Model
         )),
       'oauth_client_id' => (new Varchar($this, $this->translate('OAuth client ID')))
         ->setHint($this->translate(
-          'Used only when OAuth is configured (API > OAuth). Recommended. The access token sent with the API calls must be issued '
+          'Used only when OAuth is configured (API > Settings). Recommended. The access token sent with the API calls must be issued '
           . 'to this client of the OAuth server. If empty, tokens of any client of the OAuth server are accepted with this key.'
         )),
       'oauth_required_scope' => (new Varchar($this, $this->translate('OAuth required scope')))
         ->setHint($this->translate(
-          'Used only when OAuth is configured (API > OAuth). If set, the access token sent with the API calls must have this scope.'
+          'Used only when OAuth is configured (API > Settings). If set, the access token sent with the API calls must have this scope.'
         )),
       'notes' => (new Text($this, $this->translate('Notes'))),
       'ip_address_blacklist' => (new Text($this, $this->translate('IP Address blacklist')))
@@ -80,7 +87,7 @@ class Key extends \Hubleto\Erp\Model
         ->setHint($this->translate(
           'If not empty, API calls are allowed only from these addresses. One IP address or CIDR range per line '
           . '(or separated by commas), e.g. 203.0.113.7, 10.0.0.0/8, 2001:db8::/32. Text after # is a comment. '
-          . 'App-wide lists are in API > Security.'
+          . 'App-wide lists are in API > Settings.'
         )),
       'id_created_by' => (new Lookup($this, $this->translate('Created by'), User::class))->setReactComponent('InputUserSelect')->setDefaultVisible()->setRequired()->setDefaultValue($this->authProvider()->getUserId()),
       'created' => (new DateTime($this, $this->translate('Created')))->setReadonly()->setDefaultValue(date("Y-m-d H:i:s")),

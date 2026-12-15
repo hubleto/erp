@@ -3,6 +3,7 @@
 namespace Hubleto\App\Community\Api\Controllers;
 
 use Hubleto\App\Community\Api\Models\Key;
+use Hubleto\App\Community\Api\Services\Csrf;
 use Hubleto\App\Community\Auth\Services\OAuthJwksProvider;
 use Hubleto\Framework\Exceptions\GeneralException;
 
@@ -33,8 +34,7 @@ class TestKey extends Call
    */
   public function renderJson(): array
   {
-    // A cross-site HTML form can not send JSON, and a cross-site script can not send it without a CORS preflight.
-    if (!str_contains(strtolower($_SERVER['CONTENT_TYPE'] ?? ''), 'application/json')) {
+    if (!$this->getService(Csrf::class)->isJsonPost()) {
       http_response_code(400);
       return ['status' => 'error', 'error' => 'The test must be sent as JSON.'];
     }

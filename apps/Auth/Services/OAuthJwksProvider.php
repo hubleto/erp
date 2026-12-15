@@ -7,7 +7,7 @@ use Hubleto\Framework\Exceptions\GeneralException;
 /**
  * Provides public keys of the configured OAuth server, used by OAuthTokenValidator.
  *
- * Configuration (see the Api app, Controllers\OAuth):
+ * Configuration (see the Api app, Controllers\Settings):
  *   - `api/oauth/issuer`: issuer of the tokens. Keys are read from its OIDC discovery document (`jwks_uri`).
  *   - `api/oauth/jwksUri`: optional, for servers without discovery.
  *   - `api/oauth/publicKeyPem`: optional, a static public key used instead of the JWKS (for OAuth servers that publish no JWKS).

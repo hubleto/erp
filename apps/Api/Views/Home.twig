@@ -1,3 +1,19 @@
-<div class="mt-20 w-full text-center">
-  <i class="fas fa-arrow-right-arrow-left text-primary" style="opacity:0.05;font-size:20em"></i>
+{% set buttons = [
+  ['api/keys', 'fas fa-key', 'Keys'],
+  ['api/usages', 'fas fa-check-double', 'Usage log'],
+  ['api/settings', 'fas fa-shield-halved', 'Settings'],
+] %}
+
+<div class="flex gap-2 flex-wrap flex-col m-auto card mt-24">
+  <div class="card-header">
+    <h1 class="app-main-title">{{ translate('API') }}</h1>
+  </div>
+  <div class="card-body gap-2 flex-wrap grid md:grid-cols-3">
+    {% for btn in buttons %}
+      <a href="{{ config.projectUrl }}/{{ btn[0] }}" class="btn btn-square btn-large btn-transparent">
+        <span class="icon"><i class="{{ btn[1] }}"></i></span>
+        <span class="text">{{ translate(btn[2]) }}</span>
+      </a>
+    {% endfor %}
+  </div>
 </div>

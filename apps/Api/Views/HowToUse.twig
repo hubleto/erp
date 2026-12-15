@@ -1,0 +1,290 @@
+{% set apiUrl = config.projectUrl ~ '/api/call' %}
+{% set tokenEndpoint = 'https://auth.example.com/oauth2/token' %}
+
+<h1 class="app-main-title">{{ translate('How to use API') }}</h1>
+
+<div class="flex flex-col gap-2 m-0 md:mx-20 md:my-4">
+
+  <div class="card">
+    <div class="card-header">{{ translate('Contents') }}</div>
+    <div class="card-body">
+      <ol class="list-decimal ml-6">
+        <li><a href="#principles">{{ translate('Basic principles') }}</a></li>
+        <li><a href="#keys">{{ translate('How to configure a key') }}</a></li>
+        <li><a href="#oauth">{{ translate('How to use the API with OAuth') }}</a></li>
+        <li><a href="#curl">{{ translate('How to test the API with curl') }}</a></li>
+        <li><a href="#clients">{{ translate('How to consume the API: PHP and Python') }}</a></li>
+      </ol>
+    </div>
+  </div>
+
+  {# ------------------------------------------------------------------ #}
+  <div class="card" id="principles">
+    <div class="card-header">1. {{ translate('Basic principles') }}</div>
+    <div class="card-body flex flex-col gap-2">
+      <ul class="list-disc ml-6">
+        <li>{{ translate('External systems (e.g. an e-shop, an accounting system, a BI tool) call Hubleto with a POST request to one endpoint:') }} <code>{{ apiUrl }}</code></li>
+        <li>{{ translate('The body is a JSON object with the app, the API controller and its parameters (vars). Only API controllers of enabled apps can be called (classes in the folder Controllers/Api of an app).') }}</li>
+        <li>{{ translate('Every call needs an API key, sent in the header X-Api-Key. Never send the key in the URL or in the body, it would end up in logs of web servers.') }}</li>
+        <li>{{ translate('The key decides which API controllers may be called (its permissions) and from which IP addresses.') }}</li>
+        <li>{{ translate('The calls run on behalf of the user selected in the key. The roles and permissions of this user decide which data the calls can read and change, and records created by the calls are owned by this user.') }}</li>
+        <li>{{ translate('During API calls, security and configuration data (e.g. users, roles, settings, API keys) can not be changed.') }}</li>
+        <li>{{ translate('Optionally, the caller must also send an access token of your OAuth server (see chapter 3).') }}</li>
+        <li>{{ translate('Always use HTTPS. Store the key like a password, e.g. in an environment variable, never in a code repository.') }}</li>
+      </ul>
+
+      <div><b>{{ translate('Request') }}</b></div>
+      <pre class="text-xs bg-yellow-50 p-2 whitespace-pre-wrap">POST {{ apiUrl }}
+Content-Type: application/json
+X-Api-Key: &lt;API key&gt;
+Authorization: Bearer &lt;access token&gt;     # only if OAuth is configured
+
+{"app": "Hubleto\\App\\Community\\Contacts", "controller": "GetCustomerContacts", "vars": {"idCustomer": 1}}</pre>
+
+      <div><b>{{ translate('Response') }}</b></div>
+      <div>{{ translate('The response is the JSON returned by the API controller, with HTTP status 200. A refused call gets an HTTP error status and a short message, which intentionally does not tell the exact reason.') }}</div>
+      <pre class="text-xs bg-blue-50 p-2 whitespace-pre-wrap">{"status": "error", "error": "Invalid API key."}</pre>
+      <div><b>{{ translate('Checks of each call, in this order') }}</b></div>
+      {% set checks = [
+        ['405', 'Method', 'Only POST requests are accepted.'],
+        ['400', 'Session', 'Calls from a browser where a user is signed in are refused.'],
+        ['403', 'App-wide IP lists', 'The IP address of the caller must be allowed by the lists in API > Settings. Checked before the key, so blocked addresses cost no database query.'],
+        ['400', 'Parameters', 'The body must contain app and controller, and vars must be a JSON object.'],
+        ['401', 'API key', 'The key from the header X-Api-Key must exist, be enabled, and be valid now (valid from, valid until).'],
+        ['401', 'IP lists of the key', 'The IP address of the caller must be allowed by the lists of the key. A not allowed address gets the same response as an invalid key.'],
+        ['401', 'OAuth access token', 'Only if OAuth is configured in API > Settings, see chapter 3.'],
+        ['404', 'App and controller', 'The app must be enabled and the controller must be an API controller of the app.'],
+        ['403', 'Permissions of the key', 'The key must have a permission for the app and the controller (tab Permissions).'],
+        ['403', 'User of the key', 'The user on behalf of whom the calls run must be active and must not be an administrator.'],
+        ['403', 'Permissions of the user', 'The user must have access to the app and the permission of the controller.'],
+      ] %}
+      <table class="table-default dense">
+        <thead>
+          <tr><th>{{ translate('HTTP status') }}</th><th>{{ translate('Check') }}</th><th>{{ translate('Description') }}</th></tr>
+        </thead>
+        <tbody>
+          {% for check in checks %}
+            <tr><td class="font-mono">{{ check[0] }}</td><td>{{ translate(check[1]) }}</td><td>{{ translate(check[2]) }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <div>{{ translate('Then the API controller runs and its JSON is returned with HTTP status 200. An unexpected error returns HTTP status 500.') }}</div>
+    </div>
+  </div>
+
+  {# ------------------------------------------------------------------ #}
+  <div class="card" id="keys">
+    <div class="card-header">2. {{ translate('How to configure a key') }}</div>
+    <div class="card-body flex flex-col gap-2">
+      <ol class="list-decimal ml-6 flex flex-col gap-1">
+        <li>{{ translate('Create a dedicated user for the integration (e.g. "API - E-shop") with a role that grants only what the integration needs. Enable only the apps the integration uses. Administrators can not be used for API keys.') }}</li>
+        <li>{{ translate('In API > Keys, add a key. The tab Examples fills in typical configurations.') }}</li>
+        <li>{{ translate('Select the user on behalf of whom the calls run, and set the validity (valid from, valid until). Without valid until, the key never expires.') }}</li>
+        <li>{{ translate('Optionally, restrict the IP addresses (IP whitelist and blacklist of the key). App-wide lists are in API > Settings.') }}</li>
+        <li>{{ translate('Save the key and click Generate key. Copy the key and give it to the integration. It is shown only once: only its hash is stored.') }}</li>
+        <li>{{ translate('In the tab Permissions, add the API controllers the key may call: the namespace of the app (e.g. Hubleto\\App\\Community\\Contacts) and the name of the controller (e.g. GetCustomerContacts).') }}</li>
+        <li>{{ translate('In the tab Test, run an API controller with the permissions and the user of the key.') }}</li>
+      </ol>
+      <div><b>{{ translate('Later') }}</b></div>
+      <ul class="list-disc ml-6">
+        <li>{{ translate('Rotate key: creates a new key with the same settings and permissions. The current key stays valid for 7 days at most, so the integration can switch without an outage. Rotate keys regularly, e.g. every 90 days.') }}</li>
+        <li>{{ translate('Generate new key: the current key stops working immediately. Use it when the key may have leaked.') }}</li>
+        <li>{{ translate('Disable the key to stop the integration temporarily. Deactivating the user of the key stops all its keys.') }}</li>
+        <li>{{ translate('The calls are logged in API > Usage log and in the tab Usage of the key. Changes made by API calls are marked in the audit log with the key that made them.') }}</li>
+      </ul>
+    </div>
+  </div>
+
+  {# ------------------------------------------------------------------ #}
+  <div class="card" id="oauth">
+    <div class="card-header">3. {{ translate('How to use the API with OAuth') }}</div>
+    <div class="card-body flex flex-col gap-2">
+      {% if viewParams.isOAuthConfigured %}
+        <div class="alert alert-success">{{ translate('OAuth is configured. Each call must send an access token.') }} {{ viewParams.issuer }}</div>
+      {% else %}
+        <div class="alert alert-info">{{ translate('OAuth is not configured. Calls are authenticated by the API key only.') }}</div>
+      {% endif %}
+
+      <div>{{ translate('With OAuth, the caller proves its identity twice: with the API key and with an access token issued by your OAuth server (e.g. Keycloak, Entra ID, Auth0, Okta). A leaked API key alone is then not enough to call the API.') }}</div>
+      <div>{{ translate('Hubleto is not an OAuth server here, it does not issue tokens. It only validates tokens issued by another OAuth server: in OAuth terms, the API of Hubleto is a resource server, not an authorization server.') }}</div>
+
+      <ol class="list-decimal ml-6 flex flex-col gap-1">
+        <li>{{ translate('On your OAuth server, register the integration as a client (e.g. eshop) with the client credentials grant. Hubleto never sees the client secret.') }}</li>
+        <li>{{ translate('In API > Settings, set the issuer of the tokens (e.g. https://auth.example.com/realms/example) and the audience. If the OAuth server has no discovery document, set the JWKS URI or a public key. Then click Test saved OAuth settings.') }}</li>
+        <li>{{ translate('In the key, set the OAuth client ID (recommended) and optionally the required scope. Then only tokens of this client (with this scope) are accepted with the key.') }}</li>
+        <li>{{ translate('The integration gets an access token from the OAuth server and sends it with each call in the header Authorization: Bearer <access token>. It gets a new token when the old one expires.') }}</li>
+        <li>{{ translate('Hubleto validates the token locally, with no request to the OAuth server per call: the signature (RS256, RS384 or RS512) with the public keys of the OAuth server, then the issuer, audience, expiration, and the client ID and scope required by the key.') }}</li>
+      </ol>
+
+      <div><b>{{ translate('Get an access token (client credentials)') }}</b></div>
+      <pre class="text-xs bg-yellow-50 p-2 whitespace-pre-wrap">curl -X POST '{{ tokenEndpoint }}' \
+  -d 'grant_type=client_credentials' \
+  -d 'client_id=eshop' \
+  -d 'client_secret=&lt;client secret&gt;'
+
+# response: {"access_token": "eyJhbGciOiJSUzI1NiIs...", "expires_in": 300, "token_type": "Bearer", ...}</pre>
+      <div>{{ translate('The token endpoint depends on the OAuth server. You find it in the discovery document of the issuer (/.well-known/openid-configuration, field token_endpoint).') }}</div>
+    </div>
+  </div>
+
+  {# ------------------------------------------------------------------ #}
+  <div class="card" id="curl">
+    <div class="card-header">4. {{ translate('How to test the API with curl') }}</div>
+    <div class="card-body flex flex-col gap-2">
+      <div>{{ translate('The tab Test of a key runs an API controller without the key itself. To test the whole chain (key, IP lists, OAuth), call the API from the machine of the integration:') }}</div>
+
+      <div><b>{{ translate('A call with the API key') }}</b></div>
+      <pre class="text-xs bg-yellow-50 p-2 whitespace-pre-wrap">curl -X POST '{{ apiUrl }}' \
+  -H 'Content-Type: application/json' \
+  -H 'X-Api-Key: &lt;API key&gt;' \
+  -d '{"app": "Hubleto\\App\\Community\\Contacts", "controller": "GetCustomerContacts", "vars": {"idCustomer": 1}}'</pre>
+
+      <div><b>{{ translate('A call with OAuth: get a token, then call the API') }}</b></div>
+      <pre class="text-xs bg-yellow-50 p-2 whitespace-pre-wrap">TOKEN=$(curl -s -X POST '{{ tokenEndpoint }}' \
+  -d 'grant_type=client_credentials' -d 'client_id=eshop' -d 'client_secret=&lt;client secret&gt;' \
+  | python3 -c 'import json, sys; print(json.load(sys.stdin)["access_token"])')
+
+curl -X POST '{{ apiUrl }}' \
+  -H 'Content-Type: application/json' \
+  -H 'X-Api-Key: &lt;API key&gt;' \
+  -H "Authorization: Bearer $TOKEN" \
+  -d '{"app": "Hubleto\\App\\Community\\Contacts", "controller": "GetCustomerContacts", "vars": {"idCustomer": 1}}'</pre>
+
+      <div><b>{{ translate('Show the HTTP status and the headers of the response') }}</b></div>
+      <pre class="text-xs bg-yellow-50 p-2 whitespace-pre-wrap">curl -i -X POST '{{ apiUrl }}' -H 'Content-Type: application/json' -H 'X-Api-Key: &lt;API key&gt;' \
+  -d '{"app": "Hubleto\\App\\Community\\Contacts", "controller": "GetCustomerContacts", "vars": {}}'</pre>
+
+      <div><b>{{ translate('Tips') }}</b></div>
+      <ul class="list-disc ml-6">
+        <li>{{ translate('In JSON, a backslash in the namespace of the app is written twice: Hubleto\\\\App\\\\Community\\\\Contacts.') }}</li>
+        <li>{{ translate('On Windows (PowerShell, cmd), quote the JSON with double quotes and escape the inner double quotes, or save the body to a file and use -d @body.json.') }}</li>
+        <li>{{ translate('HTTP 401 with a valid key: check valid from, valid until, enabled, the IP lists of the key and the OAuth token. Refusals by the IP lists and by OAuth are written to the log of Hubleto.') }}</li>
+        <li>{{ translate('HTTP 403: add the API controller to the permissions of the key, and check that the user of the key has access to the app.') }}</li>
+      </ul>
+    </div>
+  </div>
+
+  {# ------------------------------------------------------------------ #}
+  <div class="card" id="clients">
+    <div class="card-header">5. {{ translate('How to consume the API: PHP and Python') }}</div>
+    <div class="card-body flex flex-col gap-2">
+      <div>{{ translate('The examples read the API key (and the OAuth client secret) from environment variables. The function getAccessToken() / get_access_token() is needed only if OAuth is configured. Cache the token until it expires instead of getting a new one for each call.') }}</div>
+
+      <div><b>PHP</b> ({{ translate('extension curl') }})</div>
+      <pre class="text-xs bg-gray-50 p-2 whitespace-pre-wrap">&lt;?php
+
+const HUBLETO_API_URL = '{{ apiUrl }}';
+
+/**
+ * Gets an access token from the OAuth server (client credentials grant). Only if OAuth is configured in Hubleto.
+ */
+function getAccessToken(string $tokenEndpoint, string $clientId, string $clientSecret): string
+{
+  $ch = curl_init($tokenEndpoint);
+  curl_setopt_array($ch, [
+    CURLOPT_POST => true,
+    CURLOPT_POSTFIELDS => http_build_query([
+      'grant_type' => 'client_credentials',
+      'client_id' => $clientId,
+      'client_secret' => $clientSecret,
+    ]),
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_TIMEOUT => 10,
+  ]);
+  $data = json_decode((string) curl_exec($ch), true);
+
+  if (!isset($data['access_token'])) {
+    throw new RuntimeException('Access token could not be obtained.');
+  }
+
+  return $data['access_token'];
+}
+
+/**
+ * Calls an API controller of Hubleto and returns its response.
+ */
+function hubletoCall(string $apiKey, string $app, string $controller, array $params = [], ?string $accessToken = null): array
+{
+  $headers = ['Content-Type: application/json', 'X-Api-Key: ' . $apiKey];
+  if ($accessToken !== null) {
+    $headers[] = 'Authorization: Bearer ' . $accessToken;
+  }
+
+  $ch = curl_init(HUBLETO_API_URL);
+  curl_setopt_array($ch, [
+    CURLOPT_POST => true,
+    CURLOPT_HTTPHEADER => $headers,
+    CURLOPT_POSTFIELDS => json_encode(['app' => $app, 'controller' => $controller, 'vars' => (object) $params]),
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_TIMEOUT => 30,
+  ]);
+  $body = curl_exec($ch);
+  $status = curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+
+  if ($body === false) {
+    throw new RuntimeException('Request failed: ' . curl_error($ch));
+  }
+
+  $data = json_decode($body, true);
+  if ($status !== 200 || !is_array($data) || ($data['status'] ?? '') === 'error') {
+    throw new RuntimeException('API call failed (HTTP ' . $status . '): ' . ($data['error'] ?? $data['message'] ?? $body));
+  }
+
+  return $data;
+}
+
+// usage
+$apiKey = getenv('HUBLETO_API_KEY');
+$accessToken = null; // with OAuth: getAccessToken('{{ tokenEndpoint }}', 'eshop', getenv('OAUTH_CLIENT_SECRET'));
+
+$contacts = hubletoCall($apiKey, 'Hubleto\App\Community\Contacts', 'GetCustomerContacts', ['idCustomer' => 1], $accessToken);
+print_r($contacts);</pre>
+
+      <div><b>Python</b> ({{ translate('library requests') }}: <code>pip install requests</code>)</div>
+      <pre class="text-xs bg-gray-50 p-2 whitespace-pre-wrap">import os
+import requests
+
+HUBLETO_API_URL = "{{ apiUrl }}"
+
+
+def get_access_token(token_endpoint: str, client_id: str, client_secret: str) -> str:
+    """Gets an access token from the OAuth server (client credentials grant). Only if OAuth is configured in Hubleto."""
+    response = requests.post(
+        token_endpoint,
+        data={"grant_type": "client_credentials", "client_id": client_id, "client_secret": client_secret},
+        timeout=10,
+    )
+    response.raise_for_status()
+    return response.json()["access_token"]
+
+
+def hubleto_call(api_key: str, app: str, controller: str, params: dict | None = None, access_token: str | None = None) -> dict:
+    """Calls an API controller of Hubleto and returns its response."""
+    headers = {"X-Api-Key": api_key}
+    if access_token:
+        headers["Authorization"] = f"Bearer {access_token}"
+
+    response = requests.post(
+        HUBLETO_API_URL,
+        json={"app": app, "controller": controller, "vars": params or {}},
+        headers=headers,
+        timeout=30,
+    )
+    data = response.json()
+
+    if response.status_code != 200 or data.get("status") == "error":
+        raise RuntimeError(f"API call failed (HTTP {response.status_code}): {data.get('error') or data.get('message')}")
+
+    return data
+
+
+# usage
+api_key = os.environ["HUBLETO_API_KEY"]
+access_token = None  # with OAuth: get_access_token("{{ tokenEndpoint }}", "eshop", os.environ["OAUTH_CLIENT_SECRET"])
+
+contacts = hubleto_call(api_key, "Hubleto\\App\\Community\\Contacts", "GetCustomerContacts", {"idCustomer": 1}, access_token)
+print(contacts)</pre>
+    </div>
+  </div>
+
+</div>

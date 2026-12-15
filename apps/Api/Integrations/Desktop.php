@@ -49,6 +49,7 @@ class Desktop extends \Hubleto\Erp\Core
         ' . $this->app->secondSidebarButton('api/keys', 'fas fa-key', 'Keys') . '
         ' . $this->app->secondSidebarButton('api/usages','fas fa-check-double', 'Usage log') . '
         ' . $this->app->secondSidebarButton('api/settings', 'fas fa-shield-halved', 'Settings') . '
+        ' . $this->app->secondSidebarButton('api/how-to-use', 'fas fa-book', 'How to use API') . '
       </div>
     ';
   }

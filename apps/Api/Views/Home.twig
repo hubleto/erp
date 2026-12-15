@@ -2,13 +2,14 @@
   ['api/keys', 'fas fa-key', 'Keys'],
   ['api/usages', 'fas fa-check-double', 'Usage log'],
   ['api/settings', 'fas fa-shield-halved', 'Settings'],
+  ['api/how-to-use', 'fas fa-book', 'How to use API'],
 ] %}
 
 <div class="flex gap-2 flex-wrap flex-col m-auto card mt-24">
   <div class="card-header">
     <h1 class="app-main-title">{{ translate('API') }}</h1>
   </div>
-  <div class="card-body gap-2 flex-wrap grid md:grid-cols-3">
+  <div class="card-body gap-2 flex-wrap grid md:grid-cols-4">
     {% for btn in buttons %}
       <a href="{{ config.projectUrl }}/{{ btn[0] }}" class="btn btn-square btn-large btn-transparent">
         <span class="icon"><i class="{{ btn[1] }}"></i></span>

@@ -32,7 +32,7 @@ class Desktop extends \Hubleto\Erp\Core
     return [
       ['url' => 'api', 'title' => $this->app->translate('API'), 'icon' => 'fas fa-arrow-right-arrow-left'],
       ['url' => 'api/keys', 'title' => $this->app->translate('Keys'), 'icon' => 'fas fa-key'],
-      ['url' => 'api/usage', 'title' => $this->app->translate('Usage log'), 'icon' => 'fas fa-check-double'],
+      ['url' => 'api/usages', 'title' => $this->app->translate('Usage log'), 'icon' => 'fas fa-check-double'],
     ];
   }
 
@@ -48,7 +48,7 @@ class Desktop extends \Hubleto\Erp\Core
       <div class="flex flex-col gap-2">
         ' . $this->app->secondSidebarButton('api/oauth', 'fas fa-shield-halved', 'OAuth') . '
         ' . $this->app->secondSidebarButton('api/keys', 'fas fa-key', 'Keys') . '
-        ' . $this->app->secondSidebarButton('api/usage', 'fas fa-check-double', 'Usage log') . '
+        ' . $this->app->secondSidebarButton('api/usages','fas fa-check-double', 'Usage log') . '
       </div>
     ';
   }

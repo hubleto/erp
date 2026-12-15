@@ -23,14 +23,14 @@ class Routes extends \Hubleto\Erp\Core
 
     $this->router()->get([
       '/^api\/?$/' => Controllers\Home::class,
-      '/^api\/call?$/' => Controllers\Call::class,
-      '/^api\/oauth?$/' => Controllers\OAuth::class,
+      '/^api\/call\/?$/' => Controllers\Call::class,
+      '/^api\/oauth\/?$/' => Controllers\OAuth::class,
       '/^api\/keys(\/(?<recordId>\d+))?\/?$/' => Controllers\Keys::class,
-      '/^api\/keys\/add?\/?$/' => ['controller' => Controllers\Keys::class, 'vars' => [ 'recordId' => -1 ]],
+      '/^api\/keys\/add\/?$/' => ['controller' => Controllers\Keys::class, 'vars' => [ 'recordId' => -1 ]],
       '/^api\/permissions(\/(?<recordId>\d+))?\/?$/' => Controllers\Permissions::class,
-      '/^api\/permissions\/add?\/?$/' => ['controller' => Controllers\Permissions::class, 'vars' => [ 'recordId' => -1 ]],
+      '/^api\/permissions\/add\/?$/' => ['controller' => Controllers\Permissions::class, 'vars' => [ 'recordId' => -1 ]],
       '/^api\/usages(\/(?<recordId>\d+))?\/?$/' => Controllers\Usages::class,
-      '/^api\/usages\/add?\/?$/' => ['controller' => Controllers\Usages::class, 'vars' => [ 'recordId' => -1 ]],
+      '/^api\/usages\/add\/?$/' => ['controller' => Controllers\Usages::class, 'vars' => [ 'recordId' => -1 ]],
     ]);
   }
 

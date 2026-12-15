@@ -9,7 +9,9 @@
     },
     "keywords": ["hubleto", "crm", "erp", "application", "hub"],
     "require": {
-        "ext-bcmath": "*"
+        "ext-bcmath": "*",
+        "ext-curl": "*",
+        "ext-openssl": "*"
     },
     "autoload": {
         "psr-4": {

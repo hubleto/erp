@@ -46,9 +46,15 @@ class OAuth
     curl_setopt($ch, CURLOPT_POST, 1);
     curl_setopt($ch, CURLOPT_POSTFIELDS, $payload);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 3);
+    curl_setopt($ch, CURLOPT_TIMEOUT, 5);
 
     // process and return the response
     $response = curl_exec($ch);
+    if (!is_string($response)) {
+      throw new \Exception('Failed to obtain OAuth access token.');
+    }
+
     $response = json_decode($response, true);
 
     if (
@@ -82,7 +88,7 @@ class OAuth
     $base64 = str_replace(['-', '_'], ['+', '/'], $payload);
     
     // Pad with trailing '=' if needed
-    $decodedString = base64_decode(str_pad($base64, strlen($base64) % 4, '=', STR_PAD_RIGHT));
+    $decodedString = base64_decode($base64 . str_repeat('=', (4 - strlen($base64) % 4) % 4));
     
     $decoded = json_decode($decodedString, true);
     

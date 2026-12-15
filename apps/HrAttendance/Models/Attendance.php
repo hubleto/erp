@@ -18,7 +18,7 @@ class Attendance extends \Hubleto\Erp\Model
   public string $recordManagerClass = RecordManagers\Attendance::class;
   public array $relations = [
     'USER' => [self::BELONGS_TO, User::class, 'id_user', 'id'],
-    'SHIFT' => [self::HAS_ONE, WorkflowModel::class, 'id', 'id_shift'],
+    'SHIFT' => [self::HAS_ONE, Shift::class, 'id', 'id_shift'],
     'WORKFLOW' => [self::HAS_ONE, WorkflowModel::class, 'id', 'id_workflow'],
     'WORKFLOW_STEP' => [self::HAS_ONE, WorkflowStep::class, 'id', 'id_workflow_step'],
   ];
@@ -33,7 +33,7 @@ class Attendance extends \Hubleto\Erp\Model
       'break_minutes' => (new Decimal($this, $this->translate('Break (minutes)')))->setDecimals(0)->setDefaultValue(0),
       'is_approved' => (new Boolean($this, $this->translate('Approved')))->setDefaultVisible(),
       'notes' => (new Text($this, $this->translate('Notes'))),
-      'id_shift' => (new Lookup($this, $this->translate('Shift'), WorkflowModel::class)),
+      'id_shift' => (new Lookup($this, $this->translate('Shift'), Shift::class)),
       'id_workflow' => (new Lookup($this, $this->translate('Workflow'), WorkflowModel::class)),
       'id_workflow_step' => (new Lookup($this, $this->translate('Approval step'), WorkflowStep::class))->setDefaultVisible(),
     ]);

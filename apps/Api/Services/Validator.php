@@ -1,0 +1,106 @@
+<?php
+
+namespace Hubleto\App\Community\Api\Services;
+
+use Hubleto\App\Community\Api\Models\Key;
+use Hubleto\App\Community\Api\Models\RecordManagers\Key as KeyRecord;
+use Hubleto\Framework\Exceptions\GeneralException;
+
+/**
+ * Validates API calls made via `api/call`: the API key, the target app and controller, and the permissions of the key.
+ * Every validation throws GeneralException whose code is the HTTP status code of the response.
+ * Messages are in English only, they are returned to external callers.
+ */
+class Validator extends \Hubleto\Erp\Core
+{
+
+  /**
+   * Returns the full class name of an API controller of an app.
+   *
+   * @param string $app Namespace of the app, e.g. `Hubleto\App\Community\Contacts`.
+   * @param string $controller Name of the controller in the `Controllers\Api` folder of the app, e.g. `GetContacts`.
+   *
+   * @return string
+   */
+  public function getFullControllerClassName(string $app, string $controller): string
+  {
+    return $app . '\\Controllers\\Api\\' . $controller;
+  }
+
+  /**
+   * Validates the API key and returns its record, including its permissions.
+   * All failures (unknown, disabled or expired key) give the same message, so the response does not reveal which keys exist.
+   * A key without `valid_until` never expires.
+   *
+   * @param string $key The API key sent by the caller.
+   *
+   * @throws GeneralException With code 401 if the key is not valid.
+   *
+   * @return KeyRecord
+   */
+  public function validateApiKey(string $key): KeyRecord
+  {
+    /** @var Key */
+    $mKey = $this->getModel(Key::class);
+
+    $keyRecord = empty($key) ? null : $mKey->record->with('PERMISSIONS')->where('key', $key)->first();
+
+    if (
+      !$keyRecord
+      || !$keyRecord->is_enabled
+      || (!empty($keyRecord->valid_until) && strtotime((string) $keyRecord->valid_until) < time())
+    ) {
+      throw new GeneralException('Invalid API key.', 401);
+    }
+
+    return $keyRecord;
+  }
+
+  /**
+   * Validates that the app is enabled and that the controller is an API controller of the app.
+   *
+   * @param string $app Namespace of the app.
+   * @param string $controller Name of the controller in the `Controllers\Api` folder of the app.
+   *
+   * @throws GeneralException With code 404 if the app or the controller is unknown or can not be called via the API.
+   *
+   * @return void
+   */
+  public function validateAppAndController(string $app, string $controller): void
+  {
+    $className = $this->getFullControllerClassName($app, $controller);
+
+    if (
+      !preg_match('/^[A-Za-z0-9_\\\\]+$/', $app)
+      || !preg_match('/^[A-Za-z0-9_\\\\]+$/', $controller)
+      || $this->appManager()->getApp($app) === null
+      || !class_exists($className)
+      || !is_subclass_of($className, \Hubleto\Erp\Controllers\ApiController::class)
+    ) {
+      throw new GeneralException('Unknown app or controller.', 404);
+    }
+  }
+
+  /**
+   * Validates that the API key is permitted to call the controller of the app.
+   *
+   * @param KeyRecord $keyRecord Record of the API key, as returned by validateApiKey().
+   * @param string $app Namespace of the app.
+   * @param string $controller Name of the controller in the `Controllers\Api` folder of the app.
+   *
+   * @throws GeneralException With code 403 if the key has no permission for the controller.
+   *
+   * @return void
+   */
+  public function validatePermission(KeyRecord $keyRecord, string $app, string $controller): void
+  {
+    foreach ($keyRecord->PERMISSIONS as $permission) {
+      if ($permission->app == $app && $permission->controller == $controller) {
+        return;
+      }
+    }
+
+    throw new GeneralException('Not enough permissions to run the API controller.', 403);
+  }
+
+}

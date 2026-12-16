@@ -18,6 +18,18 @@ const TabDefault = (props: FormPanelProps) => {
   const boardUrlSlug = useRecordField('board_url_slug');
 
   const [boardDescription, setBoardDescription] = React.useState(null);
+  const [boardSearch, setBoardSearch] = React.useState('');
+
+  // client-side search in the board list (title and url slug, case-insensitive);
+  // the currently selected board is always kept visible
+  const boardInputDescription = form.description?.inputs?.board_url_slug ?? {};
+  const boardEnumValues = boardInputDescription.enumValues ?? {};
+  const search = boardSearch.trim().toLowerCase();
+  const filteredBoardEnumValues = search == '' ? boardEnumValues : Object.fromEntries(
+    Object.entries(boardEnumValues).filter(([slug, title]) =>
+      slug == boardUrlSlug || (slug + ' ' + title).toLowerCase().includes(search)
+    )
+  );
 
   React.useEffect(() => {
     request.post(
@@ -44,9 +56,21 @@ const TabDefault = (props: FormPanelProps) => {
     </div>
     <div className='flex-dyn gap-2'>
       <div className='grow flex-1'>
+        <div className='flex items-center gap-2 mb-2'>
+          <i className='fas fa-magnifying-glass text-gray-400' />
+          <input
+            type='text'
+            className='grow'
+            value={boardSearch}
+            placeholder={T.translate('Search boards')}
+            onChange={(e) => setBoardSearch(e.target.value)}
+          />
+        </div>
         <Input field='board_url_slug' customInputProps={{
           uiStyle: 'buttons-vertical',
           cssClass: 'text-primary',
+          // InputFactory takes enumValues from the description, so the filtered list is passed there
+          description: { ...boardInputDescription, enumValues: filteredBoardEnumValues },
           onChange: (input: any, value: any) => {
             const enumValues = input.enumValues;
             form.changeRecord({

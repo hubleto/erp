@@ -28,6 +28,7 @@ class KeySecret extends \Hubleto\Erp\Controllers\ApiController
   public const ROTATED_COLUMNS = [
     'is_enabled',
     'id_on_behalf_of_user',
+    'id_on_behalf_of_company',
     'oauth_client_id',
     'oauth_required_scope',
     'rate_limit_max_requests',

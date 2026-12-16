@@ -28,6 +28,7 @@
         <li>{{ translate('Every call needs an API key, sent in the header X-Api-Key. Never send the key in the URL or in the body, it would end up in logs of web servers.') }}</li>
         <li>{{ translate('The key decides which API controllers may be called (its permissions) and from which IP addresses.') }}</li>
         <li>{{ translate('The calls run on behalf of the user selected in the key. The roles and permissions of this user decide which data the calls can read and change, and records created by the calls are owned by this user.') }}</li>
+        <li>{{ translate('The calls run in the company selected in the key, regardless of the active company of the user. Records are read and created in this company, and the apps and permissions of the user set for this company apply.') }}</li>
         <li>{{ translate('During API calls, security and configuration data (e.g. users, roles, settings, API keys) can not be changed.') }}</li>
         <li>{{ translate('Optionally, the caller must also send an access token of your OAuth server (see chapter 3).') }}</li>
         <li>{{ translate('Calls must use HTTPS. Store the key like a password, e.g. in an environment variable, never in a code repository.') }}</li>
@@ -59,6 +60,7 @@ Authorization: Bearer &lt;access token&gt;     # only if OAuth is configured
         ['404', 'App and controller', 'The app must be enabled and the controller must be an API controller of the app with REST access enabled.'],
         ['403', 'Permissions of the key', 'The key must have a permission for the app and the controller (tab Permissions).'],
         ['403', 'User of the key', 'The user on behalf of whom the calls run must be active and must not be an administrator.'],
+        ['403', 'Company of the key', 'The company on behalf of which the calls run must exist.'],
         ['403', 'Permissions of the user', 'The user must have access to the app and the permission of the controller.'],
       ] %}
       <table class="table-default dense">
@@ -82,7 +84,7 @@ Authorization: Bearer &lt;access token&gt;     # only if OAuth is configured
       <ol class="list-decimal ml-6 flex flex-col gap-1">
         <li>{{ translate('Create a dedicated user for the integration (e.g. "API - E-shop") with a role that grants only what the integration needs. Enable only the apps the integration uses. Administrators can not be used for API keys.') }}</li>
         <li>{{ translate('In API > Keys, add a key. The button Show examples saves the key with a typical configuration, including its permissions, before the API key is generated.') }}</li>
-        <li>{{ translate('Select the user on behalf of whom the calls run, and set the validity (valid from, valid until). Without valid until, the key never expires. Set the rate limit, e.g. 60 calls per minute (0 = unlimited).') }}</li>
+        <li>{{ translate('Select the user and the company on behalf of which the calls run, and set the validity (valid from, valid until). Without valid until, the key never expires. Set the rate limit, e.g. 60 calls per minute (0 = unlimited).') }}</li>
         <li>{{ translate('Optionally, restrict the IP addresses (IP whitelist and blacklist of the key). App-wide lists are in API > Settings.') }}</li>
         <li>{{ translate('Save the key and click Generate key. Copy the key and give it to the integration. It is shown only once: only its hash is stored.') }}</li>
         <li>{{ translate('In the tab Permissions, add the API controllers the key may call: select the app and the controller from the list, or * for all API controllers of the app. Only API controllers of enabled apps with REST access enabled can be added.') }}</li>

@@ -21,7 +21,8 @@ use Hubleto\Framework\Exceptions\NotEnoughPermissionsException;
  *   - Only API controllers with REST access enabled (ApiController::$restAccessEnabled) can be called, see Validator::isApiController().
  *   - Every call needs an API key, sent in the header `X-Api-Key` (see Models\Key). Only the hash of the key is stored (Services\KeyGenerator).
  *   - The key decides which API controllers may be called (Models\Permission), from which IP addresses (IP lists of the key
- *     and app-wide IP lists in API > Settings), and the user on behalf of whom the calls run (`id_on_behalf_of_user`): permissions and record-level restrictions of that user apply.
+ *     and app-wide IP lists in API > Settings), the user on behalf of whom the calls run (`id_on_behalf_of_user`): permissions and record-level restrictions of that user apply,
+ *     and the company in which the calls run (`id_on_behalf_of_company`, replaces the active company of the user, see Services\OnBehalfOfUser).
  *   - Calls from a session of a signed-in user are refused. Use the "Test" tab of the key form instead (Controllers\TestKey).
  *   - Calls are logged in the usage log (Models\Usage), also refused ones. The log is used for the rate limit of the key
  *     and for the limit of failed authentications per IP address (Services\RateLimiter). Over a limit, the call gets HTTP status 429.

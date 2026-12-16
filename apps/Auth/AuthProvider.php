@@ -66,7 +66,7 @@ class AuthProvider extends \Hubleto\Framework\Services\AuthProvider
   public string $twoFactorStatus = '';
 
   /**
-   * Permissions of users computed in this request, [idUser => permissions]. getUserPermissions() is called
+   * Permissions of users computed in this request, ['idUser:idActiveCompany' => permissions]. getUserPermissions() is called
    * for each loaded record (Model::getPermissions()) and reading the user from the database each time
    * made 4 queries per record.
    */
@@ -115,14 +115,14 @@ class AuthProvider extends \Hubleto\Framework\Services\AuthProvider
     $apps = @json_decode($user['apps'] ?? '', true);
     if (!is_array($apps)) $apps = [];
 
-    if (!empty($apps['companies']) && is_array($apps['companies'][$idActiveCompany])) {
+    if (!empty($apps['companies']) && is_array($apps['companies'][$idActiveCompany] ?? null)) {
       $apps = $apps['companies'][$idActiveCompany];
     }
 
     $permissions = @json_decode($user['permissions'] ?? '', true);
     if (!is_array($permissions)) $permissions = [];
 
-    if (!empty($permissions['companies']) && is_array($permissions['companies'][$idActiveCompany])) {
+    if (!empty($permissions['companies']) && is_array($permissions['companies'][$idActiveCompany] ?? null)) {
       $permissions = $permissions['companies'][$idActiveCompany];
     }
 
@@ -168,6 +168,9 @@ class AuthProvider extends \Hubleto\Framework\Services\AuthProvider
       ->with('ACTIVE_COMPANY')
       ->first()
       ->toArray();
+
+    // while acting, attributes overridden by startActAs() (e.g. the active company) apply also to the user read from the database
+    $user = array_merge($user, $this->actingUserOverrides);
 
     // forced sign-out applies to the session, not to acting as the user (e.g. API calls on behalf of the user)
     if ($user['force_signout'] && !$this->isActingAs()) {
@@ -222,7 +225,9 @@ class AuthProvider extends \Hubleto\Framework\Services\AuthProvider
   public function getUserPermissions(): array
   {
     $idUser = $this->getUserId();
-    if (isset($this->userPermissionsCache[$idUser])) return $this->userPermissionsCache[$idUser];
+    // per company: acting as the user may override the active company (see startActAs())
+    $cacheKey = $idUser . ':' . (int) ($this->getUser()['id_active_company'] ?? 0);
+    if (isset($this->userPermissionsCache[$cacheKey])) return $this->userPermissionsCache[$cacheKey];
 
     $user = $this->getUserFromDatabase();
     $idActiveCompany = $user['id_active_company'] ?? 0;
@@ -248,7 +253,7 @@ class AuthProvider extends \Hubleto\Framework\Services\AuthProvider
     $userPermissions['recordsRead'] = $userPermissions['recordsRead'] ?? ($rolePermissions['recordsRead'] ?? 'all');
     $userPermissions['recordsModify'] = $userPermissions['recordsModify'] ?? ($rolePermissions['recordsModify'] ?? ($isAdministrator ? 'all' : 'none'));
 
-    $this->userPermissionsCache[$idUser] = $userPermissions;
+    $this->userPermissionsCache[$cacheKey] = $userPermissions;
 
     return $userPermissions;
   }

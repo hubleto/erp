@@ -21,6 +21,8 @@ use Hubleto\App\Community\Projects\Models\Project;
 use Hubleto\App\Community\Auth\Models\User;
 use Hubleto\Framework\Exceptions\GeneralException;
 use Hubleto\App\Community\Api\Services\IpFilter;
+use Hubleto\App\Community\Api\Services\OnBehalfOfUser;
+use Hubleto\App\Community\Settings\Models\Company;
 
 use Hubleto\App\Community\Workflow\Models\Workflow;
 use Hubleto\App\Community\Workflow\Models\WorkflowStep;
@@ -39,6 +41,7 @@ class Key extends \Hubleto\Erp\Model
   public array $relations = [
     'PERMISSIONS' => [ self::HAS_MANY, Permission::class, 'id_key', 'id'],
     'ON_BEHALF_OF_USER' => [ self::BELONGS_TO, User::class, 'id_on_behalf_of_user', 'id' ],
+    'ON_BEHALF_OF_COMPANY' => [ self::BELONGS_TO, Company::class, 'id_on_behalf_of_company', 'id' ],
   ];
 
   /**
@@ -70,6 +73,13 @@ class Key extends \Hubleto\Erp\Model
           . '(e.g. owner of an activity, issuer of an invoice). Use a dedicated user for each integration '
           . '(e.g. "API - E-shop") with a role that grants only what the integration needs. '
           . 'Administrators can not be selected. If this user is deactivated, the key stops working.'
+        )),
+      'id_on_behalf_of_company' => (new Lookup($this, $this->translate('On behalf of company'), Company::class))
+        ->setRequired()
+        ->setDefaultVisible()
+        ->setHint($this->translate(
+          'API calls made with this key run in this company, regardless of the active company of the user: '
+          . 'records are read and created in this company, and the user\'s apps and permissions set for this company apply.'
         )),
       'oauth_client_id' => (new Varchar($this, $this->translate('OAuth client ID')))
         ->setHint($this->translate(
@@ -151,7 +161,7 @@ class Key extends \Hubleto\Erp\Model
   }
 
   /**
-   * Only administrators can create API keys. Validates the on-behalf-of user.
+   * Only administrators can create API keys. Validates the on-behalf-of user and company.
    *
    * @param array $record
    *
@@ -161,13 +171,14 @@ class Key extends \Hubleto\Erp\Model
   {
     $this->permissionsManager()->throwIfNotAdministrator();
     $this->validateOnBehalfOfUser($record);
+    $this->validateOnBehalfOfCompany($record);
     $this->validateIpLists($record);
     $this->validateRateLimit($record);
     return parent::onBeforeCreate($record);
   }
 
   /**
-   * Only administrators can update API keys. Validates the on-behalf-of user.
+   * Only administrators can update API keys. Validates the on-behalf-of user and company.
    *
    * @param array $record
    *
@@ -177,6 +188,7 @@ class Key extends \Hubleto\Erp\Model
   {
     $this->permissionsManager()->throwIfNotAdministrator();
     $this->validateOnBehalfOfUser($record);
+    $this->validateOnBehalfOfCompany($record);
     $this->validateIpLists($record);
     $this->validateRateLimit($record);
     return parent::onBeforeUpdate($record);
@@ -222,6 +234,32 @@ class Key extends \Hubleto\Erp\Model
 
     if ($this->permissionsManager()->isAdministrator((array) ($user['ROLES'] ?? []), (int) ($user['type'] ?? 0))) {
       throw new GeneralException($this->translate('The user on behalf of whom the API calls run can not be an administrator.'));
+    }
+  }
+
+  /**
+   * Validates the column id_on_behalf_of_company of a saved record: the company must exist, because API calls run in this company.
+   * Skipped if the record does not contain the column.
+   *
+   * @param array $record
+   *
+   * @throws GeneralException If the company is not set or does not exist.
+   *
+   * @return void
+   */
+  public function validateOnBehalfOfCompany(array $record): void
+  {
+    if (!array_key_exists('id_on_behalf_of_company', $record)) return;
+
+    $idCompany = (int) ($record['id_on_behalf_of_company'] ?? 0);
+    if ($idCompany <= 0) {
+      throw new GeneralException($this->translate('Select the company on behalf of which the API calls run.'));
+    }
+
+    /** @var OnBehalfOfUser */
+    $onBehalfOfUser = $this->getService(OnBehalfOfUser::class);
+    if ($onBehalfOfUser->loadCompany($idCompany) === null) {
+      throw new GeneralException($this->translate('The company on behalf of which the API calls run does not exist.'));
     }
   }
 

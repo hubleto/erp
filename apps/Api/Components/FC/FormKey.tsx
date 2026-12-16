@@ -107,6 +107,7 @@ const TabDefault = (props: FormKeyProps) => {
       <Input field='valid_from' />
       <Input field='valid_until' />
       <Input field='id_on_behalf_of_user' />
+      <Input field='id_on_behalf_of_company' />
       <Input field='oauth_client_id' />
       <Input field='oauth_required_scope' />
       <Input field='rate_limit_max_requests' />
@@ -284,7 +285,7 @@ interface KeyExample {
 
 /** Columns of the key sent with an example, see EXAMPLE_COLUMNS in Controllers\ApplyExample. */
 const exampleColumns = [
-  'is_enabled', 'valid_from', 'valid_until', 'id_on_behalf_of_user', 'oauth_client_id', 'oauth_required_scope',
+  'is_enabled', 'valid_from', 'valid_until', 'id_on_behalf_of_user', 'id_on_behalf_of_company', 'oauth_client_id', 'oauth_required_scope',
   'rate_limit_max_requests', 'rate_limit_period', 'notes', 'ip_address_whitelist', 'ip_address_blacklist',
 ];
 
@@ -299,6 +300,7 @@ const dateTimeInDays = (days: number): string => {
 const ExamplesModal = (props: {uid: string, onClose: () => void}) => {
   const form = React.useContext(FormMetaContext);
   const idOnBehalfOfUser: number = useRecordField('id_on_behalf_of_user', 0);
+  const idOnBehalfOfCompany: number = useRecordField('id_on_behalf_of_company', 0);
   const [applying, setApplying] = useState(false);
   const [error, setError] = useState(null);
 
@@ -424,8 +426,8 @@ const ExamplesModal = (props: {uid: string, onClose: () => void}) => {
       <b>{T.translate('Applying an example can not be undone.')}</b>&nbsp;
       {T.translate('The key is saved immediately with the values of the example (validity, enabled, OAuth, rate limit, notes) and the permissions of the example replace all permissions of the key. Then generate the API key.')}
     </div>
-    {idOnBehalfOfUser > 0 ? null :
-      <div className='alert alert-info mb-2'>{T.translate('First select the user on behalf of whom the calls run, in the field On behalf of user.')}</div>
+    {idOnBehalfOfUser > 0 && idOnBehalfOfCompany > 0 ? null :
+      <div className='alert alert-info mb-2'>{T.translate('First select the user and the company on behalf of which the calls run, in the fields On behalf of user and On behalf of company.')}</div>
     }
     {error ? <div className='alert alert-danger mb-2'>{error.message ?? T.translate('The example could not be applied.')}</div> : null}
     <div className='grid grid-cols-1 md:grid-cols-2 gap-2'>
@@ -433,7 +435,7 @@ const ExamplesModal = (props: {uid: string, onClose: () => void}) => {
         <button
           key={index}
           className='btn btn-transparent h-auto'
-          disabled={applying || !(idOnBehalfOfUser > 0)}
+          disabled={applying || !(idOnBehalfOfUser > 0) || !(idOnBehalfOfCompany > 0)}
           onClick={() => applyExample(example)}
         >
           <span className='icon'><i className={'fas ' + example.icon}></i></span>

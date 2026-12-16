@@ -3,23 +3,29 @@
 namespace Hubleto\App\Community\Api\Services;
 
 use Hubleto\App\Community\Api\Models\RecordManagers\Key as KeyRecord;
+use Hubleto\App\Community\Settings\Models\Company;
 use Hubleto\Framework\Exceptions\GeneralException;
 
 /**
- * Runs code on behalf of the user of an API key (column `id_on_behalf_of_user`).
+ * Runs code on behalf of the user of an API key (column `id_on_behalf_of_user`), in the company of the key
+ * (column `id_on_behalf_of_company`).
  * Uses AuthProvider::startActAs() / stopActAs(): permissions, record permissions and audit logs
  * are evaluated for that user, and models flagged with `$readonlyWhileUserActingIsActive` are read-only.
+ * The company of the key replaces the user's active company for the time of the call: records are read
+ * and created in this company, and the user's apps and permissions configured for this company apply.
  */
 class OnBehalfOfUser extends \Hubleto\Erp\Core
 {
 
   /**
-   * Runs the callback on behalf of the user of the API key. The acting is always stopped, also when the callback fails.
+   * Runs the callback on behalf of the user of the API key, in the company of the key.
+   * The acting is always stopped, also when the callback fails.
    *
    * @param KeyRecord $key Validated API key.
    * @param callable $callback Code to run on behalf of the user.
    *
-   * @throws GeneralException With code 403 if the key has no user, or the user can not be acted as (inactive, administrator, ...).
+   * @throws GeneralException With code 403 if the key has no user or company, the user can not be acted as
+   *   (inactive, administrator, ...), or the company does not exist.
    *
    * @return mixed Return value of the callback.
    */
@@ -30,10 +36,24 @@ class OnBehalfOfUser extends \Hubleto\Erp\Core
       throw new GeneralException('The API key has no user on behalf of whom the calls run.', 403);
     }
 
+    $idCompany = (int) ($key->id_on_behalf_of_company ?? 0);
+    if ($idCompany <= 0) {
+      throw new GeneralException('The API key has no company on behalf of which the calls run.', 403);
+    }
+
+    $company = $this->loadCompany($idCompany);
+    if ($company === null) {
+      $this->logger()->warning('Api call: company #' . $idCompany . ' of api-key:' . $key->id . ' does not exist.');
+      throw new GeneralException('Invalid on-behalf-of company.', 403);
+    }
+
     $authProvider = $this->authProvider();
 
     try {
-      $authProvider->startActAs($idUser, 'api-key:' . $key->id);
+      $authProvider->startActAs($idUser, 'api-key:' . $key->id, [
+        'id_active_company' => $idCompany,
+        'ACTIVE_COMPANY' => $company,
+      ]);
     } catch (\Throwable $e) {
       $this->logger()->warning('Api call: can not act on behalf of user #' . $idUser . ' (api-key:' . $key->id . '): ' . $e->getMessage());
       throw new GeneralException('Invalid on-behalf-of user.', 403);
@@ -44,6 +64,24 @@ class OnBehalfOfUser extends \Hubleto\Erp\Core
     } finally {
       $authProvider->stopActAs();
     }
+  }
+
+  /**
+   * Loads the company on behalf of which the API calls run.
+   *
+   * @param int $idCompany
+   *
+   * @return array|null The company, or NULL if it does not exist.
+   */
+  public function loadCompany(int $idCompany): ?array
+  {
+    if ($idCompany <= 0) return null;
+
+    /** @var Company */
+    $mCompany = $this->getModel(Company::class);
+    $company = $mCompany->record->where('id', $idCompany)->first();
+
+    return $company ? $company->toArray() : null;
   }
 
 }

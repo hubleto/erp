@@ -3,6 +3,7 @@ import Translator from '@hubleto/react-ui/core/Translator';
 import { type FormProps } from '@hubleto/react-ui/components/fc/FormInterfaces';
 import Form, { FormMetaContext } from '@hubleto/react-ui/components/fc/Form';
 import Input from '@hubleto/react-ui/components/fc/FormComponents/Input';
+import Modal from '@hubleto/react-ui/components/fc/Modal';
 import VarcharInput from '@hubleto/react-ui/components/fc/Inputs/Varchar';
 import { useRecordField } from '@hubleto/react-ui/components/fc/FormRecordStore';
 import request from '@hubleto/react-ui/core/Request';
@@ -54,7 +55,7 @@ const KeySecretPanel = (props: FormKeyProps) => {
       {keyPrefix ?
         <div>{T.translate('The key starts with')}: <b className='font-mono'>{keyPrefix}...</b></div>
       :
-        <div className='alert alert-warning'>{T.translate('No API key was generated yet. API calls can not use this record.')}</div>
+        <div className='alert alert-warning'>{T.translate('No API key was generated yet. Generate the key before using it.')}</div>
       }
       <div className='flex gap-2 flex-wrap'>
         <button
@@ -96,19 +97,49 @@ const KeySecretPanel = (props: FormKeyProps) => {
 
 /** TabDefault */
 const TabDefault = (props: FormKeyProps) => {
+  const form = React.useContext(FormMetaContext);
+  const [showExamples, setShowExamples] = useState(false);
+  const [appliedExample, setAppliedExample] = useState('');
+
+  return <div className='flex-dyn'>
+    <div className='flex-5'>
+      <Input field='is_enabled' customInputProps={{yesText: T.translate('Enabled')}} />
+      <Input field='valid_from' />
+      <Input field='valid_until' />
+      <Input field='id_on_behalf_of_user' />
+      <Input field='oauth_client_id' />
+      <Input field='oauth_required_scope' />
+      <Input field='rate_limit_max_requests' />
+      <Input field='rate_limit_period' />
+      <Input field='notes' />
+      <Input field='ip_address_blacklist' />
+      <Input field='ip_address_whitelist' />
+    </div>
+    <div className='flex-1'>
+      {form.readonly ? null : <div>
+        <button className='btn btn-transparent' onClick={() => setShowExamples(true)}>
+          <span className='icon'><i className='fas fa-lightbulb'></i></span>
+          <span className='text'>{T.translate('Show examples')}</span>
+        </button>
+      </div>}
+      {appliedExample ?
+        <div className='alert alert-success mb-2'>
+          {T.translate('Example applied')}: <b>{appliedExample}</b>. {T.translate('Review the values below and save the key.')}
+        </div>
+      : null}
+      {showExamples ? <ExamplesModal
+        uid={props.uid + '_examples_modal'}
+        onApply={(title: string) => { setAppliedExample(title); setShowExamples(false); }}
+        onClose={() => setShowExamples(false)}
+      /> : null}
+    </div>
+  </div>;
+}
+
+/** TabKeyGenerator */
+const TabKeyGenerator = (props: FormKeyProps) => {
   return <>
     <KeySecretPanel {...props} />
-    <Input field='is_enabled' customInputProps={{yesText: T.translate('Enabled')}} />
-    <Input field='valid_from' />
-    <Input field='valid_until' />
-    <Input field='id_on_behalf_of_user' />
-    <Input field='oauth_client_id' />
-    <Input field='oauth_required_scope' />
-    <Input field='rate_limit_max_requests' />
-    <Input field='rate_limit_period' />
-    <Input field='notes' />
-    <Input field='ip_address_blacklist' />
-    <Input field='ip_address_whitelist' />
   </>;
 }
 
@@ -209,26 +240,7 @@ const TabTest = (props: FormKeyProps) => {
   </> : null;
 }
 
-/** TabHowItWorks */
-const TabHowItWorks = (props: FormKeyProps) => {
-  return <div className='card'>
-    <div className='card-body flex flex-col gap-2'>
-      <ul className='list-disc ml-4'>
-        <li>{T.translate('External systems call the API with a POST request to api/call and send the key in the header X-Api-Key.')}</li>
-        <li>{T.translate('The calls run on behalf of the user of the key, and only the API controllers in the tab Permissions can be called.')}</li>
-        <li>{T.translate('The key is shown only once, when it is generated. Only its hash is stored.')}</li>
-      </ul>
-      <div>
-        <a className='btn btn-primary' href={globalThis.hubleto.config.projectUrl + '/api/how-to-use'}>
-          <span className='icon'><i className='fas fa-book'></i></span>
-          <span className='text'>{T.translate('How to use API')}</span>
-        </a>
-      </div>
-    </div>
-  </div>;
-}
-
-/** Example configuration of a key, see TabExamples. */
+/** Example configuration of a key, see ExamplesModal. */
 interface KeyExample {
   icon: string,
   title: string,
@@ -243,10 +255,9 @@ const dateTimeInDays = (days: number): string => {
   return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
 }
 
-/** TabExamples */
-const TabExamples = (props: FormKeyProps) => {
+/** ExamplesModal: example configurations of a key. A selected example fills in the fields of the key in the form. */
+const ExamplesModal = (props: {uid: string, onApply: (title: string) => void, onClose: () => void}) => {
   const form = React.useContext(FormMetaContext);
-  const [appliedExample, setAppliedExample] = useState('');
 
   const noOAuth = {oauth_client_id: '', oauth_required_scope: ''};
 
@@ -307,7 +318,14 @@ const TabExamples = (props: FormKeyProps) => {
     },
   ];
 
-  return <>
+  return <Modal
+    uid={props.uid}
+    type='centered large'
+    title={T.translate('Examples of API keys')}
+    renderHeader={true}
+    renderCloseButton={true}
+    onClose={() => props.onClose()}
+  >
     <div className='alert alert-info mb-2'>
       {T.translate('Each example fills in the fields of the key (validity, enabled, OAuth, rate limit, notes). Then check the values, select the user on behalf of whom the calls run, save the key, generate the API key and add the permissions listed in the notes in the tab Permissions.')}
     </div>
@@ -319,23 +337,34 @@ const TabExamples = (props: FormKeyProps) => {
           onClick={() => {
             if (!confirm(T.translate('This replaces the values of the key with the example. Continue?'))) return;
             form.changeRecord(example.values);
-            setAppliedExample(example.title);
+            props.onApply(example.title);
           }}
         >
           <span className='icon'><i className={'fas ' + example.icon}></i></span>
-          <span className='text text-left'>
+          <span className='text text-left block'>
             <b>{example.title}</b><br/>
             <span className='text-xs'>{example.description}</span>
           </span>
         </button>
       )}
     </div>
-    {appliedExample ?
-      <div className='alert alert-success mt-2'>
-        {T.translate('Example applied')}: <b>{appliedExample}</b>. {T.translate('Review the values in the tab API Key and save the key.')}
+    <div className='card mt-2'>
+      <div className='card-header'>{T.translate('How it works')}</div>
+      <div className='card-body flex flex-col gap-2'>
+        <ul className='list-disc ml-4'>
+          <li>{T.translate('External systems call the API with a POST request to api/call and send the key in the header X-Api-Key.')}</li>
+          <li>{T.translate('The calls run on behalf of the user of the key, and only the API controllers in the tab Permissions can be called.')}</li>
+          <li>{T.translate('The key is shown only once, when it is generated. Only its hash is stored.')}</li>
+        </ul>
+        <div>
+          <a className='btn btn-primary' href={globalThis.hubleto.config.projectUrl + '/api/how-to-use'}>
+            <span className='icon'><i className='fas fa-book'></i></span>
+            <span className='text'>{T.translate('How to use API')}</span>
+          </a>
+        </div>
       </div>
-    : null}
-  </>;
+    </div>
+  </Modal>;
 }
 
 /** TabPermissions */
@@ -348,7 +377,7 @@ const TabPermissions = (props: FormKeyProps) => {
       parentForm={form}
       idKey={form.id}
     />
-  : null;
+  : <div className='alert alert-info mb-2'>{T.translate('Save the key first. Then configure permissions.')}</div>;
 }
 
 /** TabUsage */
@@ -362,7 +391,7 @@ const TabUsage = (props: FormKeyProps) => {
       idKey={form.id}
       readonly={true}
     />
-  : null;
+  : <div className='alert alert-info mb-2'>{T.translate('Save the key first. Usage will be available aftwerwards.')}</div>;
 }
 
 /** FormKey */
@@ -375,12 +404,11 @@ const FormKey = (props: FormKeyProps) => {
     endpointParams={{}}
     title={{field: 'key_prefix', sub: T.translate('API Key')}}
     tabs={{
-      default: {title: <b>{T.translate('API Key')}</b>, content: () => <TabDefault {...props} />},
+      default: {title: <b>{T.translate('Configuration')}</b>, content: () => <TabDefault {...props} />},
       permissions: {title: T.translate('Permissions'), content: () => <TabPermissions {...props} />},
-      examples: {title: T.translate('Examples'), content: () => <TabExamples {...props} />},
       test: {title: T.translate('Test'), content: () => <TabTest {...props} />},
       usage: {title: T.translate('Usage'), content: () => <TabUsage {...props} />},
-      howItWorks: {title: T.translate('How it works'), content: () => <TabHowItWorks {...props} />},
+      keyGenerator: {title: <b>{T.translate('Generate key')}</b>, content: () => <TabKeyGenerator {...props} />},
     }}
     {...props}
   ></Form>;

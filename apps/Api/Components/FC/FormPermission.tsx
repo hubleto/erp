@@ -45,7 +45,7 @@ const ControllerPicker = () => {
   const controllersOfApp: Array<string> = apps.find((a: ApiControllersOfApp) => a.app == app)?.controllers ?? [];
 
   return <div className='card mt-2'>
-    <div className='card-header'>{T.translate('Select from the API controllers with REST access of the enabled apps')}</div>
+    <div className='card-header'>{T.translate('Select from the API controller to give permission to')}</div>
     <div className='card-body flex flex-col gap-2'>
       {error ? <div className='alert alert-danger'>{error}</div> : null}
       <div>
@@ -71,9 +71,9 @@ const ControllerPicker = () => {
 const TabDefault = (props: FormPermissionProps) => {
   return <>
     <Input field='id_key' />
-    <Input field='app' />
-    <Input field='controller' />
     <ControllerPicker />
+    <Input field='app' customInputProps={{readonly: true}}/>
+    <Input field='controller' customInputProps={{readonly: true}}/>
   </>;
 }
 

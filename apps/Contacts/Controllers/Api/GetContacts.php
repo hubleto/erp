@@ -12,6 +12,8 @@ class GetContacts extends \Hubleto\Erp\Controllers\ApiController
     'idCustomer' => ['type' => 'integer', 'description' => 'Returns only contacts of this customer.'],
   ];
 
+  public bool $restAccessEnabled = true;
+
   public function renderJson(): array
   {
     $idCustomer = $this->router()->urlParamAsInteger('idCustomer');

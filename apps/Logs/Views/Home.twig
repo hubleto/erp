@@ -4,8 +4,12 @@
   ['logs/file-log', 'fas fa-file', 'File log'],
 ] %}
 
-{% if viewParams.isAutomatEnabled %}
+{% if viewParams.isAutomatAppEnabled %}
   {% set buttons = buttons|merge([['automats/logs', 'fas fa-robot', 'Automats']]) %}
+{% endif %}
+
+{% if viewParams.isApiAppEnabled %}
+  {% set buttons = buttons|merge([['api/usages', 'fas fa-arrow-right-arrow-left', 'API usage']]) %}
 {% endif %}
 
 <div class="flex gap-2 flex-wrap flex-col m-auto card mt-24">

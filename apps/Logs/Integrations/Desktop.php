@@ -33,6 +33,10 @@ class Desktop extends \Hubleto\Erp\Core
     if ($this->appManager()->isAppEnabled('Hubleto\App\Community\Automat')) {
       $automatButton = $this->app->secondSidebarButton('automats/logs', 'fas fa-robot', 'Automats');
     }
+    $apiUsageButton = '';
+    if ($this->appManager()->isAppEnabled('Hubleto\App\Community\Api')) {
+      $apiUsageButton = $this->app->secondSidebarButton('api/usages', 'fas fa-arrow-right-arrow-left', 'API usage');
+    }
 
     return '
       ' . $this->app->secondSidebarTitle() . '
@@ -41,6 +45,7 @@ class Desktop extends \Hubleto\Erp\Core
         ' . $this->app->secondSidebarButton('logs/records', 'fas fa-clipboard-list', 'Records') . '
         ' . $this->app->secondSidebarButton('logs/file-log', 'fas fa-file', 'File log') . '
         ' . $automatButton . '
+        ' . $apiUsageButton . '
       </div>
     ';
   }

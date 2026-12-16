@@ -25,7 +25,8 @@ class Home extends \Hubleto\Erp\Controller
   public function prepareView(): void
   {
     parent::prepareView();
-    $this->viewParams['isAutomatEnabled'] = $this->appManager()->isAppEnabled('Hubleto\App\Community\Automat');
+    $this->viewParams['isAutomatAppEnabled'] = $this->appManager()->isAppEnabled('Hubleto\App\Community\Automat');
+    $this->viewParams['isApiAppEnabled'] = $this->appManager()->isAppEnabled('Hubleto\App\Community\Api');
     $this->setView('@Hubleto:App:Community:Logs/Home.twig');
   }
 }

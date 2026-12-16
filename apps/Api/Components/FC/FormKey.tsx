@@ -191,7 +191,7 @@ const TabTest = (props: FormKeyProps) => {
   if (form.id <= 0) return null;
 
   if (!keyPrefix) {
-    return <div className='alert alert-warning mb-2'>{T.translate('The API key was not generated yet. Generate it in the tab Generate key first.')}</div>;
+    return <div className='alert alert-warning mb-2'>{T.translate('The API key was not generated yet. Generate it first.')}</div>;
   }
 
   if (firstPermission === undefined) {
@@ -509,9 +509,9 @@ const FormKey = (props: FormKeyProps) => {
     tabs={{
       default: {title: <b>{T.translate('Configuration')}</b>, content: () => <TabDefault {...props} />},
       permissions: {title: T.translate('Permissions'), content: () => <TabPermissions {...props} />},
+      keyGenerator: {title: <b>{T.translate('Generate key')}</b>, content: () => <TabKeyGenerator {...props} />},
       test: {title: T.translate('Test'), content: () => <TabTest {...props} />},
       usage: {title: T.translate('Usage'), content: () => <TabUsage {...props} />},
-      keyGenerator: {title: <b>{T.translate('Generate key')}</b>, content: () => <TabKeyGenerator {...props} />},
     }}
     {...props}
   ></Form>;

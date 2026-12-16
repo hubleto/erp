@@ -16,7 +16,7 @@ const TableUsers = (props: TableUsersProps) => {
     parentApp={parentApp}
     model={'Hubleto/App/Community/Auth/Models/User'}
     baseUrlSlug='settings/users'
-    formModalProps={{type: 'centered'}}
+    // formModalProps={{type: 'centered'}}
     renderCell={(table: TableMeta, columnName: string, column: any, data: any, options: any) => {
       if (columnName == "roles") {
         return data.ROLES.map((role, key) => {

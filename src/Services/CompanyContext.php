@@ -91,19 +91,6 @@ class CompanyContext extends \Hubleto\Erp\Core
   }
 
   /**
-   * True if the user is an administrator (has access to all companies).
-   *
-   * @param array $userProfile User profile, see AuthProvider::normalizeUserProfile().
-   *
-   * @return bool
-   */
-  public function isAdministrator(array $userProfile): bool
-  {
-    $roles = array_map(fn($role) => (int) (is_array($role) ? ($role['id'] ?? 0) : $role), (array) ($userProfile['ROLES'] ?? []));
-    return $this->permissionsManager()->isAdministrator($roles, (int) ($userProfile['type'] ?? 0));
-  }
-
-  /**
    * True if the user has access to the company, i.e. can make it the active company: administrators have access
    * to all companies, other users to the companies assigned in Settings > Users (Settings\Models\UserHasCompany).
    * Does not check that the company exists.
@@ -116,7 +103,7 @@ class CompanyContext extends \Hubleto\Erp\Core
   public function hasAccessToCompany(array $userProfile, int $idCompany): bool
   {
     if ($idCompany <= 0) return false;
-    if ($this->isAdministrator($userProfile)) return true;
+    if ($this->permissionsManager()->isAdministrator((array) ($userProfile['ROLES'] ?? []), (int) ($userProfile['type'] ?? 0))) return true;
     return in_array($idCompany, array_map('intval', (array) ($userProfile['COMPANIES'] ?? [])), true);
   }
 
@@ -133,7 +120,7 @@ class CompanyContext extends \Hubleto\Erp\Core
     $mCompany = $this->getModel(\Hubleto\App\Community\Settings\Models\Company::class);
 
     $query = $mCompany->record->orderBy('id');
-    if (!$this->isAdministrator($userProfile)) {
+    if (!$this->permissionsManager()->isAdministrator((array) ($userProfile['ROLES'] ?? []), (int) ($userProfile['type'] ?? 0))) {
       $query = $query->whereIn('id', array_map('intval', (array) ($userProfile['COMPANIES'] ?? [])));
     }
 

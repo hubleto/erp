@@ -2,6 +2,7 @@
 
 use Hubleto\App\Community\Auth\AuthProvider;
 use Hubleto\Erp\Services\CompanyContext;
+use Hubleto\Framework\Services\PermissionsManager;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -32,15 +33,20 @@ final class CompanyAccessTest extends TestCase
   }
 
   /**
-   * Returns a CompanyContext that treats users of type 1 as administrators (no permissions manager needed).
+   * Returns a CompanyContext whose permissions manager treats users of type 1 or with role 1 as administrators.
    *
    * @return CompanyContext
    */
   private function companyContext(): CompanyContext
   {
-    return new class extends CompanyContext {
-      public function __construct() {}
-      public function isAdministrator(array $userProfile): bool { return (int) ($userProfile['type'] ?? 0) === 1; }
+    /** @var PermissionsManager */
+    $permissionsManager = (new \ReflectionClass(PermissionsManager::class))->newInstanceWithoutConstructor();
+    $permissionsManager->administratorTypes = [1];
+    $permissionsManager->administratorRoles = [1];
+
+    return new class($permissionsManager) extends CompanyContext {
+      public function __construct(private PermissionsManager $pm) {}
+      public function permissionsManager(): \Hubleto\Framework\Interfaces\PermissionsManagerInterface { return $this->pm; }
     };
   }
 
@@ -77,6 +83,21 @@ final class CompanyAccessTest extends TestCase
     $profile = $this->userProfile(1, []);
     $this->assertTrue($this->companyContext()->hasAccessToCompany($profile, 7));
     $this->assertFalse($this->companyContext()->hasAccessToCompany($profile, 0));
+  }
+
+  /**
+   * @return void
+   */
+  public function testIsAdministratorAcceptsRoleRecords(): void
+  {
+    /** @var PermissionsManager */
+    $permissionsManager = (new \ReflectionClass(PermissionsManager::class))->newInstanceWithoutConstructor();
+    $permissionsManager->administratorTypes = [1];
+    $permissionsManager->administratorRoles = [1];
+
+    $this->assertTrue($permissionsManager->isAdministrator([1], 4), 'role ids');
+    $this->assertTrue($permissionsManager->isAdministrator([['id' => 1, 'name' => 'Administrator']], 4), 'role records');
+    $this->assertFalse($permissionsManager->isAdministrator([['id' => 2]], 4));
   }
 
 }

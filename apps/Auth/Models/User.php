@@ -222,10 +222,8 @@ class User extends UserModel implements UserModelInterface
       ->first()
       ?->toArray() ?? [];
 
-    /** @var \Hubleto\Erp\Services\CompanyContext */
-    $companyContext = $this->getService(\Hubleto\Erp\Services\CompanyContext::class);
     $type = (int) ($record['type'] ?? ($original['type'] ?? 0));
-    if ($companyContext->isAdministrator(['ROLES' => $original['ROLES'] ?? [], 'type' => $type])) return;
+    if ($this->permissionsManager()->isAdministrator((array) ($original['ROLES'] ?? []), $type)) return;
 
     $companies = is_array($record['COMPANIES'] ?? null) ? $record['COMPANIES'] : (array) ($original['COMPANIES'] ?? []);
     foreach ($companies as $company) {

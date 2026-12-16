@@ -176,8 +176,11 @@ class AuthProvider extends \Hubleto\Framework\Services\AuthProvider
       ->first()
       ->toArray();
 
-    // while acting, attributes overridden by startActAs() (e.g. the active company) apply also to the user read from the database
-    $user = array_merge($user, $this->actingUserOverrides);
+    // while acting, the active company may be overridden by startActAs() (e.g. API calls run in the company of the key)
+    if ($this->actingUser !== null) {
+      $user['id_active_company'] = $this->actingUser['id_active_company'] ?? $user['id_active_company'];
+      $user['ACTIVE_COMPANY'] = $this->actingUser['ACTIVE_COMPANY'] ?? $user['ACTIVE_COMPANY'];
+    }
 
     // forced sign-out applies to the session, not to acting as the user (e.g. API calls on behalf of the user)
     if ($user['force_signout'] && !$this->isActingAs()) {
@@ -256,7 +259,7 @@ class AuthProvider extends \Hubleto\Framework\Services\AuthProvider
 
     // defaults, when neither the user nor its role defines them: new users can read all records and modify none,
     // administrators can modify all records
-    $isAdministrator = $this->permissionsManager()->isAdministrator($this->getRolesOfUser($user), (int) ($user['type'] ?? 0));
+    $isAdministrator = $this->permissionsManager()->isAdministrator((array) ($user['ROLES'] ?? []), (int) ($user['type'] ?? 0));
     $userPermissions['recordsRead'] = $userPermissions['recordsRead'] ?? ($rolePermissions['recordsRead'] ?? 'all');
     $userPermissions['recordsModify'] = $userPermissions['recordsModify'] ?? ($rolePermissions['recordsModify'] ?? ($isAdministrator ? 'all' : 'none'));
 

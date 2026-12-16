@@ -4,7 +4,7 @@ namespace Hubleto\App\Community\Api\Controllers;
 
 use Hubleto\App\Community\Auth\Services\OAuthJwksProvider;
 use Hubleto\App\Community\Auth\Services\OAuthTokenValidator;
-use Hubleto\App\Community\Api\Services\OnBehalfOfUser;
+use Hubleto\App\Community\Api\Services\OnBehalfOf;
 use Hubleto\App\Community\Api\Services\RateLimiter;
 use Hubleto\App\Community\Api\Services\Validator;
 use Hubleto\App\Community\Api\Models\RecordManagers\Key as KeyRecord;
@@ -22,7 +22,7 @@ use Hubleto\Framework\Exceptions\NotEnoughPermissionsException;
  *   - Every call needs an API key, sent in the header `X-Api-Key` (see Models\Key). Only the hash of the key is stored (Services\KeyGenerator).
  *   - The key decides which API controllers may be called (Models\Permission), from which IP addresses (IP lists of the key
  *     and app-wide IP lists in API > Settings), the user on behalf of whom the calls run (`id_on_behalf_of_user`): permissions and record-level restrictions of that user apply,
- *     and the company in which the calls run (`id_on_behalf_of_company`, replaces the active company of the user, see Services\OnBehalfOfUser).
+ *     and the company in which the calls run (`id_on_behalf_of_company`, replaces the active company of the user, see Services\OnBehalfOf).
  *   - Calls from a session of a signed-in user are refused. Use the "Test" tab of the key form instead (Controllers\TestKey).
  *   - Calls are logged in the usage log (Models\Usage), also refused ones. The log is used for the rate limit of the key
  *     and for the limit of failed authentications per IP address (Services\RateLimiter). Over a limit, the call gets HTTP status 429.
@@ -241,13 +241,13 @@ class Call extends \Hubleto\Erp\Controllers\ApiController
     $validator->validatePermission($call['key'], $call['app'], $call['controller']);
     $call['controllerClassName'] = $validator->getFullControllerClassName($call['app'], $call['controller']);
 
-    /** @var OnBehalfOfUser */
-    $onBehalfOfUser = $this->getService(OnBehalfOfUser::class);
-    return $onBehalfOfUser->run($call['key'], fn() => $this->runTargetController($call));
+    /** @var OnBehalfOf */
+    $onBehalfOf = $this->getService(OnBehalfOf::class);
+    return $onBehalfOf->run($call['key'], fn() => $this->runTargetController($call));
   }
 
   /**
-   * Runs the target API controller. Must be called on behalf of the user of the API key (see OnBehalfOfUser).
+   * Runs the target API controller. Must be called on behalf of the user of the API key (see OnBehalfOf).
    *
    * @param array $call Validated call, see execute().
    *

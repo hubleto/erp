@@ -8,7 +8,7 @@ use Hubleto\Framework\Migration;
  * API keys: adds the required company on behalf of which the API calls run (`id_on_behalf_of_company`).
  * Existing keys get the current active company of their on-behalf-of user, so their calls keep running
  * in the same company as before. Keys whose user has no active company stay empty and are rejected
- * by Services\OnBehalfOfUser until an administrator sets the company.
+ * by Services\OnBehalfOf until an administrator sets the company.
  */
 class Key_0007 extends Migration
 {

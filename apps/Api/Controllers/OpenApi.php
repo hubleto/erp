@@ -3,7 +3,7 @@
 namespace Hubleto\App\Community\Api\Controllers;
 
 use Hubleto\App\Community\Api\Models\RecordManagers\Key as KeyRecord;
-use Hubleto\App\Community\Api\Services\OnBehalfOfUser;
+use Hubleto\App\Community\Api\Services\OnBehalfOf;
 use Hubleto\App\Community\Api\Services\OpenApiGenerator;
 use Hubleto\App\Community\Api\Services\Validator;
 
@@ -77,10 +77,10 @@ class OpenApi extends Call
       }
     }
 
-    /** @var OnBehalfOfUser */
-    $onBehalfOfUser = $this->getService(OnBehalfOfUser::class);
+    /** @var OnBehalfOf */
+    $onBehalfOf = $this->getService(OnBehalfOf::class);
 
-    return $onBehalfOfUser->run($keyRecord, function () use ($validator, $candidates) {
+    return $onBehalfOf->run($keyRecord, function () use ($validator, $candidates) {
       $endpoints = [];
 
       foreach ($candidates as $candidate) {

@@ -60,7 +60,7 @@ Authorization: Bearer &lt;access token&gt;     # only if OAuth is configured
         ['404', 'App and controller', 'The app must be enabled and the controller must be an API controller of the app with REST access enabled.'],
         ['403', 'Permissions of the key', 'The key must have a permission for the app and the controller (tab Permissions).'],
         ['403', 'User of the key', 'The user on behalf of whom the calls run must be active and must not be an administrator.'],
-        ['403', 'Company of the key', 'The company on behalf of which the calls run must exist.'],
+        ['403', 'Company of the key', 'The company on behalf of which the calls run must exist, and the user must have access to it (Settings > Users).'],
         ['403', 'Permissions of the user', 'The user must have access to the app and the permission of the controller.'],
       ] %}
       <table class="table-default dense">

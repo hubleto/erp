@@ -4,17 +4,18 @@ namespace Hubleto\App\Community\Api\Services;
 
 use Hubleto\App\Community\Api\Models\RecordManagers\Key as KeyRecord;
 use Hubleto\App\Community\Settings\Models\Company;
+use Hubleto\Erp\Services\CompanyContext;
 use Hubleto\Framework\Exceptions\GeneralException;
 
 /**
  * Runs code on behalf of the user of an API key (column `id_on_behalf_of_user`), in the company of the key
- * (column `id_on_behalf_of_company`).
+ * (column `id_on_behalf_of_company`). The user must have access to the company (Settings\Models\UserHasCompany).
  * Uses AuthProvider::startActAs() / stopActAs(): permissions, record permissions and audit logs
  * are evaluated for that user, and models flagged with `$readonlyWhileUserActingIsActive` are read-only.
  * The company of the key replaces the user's active company for the time of the call: records are read
  * and created in this company, and the user's apps and permissions configured for this company apply.
  */
-class OnBehalfOfUser extends \Hubleto\Erp\Core
+class OnBehalfOf extends \Hubleto\Erp\Core
 {
 
   /**
@@ -25,7 +26,7 @@ class OnBehalfOfUser extends \Hubleto\Erp\Core
    * @param callable $callback Code to run on behalf of the user.
    *
    * @throws GeneralException With code 403 if the key has no user or company, the user can not be acted as
-   *   (inactive, administrator, ...), or the company does not exist.
+   *   (inactive, administrator, ...), the company does not exist, or the user has no access to it.
    *
    * @return mixed Return value of the callback.
    */
@@ -60,6 +61,13 @@ class OnBehalfOfUser extends \Hubleto\Erp\Core
     }
 
     try {
+      /** @var CompanyContext */
+      $companyContext = $this->getService(CompanyContext::class);
+      if (!$companyContext->hasAccessToCompany($authProvider->getUser(), $idCompany)) {
+        $this->logger()->warning('Api call: user #' . $idUser . ' has no access to company #' . $idCompany . ' (api-key:' . $key->id . ').');
+        throw new GeneralException('Invalid on-behalf-of company.', 403);
+      }
+
       return $callback();
     } finally {
       $authProvider->stopActAs();

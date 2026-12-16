@@ -3,6 +3,8 @@
 namespace Hubleto\App\Community\Auth\Models;
 
 use Hubleto\App\Community\Settings\Models\Company;
+use Hubleto\App\Community\Settings\Models\UserHasCompany;
+use Hubleto\Framework\Exceptions\GeneralException;
 use Hubleto\App\Community\Auth\Models\UserHasRole;
 use Hubleto\Erp\Model;
 use Hubleto\Framework\Db\Column\Image;
@@ -57,6 +59,10 @@ class User extends UserModel implements UserModelInterface
   public string $translationContext = 'Hubleto\\App\\Community\\Settings\\Loader::Models\\User';
   public string $permission = 'Hubleto/App/Community/Settings/Loader::Models/User';
   public array $rolePermissions = [ ];
+
+  public array $relations = [
+    'COMPANIES' => [ self::HAS_MANY, UserHasCompany::class, 'id_user', 'id' ],
+  ];
 
   public ?array $junctions = [
     'roles' => [
@@ -178,6 +184,57 @@ class User extends UserModel implements UserModelInterface
     return $description;
   }
 
+  /**
+   * Validates the active company of the updated user (see validateActiveCompany()).
+   *
+   * @param array $record
+   *
+   * @return array
+   */
+  public function onBeforeUpdate(array $record): array
+  {
+    $record = parent::onBeforeUpdate($record);
+    $this->validateActiveCompany($record);
+    return $record;
+  }
+
+  /**
+   * Validates `id_active_company` of a saved user: the user must have access to the company (Settings\Models\UserHasCompany).
+   * Administrators have access to all companies. The companies are taken from the record if it contains them
+   * (relation COMPANIES, saved together with the user by the user form), otherwise from the database.
+   * Skipped if the record does not contain the active company, or it is empty.
+   *
+   * @param array $record
+   *
+   * @throws GeneralException If the user has no access to the active company.
+   *
+   * @return void
+   */
+  public function validateActiveCompany(array $record): void
+  {
+    $idCompany = (int) ($record['id_active_company'] ?? 0);
+    if ($idCompany <= 0) return;
+
+    $original = $this->record
+      ->where($this->table . '.id', (int) ($record['id'] ?? 0))
+      ->with('ROLES')
+      ->with('COMPANIES')
+      ->first()
+      ?->toArray() ?? [];
+
+    /** @var \Hubleto\Erp\Services\CompanyContext */
+    $companyContext = $this->getService(\Hubleto\Erp\Services\CompanyContext::class);
+    $type = (int) ($record['type'] ?? ($original['type'] ?? 0));
+    if ($companyContext->isAdministrator(['ROLES' => $original['ROLES'] ?? [], 'type' => $type])) return;
+
+    $companies = is_array($record['COMPANIES'] ?? null) ? $record['COMPANIES'] : (array) ($original['COMPANIES'] ?? []);
+    foreach ($companies as $company) {
+      if (is_array($company) && empty($company['_toBeDeleted_']) && (int) ($company['id_company'] ?? 0) === $idCompany) return;
+    }
+
+    throw new GeneralException($this->translate('The user has no access to the active company. Give the user access to the company, or change the active company.'));
+  }
+
   public function onAfterUpdate(array $originalRecord, array $savedRecord): array
   {
     $savedRecord = parent::onAfterUpdate($originalRecord, $savedRecord);
@@ -218,6 +275,7 @@ class User extends UserModel implements UserModelInterface
       ->with('ROLES')
       ->with('TEAMS')
       ->with('ACTIVE_COMPANY')
+      ->with('COMPANIES')
       ->where('id', $idUser)
       ->where('is_active', '<>', 0)
       ->first()

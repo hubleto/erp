@@ -60,6 +60,7 @@ class Loader extends \Hubleto\Erp\App
       $mCurrency = $this->getModel(Models\Currency::class);
       $mTeam = $this->getModel(Models\Team::class);
       $mTeamMember = $this->getModel(Models\TeamMember::class);
+      $mUserHasCompany = $this->getModel(Models\UserHasCompany::class);
       $mCurrencyRate = $this->getModel(Models\CurrencyRate::class);
       $mVatRate = $this->getModel(Models\VatRate::class);
 
@@ -72,6 +73,7 @@ class Loader extends \Hubleto\Erp\App
       $mCurrency->upgradeSchema();
       $mTeam->upgradeSchema();
       $mTeamMember->upgradeSchema();
+      $mUserHasCompany->upgradeSchema();
       $mCurrencyRate->upgradeSchema();
       $mVatRate->upgradeSchema();
 

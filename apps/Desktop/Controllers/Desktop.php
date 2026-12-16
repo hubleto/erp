@@ -5,7 +5,7 @@ namespace Hubleto\App\Community\Desktop\Controllers;
 
 use Hubleto\App\Community\Desktop\Services\Integrations;
 use Hubleto\App\Community\Desktop\Services\Sidebar;
-use Hubleto\App\Community\Settings\Models\Company;
+use Hubleto\Erp\Services\CompanyContext;
 
 // use Hubleto\App\Community\Notifications\Services\Counter;
 
@@ -41,8 +41,10 @@ class Desktop extends \Hubleto\Erp\Controller
       $sidebarGroups[$gUrlSlug]['isCollapsed'] = $sidebarGroupsCollapsed[$gUrlSlug] ?? false;
     } 
 
-    $mCompany = $this->getModel(Company::class);
-    $companies = $mCompany->record->get();
+    // only companies the user has access to (administrators: all companies)
+    /** @var CompanyContext */
+    $companyContext = $this->getService(CompanyContext::class);
+    $companies = $companyContext->getAccessibleCompanies($this->authProvider()->getUser());
 
     $viewParams['companies'] = $companies;
     $viewParams['appsInSidebar'] = $appsInSidebar;

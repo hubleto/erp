@@ -7,6 +7,8 @@ namespace Hubleto\Erp\Services;
  *
  * Records with the column id_company belong to a company. A user works in one company at a time
  * (the active company, users.id_active_company) and sees only records of that company.
+ * A user can switch only to companies they have access to (Settings\Models\UserHasCompany, see hasAccessToCompany()).
+ * Administrators have access to all companies.
  * Without a signed-in user (CLI, cron) nothing is scoped: services must take the company from the data
  * (e.g. from a ledger), never from this service.
  *
@@ -86,6 +88,56 @@ class CompanyContext extends \Hubleto\Erp\Core
 
       if ($allowShared) $q->orWhereNull($table . '.' . $column);
     });
+  }
+
+  /**
+   * True if the user is an administrator (has access to all companies).
+   *
+   * @param array $userProfile User profile, see AuthProvider::normalizeUserProfile().
+   *
+   * @return bool
+   */
+  public function isAdministrator(array $userProfile): bool
+  {
+    $roles = array_map(fn($role) => (int) (is_array($role) ? ($role['id'] ?? 0) : $role), (array) ($userProfile['ROLES'] ?? []));
+    return $this->permissionsManager()->isAdministrator($roles, (int) ($userProfile['type'] ?? 0));
+  }
+
+  /**
+   * True if the user has access to the company, i.e. can make it the active company: administrators have access
+   * to all companies, other users to the companies assigned in Settings > Users (Settings\Models\UserHasCompany).
+   * Does not check that the company exists.
+   *
+   * @param array $userProfile User profile, see AuthProvider::normalizeUserProfile() (uses COMPANIES, ROLES and type).
+   * @param int $idCompany
+   *
+   * @return bool
+   */
+  public function hasAccessToCompany(array $userProfile, int $idCompany): bool
+  {
+    if ($idCompany <= 0) return false;
+    if ($this->isAdministrator($userProfile)) return true;
+    return in_array($idCompany, array_map('intval', (array) ($userProfile['COMPANIES'] ?? [])), true);
+  }
+
+  /**
+   * Companies the user has access to (see hasAccessToCompany()), ordered by id.
+   *
+   * @param array $userProfile User profile, see AuthProvider::normalizeUserProfile().
+   *
+   * @return mixed Eloquent collection of companies.
+   */
+  public function getAccessibleCompanies(array $userProfile): mixed
+  {
+    /** @var \Hubleto\App\Community\Settings\Models\Company */
+    $mCompany = $this->getModel(\Hubleto\App\Community\Settings\Models\Company::class);
+
+    $query = $mCompany->record->orderBy('id');
+    if (!$this->isAdministrator($userProfile)) {
+      $query = $query->whereIn('id', array_map('intval', (array) ($userProfile['COMPANIES'] ?? [])));
+    }
+
+    return $query->get();
   }
 
   /**

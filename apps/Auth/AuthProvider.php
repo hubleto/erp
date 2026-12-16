@@ -57,6 +57,7 @@ class AuthProvider extends \Hubleto\Framework\Services\AuthProvider
     \Hubleto\App\Community\Settings\Models\Team::class,
     \Hubleto\App\Community\Settings\Models\TeamMember::class,
     \Hubleto\App\Community\Settings\Models\Company::class,
+    \Hubleto\App\Community\Settings\Models\UserHasCompany::class,
   ];
 
   /**
@@ -148,6 +149,11 @@ class AuthProvider extends \Hubleto\Framework\Services\AuthProvider
       'ROLES' => (array) ($user['ROLES'] ?? []),
       'TEAMS' => (array) ($user['TEAMS'] ?? []),
       'ACTIVE_COMPANY' => (array) ($user['ACTIVE_COMPANY'] ?? []),
+      // ids of companies the user can access (Settings\Models\UserHasCompany), see CompanyContext::hasAccessToCompany()
+      'COMPANIES' => array_values(array_map(
+        fn($company) => (int) (is_array($company) ? ($company['id_company'] ?? 0) : $company),
+        (array) ($user['COMPANIES'] ?? [])
+      )),
     ];
   }
 
@@ -166,6 +172,7 @@ class AuthProvider extends \Hubleto\Framework\Services\AuthProvider
       ->with('ROLES')
       ->with('TEAMS')
       ->with('ACTIVE_COMPANY')
+      ->with('COMPANIES')
       ->first()
       ->toArray();
 

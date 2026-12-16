@@ -21,8 +21,9 @@ use Hubleto\App\Community\Projects\Models\Project;
 use Hubleto\App\Community\Auth\Models\User;
 use Hubleto\Framework\Exceptions\GeneralException;
 use Hubleto\App\Community\Api\Services\IpFilter;
-use Hubleto\App\Community\Api\Services\OnBehalfOfUser;
+use Hubleto\App\Community\Api\Services\OnBehalfOf;
 use Hubleto\App\Community\Settings\Models\Company;
+use Hubleto\Erp\Services\CompanyContext;
 
 use Hubleto\App\Community\Workflow\Models\Workflow;
 use Hubleto\App\Community\Workflow\Models\WorkflowStep;
@@ -79,7 +80,8 @@ class Key extends \Hubleto\Erp\Model
         ->setDefaultVisible()
         ->setHint($this->translate(
           'API calls made with this key run in this company, regardless of the active company of the user: '
-          . 'records are read and created in this company, and the user\'s apps and permissions set for this company apply.'
+          . 'records are read and created in this company, and the user\'s apps and permissions set for this company apply. '
+          . 'The user must have access to this company (Settings > Users).'
         )),
       'oauth_client_id' => (new Varchar($this, $this->translate('OAuth client ID')))
         ->setHint($this->translate(
@@ -238,28 +240,46 @@ class Key extends \Hubleto\Erp\Model
   }
 
   /**
-   * Validates the column id_on_behalf_of_company of a saved record: the company must exist, because API calls run in this company.
-   * Skipped if the record does not contain the column.
+   * Validates the column id_on_behalf_of_company of a saved record: the company must exist and the on-behalf-of user
+   * must have access to it (Settings > Users, see CompanyContext::hasAccessToCompany()), because API calls run in this company.
+   * Skipped if the record contains neither the company nor the user.
    *
    * @param array $record
    *
-   * @throws GeneralException If the company is not set or does not exist.
+   * @throws GeneralException If the company is not set or does not exist, or the user has no access to it.
    *
    * @return void
    */
   public function validateOnBehalfOfCompany(array $record): void
   {
-    if (!array_key_exists('id_on_behalf_of_company', $record)) return;
+    if (!array_key_exists('id_on_behalf_of_company', $record) && !array_key_exists('id_on_behalf_of_user', $record)) return;
 
     $idCompany = (int) ($record['id_on_behalf_of_company'] ?? 0);
     if ($idCompany <= 0) {
       throw new GeneralException($this->translate('Select the company on behalf of which the API calls run.'));
     }
 
-    /** @var OnBehalfOfUser */
-    $onBehalfOfUser = $this->getService(OnBehalfOfUser::class);
-    if ($onBehalfOfUser->loadCompany($idCompany) === null) {
+    /** @var OnBehalfOf */
+    $onBehalfOf = $this->getService(OnBehalfOf::class);
+    $company = $onBehalfOf->loadCompany($idCompany);
+    if ($company === null) {
       throw new GeneralException($this->translate('The company on behalf of which the API calls run does not exist.'));
+    }
+
+    $idUser = (int) ($record['id_on_behalf_of_user'] ?? 0);
+    if ($idUser <= 0) return; // reported by validateOnBehalfOfUser()
+
+    $authProvider = $this->authProvider();
+    /** @disregard P1013 */
+    $user = $authProvider->normalizeUserProfile((array) $authProvider->createUserModel()->loadUser($idUser));
+
+    /** @var CompanyContext */
+    $companyContext = $this->getService(CompanyContext::class);
+    if (!$companyContext->hasAccessToCompany($user, $idCompany)) {
+      throw new GeneralException($this->translate(
+        'The user on behalf of whom the API calls run has no access to the company {{ company }}. Give the user access in Settings > Users.',
+        ['company' => (string) ($company['name'] ?? '')]
+      ));
     }
   }
 

@@ -115,6 +115,12 @@ class GenerateDemoData extends \Hubleto\Erp\Cli\Agent\Command
       "language" => "en",
     ])['id'];
 
+    // access to the active company (administrators have access to all companies)
+    $mUserHasCompany = $this->getModel(\Hubleto\App\Community\Settings\Models\UserHasCompany::class);
+    foreach ([$idUserChiefOfficer, $idUserManager, $idUserEmployee, $idUserAssistant, $idUserExternal] as $idDemoUser) {
+      $mUserHasCompany->record->recordCreate(['id_user' => $idDemoUser, 'id_company' => $idCompany]);
+    }
+
     $mUserHasRole = $this->getModel(\Hubleto\App\Community\Auth\Models\UserHasRole::class);
     $mUserHasRole->record->recordCreate([
       "id_user" => $idUserChiefOfficer,

@@ -23,6 +23,12 @@ const TabDefault = (props: FormUserProps) => {
   const permissionsRaw: any = useRecordField('permissions');
   const isAdministrator = globalThis.hubleto.userHasRole(1);
 
+  // companies the edited user can access (relation COMPANIES, saved with the user); administrators can access all companies
+  const COMPANIES: Array<any> = useRecordField('COMPANIES', []);
+  const userType: number = useRecordField('type', 0);
+  const userRoles: Array<any> = useRecordField('ROLES', []);
+  const isEditedUserAdministrator = userType == 1 || (userRoles ?? []).some((role: any) => (role?.id ?? role) == 1);
+
   const [appsInfo, setAppsInfo] = useState(null);
   const [companies, setCompanies] = useState([]);
   const [idCompany, setIdCompany] = useState(0);
@@ -63,6 +69,25 @@ const TabDefault = (props: FormUserProps) => {
 
   console.log('appsRaw', appsRaw);
   console.log('permissionsRaw', permissionsRaw);
+
+  /** Returns true if the edited user can access the company (not counting administrators). */
+  const hasAccessToCompany = (idCompanyToCheck: number): boolean => {
+    return (COMPANIES ?? []).some((c: any) => c.id_company == idCompanyToCheck && !c._toBeDeleted_);
+  }
+
+  /** Gives or removes access of the edited user to the company. Saved together with the user. */
+  const toggleAccessToCompany = (idCompanyToToggle: number) => {
+    let newCompanies = [...(COMPANIES ?? [])];
+    const index = newCompanies.findIndex((c: any) => c.id_company == idCompanyToToggle);
+    if (index < 0) {
+      newCompanies.push({id: -1, id_user: form.id > 0 ? form.id : {_useMasterRecordId_: true}, id_company: idCompanyToToggle});
+    } else if (newCompanies[index].id > 0) {
+      newCompanies[index] = {...newCompanies[index], _toBeDeleted_: !newCompanies[index]._toBeDeleted_};
+    } else {
+      newCompanies.splice(index, 1);
+    }
+    form.changeRecord({COMPANIES: newCompanies});
+  }
 
   return <>
     <div className='w-full flex flex-col gap-2'>
@@ -125,15 +150,29 @@ const TabDefault = (props: FormUserProps) => {
               }
             </div>
             <div className="flex-1 md:flex-row">
+              <Divider>{T.translate('Access to companies')}</Divider>
+              {isEditedUserAdministrator ?
+                <div className='alert alert-info mb-2'>{T.translate('Administrators have access to all companies.')}</div>
+              :
+                <div className='text-sm text-gray-500 mb-2'>{T.translate('Check the companies the user can switch to. Click a company to configure the user\'s permissions and apps in it.')}</div>
+              }
               <div className='list'>
                 {companies ? companies.map((company, key) => {
-                  return <button
-                    className={'btn btn-list-item ' + (company.id == idCompany ? 'btn-primary' : 'btn-transparent')}
-                    key={key}
-                    onClick={() => setIdCompany(company.id)}
-                  >
-                    <span className='text'>{company.name}</span>
-                  </button>
+                  return <div key={key} className='flex gap-2 items-center'>
+                    <input
+                      type='checkbox'
+                      checked={isEditedUserAdministrator || hasAccessToCompany(company.id)}
+                      disabled={!isAdministrator || isEditedUserAdministrator}
+                      title={T.translate('User can access this company')}
+                      onChange={() => toggleAccessToCompany(company.id)}
+                    />
+                    <button
+                      className={'btn btn-list-item grow ' + (company.id == idCompany ? 'btn-primary' : 'btn-transparent')}
+                      onClick={() => setIdCompany(company.id)}
+                    >
+                      <span className='text'>{company.name}</span>
+                    </button>
+                  </div>
                 }) : null}
               </div>
               {idCompany > 0 ? <>
@@ -247,6 +286,7 @@ const FormUser = (props: FormUserProps) => {
     title={{fields: ['first_name', 'last_name'], sub: ''}}
     tabs={{default: {content: () => <TabDefault {...props} />}}}
     {...props}
+    endpointParams={{...(props.endpointParams ?? {}), saveRelations: ['COMPANIES']}}
   ></Form>;
 }
 

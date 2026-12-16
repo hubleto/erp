@@ -5,6 +5,7 @@ namespace Hubleto\App\Community\Auth\Models\RecordManagers;
 
 use Hubleto\App\Community\Settings\Models\RecordManagers\Company;
 use Hubleto\App\Community\Settings\Models\RecordManagers\Team;
+use Hubleto\App\Community\Settings\Models\RecordManagers\UserHasCompany;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -30,6 +31,12 @@ class User extends \Hubleto\Erp\RecordManager
   public function ACTIVE_COMPANY(): BelongsTo
   {
     return $this->belongsTo(Company::class, 'id_active_company', 'id');
+  }
+
+  /** @return HasMany<UserHasCompany, covariant User> */
+  public function COMPANIES(): HasMany
+  {
+    return $this->hasMany(UserHasCompany::class, 'id_user', 'id');
   }
 
   /** @return BelongsToMany<UserRole, covariant User> */
@@ -67,7 +74,7 @@ class User extends \Hubleto\Erp\RecordManager
   public function prepareReadQuery(mixed $query = null, int $level = 0, array|null $includeRelations = null): mixed
   {
     $query = parent::prepareReadQuery($query, $level, $includeRelations);
-    $query = $query->with('ROLES')->with('TEAMS')->with('ACTIVE_COMPANY');
+    $query = $query->with('ROLES')->with('TEAMS')->with('ACTIVE_COMPANY')->with('COMPANIES');
     return $query;
   }
 

@@ -26,6 +26,7 @@ const TabDefault = (props: FormUserProps) => {
   const [appsInfo, setAppsInfo] = useState(null);
   const [companies, setCompanies] = useState([]);
   const [idCompany, setIdCompany] = useState(0);
+  const [appSearch, setAppSearch] = useState('');
 
   useEffect(() => {
     request.get(
@@ -175,11 +176,26 @@ const TabDefault = (props: FormUserProps) => {
                   </div></div>
                 </div>
                 <Divider>{T.translate('Access to apps')}</Divider>
-                <div className='h-64 overflow'>
+                <div className='flex items-center gap-2 mb-2'>
+                  <i className='fas fa-magnifying-glass text-gray-400' />
+                  <input
+                    type='text'
+                    className='grow'
+                    value={appSearch}
+                    placeholder={T.translate('Search apps')}
+                    onChange={(e) => setAppSearch(e.target.value)}
+                  />
+                </div>
+                <div className='h-32 overflow'>
                   <div className="list">
                     {appsInfo ? <>
                       {Object.keys(appsInfo).map((appNamespace: any) => {
                         const app = appsInfo[appNamespace];
+
+                        // search in the name and the namespace of the app, case-insensitive
+                        const search = appSearch.trim().toLowerCase();
+                        if (search != '' && !((app.manifest?.name ?? '') + ' ' + appNamespace).toLowerCase().includes(search)) return null;
+
                         const permitted = app.permittedForAllUsers || apps.companies[idCompany].includes(appNamespace);
 
                         return <button
@@ -192,13 +208,7 @@ const TabDefault = (props: FormUserProps) => {
                             if (!isAdministrator) return;
                             if (!app.permittedForAllUsers) {
                               if (apps.companies[idCompany].includes(appNamespace)) {
-                                let appsNew = [];
-                                for (let i in apps) {
-                                  if (apps.companies[idCompany][i] != appNamespace) {
-                                    appsNew.push(apps.companies[idCompany][i]);
-                                  }
-                                }
-                                apps.companies[idCompany] = appsNew;
+                                apps.companies[idCompany] = apps.companies[idCompany].filter((a: string) => a != appNamespace);
                               } else {
                                 apps.companies[idCompany].push(appNamespace);
                               }

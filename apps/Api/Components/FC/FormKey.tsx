@@ -98,8 +98,8 @@ const KeySecretPanel = (props: FormKeyProps) => {
 /** TabDefault */
 const TabDefault = (props: FormKeyProps) => {
   const form = React.useContext(FormMetaContext);
+  const keyPrefix: string = useRecordField('key_prefix', '');
   const [showExamples, setShowExamples] = useState(false);
-  const [appliedExample, setAppliedExample] = useState('');
 
   return <div className='flex-dyn'>
     <div className='flex-5'>
@@ -116,20 +116,15 @@ const TabDefault = (props: FormKeyProps) => {
       <Input field='ip_address_whitelist' />
     </div>
     <div className='flex-1'>
-      {form.readonly ? null : <div>
+      {/* examples can be applied only before the API key is generated, see Controllers\ApplyExample */}
+      {form.readonly || keyPrefix ? null : <div>
         <button className='btn btn-transparent' onClick={() => setShowExamples(true)}>
           <span className='icon'><i className='fas fa-lightbulb'></i></span>
           <span className='text'>{T.translate('Show examples')}</span>
         </button>
       </div>}
-      {appliedExample ?
-        <div className='alert alert-success mb-2'>
-          {T.translate('Example applied')}: <b>{appliedExample}</b>. {T.translate('Review the values below and save the key.')}
-        </div>
-      : null}
       {showExamples ? <ExamplesModal
         uid={props.uid + '_examples_modal'}
-        onApply={(title: string) => { setAppliedExample(title); setShowExamples(false); }}
         onClose={() => setShowExamples(false)}
       /> : null}
     </div>
@@ -160,6 +155,26 @@ const TabTest = (props: FormKeyProps) => {
   const [testRequest, setTestRequest] = useState(null);
   const [testResponse, setTestResponse] = useState(null);
 
+  // first permission of the key: undefined = loading, null = the key has no permissions
+  const [firstPermission, setFirstPermission] = useState<any>(undefined);
+
+  // loaded from the server, so that permissions added in the tab Permissions are used without reloading the form
+  React.useEffect(() => {
+    if (form.id <= 0) return;
+    request.get(
+      'api/record/load-table-data',
+      {
+        model: parentApp + '/Models/Permission',
+        idKey: form.id,
+        itemsPerPage: 1,
+        page: 1,
+        orderBy: {field: 'api_permissions.id', direction: 'asc'},
+      },
+      (data: any) => { setFirstPermission(data?.records?.[0] ?? null); },
+      () => { setFirstPermission(null); }
+    );
+  }, [form.id]);
+
   const refInputApp = createRef();
   const refInputController = createRef();
   const refInputVars = createRef();
@@ -172,7 +187,24 @@ const TabTest = (props: FormKeyProps) => {
     return curlCommand('<' + T.translate('API key') + ' ' + keyPrefix + '...>', oauthConfigured, {app: testRequest.app, controller: testRequest.controller, vars: vars});
   }
 
-  return form.id > 0 ? <>
+  if (form.id <= 0) return null;
+
+  if (!keyPrefix) {
+    return <div className='alert alert-warning mb-2'>{T.translate('The API key was not generated yet. Generate it in the tab Generate key first.')}</div>;
+  }
+
+  if (firstPermission === undefined) {
+    return <div className='text-sm text-gray-500'><i className='fas fa-spinner fa-spin mr-2'></i>{T.translate('Loading permissions of the key...')}</div>;
+  }
+
+  if (firstPermission === null) {
+    return <div className='alert alert-warning mb-2'>{T.translate('The key has no permissions. Add a permission in the tab Permissions first.')}</div>;
+  }
+
+  // a permission of all API controllers of the app (*) does not name a controller to test
+  const testController: string = firstPermission.controller == '*' ? '' : firstPermission.controller;
+
+  return <>
     <div className='alert alert-info mb-2'>
       {T.translate('The test runs the API controller on the server, on behalf of the user of this key, with the permissions of this key. The checks of the key itself (enabled, valid from, valid until), of the OAuth access token, of the IP lists and of the rate limits are skipped. The API controller really runs, so it may change data. The usage is not logged.')}
     </div>
@@ -191,15 +223,16 @@ const TabTest = (props: FormKeyProps) => {
         </tr>
         <tr>
           <td>{T.translate('App')}</td>
-          <td className='m-2'><VarcharInput uid='app' value='Hubleto\App\Community\Projects' ref={refInputApp}></VarcharInput></td>
+          <td className='m-2'><VarcharInput uid='app' value={firstPermission.app} ref={refInputApp}></VarcharInput></td>
         </tr>
         <tr>
           <td>{T.translate('Controller')}</td>
-          <td className='m-2'><VarcharInput uid='controller' value='GetMonthlyOverview' ref={refInputController}></VarcharInput></td>
+          <td className='m-2'><VarcharInput uid='controller' value={testController} ref={refInputController}></VarcharInput>
+            {testController ? null : <div className='text-xs text-gray-500'>{T.translate('The key may call all API controllers of the app. Enter the controller to test.')}</div>}</td>
         </tr>
         <tr>
           <td>{T.translate('Vars')}</td>
-          <td className='m-2'><VarcharInput uid='vars' value='{"idProject":1,"month":12,"year":2026}' ref={refInputVars}></VarcharInput></td>
+          <td className='m-2'><VarcharInput uid='vars' value='{}' ref={refInputVars}></VarcharInput></td>
         </tr>
       </tbody>
     </table>
@@ -237,16 +270,23 @@ const TabTest = (props: FormKeyProps) => {
         </div>
       </div>
     : null}
-  </> : null;
+  </>;
 }
 
-/** Example configuration of a key, see ExamplesModal. */
+/** Example configuration of a key, see ExamplesModal. Applied by Controllers\ApplyExample. */
 interface KeyExample {
   icon: string,
   title: string,
   description: string,
   values: any,
+  permissions: Array<{app: string, controller: string}>,
 }
+
+/** Columns of the key sent with an example, see EXAMPLE_COLUMNS in Controllers\ApplyExample. */
+const exampleColumns = [
+  'is_enabled', 'valid_from', 'valid_until', 'id_on_behalf_of_user', 'oauth_client_id', 'oauth_required_scope',
+  'rate_limit_max_requests', 'rate_limit_period', 'notes', 'ip_address_whitelist', 'ip_address_blacklist',
+];
 
 /** Returns the date and time in the given number of days, in the format of DateTime inputs. */
 const dateTimeInDays = (days: number): string => {
@@ -255,68 +295,122 @@ const dateTimeInDays = (days: number): string => {
   return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
 }
 
-/** ExamplesModal: example configurations of a key. A selected example fills in the fields of the key in the form. */
-const ExamplesModal = (props: {uid: string, onApply: (title: string) => void, onClose: () => void}) => {
+/** ExamplesModal: example configurations of a key. A selected example is saved with its permissions (Controllers\ApplyExample), then the form reloads. */
+const ExamplesModal = (props: {uid: string, onClose: () => void}) => {
   const form = React.useContext(FormMetaContext);
+  const idOnBehalfOfUser: number = useRecordField('id_on_behalf_of_user', 0);
+  const [applying, setApplying] = useState(false);
+  const [error, setError] = useState(null);
 
   const noOAuth = {oauth_client_id: '', oauth_required_scope: ''};
+  const app = (name: string): string => 'Hubleto\\App\\Community\\' + name;
 
   const examples: Array<KeyExample> = [
     {
       icon: 'fa-cart-shopping',
       title: T.translate('E-shop: calculate prices'),
       description: T.translate('Valid for 1 year, at most 120 calls per minute. The e-shop calculates prices and VAT of its items.'),
-      values: {...noOAuth, is_enabled: 1, valid_until: dateTimeInDays(365), rate_limit_max_requests: 120, rate_limit_period: 60, notes: T.translate('E-shop integration. Permissions to add: Hubleto\\App\\Community\\PriceLists / CalculateItem, Hubleto\\App\\Community\\PriceLists / CalculateItems, Hubleto\\App\\Community\\PriceLists / ConvertVat.')},
+      values: {...noOAuth, is_enabled: 1, valid_until: dateTimeInDays(365), rate_limit_max_requests: 120, rate_limit_period: 60, notes: T.translate('E-shop integration.')},
+      permissions: [
+        {app: app('PriceLists'), controller: 'CalculateItem'},
+        {app: app('PriceLists'), controller: 'CalculateItems'},
+        {app: app('PriceLists'), controller: 'ConvertVat'},
+      ],
     },
     {
       icon: 'fa-handshake',
       title: T.translate('CRM: create orders and projects from deals'),
       description: T.translate('Valid for 1 year, at most 100 calls per hour. An external workflow creates orders and projects from won deals.'),
-      values: {...noOAuth, is_enabled: 1, valid_until: dateTimeInDays(365), rate_limit_max_requests: 100, rate_limit_period: 3600, notes: T.translate('CRM integration. Permissions to add: Hubleto\\App\\Community\\Orders / CreateFromDeal, Hubleto\\App\\Community\\Projects / ConvertDealToProject.')},
+      values: {...noOAuth, is_enabled: 1, valid_until: dateTimeInDays(365), rate_limit_max_requests: 100, rate_limit_period: 3600, notes: T.translate('CRM integration.')},
+      permissions: [
+        {app: app('Orders'), controller: 'CreateFromDeal'},
+        {app: app('Projects'), controller: 'ConvertDealToProject'},
+      ],
     },
     {
       icon: 'fa-file-invoice',
       title: T.translate('Accounting: create invoices from orders'),
       description: T.translate('Valid for 90 days, then rotate the key. The accounting system creates invoices from orders.'),
-      values: {...noOAuth, is_enabled: 1, valid_until: dateTimeInDays(90), notes: T.translate('Accounting integration. Rotate the key every 90 days. Permissions to add: Hubleto\\App\\Community\\Orders / GenerateInvoice, Hubleto\\App\\Community\\Invoices / CreateInvoiceFromOrder.')},
+      values: {...noOAuth, is_enabled: 1, valid_until: dateTimeInDays(90), notes: T.translate('Accounting integration. Rotate the key every 90 days.')},
+      permissions: [
+        {app: app('Orders'), controller: 'GenerateInvoice'},
+        {app: app('Invoices'), controller: 'CreateInvoiceFromOrder'},
+      ],
     },
     {
       icon: 'fa-chart-line',
       title: T.translate('Reporting: read hours worked on projects'),
       description: T.translate('Valid for 1 year. A BI tool reads monthly overviews of hours worked on projects.'),
-      values: {...noOAuth, is_enabled: 1, valid_until: dateTimeInDays(365), notes: T.translate('Reporting integration. Permissions to add: Hubleto\\App\\Community\\Projects / GetMonthlyOverview.')},
+      values: {...noOAuth, is_enabled: 1, valid_until: dateTimeInDays(365), notes: T.translate('Reporting integration.')},
+      permissions: [
+        {app: app('Projects'), controller: 'GetMonthlyOverview'},
+      ],
     },
     {
       icon: 'fa-flask',
       title: T.translate('Short-lived test key'),
       description: T.translate('Valid for 1 day. For trying the API, e.g. during development of an integration.'),
       values: {...noOAuth, is_enabled: 1, valid_until: dateTimeInDays(1), notes: T.translate('Test key. Expires in 1 day. Delete it after the test.')},
+      permissions: [],
     },
     {
       icon: 'fa-server',
       title: T.translate('Internal system: never expires'),
       description: T.translate('No expiration. Only for trusted internal systems. Review the key regularly.'),
       values: {...noOAuth, is_enabled: 1, valid_until: null, notes: T.translate('Internal system. The key never expires: review it regularly and disable it when it is not used.')},
+      permissions: [],
     },
     {
       icon: 'fa-pause',
       title: T.translate('Paused integration'),
       description: T.translate('The key is disabled. All its calls are refused until it is enabled again.'),
       values: {is_enabled: 0, notes: T.translate('Disabled. Enable the key when the integration is ready.')},
+      permissions: [],
     },
     {
       icon: 'fa-key',
       title: T.translate('OAuth: Keycloak client'),
       description: T.translate('Calls must send an access token issued by Keycloak to the client "eshop". Requires OAuth configured in API > Settings.'),
       values: {is_enabled: 1, valid_until: dateTimeInDays(365), oauth_client_id: 'eshop', oauth_required_scope: '', notes: T.translate('OAuth with Keycloak. Issuer in API > Settings, e.g. https://auth.example.com/realms/example. The client ID is read from the claim azp of the token.')},
+      permissions: [],
     },
     {
       icon: 'fa-user-shield',
       title: T.translate('OAuth: client with a required scope'),
       description: T.translate('Calls must send an access token of the client "hubleto-integration" with the scope "hubleto:api" (e.g. Auth0, Okta). Requires OAuth configured in API > Settings.'),
       values: {is_enabled: 1, valid_until: dateTimeInDays(365), oauth_client_id: 'hubleto-integration', oauth_required_scope: 'hubleto:api', notes: T.translate('OAuth with a required scope. The scope is read from the claim scope (or scp) of the token.')},
+      permissions: [],
     },
   ];
+
+  /** Saves the key with the values and permissions of the example, then reloads the form (or opens the created key). */
+  const applyExample = (example: KeyExample) => {
+    if (!confirm(T.translate('Apply the example "{{ title }}"? The key is saved with its values and its permissions replace all permissions of the key. This can not be undone.').replace('{{ title }}', example.title))) return;
+
+    // current values of the form, overwritten by the example
+    const record = form.getRecord() ?? {};
+    const values: any = {};
+    exampleColumns.forEach((column: string) => { if (column in record) values[column] = record[column]; });
+
+    setApplying(true);
+    setError(null);
+
+    request.post(
+      'api/keys/apply-example',
+      {idKey: form.id, values: {...values, ...example.values}, permissions: example.permissions},
+      {},
+      (data: any) => {
+        if (form.id > 0) {
+          setApplying(false);
+          props.onClose();
+          form.reload();
+        } else {
+          window.location.href = globalThis.hubleto.config.projectUrl + '/api/keys/' + data.idKey;
+        }
+      },
+      (err: any) => { setApplying(false); setError(err); }
+    );
+  }
 
   return <Modal
     uid={props.uid}
@@ -326,24 +420,31 @@ const ExamplesModal = (props: {uid: string, onApply: (title: string) => void, on
     renderCloseButton={true}
     onClose={() => props.onClose()}
   >
-    <div className='alert alert-info mb-2'>
-      {T.translate('Each example fills in the fields of the key (validity, enabled, OAuth, rate limit, notes). Then check the values, select the user on behalf of whom the calls run, save the key, generate the API key and add the permissions listed in the notes in the tab Permissions.')}
+    <div className='alert alert-warning mb-2'>
+      <b>{T.translate('Applying an example can not be undone.')}</b>&nbsp;
+      {T.translate('The key is saved immediately with the values of the example (validity, enabled, OAuth, rate limit, notes) and the permissions of the example replace all permissions of the key. Then generate the API key.')}
     </div>
+    {idOnBehalfOfUser > 0 ? null :
+      <div className='alert alert-info mb-2'>{T.translate('First select the user on behalf of whom the calls run, in the field On behalf of user.')}</div>
+    }
+    {error ? <div className='alert alert-danger mb-2'>{error.message ?? T.translate('The example could not be applied.')}</div> : null}
     <div className='grid grid-cols-1 md:grid-cols-2 gap-2'>
       {examples.map((example: KeyExample, index: number) =>
         <button
           key={index}
           className='btn btn-transparent h-auto'
-          onClick={() => {
-            if (!confirm(T.translate('This replaces the values of the key with the example. Continue?'))) return;
-            form.changeRecord(example.values);
-            props.onApply(example.title);
-          }}
+          disabled={applying || !(idOnBehalfOfUser > 0)}
+          onClick={() => applyExample(example)}
         >
           <span className='icon'><i className={'fas ' + example.icon}></i></span>
           <span className='text text-left block'>
             <b>{example.title}</b><br/>
             <span className='text-xs'>{example.description}</span>
+            {example.permissions.length > 0 ?
+              <span className='text-xs block mt-1'>
+                {T.translate('Permissions')}: {example.permissions.map((p) => p.app.split('\\').pop() + ' / ' + p.controller).join(', ')}
+              </span>
+            : null}
           </span>
         </button>
       )}

@@ -292,8 +292,9 @@ class Call extends \Hubleto\Erp\Controllers\ApiController
     $error = $this->getTargetPermissionError($controllerObject, $appNamespace);
 
     if ($error !== '') {
-      $this->logger()->warning('Api call: user #' . $this->authProvider()->getUserId() . ' can not run ' . get_class($controllerObject) . ': ' . $error);
-      throw new GeneralException('The user of the API key is not allowed to run the API controller.', 403);
+      $controllerClassName = str_replace('\\', '/', get_class($controllerObject));
+      $this->logger()->warning('Api call: user #' . $this->authProvider()->getUserId() . ' can not run ' . $controllerClassName . ': ' . $error);
+      throw new GeneralException('The user of the API key is not allowed to run the API controller. Check if the user has access to app exposing ' . $controllerClassName . '.', 403);
     }
   }
 

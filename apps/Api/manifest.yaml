@@ -1,6 +1,6 @@
 namespace: Hubleto\App\Community\Api
 appType: community
-sidebarGroup: maintenance
+sidebarGroup: crm
 rootUrlSlug: api
 name: Api
 icon: fas fa-arrow-right-arrow-left

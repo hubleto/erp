@@ -81,7 +81,7 @@ Authorization: Bearer &lt;access token&gt;     # only if OAuth is configured
     <div class="card-body flex flex-col gap-2">
       <ol class="list-decimal ml-6 flex flex-col gap-1">
         <li>{{ translate('Create a dedicated user for the integration (e.g. "API - E-shop") with a role that grants only what the integration needs. Enable only the apps the integration uses. Administrators can not be used for API keys.') }}</li>
-        <li>{{ translate('In API > Keys, add a key. The tab Examples fills in typical configurations.') }}</li>
+        <li>{{ translate('In API > Keys, add a key. The button Show examples saves the key with a typical configuration, including its permissions, before the API key is generated.') }}</li>
         <li>{{ translate('Select the user on behalf of whom the calls run, and set the validity (valid from, valid until). Without valid until, the key never expires. Set the rate limit, e.g. 60 calls per minute (0 = unlimited).') }}</li>
         <li>{{ translate('Optionally, restrict the IP addresses (IP whitelist and blacklist of the key). App-wide lists are in API > Settings.') }}</li>
         <li>{{ translate('Save the key and click Generate key. Copy the key and give it to the integration. It is shown only once: only its hash is stored.') }}</li>

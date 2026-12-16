@@ -10,6 +10,13 @@ use Hubleto\App\Community\EmailMarketing\Lib;
 
 class SendTestEmail extends \Hubleto\Erp\Controllers\ApiController
 {
+  public array $parameters = [
+    'idCampaign' => ['type' => 'integer', 'description' => 'ID of the campaign.'],
+    'idEmail' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the e-mail of the campaign.'],
+    'to' => ['type' => 'string', 'required' => true, 'description' => 'E-mail address of the recipient of the test e-mail.'],
+    'variables' => ['type' => 'string', 'description' => 'Variables of the e-mail, as a JSON object in a string.'],
+  ];
+
   public function renderJson(): array
   {
     $idCampaign = $this->router()->urlParamAsInteger('idCampaign');

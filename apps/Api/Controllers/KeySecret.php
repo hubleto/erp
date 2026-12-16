@@ -6,6 +6,7 @@ use Hubleto\App\Community\Api\Models\Key;
 use Hubleto\App\Community\Api\Models\Permission;
 use Hubleto\App\Community\Api\Services\Csrf;
 use Hubleto\App\Community\Api\Services\KeyGenerator;
+use Hubleto\App\Community\Api\Services\Validator;
 use Hubleto\Framework\Exceptions\GeneralException;
 
 /**
@@ -92,6 +93,7 @@ class KeySecret extends \Hubleto\Erp\Controllers\ApiController
 
   /**
    * Creates the successor of a rotated key: same settings and permissions, the same validity period starting now.
+   * Permissions which are no longer valid (disabled app, controller without REST access) are not copied.
    * The previous key stays valid for ROTATION_OVERLAP_DAYS at most.
    *
    * @param \Hubleto\App\Community\Api\Models\RecordManagers\Key $keyRecord The rotated key, with its permissions.
@@ -132,7 +134,18 @@ class KeySecret extends \Hubleto\Erp\Controllers\ApiController
     return (int) $mKey->record->getConnection()->transaction(function () use ($mKey, $mPermission, $keyRecord, $successor, $now) {
       $idSuccessor = (int) $mKey->record->recordCreate($successor)['id'];
 
+      /** @var Validator */
+      $validator = $this->getService(Validator::class);
+
       foreach ($keyRecord->PERMISSIONS as $permission) {
+        // permissions of disabled apps or of controllers without REST access are not copied
+        if (
+          $this->appManager()->getApp((string) $permission->app) === null
+          || ($permission->controller !== Validator::ALL_CONTROLLERS && !$validator->isApiController((string) $permission->app, (string) $permission->controller))
+        ) {
+          continue;
+        }
+
         $mPermission->record->recordCreate([
           'id_key' => $idSuccessor,
           'app' => $permission->app,

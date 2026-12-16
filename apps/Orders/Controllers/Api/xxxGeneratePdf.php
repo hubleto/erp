@@ -6,6 +6,10 @@ use Hubleto\App\Community\Orders\Models\Order;
 
 class GeneratePdf extends \Hubleto\Erp\Controllers\ApiController
 {
+  public array $parameters = [
+    'idOrder' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the order.'],
+  ];
+
   public function renderJson(): array
   {
 

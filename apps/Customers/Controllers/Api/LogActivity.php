@@ -8,6 +8,11 @@ use Hubleto\App\Community\Customers\Models\CustomerActivity;
 
 class LogActivity extends \Hubleto\Erp\Controllers\ApiController
 {
+  public array $parameters = [
+    'idCustomer' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the customer.'],
+    'activity' => ['type' => 'string', 'required' => true, 'description' => 'Text of the activity.'],
+  ];
+
   public function renderJson(): array
   {
     $idCustomer = $this->router()->urlParamAsInteger("idCustomer");

@@ -7,6 +7,11 @@ use Hubleto\App\Community\Workflow\Models\WorkflowStep;
 
 class GetWorkflowStepByTag extends \Hubleto\Erp\Controllers\ApiController
 {
+  public array $parameters = [
+    'idWorkflow' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the workflow.'],
+    'tag' => ['type' => 'string', 'required' => true, 'description' => 'Tag of the step.'],
+  ];
+
   public function renderJson(): array
   {
 

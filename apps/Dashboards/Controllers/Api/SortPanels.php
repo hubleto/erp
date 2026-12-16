@@ -6,6 +6,11 @@ use Hubleto\App\Community\Dashboards\Models\Panel;
 
 class SortPanels extends \Hubleto\Erp\Controllers\ApiController
 {
+  public array $parameters = [
+    'idDashboard' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the dashboard.'],
+    'idPanelsSorted' => ['type' => 'array', 'required' => true, 'description' => 'IDs of the panels in the new order.', 'items' => ['type' => 'integer']],
+  ];
+
   public function renderJson(): array
   {
     $idDashboard = $this->router()->urlParamAsInteger("idDashboard");

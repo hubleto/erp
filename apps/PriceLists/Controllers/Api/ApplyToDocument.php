@@ -13,6 +13,12 @@ use Hubleto\App\Community\PriceLists\Services\Settings;
  */
 class ApplyToDocument extends \Hubleto\Erp\Controllers\ApiController
 {
+  public array $parameters = [
+    'model' => ['type' => 'string', 'required' => true, 'description' => 'Class of the model of the document (order, deal, invoice, receipt, ...). Backslashes may be replaced by slashes.'],
+    'idRecord' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the document.'],
+    'mode' => ['type' => 'string', 'description' => 'when_zero = prices only items without a price, always = prices all items. Default: from the settings of the app.', 'enum' => ['when_zero', 'always']],
+  ];
+
   public function renderJson(): array
   {
     /** @var ItemAdapterRegistry $registry */

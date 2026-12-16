@@ -9,6 +9,12 @@ use Hubleto\App\Community\Deals\Models\Deal;
 
 class CreateFromDeal extends \Hubleto\Erp\Controllers\ApiController
 {
+  public bool $restAccessEnabled = true;
+
+  public array $parameters = [
+    'idDeal' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the deal to create the order from.'],
+  ];
+
   public function renderJson(): array
   {
     if (!$this->router()->isUrlParam("idDeal")) {

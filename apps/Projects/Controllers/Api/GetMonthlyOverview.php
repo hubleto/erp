@@ -18,6 +18,14 @@ use Hubleto\App\Community\Worksheets\Models\ActivityType;
  */
 class GetMonthlyOverview extends \Hubleto\Erp\Controllers\ApiController
 {
+  public bool $restAccessEnabled = true;
+
+  public array $parameters = [
+    'idProject' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the project.'],
+    'month' => ['type' => 'integer', 'required' => true, 'description' => 'Month (1-12).'],
+    'year' => ['type' => 'integer', 'required' => true, 'description' => 'Year, e.g. 2026.'],
+  ];
+
   public function renderJson(): array
   {
     $idProject = $this->router()->urlParamAsInteger("idProject");

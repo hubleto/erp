@@ -8,6 +8,12 @@ use Hubleto\App\Community\Contacts\Models\Tag;
 
 class CheckPrimaryContact extends \Hubleto\Erp\Controllers\ApiController
 {
+  public array $parameters = [
+    'idContact' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the contact.'],
+    'idCustomer' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the customer.'],
+    'tags' => ['type' => 'array', 'description' => 'IDs of the tags of the contact.', 'items' => ['type' => 'integer']],
+  ];
+
   public function renderJson(): array
   {
     $idContact = $this->router()->urlParamAsInteger("idContact");

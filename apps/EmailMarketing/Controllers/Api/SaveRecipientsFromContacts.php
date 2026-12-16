@@ -7,6 +7,11 @@ use Hubleto\App\Community\EmailMarketing\Models\Recipient;
 
 class SaveRecipientsFromContacts extends \Hubleto\Erp\Controllers\ApiController
 {
+  public array $parameters = [
+    'idEmail' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the e-mail of the campaign.'],
+    'contactIds' => ['type' => 'array', 'required' => true, 'description' => 'IDs of the contacts to add as recipients.', 'items' => ['type' => 'integer']],
+  ];
+
   public function renderJson(): array
   {
     $idEmail = $this->router()->urlParamAsInteger('idEmail');

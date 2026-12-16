@@ -7,6 +7,11 @@ use Hubleto\App\Community\Invoices\Models\Item;
 
 class LinkExistingItem extends \Hubleto\Erp\Controllers\ApiController
 {
+  public array $parameters = [
+    'idInvoice' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the invoice.'],
+    'idItem' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the item.'],
+  ];
+
   public function renderJson(): array
   {
     $idInvoice = $this->router()->urlParamAsInteger('idInvoice');

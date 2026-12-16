@@ -10,6 +10,10 @@ use Hubleto\App\Community\Workflow\Models\Workflow;
 
 class CreateFromLead extends \Hubleto\Erp\Controllers\ApiController
 {
+  public array $parameters = [
+    'idLead' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the lead to create the deal from.'],
+  ];
+
   public function renderJson(): array
   {
 

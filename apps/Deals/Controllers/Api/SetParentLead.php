@@ -9,6 +9,11 @@ use Hubleto\App\Community\Leads\Models\Lead;
 
 class SetParentLead extends \Hubleto\Erp\Controllers\ApiController
 {
+  public array $parameters = [
+    'idDeal' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the deal.'],
+    'idLead' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the parent lead.'],
+  ];
+
   public function renderJson(): array
   {
     $idDeal = $this->router()->urlParamAsInteger("idDeal");

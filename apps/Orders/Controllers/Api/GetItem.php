@@ -8,6 +8,10 @@ use Hubleto\App\Community\Orders\Models\Item;
 
 class GetItem extends \Hubleto\Erp\Controllers\ApiController
 {
+  public array $parameters = [
+    'idItem' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the item.'],
+  ];
+
   public function renderJson(): array
   {
     $idItem = $this->router()->urlParamAsInteger("idItem");

@@ -14,6 +14,10 @@ namespace Hubleto\App\Community\Automat\Controllers\Api;
 class GetModelFields extends \Hubleto\Erp\Controllers\ApiController
 {
 
+  public array $parameters = [
+    'model' => ['type' => 'string', 'required' => true, 'description' => 'Class of the model, e.g. Hubleto\\App\\Community\\Deals\\Models\\Deal. Backslashes may be replaced by slashes.'],
+  ];
+
   public function response(): array
   {
     $modelClass = trim(str_replace('/', '\\', $this->router()->urlParamAsString('model')), '\\');

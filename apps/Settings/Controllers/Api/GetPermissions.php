@@ -8,6 +8,10 @@ use Hubleto\App\Community\Settings\Models\RolePermission;
 
 class GetPermissions extends \Hubleto\Erp\Controllers\ApiController
 {
+  public array $parameters = [
+    'roleId' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the user role.'],
+  ];
+
   private array $MVCNamespaces = [
     "Models",
     "Controllers",

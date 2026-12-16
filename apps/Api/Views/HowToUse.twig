@@ -24,7 +24,7 @@
     <div class="card-body flex flex-col gap-2">
       <ul class="list-disc ml-6">
         <li>{{ translate('External systems (e.g. an e-shop, an accounting system, a BI tool) call Hubleto with a POST request to one endpoint:') }} <code>{{ apiUrl }}</code></li>
-        <li>{{ translate('The body is a JSON object with the app, the API controller and its parameters (vars). Only API controllers of enabled apps can be called (classes in the folder Controllers/Api of an app).') }}</li>
+        <li>{{ translate('The body is a JSON object with the app, the API controller and its parameters (vars). Only API controllers of enabled apps with REST access enabled can be called (classes in the folder Controllers/Api of an app with the property restAccessEnabled set to true).') }}</li>
         <li>{{ translate('Every call needs an API key, sent in the header X-Api-Key. Never send the key in the URL or in the body, it would end up in logs of web servers.') }}</li>
         <li>{{ translate('The key decides which API controllers may be called (its permissions) and from which IP addresses.') }}</li>
         <li>{{ translate('The calls run on behalf of the user selected in the key. The roles and permissions of this user decide which data the calls can read and change, and records created by the calls are owned by this user.') }}</li>
@@ -39,7 +39,7 @@ Content-Type: application/json
 X-Api-Key: &lt;API key&gt;
 Authorization: Bearer &lt;access token&gt;     # only if OAuth is configured
 
-{"app": "Hubleto\\App\\Community\\Contacts", "controller": "GetCustomerContacts", "vars": {"idCustomer": 1}}</pre>
+{"app": "Hubleto\\App\\Community\\Projects", "controller": "GetMonthlyOverview", "vars": {"idProject": 1, "month": 12, "year": 2026}}</pre>
 
       <div><b>{{ translate('Response') }}</b></div>
       <div>{{ translate('The response is the JSON returned by the API controller, with HTTP status 200. A refused call gets an HTTP error status and a short message, which intentionally does not tell the exact reason.') }}</div>
@@ -56,7 +56,7 @@ Authorization: Bearer &lt;access token&gt;     # only if OAuth is configured
         ['401', 'OAuth access token', 'Only if OAuth is configured in API > Settings, see chapter 3.'],
         ['429', 'Rate limit of the key', 'The key may make at most the set number of calls in its period (minute, hour or day). The header Retry-After says when to try again.'],
         ['400', 'Parameters', 'The body must contain app and controller, and vars must be a JSON object.'],
-        ['404', 'App and controller', 'The app must be enabled and the controller must be an API controller of the app.'],
+        ['404', 'App and controller', 'The app must be enabled and the controller must be an API controller of the app with REST access enabled.'],
         ['403', 'Permissions of the key', 'The key must have a permission for the app and the controller (tab Permissions).'],
         ['403', 'User of the key', 'The user on behalf of whom the calls run must be active and must not be an administrator.'],
         ['403', 'Permissions of the user', 'The user must have access to the app and the permission of the controller.'],
@@ -85,7 +85,7 @@ Authorization: Bearer &lt;access token&gt;     # only if OAuth is configured
         <li>{{ translate('Select the user on behalf of whom the calls run, and set the validity (valid from, valid until). Without valid until, the key never expires. Set the rate limit, e.g. 60 calls per minute (0 = unlimited).') }}</li>
         <li>{{ translate('Optionally, restrict the IP addresses (IP whitelist and blacklist of the key). App-wide lists are in API > Settings.') }}</li>
         <li>{{ translate('Save the key and click Generate key. Copy the key and give it to the integration. It is shown only once: only its hash is stored.') }}</li>
-        <li>{{ translate('In the tab Permissions, add the API controllers the key may call: select the app and the controller from the list, or * for all API controllers of the app. Only API controllers of enabled apps can be added.') }}</li>
+        <li>{{ translate('In the tab Permissions, add the API controllers the key may call: select the app and the controller from the list, or * for all API controllers of the app. Only API controllers of enabled apps with REST access enabled can be added.') }}</li>
         <li>{{ translate('In the tab Test, run an API controller with the permissions and the user of the key.') }}</li>
       </ol>
       <div><b>{{ translate('Later') }}</b></div>
@@ -141,7 +141,7 @@ Authorization: Bearer &lt;access token&gt;     # only if OAuth is configured
       <pre class="text-xs bg-yellow-50 p-2 whitespace-pre-wrap">curl -X POST '{{ apiUrl }}' \
   -H 'Content-Type: application/json' \
   -H 'X-Api-Key: &lt;API key&gt;' \
-  -d '{"app": "Hubleto\\App\\Community\\Contacts", "controller": "GetCustomerContacts", "vars": {"idCustomer": 1}}'</pre>
+  -d '{"app": "Hubleto\\App\\Community\\Projects", "controller": "GetMonthlyOverview", "vars": {"idProject": 1, "month": 12, "year": 2026}}'</pre>
 
       <div><b>{{ translate('A call with OAuth: get a token, then call the API') }}</b></div>
       <pre class="text-xs bg-yellow-50 p-2 whitespace-pre-wrap">TOKEN=$(curl -s -X POST '{{ tokenEndpoint }}' \
@@ -152,17 +152,15 @@ curl -X POST '{{ apiUrl }}' \
   -H 'Content-Type: application/json' \
   -H 'X-Api-Key: &lt;API key&gt;' \
   -H "Authorization: Bearer $TOKEN" \
-  -d '{"app": "Hubleto\\App\\Community\\Contacts", "controller": "GetCustomerContacts", "vars": {"idCustomer": 1}}'</pre>
+  -d '{"app": "Hubleto\\App\\Community\\Projects", "controller": "GetMonthlyOverview", "vars": {"idProject": 1, "month": 12, "year": 2026}}'</pre>
 
-      <div><b>{{ translate('List the API controllers the key may call') }}</b></div>
-      <pre class="text-xs bg-yellow-50 p-2 whitespace-pre-wrap">curl -X POST '{{ config.projectUrl }}/api/endpoints' -H 'X-Api-Key: &lt;API key&gt;'
-
-# response: {"status": "success", "endpoints": [{"app": "Hubleto\\App\\Community\\Contacts", "controller": "GetCustomerContacts"}]}</pre>
-      <div>{{ translate('The list contains the API controllers of enabled apps that the key has a permission for and that the user of the key may run. It is checked like any other call (HTTPS, IP lists, OAuth, rate limit) and logged in the usage log.') }}</div>
+      <div><b>{{ translate('Download the OpenAPI description of the API') }}</b></div>
+      <pre class="text-xs bg-yellow-50 p-2 whitespace-pre-wrap">curl -X POST '{{ config.projectUrl }}/api/openapi' -H 'X-Api-Key: &lt;API key&gt;' -o hubleto-openapi.json</pre>
+      <div>{{ translate('The OpenAPI 3.1 description contains the API controllers with REST access enabled that the key has a permission for and that the user of the key may run, with their parameters (vars). It is checked like any other call (HTTPS, IP lists, OAuth, rate limit) and logged in the usage log. Import it into tools such as Postman, Swagger UI or OpenAPI Generator to try the calls or to generate a client. All controllers share the path /api/call, so each one is a variant of its request body.') }}</div>
 
       <div><b>{{ translate('Show the HTTP status and the headers of the response') }}</b></div>
       <pre class="text-xs bg-yellow-50 p-2 whitespace-pre-wrap">curl -i -X POST '{{ apiUrl }}' -H 'Content-Type: application/json' -H 'X-Api-Key: &lt;API key&gt;' \
-  -d '{"app": "Hubleto\\App\\Community\\Contacts", "controller": "GetCustomerContacts", "vars": {}}'</pre>
+  -d '{"app": "Hubleto\\App\\Community\\Projects", "controller": "GetMonthlyOverview", "vars": {"idProject": 1, "month": 12, "year": 2026}}'</pre>
 
       <div><b>{{ translate('Tips') }}</b></div>
       <ul class="list-disc ml-6">
@@ -248,8 +246,8 @@ function hubletoCall(string $apiKey, string $app, string $controller, array $par
 $apiKey = getenv('HUBLETO_API_KEY');
 $accessToken = null; // with OAuth: getAccessToken('{{ tokenEndpoint }}', 'eshop', getenv('OAUTH_CLIENT_SECRET'));
 
-$contacts = hubletoCall($apiKey, 'Hubleto\App\Community\Contacts', 'GetCustomerContacts', ['idCustomer' => 1], $accessToken);
-print_r($contacts);</pre>
+$overview = hubletoCall($apiKey, 'Hubleto\App\Community\Projects', 'GetMonthlyOverview', ['idProject' => 1, 'month' => 12, 'year' => 2026], $accessToken);
+print_r($overview);</pre>
 
       <div><b>Python</b> ({{ translate('library requests') }}: <code>pip install requests</code>)</div>
       <pre class="text-xs bg-gray-50 p-2 whitespace-pre-wrap">import os
@@ -293,8 +291,8 @@ def hubleto_call(api_key: str, app: str, controller: str, params: dict | None = 
 api_key = os.environ["HUBLETO_API_KEY"]
 access_token = None  # with OAuth: get_access_token("{{ tokenEndpoint }}", "eshop", os.environ["OAUTH_CLIENT_SECRET"])
 
-contacts = hubleto_call(api_key, "Hubleto\\App\\Community\\Contacts", "GetCustomerContacts", {"idCustomer": 1}, access_token)
-print(contacts)</pre>
+overview = hubleto_call(api_key, "Hubleto\\App\\Community\\Projects", "GetMonthlyOverview", {"idProject": 1, "month": 12, "year": 2026}, access_token)
+print(overview)</pre>
     </div>
   </div>
 

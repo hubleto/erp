@@ -7,6 +7,10 @@ use Hubleto\App\Community\Leads\Models\Lead;
 
 class SaveBulkStatusChange extends \Hubleto\Erp\Controllers\ApiController
 {
+  public array $parameters = [
+    'record' => ['type' => 'array', 'required' => true, 'description' => 'Leads to change, each as {"id": ID of the lead, "status": new status}.', 'items' => ['type' => 'object']],
+  ];
+
   public function renderJson(): array
   {
 

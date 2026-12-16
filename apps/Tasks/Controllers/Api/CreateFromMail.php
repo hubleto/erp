@@ -9,6 +9,10 @@ use Hubleto\Erp\Controllers\ApiController;
 class CreateFromMail extends ApiController
 {
 
+  public array $parameters = [
+    'idMail' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the mail to create the task from.'],
+  ];
+
   public function renderJson(): array
   {
 

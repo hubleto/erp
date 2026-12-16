@@ -9,6 +9,12 @@ use Hubleto\App\Community\Orders\Models\Order;
 
 class CreateFromOrder extends \Hubleto\Erp\Controllers\ApiController
 {
+  public bool $restAccessEnabled = true;
+
+  public array $parameters = [
+    'idOrder' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the order to create the project from.'],
+  ];
+
   public function renderJson(): array
   {
     $idOrder = $this->router()->urlParamAsInteger("idOrder");

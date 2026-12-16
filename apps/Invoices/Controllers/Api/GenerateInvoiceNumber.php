@@ -7,6 +7,10 @@ use Hubleto\App\Community\Invoices\Models\Profile;
 
 class GenerateInvoiceNumber extends \Hubleto\Erp\Controllers\ApiController
 {
+  public array $parameters = [
+    'idInvoice' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the invoice.'],
+  ];
+
   public function renderJson(): array
   {
 

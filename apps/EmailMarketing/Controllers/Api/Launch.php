@@ -9,6 +9,11 @@ use Hubleto\App\Community\EmailMarketing\Lib;
 
 class Launch extends \Hubleto\Erp\Controllers\ApiController
 {
+  public array $parameters = [
+    'idCampaign' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the campaign.'],
+    'idEmail' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the e-mail of the campaign.'],
+  ];
+
   public function renderJson(): array
   {
     $idCampaign = $this->router()->urlParamAsInteger('idCampaign');

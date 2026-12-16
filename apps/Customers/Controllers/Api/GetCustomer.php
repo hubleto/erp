@@ -6,6 +6,10 @@ use Hubleto\App\Community\Customers\Models\Customer;
 
 class GetCustomer extends \Hubleto\Erp\Controllers\ApiController
 {
+  public array $parameters = [
+    'search' => ['type' => 'string', 'description' => 'Text to search in the customers.'],
+  ];
+
   public function renderJson(): array
   {
     /** @var Customer */

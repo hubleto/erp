@@ -11,6 +11,10 @@ use Hubleto\App\Community\Worksheets\Models\Activity;
 
 class GetStatistics extends \Hubleto\Erp\Controllers\ApiController
 {
+  public array $parameters = [
+    'idOrder' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the order.'],
+  ];
+
   public function renderJson(): array
   {
     $idOrder = $this->router()->urlParamAsInteger("idOrder");

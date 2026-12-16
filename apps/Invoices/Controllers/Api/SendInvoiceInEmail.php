@@ -8,6 +8,18 @@ use Hubleto\Framework\Helper;
 
 class SendInvoiceInEmail extends \Hubleto\Erp\Controllers\ApiController
 {
+  public array $parameters = [
+    'idInvoice' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the invoice.'],
+    'prepare' => ['type' => 'boolean', 'description' => 'TRUE = only returns the e-mail prepared from the invoice profile, does not send it.'],
+    'emailType' => ['type' => 'string', 'description' => 'Type of the prepared e-mail.', 'enum' => ['send-invoice', 'notify-due-invoice']],
+    'idSenderAccount' => ['type' => 'integer', 'description' => 'ID of the mail account to send the e-mail from.'],
+    'subject' => ['type' => 'string', 'description' => 'Subject of the e-mail.'],
+    'bodyHtml' => ['type' => 'string', 'description' => 'Body of the e-mail (HTML).'],
+    'to' => ['type' => 'string', 'description' => 'Recipients of the e-mail.'],
+    'cc' => ['type' => 'string', 'description' => 'Recipients of a copy of the e-mail.'],
+    'bcc' => ['type' => 'string', 'description' => 'Recipients of a blind copy of the e-mail.'],
+  ];
+
   public function renderJson(): array
   {
     $prepare = $this->router()->urlParamAsBool('prepare');

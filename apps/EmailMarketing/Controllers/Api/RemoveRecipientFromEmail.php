@@ -6,6 +6,12 @@ use Hubleto\App\Community\EmailMarketing\Models\Recipient;
 
 class RemoveRecipientFromEmail extends \Hubleto\Erp\Controllers\ApiController
 {
+  public array $parameters = [
+    'idEmail' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the e-mail of the campaign.'],
+    'email' => ['type' => 'string', 'description' => 'E-mail address of the recipient to remove.'],
+    'emails' => ['type' => 'array', 'description' => 'E-mail addresses of the recipients to remove.', 'items' => ['type' => 'string']],
+  ];
+
   public function renderJson(): array
   {
     $idEmail = $this->router()->urlParamAsInteger('idEmail');

@@ -7,6 +7,10 @@ use Hubleto\App\Community\PriceLists\Services\Settings;
 
 class ResolvePrices extends \Hubleto\Erp\Controllers\ApiController
 {
+  public array $parameters = [
+    'queries' => ['type' => 'array', 'required' => true, 'description' => 'Price queries, each with idProduct, qty, idUnit, date, type (sales or purchase), idCustomer, idSupplier, idShop, idCashRegister, idDeal, idProject, idActivityType, idCurrency, idPriceListHint, vat.', 'items' => ['type' => 'object']],
+  ];
+
   public function renderJson(): array
   {
     /** @var PriceResolver $resolver */

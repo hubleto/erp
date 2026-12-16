@@ -7,6 +7,11 @@ use Hubleto\App\Community\Drive\Models\Folder;
 
 class GetFolderContent extends \Hubleto\Erp\Controllers\ApiController
 {
+  public array $parameters = [
+    'folderUid' => ['type' => 'string', 'description' => 'UID of the folder.'],
+    'search' => ['type' => 'string', 'description' => 'Text to search in the names of files and folders.'],
+  ];
+
   public function renderJson(): array
   {
     $folderUid = $this->router()->urlParamAsString('folderUid');

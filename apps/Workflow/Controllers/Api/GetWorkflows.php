@@ -10,6 +10,11 @@ use Hubleto\App\Community\Workflow\Models\WorkflowHistory;
 class GetWorkflows extends \Hubleto\Erp\Controllers\ApiController
 {
 
+  public array $parameters = [
+    'model' => ['type' => 'string', 'description' => 'Class of the model, e.g. Hubleto\\App\\Community\\Deals\\Models\\Deal. Backslashes may be replaced by slashes.'],
+    'recordId' => ['type' => 'integer', 'description' => 'ID of the record.'],
+  ];
+
   public bool $permittedForAllUsers = true;
 
   public function renderJson(): array

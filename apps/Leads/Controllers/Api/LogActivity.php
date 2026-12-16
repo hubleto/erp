@@ -8,6 +8,11 @@ use Hubleto\App\Community\Leads\Models\LeadActivity;
 
 class LogActivity extends \Hubleto\Erp\Controllers\ApiController
 {
+  public array $parameters = [
+    'idLead' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the lead.'],
+    'activity' => ['type' => 'string', 'required' => true, 'description' => 'Text of the activity.'],
+  ];
+
   public function renderJson(): array
   {
     $idLead = $this->router()->urlParamAsInteger("idLead");

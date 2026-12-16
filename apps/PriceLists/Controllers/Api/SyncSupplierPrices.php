@@ -11,6 +11,10 @@ use Hubleto\App\Community\PriceLists\Models\Item;
  */
 class SyncSupplierPrices extends \Hubleto\Erp\Controllers\ApiController
 {
+  public array $parameters = [
+    'idPriceList' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the price list.'],
+  ];
+
   public function renderJson(): array
   {
     $idPriceList = $this->router()->urlParamAsInteger('idPriceList');

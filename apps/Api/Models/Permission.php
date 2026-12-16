@@ -37,7 +37,7 @@ class Permission extends \Hubleto\Erp\Model
       'id_key' => (new Lookup($this, $this->translate('Key'), Key::class))->setDefaultVisible()->setRequired()->setReadonly(),
       'app' => (new Varchar($this, $this->translate('App')))->setDefaultVisible()->setRequired()->setHint($this->translate('Namespace of an enabled app, e.g. `Hubleto\App\Community\Deals`.'))->setDefaultVisible(),
       'controller' => (new Varchar($this, $this->translate('Controller')))->setDefaultVisible()->setRequired()
-        ->setHint($this->translate('Name of an API controller of the app (in its folder Controllers/Api), e.g. `GetContacts`, or * for all API controllers of the app.')),
+        ->setHint($this->translate('Name of an API controller of the app with REST access enabled (in its folder Controllers/Api), e.g. `CreateFromDeal`, or * for all such API controllers of the app.')),
     ]);
   }
 
@@ -127,7 +127,7 @@ class Permission extends \Hubleto\Erp\Model
     $isAllControllers = $record['controller'] === Validator::ALL_CONTROLLERS;
     if (!$isAllControllers && !$this->getService(Validator::class)->isApiController($record['app'], $record['controller'])) {
       throw new GeneralException($this->translate(
-        '{{ controller }} is not an API controller of the app {{ app }}.',
+        '{{ controller }} is not an API controller of the app {{ app }} with REST access enabled.',
         ['controller' => $record['controller'], 'app' => $record['app']]
       ));
     }

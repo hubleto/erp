@@ -18,6 +18,7 @@ use Hubleto\Framework\Exceptions\NotEnoughPermissionsException;
  * How it works
  *   - Calls must use HTTPS. Plain HTTP can be allowed only for development (API > Settings, config `api/allowHttp`).
  *   - Calls are POST requests with a JSON body: `app`, `controller` and `vars` (parameters of the controller).
+ *   - Only API controllers with REST access enabled (ApiController::$restAccessEnabled) can be called, see Validator::isApiController().
  *   - Every call needs an API key, sent in the header `X-Api-Key` (see Models\Key). Only the hash of the key is stored (Services\KeyGenerator).
  *   - The key decides which API controllers may be called (Models\Permission), from which IP addresses (IP lists of the key
  *     and app-wide IP lists in API > Settings), and the user on behalf of whom the calls run (`id_on_behalf_of_user`): permissions and record-level restrictions of that user apply.
@@ -25,7 +26,7 @@ use Hubleto\Framework\Exceptions\NotEnoughPermissionsException;
  *   - Calls are logged in the usage log (Models\Usage), also refused ones. The log is used for the rate limit of the key
  *     and for the limit of failed authentications per IP address (Services\RateLimiter). Over a limit, the call gets HTTP status 429.
  *   - Each response has the header X-Request-Id, stored in the usage log. Error responses contain it as `requestId`.
- *   - `api/endpoints` (Controllers\Endpoints) lists the API controllers the key may call, authenticated the same way.
+ *   - `api/openapi` (Controllers\OpenApi) returns the OpenAPI 3.1 description of the API controllers the key may call, authenticated the same way.
  *
  * OAuth (optional, configured in API > Settings)
  *   Hubleto is NOT an OAuth server here, it does not issue tokens. It only validates tokens issued by another OAuth server
@@ -46,7 +47,7 @@ use Hubleto\Framework\Exceptions\NotEnoughPermissionsException;
  *     -H 'Content-Type: application/json' \
  *     -H 'X-Api-Key: {apiKey}' \
  *     -H 'Authorization: Bearer {accessToken}' \
- *     -d '{"app": "Hubleto\\App\\Community\\Contacts", "controller": "GetContacts", "vars": {}}'
+ *     -d '{"app": "Hubleto\\App\\Community\\Projects", "controller": "GetMonthlyOverview", "vars": {"idProject": 1, "month": 12, "year": 2026}}'
  */
 class Call extends \Hubleto\Erp\Controllers\ApiController
 {
@@ -144,7 +145,7 @@ class Call extends \Hubleto\Erp\Controllers\ApiController
   }
 
   /**
-   * Validates the method, HTTPS, the IP address, the API key, the OAuth authentication and the rate limits. Used also by Controllers\Endpoints.
+   * Validates the method, HTTPS, the IP address, the API key, the OAuth authentication and the rate limits. Used also by Controllers\OpenApi.
    * After the cheap checks (method, HTTPS, session, app-wide IP lists, failed authentications), the call is logged (see finishUsage()).
    *
    * @param string $app App to log in the usage log.
@@ -298,7 +299,7 @@ class Call extends \Hubleto\Erp\Controllers\ApiController
 
   /**
    * Returns why the active user (the user of the API key) may not run the target controller, or '' if the user may run it.
-   * Used also by Controllers\Endpoints.
+   * Used also by Controllers\OpenApi.
    *
    * @param \Hubleto\Erp\Controllers\ApiController $controllerObject Target controller.
    * @param string $appNamespace Namespace of the app of the target controller.

@@ -16,6 +16,10 @@ use Hubleto\App\Community\Automat\Automats\Triggers\OnModelAfterUpdate;
 class GetExamples extends \Hubleto\Erp\Controllers\ApiController
 {
 
+  public array $parameters = [
+    'q' => ['type' => 'string', 'description' => 'Text to search, case-insensitive, in the app name, name, title and description of examples.'],
+  ];
+
   public function response(): array
   {
     $query = mb_strtolower(trim($this->router()->urlParamAsString('q')));

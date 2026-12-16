@@ -7,6 +7,12 @@ use Hubleto\App\Community\Documents\Models\Template;
 
 class xxxGeneratePdfFromTemplate extends \Hubleto\Erp\Controllers\ApiController
 {
+  public array $parameters = [
+    'idTemplate' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the template.'],
+    'outpuFilename' => ['type' => 'string', 'description' => 'Name of the generated file.'],
+    'vars' => ['type' => 'object', 'description' => 'Variables of the template.'],
+  ];
+
   public function renderJson(): array
   {
     $idTemplate = $this->router()->urlParamAsInteger('idTemplate');

@@ -10,6 +10,11 @@ use Hubleto\App\Community\PriceLists\Models\PriceList;
  */
 class SetStatus extends \Hubleto\Erp\Controllers\ApiController
 {
+  public array $parameters = [
+    'idPriceList' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the price list.'],
+    'status' => ['type' => 'integer', 'required' => true, 'description' => '1 = draft, 2 = active, 3 = archived.', 'enum' => [1, 2, 3]],
+  ];
+
   public function renderJson(): array
   {
     $idPriceList = $this->router()->urlParamAsInteger('idPriceList');

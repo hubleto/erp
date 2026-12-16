@@ -8,6 +8,10 @@ use Hubleto\App\Community\Contacts\Models\Tag;
 
 class GetContacts extends \Hubleto\Erp\Controllers\ApiController
 {
+  public array $parameters = [
+    'idCustomer' => ['type' => 'integer', 'description' => 'Returns only contacts of this customer.'],
+  ];
+
   public function renderJson(): array
   {
     $idCustomer = $this->router()->urlParamAsInteger('idCustomer');

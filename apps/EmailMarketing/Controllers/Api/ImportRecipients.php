@@ -10,6 +10,12 @@ use Hubleto\App\Community\EmailMarketing\Models\Campaign;
 
 class ImportRecipients extends \Hubleto\Erp\Controllers\ApiController
 {
+  public array $parameters = [
+    'recipients' => ['type' => 'string', 'required' => true, 'description' => 'Recipients, one per line: an e-mail address, or a JSON array [e-mail address, {variables}].'],
+    'idCampaign' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the campaign.'],
+    'idEmail' => ['type' => 'integer', 'description' => 'ID of the e-mail of the campaign.'],
+  ];
+
   public function renderJson(): array
   {
     $recipients = $this->router()->urlParamAsString('recipients');

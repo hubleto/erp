@@ -6,6 +6,15 @@ use Hubleto\App\Community\PriceLists\Services\PriceCalculator;
 
 class ConvertVat extends \Hubleto\Erp\Controllers\ApiController
 {
+  public bool $restAccessEnabled = true;
+
+  public array $parameters = [
+    'price' => ['type' => 'number', 'required' => true, 'description' => 'Price to convert.'],
+    'vat' => ['type' => 'number', 'required' => true, 'description' => 'VAT rate in percent.'],
+    'fromInclVat' => ['type' => 'boolean', 'description' => 'TRUE if price includes VAT.'],
+    'toInclVat' => ['type' => 'boolean', 'description' => 'TRUE to return the price including VAT.'],
+  ];
+
   public function renderJson(): array
   {
     /** @var PriceCalculator $calc */

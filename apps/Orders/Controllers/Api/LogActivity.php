@@ -8,6 +8,11 @@ use Hubleto\App\Community\Orders\Models\OrderActivity;
 
 class LogActivity extends \Hubleto\Erp\Controllers\ApiController
 {
+  public array $parameters = [
+    'idOrder' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the order.'],
+    'activity' => ['type' => 'string', 'required' => true, 'description' => 'Text of the activity.'],
+  ];
+
   public function renderJson(): array
   {
     $idOrder = $this->router()->urlParamAsInteger("idOrder");

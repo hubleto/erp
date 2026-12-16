@@ -6,6 +6,18 @@ use Hubleto\App\Community\PriceLists\Services\PriceCalculator;
 
 class CalculateItem extends \Hubleto\Erp\Controllers\ApiController
 {
+  public bool $restAccessEnabled = true;
+
+  public array $parameters = [
+    'unit_price' => ['type' => 'number', 'description' => 'Unit price.'],
+    'amount' => ['type' => 'number', 'description' => 'Quantity.', 'default' => 1],
+    'discount' => ['type' => 'number', 'description' => 'Discount.'],
+    'vat' => ['type' => 'number', 'description' => 'VAT rate in percent.'],
+    'price_includes_vat' => ['type' => 'boolean', 'description' => 'TRUE if unit_price includes VAT.'],
+    'vat_basis' => ['type' => 'string', 'description' => 'item = VAT computed on the net price of the item, unit = VAT computed per unit and multiplied. Default: from the settings of the app.', 'enum' => ['item', 'unit']],
+    'rounding' => ['type' => 'string', 'description' => 'Rounding of prices. Default: from the settings of the app.', 'enum' => ['none', 'unit', 'item']],
+  ];
+
   public function renderJson(): array
   {
     /** @var PriceCalculator $calc */

@@ -8,6 +8,11 @@ use Hubleto\App\Community\EmailMarketing\Models\CampaignScheduleRecipient;
 
 class GetEmailPreviewInfo extends \Hubleto\Erp\Controllers\ApiController
 {
+  public array $parameters = [
+    'idCampaign' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the campaign.'],
+    'idRecipient' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the recipient.'],
+  ];
+
   public function renderJson(): array
   {
     $idCampaign = $this->router()->urlParamAsInteger('idCampaign');

@@ -6,6 +6,11 @@ use Hubleto\App\Community\Orders\Models\Order;
 
 class GetPreviewHtml extends \Hubleto\Erp\Controllers\ApiController
 {
+  public array $parameters = [
+    'idOrder' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the order.'],
+    'idTemplate' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the template.'],
+  ];
+
   public function renderJson(): array
   {
     $idOrder = $this->router()->urlParamAsInteger('idOrder');

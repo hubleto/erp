@@ -16,6 +16,12 @@ namespace Hubleto\App\Community\Automat\Controllers\Api;
 class GetLookupOptions extends \Hubleto\Erp\Controllers\ApiController
 {
 
+  public array $parameters = [
+    'model' => ['type' => 'string', 'required' => true, 'description' => 'Class of the model, e.g. Hubleto\\App\\Community\\Deals\\Models\\Deal. Backslashes may be replaced by slashes.'],
+    'search' => ['type' => 'string', 'description' => 'Text to search in the records.'],
+    'selected' => ['type' => 'integer', 'description' => 'ID of the selected record.'],
+  ];
+
   const MAX_OPTIONS = 50;
 
   public function response(): array

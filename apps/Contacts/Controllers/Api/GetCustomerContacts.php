@@ -7,6 +7,11 @@ use Hubleto\App\Community\Contacts\Models\Contact;
 
 class GetCustomerContacts extends \Hubleto\Erp\Controllers\ApiController
 {
+  public array $parameters = [
+    'search' => ['type' => 'string', 'description' => 'Text to search in the contacts.'],
+    'id_customer' => ['type' => 'integer', 'description' => 'Returns only contacts of this customer.'],
+  ];
+
   public function renderJson(): array
   {
     $search = $this->router()->urlParamAsString("search");

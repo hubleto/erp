@@ -11,6 +11,10 @@ use Hubleto\App\Community\Orders\Models\Order;
 
 class GetCustomerInfo extends \Hubleto\Erp\Controllers\ApiController
 {
+  public array $parameters = [
+    'idCustomer' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the customer.'],
+  ];
+
   public function renderJson(): array
   {
     $idCustomer = $this->router()->urlParamAsInteger("idCustomer");

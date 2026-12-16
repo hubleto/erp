@@ -10,6 +10,12 @@ use Hubleto\App\Community\Workflow\Models\Workflow;
 
 class ConvertDealToProject extends \Hubleto\Erp\Controllers\ApiController
 {
+  public bool $restAccessEnabled = true;
+
+  public array $parameters = [
+    'idDeal' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the deal to create the project from.'],
+  ];
+
   public function renderJson(): array
   {
     if (!$this->router()->isUrlParam("idDeal")) {

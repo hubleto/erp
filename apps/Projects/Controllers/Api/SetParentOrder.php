@@ -9,6 +9,11 @@ use Hubleto\App\Community\Orders\Models\Order;
 
 class SetParentOrder extends \Hubleto\Erp\Controllers\ApiController
 {
+  public array $parameters = [
+    'idProject' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the project.'],
+    'idOrder' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the parent order.'],
+  ];
+
   public function renderJson(): array
   {
     $idProject = $this->router()->urlParamAsInteger("idProject");

@@ -10,6 +10,12 @@ use Hubleto\Framework\Helper;
 
 class UploadFile extends \Hubleto\Erp\Controllers\ApiController
 {
+  public array $parameters = [
+    'folderUid' => ['type' => 'string', 'description' => 'UID of the folder to upload the file to.'],
+    'fileName' => ['type' => 'string', 'required' => true, 'description' => 'Name of the file.'],
+    'fileData' => ['type' => 'string', 'required' => true, 'description' => 'Content of the file, as it is or as a base64 data URL (data:...;base64,...).'],
+  ];
+
   public function renderJson(): array
   {
     $folderUid = $this->router()->urlParamAsString('folderUid');

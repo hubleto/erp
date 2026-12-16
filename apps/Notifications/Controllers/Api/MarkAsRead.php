@@ -4,6 +4,10 @@ namespace Hubleto\App\Community\Notifications\Controllers\Api;
 
 class MarkAsRead extends \Hubleto\Erp\Controllers\ApiController
 {
+  public array $parameters = [
+    'idNotification' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the notification.'],
+  ];
+
   public function renderJson(): array
   {
     $idNotification = $this->router()->urlParamAsInteger('idNotification');

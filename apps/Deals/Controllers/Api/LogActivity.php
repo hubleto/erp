@@ -8,6 +8,11 @@ use Hubleto\App\Community\Deals\Models\DealActivity;
 
 class LogActivity extends \Hubleto\Erp\Controllers\ApiController
 {
+  public array $parameters = [
+    'idDeal' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the deal.'],
+    'activity' => ['type' => 'string', 'required' => true, 'description' => 'Text of the activity.'],
+  ];
+
   public function renderJson(): array
   {
     $idDeal = $this->router()->urlParamAsInteger("idDeal");

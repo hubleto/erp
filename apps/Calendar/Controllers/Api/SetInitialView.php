@@ -5,6 +5,10 @@ namespace Hubleto\App\Community\Calendar\Controllers\Api;
 class SetInitialView extends \Hubleto\Erp\Controllers\ApiController
 {
 
+  public array $parameters = [
+    'initialView' => ['type' => 'string', 'required' => true, 'description' => 'Initial view of the calendar. Other values are replaced by timeGridWeek.', 'enum' => ['timeGridDay', 'timeGridWeek', 'dayGridMonth', 'listYear']],
+  ];
+
   public function response(): array
   {
 

@@ -4,6 +4,10 @@ namespace Hubleto\App\Community\Documents\Controllers\Api;
 
 class GetFolderContent extends \Hubleto\Erp\Controllers\ApiController
 {
+  public array $parameters = [
+    'folderUid' => ['type' => 'string', 'description' => 'UID of the folder.'],
+  ];
+
   public function renderJson(): array
   {
     $folderUid = $this->router()->urlParamAsString('folderUid');

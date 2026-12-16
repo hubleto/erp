@@ -15,6 +15,15 @@ use Hubleto\App\Community\PriceLists\Services\Settings;
  */
 class BulkAdjust extends \Hubleto\Erp\Controllers\ApiController
 {
+  public array $parameters = [
+    'idPriceList' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the price list.'],
+    'mode' => ['type' => 'string', 'description' => 'How value changes the prices.', 'enum' => ['percent', 'amount'], 'default' => 'percent'],
+    'value' => ['type' => 'number', 'required' => true, 'description' => 'Percentage or amount added to the prices. A negative value lowers them.'],
+    'idCategory' => ['type' => 'integer', 'description' => 'Changes only prices of products of this category.'],
+    'idProduct' => ['type' => 'integer', 'description' => 'Changes only prices of this product.'],
+    'preview' => ['type' => 'boolean', 'description' => 'TRUE = only returns what would change.'],
+  ];
+
   public function renderJson(): array
   {
     $router = $this->router();

@@ -4,6 +4,17 @@ namespace Hubleto\App\Community\Calendar\Controllers\Api;
 
 class GetCalendarEvents extends \Hubleto\Erp\Controllers\ApiController
 {
+  public array $parameters = [
+    'start' => ['type' => 'string', 'description' => 'Start of the period (date and time). Used only together with end. Default: now.'],
+    'end' => ['type' => 'string', 'description' => 'End of the period (date and time). Used only together with start. Default: in one day.'],
+    'fOwnership' => ['type' => 'integer', 'description' => '1 = only events of the user.'],
+    'fCompleted' => ['type' => 'integer', 'description' => '0 = all events, 1 = not completed, 2 = completed.', 'enum' => [0, 1, 2]],
+    'fUser' => ['type' => 'integer', 'description' => '0 = the usual calendar, -1 = all users, ID of a user = calendar of that user. Only for users who may view other calendars.'],
+    'calendar' => ['type' => 'string', 'description' => 'Calendar to read the events from. If not set, the events of all calendars in calendars are returned.'],
+    'id' => ['type' => 'integer', 'description' => 'ID of one event of the calendar to return.'],
+    'calendars' => ['type' => 'array', 'description' => 'Calendars to read the events from, if calendar is not set.'],
+  ];
+
   public string $dateStart = '';
   public string $dateEnd = '';
 

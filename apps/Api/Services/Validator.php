@@ -132,7 +132,7 @@ class Validator extends \Hubleto\Erp\Core
 
   /**
    * Returns TRUE if the app is enabled and the controller is an API controller of the app (a subclass of ApiController
-   * in the `Controllers\Api` folder of the app).
+   * in the `Controllers\Api` folder of the app) with REST access enabled (see isRestAccessEnabled()).
    *
    * @param string $app Namespace of the app.
    * @param string $controller Name of the controller in the `Controllers\Api` folder of the app.
@@ -149,11 +149,25 @@ class Validator extends \Hubleto\Erp\Core
       && $this->appManager()->getApp($app) !== null
       && class_exists($className)
       && is_subclass_of($className, \Hubleto\Erp\Controllers\ApiController::class)
+      && $this->isRestAccessEnabled($className)
     ;
   }
 
   /**
-   * Returns the API controllers of the enabled apps, for the picker in the permissions of a key.
+   * Returns TRUE if the API controller may be called by external systems (ApiController::$restAccessEnabled).
+   * The flag is read as the default value of the property, without creating the controller.
+   *
+   * @param string $className Full class name of an API controller.
+   *
+   * @return bool
+   */
+  public function isRestAccessEnabled(string $className): bool
+  {
+    return (bool) ((new \ReflectionClass($className))->getDefaultProperties()['restAccessEnabled'] ?? false);
+  }
+
+  /**
+   * Returns the API controllers with REST access enabled of the enabled apps, for the picker in the permissions of a key and for `api/openapi`.
    *
    * @return array<int, array{app: string, controllers: array<int, string>}> Apps with at least one API controller, sorted by namespace.
    *   Controllers are names relative to the `Controllers\Api` folder of the app, e.g. `GetContacts`.
@@ -167,7 +181,11 @@ class Validator extends \Hubleto\Erp\Core
       $controllers = [];
 
       foreach ($app->getAvailableControllerClasses() as $className) {
-        if (str_starts_with($className, $prefix) && is_subclass_of($className, \Hubleto\Erp\Controllers\ApiController::class)) {
+        if (
+          str_starts_with($className, $prefix)
+          && is_subclass_of($className, \Hubleto\Erp\Controllers\ApiController::class)
+          && $this->isRestAccessEnabled($className)
+        ) {
           $controllers[] = substr($className, strlen($prefix));
         }
       }

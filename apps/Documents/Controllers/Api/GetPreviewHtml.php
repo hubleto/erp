@@ -6,6 +6,12 @@ use Hubleto\App\Community\Documents\Generator;
 
 class GetPreviewHtml extends \Hubleto\Erp\Controllers\ApiController
 {
+  public array $parameters = [
+    'model' => ['type' => 'string', 'required' => true, 'description' => 'Class of the model, e.g. Hubleto\\App\\Community\\Deals\\Models\\Deal. Backslashes may be replaced by slashes.'],
+    'recordId' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the record.'],
+    'idTemplate' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the template.'],
+  ];
+
   public function renderJson(): array
   {
     $model = $this->router()->urlParamAsString('model');

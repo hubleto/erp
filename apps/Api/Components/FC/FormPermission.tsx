@@ -18,7 +18,7 @@ interface ApiControllersOfApp {
   controllers: Array<string>,
 }
 
-/** ControllerPicker: selects the app and the API controller from the API controllers of the enabled apps. */
+/** ControllerPicker: selects the app and the API controller from the API controllers with REST access of the enabled apps. */
 const ControllerPicker = () => {
   const form = React.useContext(FormMetaContext);
   const app: string = useRecordField('app', '') ?? '';
@@ -45,7 +45,7 @@ const ControllerPicker = () => {
   const controllersOfApp: Array<string> = apps.find((a: ApiControllersOfApp) => a.app == app)?.controllers ?? [];
 
   return <div className='card mt-2'>
-    <div className='card-header'>{T.translate('Select from the API controllers of the enabled apps')}</div>
+    <div className='card-header'>{T.translate('Select from the API controllers with REST access of the enabled apps')}</div>
     <div className='card-body flex flex-col gap-2'>
       {error ? <div className='alert alert-danger'>{error}</div> : null}
       <div>

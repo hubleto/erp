@@ -7,6 +7,11 @@ use Hubleto\App\Community\Invoices\Models\Item as InvoiceItem;
 
 class PrepareItemForInvoice extends \Hubleto\Erp\Controllers\ApiController
 {
+  public array $parameters = [
+    'idOrder' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the order.'],
+    'idItem' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the item of the order.'],
+  ];
+
   public function renderJson(): array
   {
     $idOrder = $this->router()->urlParamAsInteger("idOrder");

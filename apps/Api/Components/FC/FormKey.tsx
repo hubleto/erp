@@ -160,15 +160,15 @@ const TabTest = (props: FormKeyProps) => {
         </tr>
         <tr>
           <td>{T.translate('App')}</td>
-          <td className='m-2'><VarcharInput uid='app' value='Hubleto\App\Community\Contacts' ref={refInputApp}></VarcharInput></td>
+          <td className='m-2'><VarcharInput uid='app' value='Hubleto\App\Community\Projects' ref={refInputApp}></VarcharInput></td>
         </tr>
         <tr>
           <td>{T.translate('Controller')}</td>
-          <td className='m-2'><VarcharInput uid='controller' value='GetContacts' ref={refInputController}></VarcharInput></td>
+          <td className='m-2'><VarcharInput uid='controller' value='GetMonthlyOverview' ref={refInputController}></VarcharInput></td>
         </tr>
         <tr>
           <td>{T.translate('Vars')}</td>
-          <td className='m-2'><VarcharInput uid='vars' value='{"idCustomer":0}' ref={refInputVars}></VarcharInput></td>
+          <td className='m-2'><VarcharInput uid='vars' value='{"idProject":1,"month":12,"year":2026}' ref={refInputVars}></VarcharInput></td>
         </tr>
       </tbody>
     </table>
@@ -253,33 +253,27 @@ const TabExamples = (props: FormKeyProps) => {
   const examples: Array<KeyExample> = [
     {
       icon: 'fa-cart-shopping',
-      title: T.translate('E-shop: read customers and contacts'),
-      description: T.translate('Valid for 1 year, at most 120 calls per minute. The e-shop reads customers and their contacts.'),
-      values: {...noOAuth, is_enabled: 1, valid_until: dateTimeInDays(365), rate_limit_max_requests: 120, rate_limit_period: 60, notes: T.translate('E-shop integration. Permissions to add: Hubleto\\App\\Community\\Customers / GetCustomer, Hubleto\\App\\Community\\Contacts / GetCustomerContacts.')},
+      title: T.translate('E-shop: calculate prices'),
+      description: T.translate('Valid for 1 year, at most 120 calls per minute. The e-shop calculates prices and VAT of its items.'),
+      values: {...noOAuth, is_enabled: 1, valid_until: dateTimeInDays(365), rate_limit_max_requests: 120, rate_limit_period: 60, notes: T.translate('E-shop integration. Permissions to add: Hubleto\\App\\Community\\PriceLists / CalculateItem, Hubleto\\App\\Community\\PriceLists / CalculateItems, Hubleto\\App\\Community\\PriceLists / ConvertVat.')},
     },
     {
-      icon: 'fa-file-signature',
-      title: T.translate('Web form: log activities of leads'),
-      description: T.translate('Valid for 1 year, at most 100 calls per hour. A contact form on the website logs activities of leads.'),
-      values: {...noOAuth, is_enabled: 1, valid_until: dateTimeInDays(365), rate_limit_max_requests: 100, rate_limit_period: 3600, notes: T.translate('Web form integration. Permissions to add: Hubleto\\App\\Community\\Leads / LogActivity.')},
+      icon: 'fa-handshake',
+      title: T.translate('CRM: create orders and projects from deals'),
+      description: T.translate('Valid for 1 year, at most 100 calls per hour. An external workflow creates orders and projects from won deals.'),
+      values: {...noOAuth, is_enabled: 1, valid_until: dateTimeInDays(365), rate_limit_max_requests: 100, rate_limit_period: 3600, notes: T.translate('CRM integration. Permissions to add: Hubleto\\App\\Community\\Orders / CreateFromDeal, Hubleto\\App\\Community\\Projects / ConvertDealToProject.')},
     },
     {
       icon: 'fa-file-invoice',
       title: T.translate('Accounting: create invoices from orders'),
       description: T.translate('Valid for 90 days, then rotate the key. The accounting system creates invoices from orders.'),
-      values: {...noOAuth, is_enabled: 1, valid_until: dateTimeInDays(90), notes: T.translate('Accounting integration. Rotate the key every 90 days. Permissions to add: Hubleto\\App\\Community\\Orders / GetItem, Hubleto\\App\\Community\\Invoices / CreateInvoiceFromOrder.')},
+      values: {...noOAuth, is_enabled: 1, valid_until: dateTimeInDays(90), notes: T.translate('Accounting integration. Rotate the key every 90 days. Permissions to add: Hubleto\\App\\Community\\Orders / GenerateInvoice, Hubleto\\App\\Community\\Invoices / CreateInvoiceFromOrder.')},
     },
     {
       icon: 'fa-chart-line',
-      title: T.translate('Reporting: read statistics'),
-      description: T.translate('Valid for 1 year. A BI tool reads statistics of orders and projects.'),
-      values: {...noOAuth, is_enabled: 1, valid_until: dateTimeInDays(365), notes: T.translate('Reporting integration. Permissions to add: Hubleto\\App\\Community\\Orders / GetStatistics, Hubleto\\App\\Community\\Projects / GetStatistics, Hubleto\\App\\Community\\Projects / GetMonthlyOverview.')},
-    },
-    {
-      icon: 'fa-calendar',
-      title: T.translate('Calendar: read events'),
-      description: T.translate('Valid for 1 year. An external calendar reads events of the user of the key.'),
-      values: {...noOAuth, is_enabled: 1, valid_until: dateTimeInDays(365), notes: T.translate('Calendar integration. Permissions to add: Hubleto\\App\\Community\\Calendar / GetCalendarEvents.')},
+      title: T.translate('Reporting: read hours worked on projects'),
+      description: T.translate('Valid for 1 year. A BI tool reads monthly overviews of hours worked on projects.'),
+      values: {...noOAuth, is_enabled: 1, valid_until: dateTimeInDays(365), notes: T.translate('Reporting integration. Permissions to add: Hubleto\\App\\Community\\Projects / GetMonthlyOverview.')},
     },
     {
       icon: 'fa-flask',

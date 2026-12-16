@@ -9,6 +9,11 @@ use Hubleto\App\Community\Deals\Models\Deal;
 
 class SetParentDeal extends \Hubleto\Erp\Controllers\ApiController
 {
+  public array $parameters = [
+    'idOrder' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the order.'],
+    'idDeal' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the parent deal.'],
+  ];
+
   public function renderJson(): array
   {
     $idOrder = $this->router()->urlParamAsInteger("idOrder");

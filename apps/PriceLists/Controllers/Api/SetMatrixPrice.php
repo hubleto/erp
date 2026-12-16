@@ -10,6 +10,13 @@ use Hubleto\App\Community\PriceLists\Models\Item;
  */
 class SetMatrixPrice extends \Hubleto\Erp\Controllers\ApiController
 {
+  public array $parameters = [
+    'idPriceList' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the price list.'],
+    'idProduct' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the product.'],
+    'minQty' => ['type' => 'number', 'description' => 'Minimum quantity of the price tier.'],
+    'value' => ['type' => ['number', 'string'], 'description' => 'Price. An empty string deletes the price.'],
+  ];
+
   public function renderJson(): array
   {
     $router = $this->router();

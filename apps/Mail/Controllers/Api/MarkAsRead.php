@@ -4,6 +4,12 @@ namespace Hubleto\App\Community\Mail\Controllers\Api;
 
 class MarkAsRead extends \Hubleto\Erp\Controllers\ApiController
 {
+  public array $parameters = [
+    'idAccount' => ['type' => 'integer', 'description' => 'ID of the mail account.'],
+    'idMailbox' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the mailbox.'],
+    'idMail' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the mail.'],
+  ];
+
   public function renderJson(): array
   {
     $idAccount = $this->router()->urlParamAsInteger('idAccount');

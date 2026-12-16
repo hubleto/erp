@@ -11,6 +11,13 @@ use Hubleto\App\Community\PriceLists\Models\PriceList;
  */
 class SendByEmail extends GeneratePdf
 {
+  public array $parameters = [
+    'idPriceList' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the price list.'],
+    'to' => ['type' => 'string', 'required' => true, 'description' => 'E-mail address of the recipient.'],
+    'subject' => ['type' => 'string', 'description' => 'Subject of the e-mail. Default: name of the price list.'],
+    'body' => ['type' => 'string', 'description' => 'Text of the e-mail, the link to the PDF is added to it.'],
+  ];
+
   public function renderJson(): array
   {
     $idPriceList = $this->router()->urlParamAsInteger('idPriceList');

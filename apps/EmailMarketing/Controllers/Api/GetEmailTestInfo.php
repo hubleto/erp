@@ -7,6 +7,11 @@ use Hubleto\App\Community\EmailMarketing\Models\Email;
 
 class GetEmailTestInfo extends \Hubleto\Erp\Controllers\ApiController
 {
+  public array $parameters = [
+    'idEmail' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the e-mail of the campaign.'],
+    'recentlyContactedPeriod' => ['type' => 'integer', 'description' => 'Number of months in which a recipient counts as recently contacted.', 'default' => 3],
+  ];
+
   public function renderJson(): array
   {
     $idEmail = $this->router()->urlParamAsInteger('idEmail');

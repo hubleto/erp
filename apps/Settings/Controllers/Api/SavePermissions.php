@@ -8,6 +8,13 @@ use Hubleto\App\Community\Auth\Models\UserRole;
 
 class SavePermissions extends \Hubleto\Erp\Controllers\ApiController
 {
+  public array $parameters = [
+    'roleId' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the user role.'],
+    'permissions' => ['type' => 'array', 'description' => 'IDs of the permissions of the role. They replace the current permissions.', 'items' => ['type' => 'integer']],
+    'roleTitle' => ['type' => 'string', 'description' => 'Name of the role.'],
+    'grantAll' => ['type' => 'boolean', 'description' => 'TRUE to grant all permissions to the role.'],
+  ];
+
   public function renderJson(): array
   {
     $roleId = $this->router()->urlParamAsInteger("roleId");

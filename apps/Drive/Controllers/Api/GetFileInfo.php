@@ -7,6 +7,10 @@ use Hubleto\App\Community\Drive\Services\Drive;
 
 class GetFileInfo extends \Hubleto\Erp\Controllers\ApiController
 {
+  public array $parameters = [
+    'path' => ['type' => 'string', 'required' => true, 'description' => 'Path of the file.'],
+  ];
+
   public function renderJson(): array
   {
     $path = $this->router()->urlParamAsString('path');

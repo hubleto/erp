@@ -7,6 +7,10 @@ use Hubleto\App\Community\Dashboards\Controller as DashboardController;
 
 class DescribeBoard extends \Hubleto\Erp\Controllers\ApiController
 {
+  public array $parameters = [
+    'urlSlug' => ['type' => 'string', 'required' => true, 'description' => 'URL slug of the board.'],
+  ];
+
   public function renderJson(): array
   {
     $urlSlug = $this->router()->urlParamAsString("urlSlug");

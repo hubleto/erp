@@ -7,6 +7,14 @@ use Hubleto\App\Community\PriceLists\Services\Settings;
 
 class CalculateItems extends \Hubleto\Erp\Controllers\ApiController
 {
+  public bool $restAccessEnabled = true;
+
+  public array $parameters = [
+    'items' => ['type' => 'array', 'required' => true, 'description' => 'Items to calculate, each with the parameters of CalculateItem (unit_price, amount, discount, vat, price_includes_vat).', 'items' => ['type' => 'object']],
+    'vat_mode' => ['type' => 'string', 'description' => 'per_item = sum of VAT of the items, per_rate_group = VAT computed on the sum of bases of each rate. Default: from the settings of the app.', 'enum' => ['per_item', 'per_rate_group']],
+    'rounding' => ['type' => 'string', 'description' => 'Rounding of prices. Default: from the settings of the app.', 'enum' => ['none', 'unit', 'item']],
+  ];
+
   public function renderJson(): array
   {
     /** @var PriceCalculator $calc */

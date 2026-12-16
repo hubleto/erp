@@ -70,4 +70,15 @@ final class ApiPermissionTest extends TestCase
     (new Validator())->validatePermission($key, 'Hubleto\App\Community\Contacts', 'GetCustomerContacts');
   }
 
+  /**
+   * @return void
+   */
+  public function testRestAccessIsDisabledByDefault(): void
+  {
+    $validator = new Validator();
+
+    $this->assertFalse($validator->isRestAccessEnabled(\Hubleto\App\Community\Contacts\Controllers\Api\GetContacts::class));
+    $this->assertTrue($validator->isRestAccessEnabled(\Hubleto\App\Community\Projects\Controllers\Api\GetMonthlyOverview::class));
+  }
+
 }

@@ -17,6 +17,9 @@ const TableUsers = (props: TableUsersProps) => {
     model={'Hubleto/App/Community/Auth/Models/User'}
     baseUrlSlug='settings/users'
     // formModalProps={{type: 'centered'}}
+    getRowClassName={(table: TableMeta, rowData: any): string => {
+      return (Number(rowData.is_active) ? '' : 'striped-45 ') + table.getDefaultRowClassName(rowData);
+    }}
     renderCell={(table: TableMeta, columnName: string, column: any, data: any, options: any) => {
       if (columnName == "roles") {
         return data.ROLES.map((role, key) => {

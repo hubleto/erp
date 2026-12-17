@@ -175,6 +175,30 @@ class User extends UserModel implements UserModelInterface
       'permissions' => $description->columns['permissions'],
     ];
 
+    $description->addFilter('fUserActive', [
+      'title' => $this->translate('Active'),
+      'direction' => 'horizontal',
+      'options' => [ 1 => $this->translate('Active'), 2 => $this->translate('Not active') ],
+    ]);
+
+    $description->addFilter('fUserType', [
+      'title' => $this->translate('Type'),
+      'type' => 'multipleSelectButtons',
+      'options' => array_map(fn($v) => $this->translate($v), self::TYPE_ENUM_VALUES),
+    ]);
+
+    $description->addFilter('fUserCompany', [
+      'title' => $this->translate('Access to companies'),
+      'type' => 'multipleSelectButtons',
+      'options' => $this->getModel(Company::class)->record->orderBy('name')->pluck('name', 'id')->toArray(),
+    ]);
+
+    $description->addFilter('fUserRole', [
+      'title' => $this->translate('Roles'),
+      'type' => 'multipleSelectButtons',
+      'options' => $this->getModel(UserRole::class)->record->orderBy('role')->pluck('role', 'id')->toArray(),
+    ]);
+
     return $description;
   }
 

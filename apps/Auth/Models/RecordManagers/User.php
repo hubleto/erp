@@ -79,6 +79,46 @@ class User extends \Hubleto\Erp\RecordManager
   }
 
   /**
+   * Applies the table filters of the user list (see Models\User::describeTable()): active / not active users,
+   * user types, explicit access to companies (Settings\Models\UserHasCompany) and roles.
+   *
+   * @param mixed $query
+   *
+   * @return mixed
+   */
+  public function addUrlFiltersToQuery(mixed $query): mixed
+  {
+    $query = parent::addUrlFiltersToQuery($query);
+
+    $hubleto = \Hubleto\Erp\Loader::getGlobalApp();
+    $filters = $hubleto->router()->urlParamAsArray("filters");
+
+    $fUserActive = (int) ($filters['fUserActive'] ?? 0);
+    if ($fUserActive == 1) {
+      $query = $query->where('users.is_active', '<>', 0);
+    } else if ($fUserActive == 2) {
+      $query = $query->where(fn($q) => $q->where('users.is_active', 0)->orWhereNull('users.is_active'));
+    }
+
+    $fUserType = (array) ($filters['fUserType'] ?? []);
+    if (count($fUserType) > 0) {
+      $query = $query->whereIn('users.type', $fUserType);
+    }
+
+    $fUserCompany = (array) ($filters['fUserCompany'] ?? []);
+    if (count($fUserCompany) > 0) {
+      $query = $query->whereHas('COMPANIES', fn($q) => $q->whereIn('user_has_companies.id_company', $fUserCompany));
+    }
+
+    $fUserRole = (array) ($filters['fUserRole'] ?? []);
+    if (count($fUserRole) > 0) {
+      $query = $query->whereHas('ROLES', fn($q) => $q->whereIn('user_roles.id', $fUserRole));
+    }
+
+    return $query;
+  }
+
+  /**
    * [Description for prepareLookupQuery]
    *
    * @param string $search

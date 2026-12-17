@@ -1,3 +1,3 @@
-import TableCalendarSyncSources from "./Components/TableCalendarSyncSources"
+import TableCalendarSyncSources from "./Components/FC/TableCalendarSyncSources"
 
 globalThis.hubleto.registerReactComponent('TableCalendarSyncSources', TableCalendarSyncSources);

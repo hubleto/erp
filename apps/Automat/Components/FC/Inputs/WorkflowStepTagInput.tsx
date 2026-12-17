@@ -1,7 +1,6 @@
 import React from 'react';
 import Translator from '@hubleto/react-ui/core/Translator';
 import request from '@hubleto/react-ui/core/Request';
-import ErpWorkflowSelector from '@hubleto/react-ui/components/cc/ErpWorkflowSelector';
 
 const componentName = 'WorkflowStepTagInput';
 const parentApp = 'Hubleto/App/Community/Automat';
@@ -53,8 +52,7 @@ const findStepByTag = (workflows: any, tag: string): WorkflowStepSelection | nul
 /**
  * Input for a tag of a workflow step (argument type 'workflowStepTag').
  *
- * The step is selected with ErpWorkflowSelector, the same selector as in forms of records with a workflow.
- * The tag of the selected step is stored as the value. A step without a tag cannot be used in automats,
+ * The workflow and then its step are selected from buttons. The tag of the selected step is stored as the value. A step without a tag cannot be used in automats,
  * so a warning is shown and the value is cleared.
  */
 const WorkflowStepTagInput = (props: { value: string, readonly: boolean, onChange: (value: string) => void }) => {
@@ -62,6 +60,7 @@ const WorkflowStepTagInput = (props: { value: string, readonly: boolean, onChang
   const [workflows, setWorkflows] = React.useState<any>(null);
   const [error, setError] = React.useState<string>('');
   const [selection, setSelection] = React.useState<WorkflowStepSelection | null>(null);
+  const [changeWorkflow, setChangeWorkflow] = React.useState<boolean>(false);
 
   React.useEffect(() => {
     let cancelled = false;
@@ -90,40 +89,57 @@ const WorkflowStepTagInput = (props: { value: string, readonly: boolean, onChang
 
   if (!workflows) return <div className='text-sm text-gray-500'>{t('Loading workflows...')}</div>;
 
-  // ErpWorkflowSelector works with a parent form (FormExtended). This adapter provides the record
-  // with the selected workflow and step and receives changes made in the selector.
-  const parentForm = {
-    state: {
-      record: {
-        id: 0,
-        id_workflow: selection?.idWorkflow ?? 0,
-        id_workflow_step: selection?.idWorkflowStep ?? 0,
-      },
-    },
-    props: { model: '' },
-    setRecord: () => {},
-    updateRecord: (changes: any, callback?: () => void) => {
-      // Workflow changed in the selector. Records with WORKFLOW_HISTORY are only reloads of the history.
-      if (changes && changes.id_workflow !== undefined && changes.WORKFLOW_HISTORY === undefined) {
-        setSelection({ idWorkflow: Number(changes.id_workflow), idWorkflowStep: 0, step: null });
-      }
-      if (callback) callback();
-    },
-  };
-
+  const idWorkflow = selection?.idWorkflow ?? 0;
+  const steps = workflows[idWorkflow]?.STEPS ?? [];
   const selectedStep = selection?.step ?? null;
   const stepWithoutTag = selectedStep && !selectedStep.tag;
   const tagNotFound = value != '' && !findStepByTag(workflows, value);
 
+  const selectWorkflow = (newIdWorkflow: number) => {
+    setSelection({ idWorkflow: newIdWorkflow, idWorkflowStep: 0, step: null });
+    setChangeWorkflow(false);
+  };
+
+  const selectStep = (step: any) => {
+    if (props.readonly) return;
+    setSelection({ idWorkflow: idWorkflow, idWorkflowStep: Number(step.id), step: step });
+    props.onChange(step.tag ? String(step.tag) : '');
+  };
+
   return <div className='flex flex-col gap-1 w-full'>
-    <ErpWorkflowSelector
-      parentForm={parentForm}
-      readonly={props.readonly}
-      onWorkflowStepChange={(idWorkflowStep: number, step: any) => {
-        setSelection({ idWorkflow: Number(step?.id_workflow ?? selection?.idWorkflow ?? 0), idWorkflowStep: Number(idWorkflowStep), step: step });
-        props.onChange(step?.tag ? String(step.tag) : '');
-      }}
-    />
+    {idWorkflow <= 0 || changeWorkflow
+      ? (props.readonly ? null : <div className='flex flex-wrap gap-1'>
+        {Object.keys(workflows).map((id: string) => <button
+          key={id}
+          className={'btn btn-small ' + (Number(id) == idWorkflow ? 'btn-primary' : 'btn-transparent')}
+          onClick={() => selectWorkflow(Number(id))}
+        >
+          <span className='text'>{workflows[id]?.name}</span>
+        </button>)}
+      </div>)
+      : <div className='flex flex-col items-start'>
+        <div>
+          {steps.map((s: any) => <button
+            key={s.id}
+            onClick={() => selectStep(s)}
+            className={'btn btn-small ' + (s.id == selection?.idWorkflowStep ? 'btn-primary' : 'btn-transparent') + ' border-none rounded-none'}
+          >
+            <div
+              className='icon p-0'
+              style={{
+                borderTop: '1em solid transparent',
+                borderBottom: '1em solid transparent',
+                borderLeft: '1em solid ' + s.color,
+              }}
+            ></div>
+            <div className='text'>{s.name}</div>
+          </button>)}
+        </div>
+        {props.readonly ? null : <a href='#' className='text-xs' onClick={(e) => { e.preventDefault(); setChangeWorkflow(true); }}>
+          {t('Change workflow')}
+        </a>}
+      </div>
+    }
     <div className='flex gap-2 items-center text-sm'>
       {value
         ? <span className='text-gray-500'>{t('Tag')}: <code>{value}</code></span>

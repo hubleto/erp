@@ -1,5 +1,4 @@
 import React, { Component } from 'react';
-// import FormExtended, { FormExtendedProps, FormExtendedState } from '@hubleto/react-ui/components/cc/FormExtended';
 import moment from 'moment';
 import Translator from "@hubleto/react-ui/core/Translator";
 import Form from '@hubleto/react-ui/components/fc/Form';

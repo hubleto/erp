@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
 import Translator from '@hubleto/react-ui/core/Translator';
-import { type FormMeta, type FormProps } from '@hubleto/react-ui/components/fc/FormInterfaces';
+import { type FormMeta, type FormProps, type FormRecord } from '@hubleto/react-ui/components/fc/FormInterfaces';
 import Form, { FormMetaContext } from '@hubleto/react-ui/components/fc/Form';
 import Input from '@hubleto/react-ui/components/fc/FormComponents/Input';
 import { useRecordField } from '@hubleto/react-ui/components/fc/FormRecordStore';
-import { type FormRecord } from '@hubleto/react-ui/components/cc/Form';
 
 export interface FormItemProps extends FormProps {
   idOrder?: number,

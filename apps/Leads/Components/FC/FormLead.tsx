@@ -160,7 +160,7 @@ const TabHistory = (props: FormLeadProps) => {
 /** FormLead */
 const FormLead = (props: FormLeadProps) => {
   return <Form
-    componentName='FormTeam'
+    componentName='FormLead'
     parentApp='Hubleto/App/Community/Leads'
     model='Hubleto/App/Community/Leads/Models/Lead'
     urlSlug='leads'

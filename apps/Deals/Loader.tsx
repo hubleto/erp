@@ -17,26 +17,29 @@ class DealsApp extends App {
     globalThis.hubleto.registerReactComponent('DealsTableDeals', TableDeals);
     globalThis.hubleto.registerReactComponent('DealCalendarActivityForm', DealCalendarActivityForm);
 
-    // miscellaneous
-    globalThis.hubleto.getApp('Hubleto/App/Community/Leads').addCustomFormTab({
-      uid: 'deals',
-      title: globalThis.hubleto.translate('Deals', 'Hubleto\\App\\Community\\Deals\\Loader', 'manifest'),
-      onRender: (form: any) => {
-        return <TableDeals
-          tag={"table_lead_deal"}
-          parentForm={form}
-          //@ts-ignore
-          description={{ui: {showHeader:false}}}
-          descriptionSource='both'
-          uid={form.props.uid + "_table_lead_deal"}
-          junctionTitle={T.translate('Deal')}
-          junctionModel='Hubleto/App/Community/Deals/Models/DealLead'
-          junctionSourceColumn='id_lead'
-          junctionSourceRecordId={form.state.record.id}
-          junctionDestinationColumn='id_deal'
-        />;
-      },
-    });
+    // tab "Deals" in the lead form
+    FormCustomizer.addTab(
+      'FormLead',
+      'deals',
+      (form: FormMeta) => { return form.id <= 0 ? false : {
+        title: T.translate('Deals'),
+        content: (form: FormMeta) => {
+          return <TableDeals
+            tag={"table_lead_deal"}
+            parentForm={form}
+            //@ts-ignore
+            description={{ui: {showHeader:false}}}
+            descriptionSource='both'
+            uid={form.uid + "_table_lead_deal"}
+            junctionTitle={T.translate('Deal')}
+            junctionModel='Hubleto/App/Community/Deals/Models/DealLead'
+            junctionSourceColumn='id_lead'
+            junctionSourceRecordId={form.id}
+            junctionDestinationColumn='id_deal'
+          />;
+        }
+      }}
+    );
 
     FormCustomizer.addFormHeaderExtraButton(
       'FormLead',

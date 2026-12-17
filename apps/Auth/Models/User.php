@@ -179,6 +179,7 @@ class User extends UserModel implements UserModelInterface
       'title' => $this->translate('Active'),
       'direction' => 'horizontal',
       'options' => [ 1 => $this->translate('Active'), 2 => $this->translate('Not active') ],
+      'default' => 1,
     ]);
 
     $description->addFilter('fUserType', [

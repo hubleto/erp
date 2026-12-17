@@ -1,64 +1,45 @@
-import React, { Component } from 'react'
-import FormExtended, { FormExtendedProps, FormExtendedState } from '@hubleto/react-ui/components/cc/FormExtended';
-import Table, { type TableProps, type TableState } from '@hubleto/react-ui/components/cc/Table';
+import React from 'react';
+import Translator from '@hubleto/react-ui/core/Translator';
+import Form, { FormMetaContext } from '@hubleto/react-ui/components/fc/Form';
+import { type FormProps } from '@hubleto/react-ui/components/fc/FormInterfaces';
+import Input from '@hubleto/react-ui/components/fc/FormComponents/Input';
+import { useRecordField } from '@hubleto/react-ui/components/fc/FormRecordStore';
 
-interface Form{{ modelSingularForm }}Props extends FormExtendedProps { }
-interface Form{{ modelSingularForm }}State extends FormExtendedState { }
+export interface Form{{ modelSingularForm }}Props extends FormProps {}
 
-export default class Form{{ modelSingularForm }}<P, S> extends FormExtended<Form{{ modelSingularForm }}Props, Form{{ modelSingularForm }}State> {
-  static defaultProps: any = {
-    ...FormExtended.defaultProps,
-    model: '{{ appNamespaceForwardSlash }}/Models/{{ modelSingularForm }}'
-  }
+const componentName = 'Form{{ modelSingularForm }}'; // must be the same as the exported const
+const parentApp = '{{ appNamespaceForwardSlash }}';
+const T = new Translator(parentApp + '/Loader', 'Components/' + componentName);
 
-  props: Form{{ modelSingularForm }}Props;
-  state: Form{{ modelSingularForm }}State;
+const TabDefault = () => {
+  const form = React.useContext(FormMetaContext);
 
-  translationContext: string = '{{ appNamespaceDoubleBackslash }}';
-  translationContextInner: string = 'Components\\Form{{ modelSingularForm }}';
+  // Renders all inputs of the model. Replace with a list of <Input field='...' /> for a custom layout.
+  return <>
+    {Object.keys(form.description?.inputs ?? {}).map((field: string) => <Input key={field} field={field} />)}
+  </>;
+};
 
-  constructor(props: Form{{ modelSingularForm }}Props) {
-    super(props);
-  }
+const Title = () => {
+  const id = useRecordField<number>('id', 0);
+  return <>
+    <small>{T.translate('{{ model }}')}</small>
+    <h2>{id > 0 ? id : T.translate('New')}</h2>
+  </>;
+};
 
-  getStateFromProps(props: Form{{ modelSingularForm }}Props) {
-    return {
-      ...super.getStateFromProps(props),
-      tabs: [
-        { uid: 'default', title: <b>{this.translate('{{ modelSingularForm }}')}</b> },
-        // Add your tabs here.
-        // 'tab_with_nested_table': { title: 'Example tab with nested table' }
-      ]
-    };
-  }
+const Form{{ modelSingularForm }} = (props: Form{{ modelSingularForm }}Props) => <Form
+  componentName={componentName}
+  parentApp={parentApp}
+  model={parentApp + '/Models/{{ model }}'}
+  urlSlug='{{ rootUrlSlug }}/{{ modelPluralFormKebab }}'
+  renderTitle={() => <Title />}
+  tabs={ {
+    default: { title: T.translate('{{ modelSingularForm }}'), content: () => <TabDefault /> },
+    // Add your tabs here, e.g.:
+    // nested_table: { title: T.translate('Nested table'), content: (form) => <TableOther parentForm={form} uid={form.uid + '_table_other'} /> },
+  } }
+  {...props}
+/>;
 
-  getEndpointParams(): any {
-    return {
-      ...super.getEndpointParams(),
-    }
-  }
-
-  getRecordFormUrl(): string {
-    return '{{ modelPluralFormKebab }}/' + (this.state.record.id > 0 ? this.state.record.id : 'add');
-  }
-
-  renderTitle(): React.JSX.Element {
-    const R = this.state.record;
-    return <>
-      <small>{this.translate('{{ model }}')}</small>
-      <h2>{R.id <= 0 ? this.translate('New') : R.id}</h2>
-    </>;
-  }
-
-  renderTab(tabUid: string) {
-    const R = this.state.record;
-
-    switch (tabUid) {
-      case 'default':
-        return super.renderTab(tabUid);
-      break;
-    }
-
-  }
-
-}
+export default Form{{ modelSingularForm }};

@@ -65,6 +65,7 @@ class TableFormViewAndController extends \Hubleto\Erp\Cli\Agent\Command
       'modelSingularForm' => $modelSingularForm,
       'modelPluralForm' => $modelPluralForm,
       'modelPluralFormKebab' => $modelPluralFormKebab,
+      'rootUrlSlug' => $app->manifest['rootUrlSlug'] ?? $appNameKebab,
       'sqlTable' => strtolower($model),
       'controller' => $controller,
       'appViewNamespace' => trim(str_replace('\\', ':', $appNamespace), ':'),

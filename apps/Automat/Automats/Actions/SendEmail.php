@@ -82,10 +82,10 @@ class SendEmail extends Core implements AutomatActionInterface
   public function renderBody(array $arguments): string
   {
     $titles = [
-      'details' => $this->translate('Details'),
+      // 'details' => $this->translate('Details'),
       'user' => $this->translate('Signed-in user'),
       'signIn' => $this->translate('Sign-in'),
-      'updatedRecord' => $this->translate('Saved record'),
+      // 'updatedRecord' => $this->translate('Saved record'),
       'email' => $this->translate('Email'),
       'newsletter' => $this->translate('Newsletter'),
       'invoiceItem' => $this->translate('Invoice item'),

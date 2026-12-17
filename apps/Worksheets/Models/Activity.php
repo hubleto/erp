@@ -191,17 +191,36 @@ class Activity extends \Hubleto\Erp\Model
       $valueHtml = $this->renderRecordValueHtmlPreview($columnName, $record);
       if ($valueHtml === null) continue;
 
-      $rows .= '<tr style="border-bottom:1px solid #bfdbfe;">'
-        . '<td style="color:#666;vertical-align:top;">' . htmlspecialchars($columns[$columnName]->getTitle()) . '</td>'
-        . '<td style="vertical-align:top;font-size:15px;font-weight:bold;">' . $valueHtml . '</td>'
-        . '</tr>';
+      $rows .= '';
     }
 
-    if ($rows == '') return $html;
-
-    return '<table cellpadding="6" style="border-collapse:collapse;font-size:13px;margin:0 0 12px 0;'
-      . 'background:#eff6ff;border-left:4px solid #2563eb;">' . $rows . '</table>'
-      . $html;
+    return '
+      <table cellpadding="6" style="margin:0 0 12px 0;" >
+        <tr style="border-bottom:1px solid #bfdbfe;">
+          <td style="color:#666;">Worker</td>
+          <td>' . $this->renderRecordValueHtmlPreview('id_worker', $record) . '</td>
+        </tr>
+        <tr style="border-bottom:1px solid #bfdbfe;">
+          <td style="color:#666;">Project</td>
+          <td>' . $this->renderRecordValueHtmlPreview('virt_project', $record) . '</td>
+        </tr>
+        <tr style="border-bottom:1px solid #bfdbfe;">
+          <td style="color:#666;">Task</td>
+          <td>' . $this->renderRecordValueHtmlPreview('id_task', $record) . '</td>
+        </tr>
+        <tr style="border-bottom:1px solid #bfdbfe;">
+          <td style="color:#666;">Worked hours</td>
+          <td>
+            ' . $this->renderRecordValueHtmlPreview('worked_hours', $record) . '
+            <div style="width: ' . (float) $record['worked_hours'] . 'em;height:1em;background:#2563eb">&nbsp;</div>
+          </td>
+        </tr>
+        <tr style="border-bottom:1px solid #bfdbfe;">
+          <td style="color:#666;">Description</td>
+          <td>' . $this->renderRecordValueHtmlPreview('description', $record) . '</td>
+        </tr>
+      </table>
+    ';
   }
 
   public function validateDateDiff(array $record): void

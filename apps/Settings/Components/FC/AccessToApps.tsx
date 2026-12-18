@@ -29,6 +29,9 @@ export const AccessToApps = (props: AccessToAppsProps) => {
   const [data, setData] = useState<AccessToAppsData|null>(null);
   const [access, setAccess] = useState<Record<number, Array<string>>>({});
   const [changed, setChanged] = useState(false);
+  const [userSearch, setUserSearch] = useState('');
+  const [appSearch, setAppSearch] = useState('');
+  const [hover, setHover] = useState<{idUser: number, app: string}|null>(null);
 
   /** Loads the access in the company. 0 = default company. */
   const load = (idCompany: number) => {
@@ -80,6 +83,20 @@ export const AccessToApps = (props: AccessToAppsProps) => {
 
   if (!data) return <div className='text-gray-500'>{T.translate('Loading...')}</div>;
 
+  // search only hides rows and columns, hidden users are still saved
+  const userSearchLower = userSearch.trim().toLowerCase();
+  const appSearchLower = appSearch.trim().toLowerCase();
+  const users = data.users.filter((user) => (user.name + ' ' + user.email).toLowerCase().includes(userSearchLower));
+  const apps = data.apps.filter((app) => (app.name + ' ' + app.namespace).toLowerCase().includes(appSearchLower));
+
+  /** Background of a cell highlighted by hovering: the hovered cell, or its row or column. */
+  const highlight = (idUser: number|null, app: string|null): string => {
+    if (!hover) return '';
+    const inRow = idUser !== null && hover.idUser == idUser;
+    const inColumn = app !== null && hover.app == app;
+    return inRow && inColumn ? 'bg-blue-200' : (inRow || inColumn ? 'bg-blue-50' : '');
+  }
+
   return <>
     <div className='alert alert-info mb-2'>
       {T.translate('Check the apps the users can access in the selected company. Only users with access to the company are listed. Administrators can access all apps. Users whose access changed are signed out.')}
@@ -96,26 +113,41 @@ export const AccessToApps = (props: AccessToAppsProps) => {
       </button>)}
     </div>
 
+    <div className='flex flex-wrap gap-2 mb-2'>
+      <div className='flex items-center gap-2'>
+        <i className='fas fa-magnifying-glass text-gray-400' />
+        <input type='text' value={userSearch} placeholder={T.translate('Search users')} onChange={(e) => setUserSearch(e.target.value)} />
+      </div>
+      <div className='flex items-center gap-2'>
+        <i className='fas fa-magnifying-glass text-gray-400' />
+        <input type='text' value={appSearch} placeholder={T.translate('Search apps')} onChange={(e) => setAppSearch(e.target.value)} />
+      </div>
+    </div>
+
     {data.users.length == 0 ? <div className='alert alert-warning'>{T.translate('No active user has access to this company.')}</div> :
       <div className='overflow-auto'>
-        <table className='table-default dense'>
+        <table className='table-default dense' onMouseLeave={() => setHover(null)}>
           <thead>
             <tr>
               <th>{T.translate('User')}</th>
-              {data.apps.map((app) => <th key={app.namespace} title={app.namespace} className='align-bottom'>
+              {apps.map((app) => <th key={app.namespace} title={app.namespace} className={'align-bottom ' + highlight(null, app.namespace)} onMouseEnter={() => setHover({idUser: 0, app: app.namespace})}>
                 <div style={{writingMode: 'vertical-rl', transform: 'rotate(180deg)'}}>{app.name}</div>
               </th>)}
             </tr>
           </thead>
           <tbody>
-            {data.users.map((user) => <tr key={user.id}>
-              <td className='whitespace-nowrap'>
+            {users.map((user) => <tr key={user.id}>
+              <td className={'whitespace-nowrap ' + highlight(user.id, null)} onMouseEnter={() => setHover({idUser: user.id, app: ''})}>
                 <div>{user.name != '' ? user.name : user.email}</div>
                 <div className='text-xs text-gray-500'>
                   {user.isAdministrator ? T.translate('Administrator') : (user.name != '' ? user.email : '')}
                 </div>
               </td>
-              {data.apps.map((app) => <td key={app.namespace} className='text-center'>
+              {apps.map((app) => <td
+                key={app.namespace}
+                className={'text-center ' + highlight(user.id, app.namespace)}
+                onMouseEnter={() => setHover({idUser: user.id, app: app.namespace})}
+              >
                 <input
                   type='checkbox'
                   title={app.name}
@@ -127,6 +159,7 @@ export const AccessToApps = (props: AccessToAppsProps) => {
             </tr>)}
           </tbody>
         </table>
+        {users.length == 0 || apps.length == 0 ? <div className='text-gray-500 mt-2'>{T.translate('Nothing matches the search.')}</div> : null}
       </div>
     }
 

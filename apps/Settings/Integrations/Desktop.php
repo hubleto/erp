@@ -38,6 +38,7 @@ class Desktop extends \Hubleto\Erp\Core
         ' . $this->app->secondSidebarButton('settings/update-password', 'fas fa-shield', 'Change password') . '
         <br/>
         ' . $this->app->secondSidebarButton('settings/users', 'fas fa-user', 'Users') . '
+        ' . $this->app->secondSidebarButton('settings/access-to-apps', 'fas fa-table-cells', 'Access to apps') . '
         ' . $this->app->secondSidebarButton('settings/companies', 'fas fa-warehouse', 'Companies') . '
         ' . $this->app->secondSidebarButton('settings/apps', 'fas fa-puzzle-piece', 'Apps') . '
         ' . ($hasCloudApp ? $this->app->secondSidebarButton('cloud', 'fas fa-cloud', 'Account') : '') . '

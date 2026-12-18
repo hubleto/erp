@@ -27,6 +27,7 @@ class Settings extends \Hubleto\Erp\Core
 
     $settingsIntegrations->addSetting($this->app, ['title' => $this->app->translate('Users'), 'icon' => 'fas fa-user', 'url' => 'settings/users']);
     $settingsIntegrations->addSetting($this->app, ['title' => $this->app->translate('Roles'), 'icon' => 'fas fa-user-group', 'url' => 'settings/user-roles']);
+    $settingsIntegrations->addSetting($this->app, ['title' => $this->app->translate('Access to apps'), 'icon' => 'fas fa-table-cells', 'url' => 'settings/access-to-apps']);
     $settingsIntegrations->addSetting($this->app, ['title' => $this->app->translate('Your companies'), 'icon' => 'fas fa-id-card', 'url' => 'settings/companies']);
     // $settingsIntegrations->addSetting($this->app, ['title' => $this->app->translate('General settings'), 'icon' => 'fas fa-cog', 'url' => 'settings/general']);
     $settingsIntegrations->addSetting($this->app, ['title' => $this->app->translate('Permissions list'), 'icon' => 'fas fa-shield-halved', 'url' => 'settings/permissions']);

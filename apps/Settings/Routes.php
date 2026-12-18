@@ -45,6 +45,9 @@ class Routes extends \Hubleto\Erp\Core
       '/^settings\/config\/?$/' => Controllers\Config::class,
       '/^settings\/get-permissions\/?$/' => Controllers\Api\GetPermissions::class,
       '/^settings\/save-permissions\/?$/' => Controllers\Api\SavePermissions::class,
+      '/^settings\/access-to-apps\/?$/' => Controllers\AccessToApps::class,
+      '/^settings\/get-access-to-apps\/?$/' => Controllers\Api\GetAccessToApps::class,
+      '/^settings\/set-access-to-apps\/?$/' => Controllers\Api\SetAccessToApps::class,
       '/^settings\/update-default-permissions\/?$/' => Controllers\UpdateDefaultPermissions::class,
     ]);
   }

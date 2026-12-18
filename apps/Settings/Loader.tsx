@@ -9,6 +9,7 @@ import TableCountries from "./Components/FC/TableCountries"
 import FormUser from "./Components/FC/FormUser"
 import FormTeam from "./Components/FC/FormTeam"
 import TableTeams from "./Components/FC/TableTeams"
+import AccessToApps from "./Components/FC/AccessToApps"
 
 class SettingsApp extends App {
   init() {
@@ -23,6 +24,7 @@ class SettingsApp extends App {
     globalThis.hubleto.registerReactComponent('SettingsTableCurrencyRates', TableCurrencyRates);
     globalThis.hubleto.registerReactComponent('SettingsTableVatRates', TableVatRates);
     globalThis.hubleto.registerReactComponent('SettingsTableCountries', TableCountries);
+    globalThis.hubleto.registerReactComponent('SettingsAccessToApps', AccessToApps);
   }
 }
 

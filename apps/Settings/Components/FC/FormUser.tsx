@@ -63,6 +63,15 @@ const TabDefault = (props: FormUserProps) => {
     apps = {};
   }
 
+  // Older format: a list of apps permitted in all companies (still accepted by AuthProvider::normalizeUserProfile()).
+  // Converted to the format with apps of each company, each company getting the list. Otherwise the changes
+  // would be lost: JSON.stringify() ignores the property `companies` added to an array.
+  if (Array.isArray(apps)) {
+    const appsInAllCompanies = apps;
+    apps = {companies: {}};
+    (companies ?? []).forEach((company: any) => { apps.companies[company.id] = [...appsInAllCompanies]; });
+  }
+
   if (!apps) apps = {};
   if (!apps.companies) apps.companies = {};
   if (!apps.companies[idCompany]) apps.companies[idCompany] = [];

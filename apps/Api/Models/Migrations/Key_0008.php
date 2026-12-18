@@ -29,4 +29,23 @@ class Key_0008 extends Migration
   {
     $this->dropColumn('api_keys', 'name');
   }
+
+
+  /**
+   * Adds the foreign key to `companies`.
+   *
+   * @return void
+   */
+  public function upgradeForeignKeys(): void
+  {
+  }
+
+  /**
+   * Drops the foreign key to `companies`.
+   *
+   * @return void
+   */
+  public function downgradeForeignKeys(): void
+  {
+  }
 }

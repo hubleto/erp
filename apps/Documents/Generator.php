@@ -160,6 +160,10 @@ class Generator extends \Hubleto\Erp\Core
    * @param int $idTemplate ID of template to be used for generating the document.
    * @param string $outputFilename Name of the file to be generated.
    * @param array $vars Variable values to be replaced in template.
+   * @param bool $createDocumentEntry If true, the file is stored as a new version of a document of the record.
+   * @param bool $matchDocumentName If true, the version is added to the document of the record with the name $documentName
+   *   (a new document is created if there is none), otherwise to any document of the record.
+   * @param string $versionNotes Notes of the created version.
    *
    * @return int ID of generated document (0 if $createDocumentEntry == false)
    *
@@ -171,7 +175,9 @@ class Generator extends \Hubleto\Erp\Core
     int $idTemplate,
     string $outputFilename,
     array $vars,
-    bool $createDocumentEntry = false
+    bool $createDocumentEntry = false,
+    bool $matchDocumentName = false,
+    string $versionNotes = ''
   ): int
   {
     $pdfGeneratorEndpoint = $this->config()->getAsString('pdfGeneratorEndpoint');
@@ -230,10 +236,11 @@ class Generator extends \Hubleto\Erp\Core
       /** @var Version */
       $mVersion = $this->getModel(Models\Version::class);
 
-      $document = $mDocument->record
+      $documentQuery = $mDocument->record
         ->where('model', $model)
-        ->where('record_id', $recordId)
-        ->first();
+        ->where('record_id', $recordId);
+      if ($matchDocumentName) $documentQuery = $documentQuery->where('name', $documentName);
+      $document = $documentQuery->first();
 
       if ($document) {
         $idDocument = $document->id;
@@ -251,6 +258,7 @@ class Generator extends \Hubleto\Erp\Core
         'id_document' => $idDocument,
         'name' => $outputFilename,
         'file' => $outputFilename,
+        'notes' => $versionNotes,
         'id_created_by' => $this->authProvider()->getUserId(),
         'created_on' => date("Y-m-d H:i:s"),
       ]);

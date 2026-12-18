@@ -8,6 +8,7 @@ use Hubleto\Framework\Db\Column\Varchar;
 use Hubleto\Framework\Db\Column\Lookup;
 use Hubleto\Framework\Db\Column\Integer;
 use Hubleto\Framework\Db\Column\DateTime;
+use Hubleto\Framework\Db\Column\Text;
 
 class Version extends \Hubleto\Erp\Model
 {
@@ -31,6 +32,7 @@ class Version extends \Hubleto\Erp\Model
       'created_on' => (new DateTime($this, $this->translate('Created on')))->setReadonly()->setDefaultVisible()->setDefaultValue(date("Y-m-d H:i:s")),
       'id_created_by' => (new Lookup($this, $this->translate("Created by"), User::class))->setDefaultValue($this->authProvider()->getUserId())->setDefaultVisible(),
       'file' => (new ColumnFile($this, $this->translate('File')))->setDefaultVisible(),
+      'notes' => (new Text($this, $this->translate('Notes')))->setDefaultVisible(),
     ]);
   }
 

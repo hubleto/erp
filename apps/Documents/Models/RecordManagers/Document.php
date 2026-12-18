@@ -39,6 +39,13 @@ class Document extends \Hubleto\Erp\RecordManager
     $hubleto = \Hubleto\Erp\Loader::getGlobalApp();
     $filters = $hubleto->router()->urlParamAsArray("filters");
 
+    // documents of a record, e.g. in a tab of the record's form (TableDocuments with endpointParams linkedModel and linkedRecordId)
+    $linkedModel = str_replace('/', '\\', $hubleto->router()->urlParamAsString('linkedModel'));
+    $linkedRecordId = $hubleto->router()->urlParamAsInteger('linkedRecordId');
+    if ($linkedModel != '' && $linkedRecordId > 0) {
+      $query = $query->where($this->table . '.model', $linkedModel)->where($this->table . '.record_id', $linkedRecordId);
+    }
+
     $query = Workflow::applyWorkflowStepFilter(
       $this->model,
       $query,

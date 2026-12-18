@@ -21,6 +21,7 @@ const TabDefault = (props: FormVersionProps) => {
       <Input field='id_document' />
       <Input field='version' />
       <Input field='file' />
+      <Input field='notes' />
       <Input field='created_on' />
       <Input field='id_created_by' />
     </div>

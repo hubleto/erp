@@ -36,7 +36,7 @@ class Key extends \Hubleto\Erp\Model
   public string $table = 'api_keys';
   public bool $readonlyWhileUserActingIsActive = true;
   public string $recordManagerClass = RecordManagers\Key::class;
-  public ?string $lookupSqlValue = 'concat(ifnull({%TABLE%}.key_prefix, "-"), " ...")';
+  public ?string $lookupSqlValue = 'concat(ifnull(nullif({%TABLE%}.name, ""), "-"), " (", ifnull({%TABLE%}.key_prefix, "-"), " ...)")';
   public ?string $lookupUrlDetail = 'api/keys/{%ID%}';
 
   public array $relations = [
@@ -54,6 +54,9 @@ class Key extends \Hubleto\Erp\Model
   public function describeColumns(): array
   {
     return array_merge(parent::describeColumns(), [
+      'name' => (new Varchar($this, $this->translate('Name')))
+        ->setDefaultVisible()
+        ->setHint($this->translate('Name of the key, to recognize it. E.g. the name of the integration using the key.')),
       // only the hash of the key is stored (`key_hash`, see Services\KeyGenerator). It is not a column of the model,
       // so it is not loaded to forms and tables and can not be changed by saving the form.
       'key_prefix' => (new Varchar($this, $this->translate('Key')))

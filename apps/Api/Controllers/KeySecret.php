@@ -26,6 +26,7 @@ class KeySecret extends \Hubleto\Erp\Controllers\ApiController
 
   /** Columns copied to the successor of a rotated key. */
   public const ROTATED_COLUMNS = [
+    'name',
     'is_enabled',
     'id_on_behalf_of_user',
     'id_on_behalf_of_company',

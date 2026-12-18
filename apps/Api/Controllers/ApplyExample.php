@@ -22,6 +22,7 @@ class ApplyExample extends \Hubleto\Erp\Controllers\ApiController
 
   /** Columns of the key which an example can set. */
   public const EXAMPLE_COLUMNS = [
+    'name',
     'is_enabled',
     'valid_from',
     'valid_until',

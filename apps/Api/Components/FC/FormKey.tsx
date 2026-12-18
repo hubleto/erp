@@ -103,6 +103,7 @@ const TabDefault = (props: FormKeyProps) => {
 
   return <div className='flex-dyn'>
     <div className='flex-5'>
+      <Input field='name' />
       <Input field='is_enabled' customInputProps={{yesText: T.translate('Enabled')}} />
       <Input field='valid_from' />
       <Input field='valid_until' />
@@ -505,7 +506,7 @@ const FormKey = (props: FormKeyProps) => {
     model={parentApp + '/Models/Key'}
     urlSlug='api/keys'
     endpointParams={{}}
-    title={{field: 'key_prefix', sub: T.translate('API Key')}}
+    title={{fields: ['name', 'key_prefix'], sub: T.translate('API Key')}}
     tabs={{
       default: {title: <b>{T.translate('Configuration')}</b>, content: () => <TabDefault {...props} />},
       permissions: {title: T.translate('Permissions'), content: () => <TabPermissions {...props} />},

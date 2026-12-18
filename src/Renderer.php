@@ -173,7 +173,7 @@ class Renderer extends \Hubleto\Framework\Services\Renderer
             'status' => 'error',
             'code' => (int) $e->getCode(),
             'message' => $e->getMessage(),
-            'trace' => $e->getTraceAsString(),
+            // 'trace' => $e->getTraceAsString(),
             'source' => 'renderer',
           ];
         }

@@ -45,7 +45,7 @@ class ApiController extends \Hubleto\Erp\Controller
       return [
         'status' => 'error',
         'code' => (int) $e->getCode(),
-        'trace' => $e->getTraceAsString(),
+        // 'trace' => $e->getTraceAsString(),
         'message' => $e->getMessage(),
         'source' => 'api-controller',
       ];

@@ -1,3 +1,7 @@
+{% if viewParams.alertsHtml != '' %} 
+  <div class="alert alert-danger m-4">{{ viewParams.alertsHtml|raw }}</div>
+{% endif %}
+
 <hblreact-leads-table-leads
   string:tag="table-leads"
   int:record-id="{{ viewParams.recordId }}"

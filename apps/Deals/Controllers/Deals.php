@@ -4,6 +4,8 @@ namespace Hubleto\App\Community\Deals\Controllers;
 
 
 use Hubleto\App\Community\Deals\Models\Deal;
+use Hubleto\App\Community\Desktop\Services\Integrations;
+use Hubleto\App\Community\Deals\Loader as DealsApp;
 
 class Deals extends \Hubleto\Erp\Controller
 {
@@ -28,10 +30,19 @@ class Deals extends \Hubleto\Erp\Controller
     ;
 
     parent::prepareView();
+
     $this->viewParams['result'] = $result;
     if ($this->router()->isUrlParam('add')) {
       $this->viewParams['recordId'] = -1;
     }
+
+
+    $dealsApp = $this->appManager()->getApp(DealsApp::class);
+
+    /** @var Integrations */
+    $desktopIntegrations = $this->getService(Integrations::class);
+    $this->viewParams['alertsHtml'] = $desktopIntegrations->renderAlerts($dealsApp);
+ 
     $this->setView('@Hubleto:App:Community:Deals/Deals.twig');
   }
 

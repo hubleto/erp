@@ -23,7 +23,7 @@ class Invoices extends \Hubleto\Erp\Controller {
 
     /** @var Integrations */
     $desktopIntegrations = $this->getService(Integrations::class);
-    $viewParams['alertsHtml'] = $desktopIntegrations->renderAlerts($invoicesApp);
+    $this->viewParams['alertsHtml'] = $desktopIntegrations->renderAlerts($invoicesApp);
  
     $this->setView('@Hubleto:App:Community:Invoices/Invoices.twig');
   }

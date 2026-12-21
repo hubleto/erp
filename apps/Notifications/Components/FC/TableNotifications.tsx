@@ -2,7 +2,7 @@ import React from 'react'
 import Translator from '@hubleto/react-ui/core/Translator';
 import Table from '@hubleto/react-ui/components/fc/Table';
 import { type TableMeta, type TableProps } from '@hubleto/react-ui/components/fc/TableInterfaces';
-import FormNotification from './FormNotification';
+import FormNotification, { recordUrl } from './FormNotification';
 import request from '@hubleto/react-ui/core/Request';
 
 interface TableNotificationsProps extends TableProps {
@@ -61,7 +61,7 @@ const TableNotifications = (props: TableNotificationsProps) => {
     parentApp={parentApp}
     model={parentApp + '/Models/Notification'}
     endpointParams={{folder: props.folder}}
-    baseUrlSlug='parent-app-slug/same-url-slug-as-in-form'
+    baseUrlSlug='notifications'
     view='cards'
     formModalProps={{type: 'right wide'}}
     formDefaultValues={{folder: props.folder}}
@@ -74,7 +74,7 @@ const TableNotifications = (props: TableNotificationsProps) => {
     }}
     renderCell={(table: TableMeta, columnName: string, column: any, data: any, options: any) => {
       if (columnName == "url" && data.url) {
-        return <a href={data.url} target="_blank">{data.url}</a>;
+        return <a href={recordUrl(data.url)} target="_blank">{data.url}</a>;
       } else {
         return table.renderDefaultCell(columnName, column, data, options);
       }
@@ -131,7 +131,7 @@ const TableNotifications = (props: TableNotificationsProps) => {
           <div className='flex gap-2 items-center justify-end'>
             {record.url ? <a
               className='btn btn-small btn-transparent'
-              href={record.url}
+              href={recordUrl(record.url)}
               target='_blank'
               onClick={(e) => { e.stopPropagation(); }}
             >

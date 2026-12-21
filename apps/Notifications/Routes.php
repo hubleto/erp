@@ -22,7 +22,7 @@ class Routes extends \Hubleto\Erp\Core
     $this->app = $app;
 
     $this->router()->get([
-      '/^notifications\/?$/' => Controllers\Notifications::class,
+      '/^notifications(\/(?<recordId>\d+))?\/?$/' => Controllers\Notifications::class,
       '/^notifications\/settings\/?$/' => Controllers\Settings::class,
       '/^notifications\/api\/mark-as-read\/?$/' => Controllers\Api\MarkAsRead::class,
       '/^notifications\/api\/mark-as-unread\/?$/' => Controllers\Api\MarkAsUnread::class,

@@ -2,7 +2,31 @@
     "manifest": {
         "Notifications": "Notifikácie",
         "Internal team notifications": "Tímové notifikácie",
-        "Settings": "Nastavenia"
+        "Settings": "Nastavenia",
+        "Create a notification": "Vytvoriť notifikáciu",
+        "User field": "Pole s používateľom",
+        "e.g. id_owner, id_manager": "napr. id_owner, id_manager",
+        "Field of the saved record with the user to notify.": "Pole uloženého záznamu s používateľom, ktorému príde notifikácia.",
+        "(none)": "(žiadne)",
+        "User ID": "ID používateľa",
+        "Optional. Notify this user too (or instead, if \"User field\" is empty).": "Nepovinné. Notifikácia príde aj tomuto používateľovi (alebo len jemu, ak je \"Pole s používateľom\" prázdne).",
+        "Subject": "Predmet",
+        "e.g. Deal was won": "napr. Obchod bol vyhraný",
+        "Optional. Default is \"Automat notification\".": "Nepovinné. Predvolene \"Notifikácia z automatu\".",
+        "Automat notification": "Notifikácia z automatu",
+        "Text": "Text",
+        "e.g. Please prepare the contract.": "napr. Pripravte, prosím, zmluvu.",
+        "Optional. Default is the name of the automat.": "Nepovinné. Predvolene názov automatu.",
+        "notify the user in field \"{recipientField}\" and user {idRecipient}: \"{subject}\"": "upozorniť používateľa v poli \"{recipientField}\" a používateľa {idRecipient}: \"{subject}\"",
+        "Notify managers about won deals": "Upozorniť manažérov na vyhrané obchody",
+        "Notify the manager of a deal when it is won": "Upozorniť manažéra obchodu, keď je obchod vyhraný",
+        "A deal was won": "Obchod bol vyhraný",
+        "Your team has won a deal. Check it and plan the next steps.": "Váš tím vyhral obchod. Skontrolujte ho a naplánujte ďalšie kroky.",
+        "Notify developers about failed tests": "Upozorniť vývojárov na neúspešné testy",
+        "Notify the developer of a task when it fails testing": "Upozorniť vývojára úlohy, keď neprejde testovaním",
+        "Your task failed testing": "Vaša úloha neprešla testovaním",
+        "Please fix the task and move it to \"Ready to test\" again.": "Opravte, prosím, úlohu a presuňte ju znova do \"Pripravené na testovanie\".",
+        "A task failed testing": "Úloha neprešla testovaním"
     },
     "Models\\Notification": {
         "Priority": "Priorita",
@@ -37,9 +61,23 @@
     },
     "Components\\TableNotifications": {
         "Mark as unread": "Označiť ako neprečítané",
-        "Mark as read": "Označiť ako prečítané"
+        "Mark as read": "Označiť ako prečítané",
+        "(no subject)": "(bez predmetu)",
+        "From": "Od",
+        "To": "Príjemca",
+        "Read": "Prečítané",
+        "Unread": "Neprečítané",
+        "Not read yet": "Zatiaľ neprečítané",
+        "Open record": "Otvoriť záznam"
     },
     "Components\\FormNotification": {
-        "Notification": "Notifikácia"
+        "Notification": "Notifikácia",
+        "Open record": "Otvoriť záznam"
+    },
+    "Controllers\\Settings": {
+        "Notifications": "Notifikácie",
+        "Settings": "Nastavenia",
+        "Send daily digest": "Posielať denný prehľad",
+        "Save": "Uložiť"
     }
 }

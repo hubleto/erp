@@ -52,7 +52,7 @@ class Notification extends \Hubleto\Erp\Model
       'id_to' => (new Lookup($this, $this->translate('To'), User::class))->setReactComponent('InputUserSelect')->setRequired()->setDefaultVisible(),
       'subject' => (new Varchar($this, $this->translate('Subject')))->setRequired()->setCssClass('font-bold')->setDefaultVisible(),
       'body' => (new Text($this, $this->translate('Body')))->setRequired(),
-      'url' => (new Varchar($this, $this->translate('URL')))->setReactComponent('InputHyperlink')->setDefaultVisible(),
+      'url' => (new Varchar($this, $this->translate('URL')))->setDefaultVisible(),
       'category' => (new Integer($this, $this->translate('Category')))->setRequired()->setEnumValues(array_map(fn($v) => $this->translate($v), self::getCategories())),
       'color' => (new Color($this, $this->translate('Color'))),
       'model' => (new Varchar($this, $this->translate('Model')))->setRequired()->setReadonly()->setDefaultVisible(),

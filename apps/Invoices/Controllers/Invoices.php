@@ -2,6 +2,9 @@
 
 namespace Hubleto\App\Community\Invoices\Controllers;
 
+use Hubleto\App\Community\Desktop\Services\Integrations;
+use Hubleto\App\Community\Invoices\Loader as InvoicesApp;
+
 class Invoices extends \Hubleto\Erp\Controller {
 
 
@@ -15,6 +18,13 @@ class Invoices extends \Hubleto\Erp\Controller {
   public function prepareView(): void
   {
     parent::prepareView();
+
+    $invoicesApp = $this->appManager()->getApp(InvoicesApp::class);
+
+    /** @var Integrations */
+    $desktopIntegrations = $this->getService(Integrations::class);
+    $viewParams['alertsHtml'] = $desktopIntegrations->renderAlerts($invoicesApp);
+ 
     $this->setView('@Hubleto:App:Community:Invoices/Invoices.twig');
   }
 

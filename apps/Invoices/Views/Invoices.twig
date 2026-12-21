@@ -1,4 +1,5 @@
 {% if viewParams.recordId <= 0 and viewParams.filters.fInboundOutbound == '' %}
+  {{ viewParams.alertsHtml|raw }}
   <div class="flex-dyn m-auto mt-24">
     <div class="card">
       <div class="card-header">

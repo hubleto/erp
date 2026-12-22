@@ -57,4 +57,15 @@ class SignIn extends \Hubleto\Framework\Controllers\SignIn
     $this->setView('@Hubleto:App:Community:Auth/SignIn.twig');
   }
 
+  /**
+   * The sign-in controller is not derived from \Hubleto\Erp\Controller, so the event
+   * 'onControllerSetView' must be fired here, otherwise projects cannot replace the view
+   * of the sign-in page (e.g. with their own branding), as they can for the other auth pages.
+   */
+  public function setView(string $view): void
+  {
+    parent::setView($view);
+    $this->eventManager()->fire('onControllerSetView', [$this, $view]);
+  }
+
 }

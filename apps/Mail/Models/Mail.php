@@ -248,6 +248,8 @@ class Mail extends \Hubleto\Erp\Model
 
       return $sent;
     } catch (\Throwable $e) {
+      // failed sending must be visible in the log, the e-mail itself stays unsent
+      $this->logger()->error('Sending email #' . ($mail['id'] ?? 0) . ' to `' . ($mail['to'] ?? '') . '` failed: ' . $e->getMessage());
       throw new \Exception($this->translate('Mailer Error') . ': ' . $e->getMessage());
     }
   }

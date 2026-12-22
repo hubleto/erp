@@ -24,7 +24,7 @@
   </div>
 {% endmacro %}
 
-{% set logoUrl = config.logoUrl ?? hubleto.env().assetsUrl ~ "/images/logo-hubleto.png" %}
+{% set logoUrl = config.logoUrl ?? (hubleto.env().assetsUrl ~ "/images/logo-hubleto.png") %}
 {% set secondLogoUrl = config.secondLogoUrl %}
 
 <!DOCTYPE html>
@@ -39,7 +39,7 @@
   <meta name='og:image' content='{{ hubleto.env().assetsUrl }}/images/logo-hubleto.png'>
   <meta name='og:title' content='Hubleto | Business Application Hub'>
   <link rel='shortcut icon' href='{{ logoUrl }}'>
-  <title>{{ config.appTitle ?? user.DEFAULT_COMPANY.name ~ " | Hubleto | Business Application Hub" }}</title>
+  <title>{{ config.appTitle ?? (user.DEFAULT_COMPANY.name ~ " | Hubleto | Business Application Hub") }}</title>
 
   <script>
     window.ConfigEnv = {

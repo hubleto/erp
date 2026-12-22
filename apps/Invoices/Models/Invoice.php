@@ -311,6 +311,9 @@ class Invoice extends \Hubleto\Erp\Model {
       && count($payments) > 0
     ) {
       $dataToUpdate['date_payment'] = date("Y-m-d", $lastPaymentTs);
+    } else {
+      // not paid in full (e.g. a payment was deleted or an item was added)
+      $dataToUpdate['date_payment'] = null;
     }
 
     // update
@@ -353,58 +356,61 @@ class Invoice extends \Hubleto\Erp\Model {
     if ($idTemplate <= 0) $record['id_template'] = (int) ($profile['id_template'] ?? 0);
     if ($idPaymentMethod <= 0) $record['id_payment_method'] = (int) ($profile['id_payment_method'] ?? 0);
 
-    $numberingPattern = (string) ($profile->numbering_pattern ?? 'YYYY/NNNN');
-
-    $invoicesThisYear = $this->record
-      ->whereYear('date_delivery', date('Y'))
-      ->where('id_profile', $idProfile)
-      ->where('inbound_outbound', $record['inbound_outbound'])
-      ->where('type', $record['type'])
-      ->get()
-    ;
-
     $dueDays = $profile['due_days'] ?? 14;
     if ($dueDays < 0) $dueDays = 0;
 
-    // Extract start and end offset of the invoice number from the
-    // numbering pattern of the invoicing profile
-    $nPositionStart = -1;
-    $nPositionEnd = -1;
-    for ($n = 0; $n < strlen($numberingPattern); $n++) {
-      $c = $numberingPattern[$n];
-      if ($c == 'N' && $nPositionStart == -1) {
-        $nPositionStart = $n;
-      } else if ($c != 'N' && $nPositionStart >= 0) {
-        $nPositionEnd = $n;
+    // Generate the number only when it was not given ('Leave empty to generate automatically.')
+    if (empty($record['number'])) {
+      $numberingPattern = (string) ($profile->numbering_pattern ?? 'YYYY/NNNN');
+
+      $invoicesThisYear = $this->record
+        ->whereYear('date_delivery', date('Y'))
+        ->where('id_profile', $idProfile)
+        ->where('inbound_outbound', $record['inbound_outbound'])
+        ->where('type', $record['type'])
+        ->get()
+      ;
+
+      // Extract start and end offset of the invoice number from the
+      // numbering pattern of the invoicing profile
+      $nPositionStart = -1;
+      $nPositionEnd = -1;
+      for ($n = 0; $n < strlen($numberingPattern); $n++) {
+        $c = $numberingPattern[$n];
+        if ($c == 'N' && $nPositionStart == -1) {
+          $nPositionStart = $n;
+        } else if ($c != 'N' && $nPositionStart >= 0 && $nPositionEnd == -1) {
+          $nPositionEnd = $n;
+        }
       }
+      if ($nPositionEnd == -1) $nPositionEnd = $n;
+
+      // Extract highest number of the invoice
+      $maxNumber = 0;
+      foreach ($invoicesThisYear as $invoice) {
+        $maxNumber = max($maxNumber, (int) substr((string) $invoice->number, $nPositionStart, $nPositionEnd - $nPositionStart));
+      }
+
+      $invoiceTypePrefixes = @json_decode($profile['invoice_type_prefixes'], true);
+      $recordTypeAsString = self::TYPES[$record['type']] ?? '';
+
+      // Calculate number of the new invoice
+      $record['number'] = $numberingPattern;
+      $record['number'] = str_replace('T', $invoiceTypePrefixes[$recordTypeAsString] ?? '', $record['number']);
+      $record['number'] = str_replace('YYYY', date('Y'), $record['number']);
+      $record['number'] = str_replace('YY', date('y'), $record['number']);
+      $record['number'] = str_replace('MM', date('m'), $record['number']);
+      $record['number'] = str_replace('DD', date('d'), $record['number']);
+      $record['number'] = str_replace('NNNNNN', str_pad((string) ($maxNumber + 1), 6, '0', STR_PAD_LEFT), $record['number']);
+      $record['number'] = str_replace('NNNNN', str_pad((string) ($maxNumber + 1), 5, '0', STR_PAD_LEFT), $record['number']);
+      $record['number'] = str_replace('NNNN', str_pad((string) ($maxNumber + 1), 4, '0', STR_PAD_LEFT), $record['number']);
+      $record['number'] = str_replace('NNN', str_pad((string) ($maxNumber + 1), 3, '0', STR_PAD_LEFT), $record['number']);
+      $record['number'] = str_replace('NN', str_pad((string) ($maxNumber + 1), 2, '0', STR_PAD_LEFT), $record['number']);
     }
-    if ($nPositionEnd == -1) $nPositionEnd = $n;
-
-    // Extract highest number of the invoice
-    $maxNumber = 0;
-    foreach ($invoicesThisYear as $invoice) {
-      $maxNumber = max($maxNumber, (int) substr($invoice->number, $nPositionStart, $nPositionEnd));
-    }
-
-    $invoiceTypePrefixes = @json_decode($profile['invoice_type_prefixes'], true);
-    $recordTypeAsString = self::TYPES[$record['type']] ?? '';
-
-    // Calculate number of the new invoice
-    $record['number'] = $numberingPattern;
-    $record['number'] = str_replace('T', $invoiceTypePrefixes[$recordTypeAsString] ?? '', $record['number']);
-    $record['number'] = str_replace('YYYY', date('Y'), $record['number']);
-    $record['number'] = str_replace('YY', date('y'), $record['number']);
-    $record['number'] = str_replace('MM', date('m'), $record['number']);
-    $record['number'] = str_replace('DD', date('d'), $record['number']);
-    $record['number'] = str_replace('NNNNNN', str_pad((string) ($maxNumber + 1), 6, '0', STR_PAD_LEFT), $record['number']);
-    $record['number'] = str_replace('NNNNN', str_pad((string) ($maxNumber + 1), 5, '0', STR_PAD_LEFT), $record['number']);
-    $record['number'] = str_replace('NNNN', str_pad((string) ($maxNumber + 1), 4, '0', STR_PAD_LEFT), $record['number']);
-    $record['number'] = str_replace('NNN', str_pad((string) ($maxNumber + 1), 3, '0', STR_PAD_LEFT), $record['number']);
-    $record['number'] = str_replace('NN', str_pad((string) ($maxNumber + 1), 2, '0', STR_PAD_LEFT), $record['number']);
 
     // Calculate other default values
     $record['id_currency'] = $profile['id_currency'] ?? 0;
-    $record['vs'] = preg_replace('/[^0-9]/', '', $record['number']);
+    if (empty($record['vs'])) $record['vs'] = preg_replace('/[^0-9]/', '', (string) $record['number']);
     $record['cs'] = '0308';
     $record['date_issue'] = date('Y-m-d');
     $record['date_due'] = date('Y-m-d', strtotime('+' . $dueDays . ' days'));

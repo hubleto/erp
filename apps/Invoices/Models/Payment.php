@@ -98,4 +98,46 @@ class Payment extends \Hubleto\Erp\Model
     return $savedRecord;
   }
 
+  /**
+   * Id of the invoice of the record being deleted. Read in onBeforeDelete(),
+   * because the record no longer exists in onAfterDelete().
+   */
+  protected int $idInvoiceOfDeletedRecord = 0;
+
+  /**
+   * [Description for onBeforeDelete]
+   *
+   * @param int $id
+   *
+   * @return int
+   *
+   */
+  public function onBeforeDelete(int $id): int
+  {
+    $this->idInvoiceOfDeletedRecord = (int) ($this->record->where('id', $id)->value('id_invoice') ?? 0);
+    return parent::onBeforeDelete($id);
+  }
+
+  /**
+   * Recalculates totals of the invoice after its payment was deleted.
+   *
+   * @param int $id
+   *
+   * @return int
+   *
+   */
+  public function onAfterDelete(int $id): int
+  {
+    $id = parent::onAfterDelete($id);
+
+    if ($this->idInvoiceOfDeletedRecord > 0) {
+      /** @var Invoice */
+      $mInvoice = $this->getModel(Invoice::class);
+      $mInvoice->recalculateTotalsForInvoice($this->idInvoiceOfDeletedRecord);
+      $this->idInvoiceOfDeletedRecord = 0;
+    }
+
+    return $id;
+  }
+
 }

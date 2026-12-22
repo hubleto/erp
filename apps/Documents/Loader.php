@@ -57,13 +57,27 @@ class Loader extends \Hubleto\Erp\App
 
   public function getRootFolderId(): int|null
   {
+    $rootFolder = $this->getOrCreateRootFolder();
+    return isset($rootFolder['id']) ? (int) $rootFolder['id'] : null;
+  }
+
+  /**
+   * Returns the root folder. Creates it if it is missing
+   * (e.g. the app was installed before folders existed).
+   */
+  public function getOrCreateRootFolder(): array
+  {
     $mFolder = $this->getModel(Models\Folder::class);
-    $rootFolder = $mFolder->record->where('uid', '_ROOT_')->first()->toArray();
-    if (!isset($rootFolder['id'])) {
-      return null;
-    } else {
-      return (int) $rootFolder['id'];
+    $rootFolder = $mFolder->record->where('uid', '_ROOT_')->first()?->toArray();
+    if (empty($rootFolder)) {
+      $mFolder->record->recordCreate([
+        'id_parent_folder' => null,
+        'uid' => '_ROOT_',
+        'name' => '_ROOT_',
+      ]);
+      $rootFolder = $mFolder->record->where('uid', '_ROOT_')->first()?->toArray();
     }
+    return $rootFolder ?? [];
   }
 
   public function installApp(int $round): void

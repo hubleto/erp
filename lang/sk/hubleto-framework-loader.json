@@ -24,5 +24,9 @@
     },
     "Db\\Column\\Image": {
         "Only PNG, JPEG, GIF and WebP images can be uploaded.": "Nahrať je možné len obrázky PNG, JPEG, GIF a WebP."
+    },
+    "Controllers\\Api\\Record\\Delete": {
+        "The record cannot be deleted because other records depend on it. Delete or change the dependent records first.": "Záznam nie je možné zmazať, pretože na ňom závisia iné záznamy. Najprv zmažte alebo zmeňte závislé záznamy.",
+        "The record was not deleted.": "Záznam nebol zmazaný."
     }
 }

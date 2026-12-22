@@ -85,5 +85,8 @@
     },
     "Components\\TableDocuments": {},
     "Components\\TableFolders": {},
-    "Components\\TableTemplates": {}
+    "Components\\TableTemplates": {},
+    "Controllers\\Api\\GetFolderContent": {
+        "Folder not found.": "Složka nebyla nalezena."
+    }
 }

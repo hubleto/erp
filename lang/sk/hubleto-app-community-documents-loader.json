@@ -185,5 +185,8 @@
     "Components\\FormReview": {
         "Document": "Dokument",
         "Document review": "Kontrola dokumentu"
+    },
+    "Controllers\\Api\\GetFolderContent": {
+        "Folder not found.": "Priečinok sa nenašiel."
     }
 }

@@ -1,6 +1,7 @@
 {
     "manifest": {
-        "Billing": "Fakturácia"
+        "Billing": "Fakturácia",
+        "Management of multiple billing accounts.": "Správa viacerých fakturačných účtov."
     },
     "Controllers\\BillingAccounts": {
         "Customers": "Zákazníci",

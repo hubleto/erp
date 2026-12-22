@@ -39,7 +39,8 @@
         "Project": "Projekt",
         "Group by": "Zoskupiť podľa",
         "Total worked hours": "Celkovo odpracovaných hodín",
-        "Add Activity": "Pridať aktivitu"
+        "Add Activity": "Pridať aktivitu",
+        "You may not create or modify activity more than {{ days }} days after it has been performed.": "Aktivitu nie je možné vytvoriť ani upraviť viac ako {{ days }} dní po jej vykonaní."
     },
     "Models\\ActivityType": {
         "Varchar": "Text",
@@ -73,10 +74,14 @@
         "Show/Hide details": "Zobraziť/Skryť detaily"
     },
     "Controllers\\Boards\\MonthlySummary": {
-        "No employee with email address '{{ employeeEmail }}' found.": "Zamestnanec s e-mailovou adresou '{{ employeeEmail }}' nebol nájdený.",
+        "No employee with email address '{employeeEmail}' found.": "Zamestnanec s e-mailovou adresou '{employeeEmail}' nebol nájdený.",
         "No summary available for this employee.": "Pre tohto zamestnanca nie je dostupný žiadny súhrn."
     },
     "Controllers\\Api\\DailyActivityChart": {
         "Daily activity": "Denná aktivita"
+    },
+    "Controllers\\Home": {
+        "Worksheets": "Vykazovanie",
+        "Activities": "Aktivity"
     }
 }

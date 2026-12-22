@@ -25,7 +25,7 @@ export default class FormCalendarSyncSource<P, S> extends Form<FormProps, FormSt
         { this.state.record.type == 'google' ?
           <div className="alert-info mt-1">
             {this.translate('Enter the Calendar ID from the settings of your calendar in Google Calendar (look at the bottom of the page).')}
-            <br/> {this.translate('It should be in the form of')} <span>{'<'}Google Calendar identifier{'>'}@group.calendar.google.com</span>.
+            <br/> {this.translate('It should be in the form of')} <span>{'<'}{this.translate('Google Calendar identifier')}{'>'}@group.calendar.google.com</span>.
             <br/> {this.translate('The calendar must also be set to public or the API Key specified in the config file must have access to it.')}
           </div>
           : <></> }

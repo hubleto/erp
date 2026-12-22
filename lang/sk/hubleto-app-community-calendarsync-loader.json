@@ -1,7 +1,9 @@
 {
   "manifest": {
     "Calendar sources": "Zdroje kalendárov",
-    "Add calendar source": "Pridať zdroj kalendára"
+    "Add calendar source": "Pridať zdroj kalendára",
+    "Calendar Sync": "Synchronizácia kalendárov",
+    "Calendar syncing app (Google calendars, .ics calendars and more)": "Aplikácia na synchronizáciu kalendárov (Google kalendáre, .ics kalendáre a ďalšie)"
   },
   "Calendar": {
     "Error fetching events": "Chyba pri načítaní udalostí",
@@ -45,6 +47,7 @@
     "It should be in the form of": "Malo by mať tvar",
     "The calendar must also be set to public or the API Key specified in the config file must have access to it.": "Kalendár musí byť nastavený ako verejný alebo API kľúč uvedený v konfiguračnom súbore musí mať k nemu prístup.",
     "Enter the URL that points to an ICS file.": "Zadajte URL adresu, ktorá odkazuje na ICS súbor.",
-    "When using Google calendar, make sure you define an API key in ConfigEnv.php: $config['google-api-key'] = ...": "Pri používaní Google Kalendára sa uistite, že máte definovaný API kľúč v ConfigEnv.php: $config['google-api-key'] = ..."
+    "When using Google calendar, make sure you define an API key in ConfigEnv.php: $config['google-api-key'] = ...": "Pri používaní Google Kalendára sa uistite, že máte definovaný API kľúč v ConfigEnv.php: $config['google-api-key'] = ...",
+    "Google Calendar identifier": "identifikátor Google kalendára"
   }
 }

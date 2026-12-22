@@ -73,7 +73,9 @@
         "Standard": "Bežná",
         "Credit Note": "Dobropis",
         "Debit Note": "Ťarchopis",
-        "Default invoicing profile is not set.": "Predvolený fakturačný profil nie je nastavený."
+        "Default invoicing profile is not set.": "Predvolený fakturačný profil nie je nastavený.",
+        "Document": "Dokument",
+        "Invoice profile is required to create an invoice.": "Na vytvorenie faktúry je potrebný fakturačný profil."
     },
     "Components\\TableInvoices": {
         "Total excl. VAT": "Spolu bez DPH",
@@ -88,7 +90,8 @@
         "Payment": "Úhrada",
         "Total VAT": "Spolu DPH",
         "Not sent": "Neodoslané",
-        "Not paid": "Neuhradené"
+        "Not paid": "Neuhradené",
+        "pcs": "ks"
     },
     "Components\\TableItems": {
         "Total excl. VAT": "Celkom bez DPH",
@@ -97,7 +100,8 @@
         "Create invoice from this item? Press OK to confirm.": "Vytvoriť faktúru z tejto položky? Potvrďte stlačením OK.",
         "Create invoice": "Vytvoriť faktúru",
         "Yes, create invoice": "Áno, vytvoriť faktúru",
-        "Cancel": "Zrušiť"
+        "Cancel": "Zrušiť",
+        "pcs": "ks"
     },
     "Components\\FormInvoice": {
         "Invoice": "Faktúra",
@@ -151,7 +155,8 @@
         "Invoice profile": "Fakturačný profil"
     },
     "Components\\FormPayment": {
-        "Payment": "Platba"
+        "Payment": "Platba",
+        "Invoice": "Faktúra"
     },
     "Models\\Item": {
         "Invoice": "Faktúra",
@@ -181,7 +186,11 @@
         "Group by": "Zoskupiť podľa",
         "Add invoice item": "Pridať položku faktúry",
         "Total price excl. VAT": "Celková cena bez DPH",
-        "Total price incl. VAT": "Celková cena s DPH"
+        "Total price incl. VAT": "Celková cena s DPH",
+        "Attachment #1": "Príloha č. 1",
+        "Attachment #2": "Príloha č. 2",
+        "Delivery date": "Dátum dodania",
+        "Customers": "Zákazníci"
     },
     "Controllers\\Invoices": {
         "Invoices": "Faktúry"
@@ -244,5 +253,12 @@
         "Amount": "Suma",
         "Is advance payment": "Zálohová platba",
         "Add payment": "Pridať platbu"
+    },
+    "Controllers\\Api\\CreateInvoiceFromOrder": {
+        "The order for converting was not set": "Nebola zadaná objednávka na konverziu",
+        "Order was not found.": "Objednávka sa nenašla."
+    },
+    "Controllers\\Api\\SendInvoiceInEmail": {
+        "Recipient must be provided.": "Príjemca musí byť zadaný."
     }
 }

@@ -10,7 +10,11 @@
         "Sample project #1 for demonstration purposes.": "Vzorový projekt #1 na demonštračné účely.",
         "Sample project #2": "Vzorový projekt #2",
         "Sample project #2 for demonstration purposes.": "Vzorový projekt #2 na demonštračné účely.",
-        "Create project": "Vytvoriť projekt"
+        "Create project": "Vytvoriť projekt",
+        "Assign task to project": "Priradiť úlohu k projektu",
+        "Assign project to order": "Priradiť projekt k objednávke",
+        "Assign task to milestone": "Priradiť úlohu k míľniku",
+        "Calendar": "Kalendár"
     },
     "root": {
         "Projects": "Projekty",
@@ -43,7 +47,8 @@
         "Average hourly costs": "Priemerné hodinové náklady",
         "Project manager": "Projektový manažér",
         "Shared with": "Zdieľané s",
-        "Add Project": "Pridať projekt"
+        "Add Project": "Pridať projekt",
+        "Phase": "Fáza"
     },
     "Models\\Phase": {
         "Name": "Názov",
@@ -83,7 +88,8 @@
         "Project": "Projekt",
         "Order": "Objednávka",
         "Order Projects": "Projekty objednávky",
-        "Add project": "Pridať projekt"
+        "Add project": "Pridať projekt",
+        "Assing project to order": "Priradiť projekt k objednávke"
     },
     "Components\\FormProject": {
         "Projects": "Projekty",
@@ -112,7 +118,8 @@
     },
     "Components\\FormMilestone": {
         "Milestone": "Míľnik",
-        "Reports": "Správy"
+        "Reports": "Správy",
+        "Tasks": "Úlohy"
     },
     "Components\\FormMilestoneReport": {
         "Milestone report": "Správa k míľniku"
@@ -166,14 +173,19 @@
         "Last report": "Posledná správa",
         "Last progress": "Posledný pokrok",
         "Add milestone": "Pridať míľnik",
-        "Project": "Projekt"
+        "Project": "Projekt",
+        "Responsible": "Zodpovedný",
+        "Open / Closed": "Otvorené / Uzavreté",
+        "Open": "Otvorené",
+        "All": "Všetky"
     },
     "Controllers\\Milestones": {
         "Milestones": "Míľniky"
     },
     "Controllers\\ProjectsTasks": {
         "Projects": "Projekty",
-        "Assignment of tasks": "Priradenie úloh"
+        "Assignment of tasks": "Priradenie úloh",
+        "Assign task to project": "Priradiť úlohu k projektu"
     },
     "Controllers\\MonthlySummary": {
        "Projects": "Projekty",
@@ -185,6 +197,40 @@
     },
     "Calendar": {
         "Projects": "Projekty",
-        "Add new activity linked to Projects": "Pridať novú aktivitu pre projekt"
+        "Add new activity linked to Projects": "Pridať novú aktivitu pre projekt",
+        "MILESTONE": "MÍĽNIK"
+    },
+    "Controllers\\Api\\ConvertDealToProject": {
+        "The deal for converting was not set": "Nebol zadaný obchodný prípad na konverziu",
+        "Deal was not found.": "Obchodný prípad sa nenašiel."
+    },
+    "Controllers\\Api\\CreateFromOrder": {
+        "The order for converting was not set": "Nebola zadaná objednávka na konverziu",
+        "Order was not found.": "Objednávka sa nenašla."
+    },
+    "Controllers\\Api\\SetParentOrder": {
+        "The project or order not set.": "Nebol zadaný projekt alebo objednávka."
+    },
+    "Controllers\\MilestonesTasks": {
+        "Assign task to milestone": "Priradiť úlohu k míľniku",
+        "Projects": "Projekty",
+        "Assign tasks to milestone": "Priradiť úlohy k míľniku"
+    },
+    "Controllers\\ProjectsOrders": {
+        "Assign project to order": "Priradiť projekt k objednávke",
+        "Projects": "Projekty",
+        "Assign projects to orders": "Priradiť projekty k objednávkam"
+    },
+    "Models\\MilestoneTask": {
+        "Milestone": "Míľnik",
+        "Task": "Úloha",
+        "Assign task to milestone": "Priradiť úlohu k míľniku"
+    },
+    "Components\\FormMilestoneTask": {
+        "Milestone task": "Úloha míľnika"
+    },
+    "Components\\FormActivity": {
+        "Project": "Projekt",
+        "Contact": "Kontakt"
     }
 }

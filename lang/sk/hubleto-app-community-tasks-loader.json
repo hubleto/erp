@@ -3,7 +3,9 @@
         "Tasks": "Úlohy",
         "Task management app": "Správa úloh",
         "Todo": "Todo",
-        "My recent tasks": "Moje nedávne úlohy"
+        "My recent tasks": "Moje nedávne úlohy",
+        "Calendar": "Kalendár",
+        "Create task": "Vytvoriť úlohu"
     },
     "Models\\Task": {
         "Identifier": "Identifikátor",
@@ -45,7 +47,10 @@
         "Responsible": "Zodpovedný",
         "Closed": "Uzavreté",
         "Deadline": "Termín",
-        "Add Todo": "Pridať Todo"
+        "Add Todo": "Pridať Todo",
+        "Open / Closed": "Otvorené / Uzavreté",
+        "Open": "Otvorené",
+        "All": "Všetky"
     },
     "Controllers\\Boards\\MyRecentTasks": {
         "You did not work on any task since last 2 weeks.": "Za posledné 2 týždne si nepracoval na žiadnej úlohe."
@@ -63,7 +68,8 @@
         "Deals": "Obchody",
         "Projects": "Projekty",
         "What to do?": "Čo treba urobiť?",
-        "Add new todo...": "Pridať nové todo..."
+        "Add new todo...": "Pridať nové todo...",
+        "Add todo": "Pridať úlohu"
     },
     "Components\\TableTasks": {
         "Copy cell content to clipboard": "Kopírovať do schránky",
@@ -74,11 +80,14 @@
         "Todo": "Todo"
     },
     "Components\\FormTodo": {
-        "Todo": "Todo"
+        "Todo": "Todo",
+        "Task": "Úloha"
     },
     "Components\\TableTodos": {},
     "Calendar": {
         "Tasks": "Úlohy",
-        "Add new activity linked to Tasks": "Pridať novú aktivitu pre úlohu"
+        "Add new activity linked to Tasks": "Pridať novú aktivitu pre úlohu",
+        "Tasks and todo": "Úlohy a zoznam úloh",
+        "TASK": "ÚLOHA"
     }
 }

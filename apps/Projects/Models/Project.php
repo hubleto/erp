@@ -107,7 +107,7 @@ class Project extends \Hubleto\Erp\Model
         $description->hide(['footer']);
 
         $description->ui['filters'] = [
-          'fProjectWorkflowStep' => Workflow::buildTableFilterForWorkflowSteps($this, 'Phase'),
+          'fProjectWorkflowStep' => Workflow::buildTableFilterForWorkflowSteps($this, $this->translate('Phase')),
           'fProjectClosed' => [
             'title' => $this->translate('Open / Closed'),
             'options' => [

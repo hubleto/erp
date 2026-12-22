@@ -27,7 +27,7 @@ export default class FormUsage<P, S> extends FormExtended<FormUsageProps, FormUs
   renderTitle(): JSX.Element {
     return <>
       <small>{this.translate('Usage')}</small>
-      <h2>Record #{this.state.record.id ?? '0'}</h2>
+      <h2>{this.translate('Record')} #{this.state.record.id ?? '0'}</h2>
     </>;
   }
 

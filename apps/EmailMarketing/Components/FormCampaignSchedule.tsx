@@ -63,7 +63,7 @@ export default class FormCampaignSchedule<P, S> extends FormExtended<FormCampaig
                 id={R.id_email}
                 showFooter={false}
               />
-            : <div className='alert alert-warning'>Select email to be sent on <b>day {R.day}</b></div>}
+            : <div className='alert alert-warning'>{this.translate('Select email to be sent on')} <b>{this.translate('day')} {R.day}</b></div>}
           </div>
         </div>;
       break

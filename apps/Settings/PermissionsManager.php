@@ -16,6 +16,8 @@ use Hubleto\App\Community\Auth\Models\User;
  */
 class PermissionsManager extends \Hubleto\Framework\PermissionsManager
 {
+  public string $translationContext = 'Hubleto\\App\\Community\\Settings\\Loader';
+  public string $translationContextInner = 'PermissionsManager';
 
   protected bool $grantAllPermissions = false;
   protected array $permissionsData = [];
@@ -238,7 +240,7 @@ class PermissionsManager extends \Hubleto\Framework\PermissionsManager
   public function check(string $permission): void
   {
     if (!$this->granted($permission) && !$this->granted(str_replace('\\', '/', $permission))) {
-      throw new NotEnoughPermissionsException("Not enough permissions ({$permission}).");
+      throw new NotEnoughPermissionsException($this->translate("Not enough permissions ({{ permission }}).", ['permission' => $permission]));
     }
   }
 

@@ -27,7 +27,7 @@ export default class FormPermission<P, S> extends FormExtended<FormPermissionPro
   renderTitle(): JSX.Element {
     return <>
       <small>{this.translate('Permission')}</small>
-      <h2>Record #{this.state.record.id ?? '0'}</h2>
+      <h2>{this.translate('Record')} #{this.state.record.id ?? '0'}</h2>
     </>;
   }
 

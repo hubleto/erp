@@ -66,7 +66,7 @@ class Issue extends \Hubleto\Erp\Model
     $description->show(['header', 'fulltextSearch', 'columnSearch', 'moreActionsButton']);
     $description->hide(['footer']);
 
-    $description->addFilter('fIssueWorkflowStep', Workflow::buildTableFilterForWorkflowSteps($this, 'Stage'));
+    $description->addFilter('fIssueWorkflowStep', Workflow::buildTableFilterForWorkflowSteps($this, $this->translate('Stage')));
     $description->addFilter('fIssueClosed', [
       'title' => $this->translate('Open / Closed'),
       'direction' => 'horizontal',

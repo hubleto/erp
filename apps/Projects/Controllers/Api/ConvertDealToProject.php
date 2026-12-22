@@ -15,7 +15,7 @@ class ConvertDealToProject extends \Hubleto\Erp\Controllers\ApiController
     if (!$this->router()->isUrlParam("idDeal")) {
       return [
         "status" => "failed",
-        "error" => "The deal for converting was not set"
+        "error" => $this->translate("The deal for converting was not set")
       ];
     }
 
@@ -28,7 +28,7 @@ class ConvertDealToProject extends \Hubleto\Erp\Controllers\ApiController
     try {
       $deal = $mDeal->record->prepareReadQuery()->where($mDeal->table.".id", $idDeal)->first();
       if (!$deal) {
-        throw new Exception("Deal was not found.");
+        throw new Exception($this->translate("Deal was not found."));
       }
 
       $projectsCount = $mProject->record->where('id_deal', $deal->id)->count();

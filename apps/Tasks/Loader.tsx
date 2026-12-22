@@ -13,7 +13,7 @@ class Tasks extends App {
     globalThis.hubleto.registerReactComponent('TasksTableTodos', TableTodos);
 
     FormMail.addFormFooterButton(
-      'Create task',
+      globalThis.hubleto.translate('Create task', 'Hubleto\\App\\Community\\Tasks\\Loader', 'manifest'),
       'fas fas fa-list-check',
       (form: any) => {
         request.get(

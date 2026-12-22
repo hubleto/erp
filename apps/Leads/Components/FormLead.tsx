@@ -238,13 +238,13 @@ export default class FormLead<P, S> extends FormExtended<FormLeadProps,FormLeadS
                 {nextActivityDate ?
                   <div className='block alert alert-success'>
                     <i className='fas fa-calendar mr-2'></i>
-                    Next activity is planned for <b>{nextActivityDate.format('YYYY-MM-DD')}</b>.<br/>
+                    {this.translate('Next activity is planned for')} <b>{nextActivityDate.format('YYYY-MM-DD')}</b>.<br/>
                     <br/>
                     <i>{nextActivity.subject}</i>
                   </div>
                 : <div className='block alert alert-danger'>
                     <i className='fas fa-calendar mr-2'></i>
-                    No future activity is planned.
+                    {this.translate('No future activity is planned.')}
                   </div>
                 }
               </> : null}

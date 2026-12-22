@@ -36,7 +36,8 @@
         "Dashboards": "Dashboardy",
         "Add dashboard": "Pridať dashboard",
         "Manage": "Spravovať",
-        "Active": "Aktívny"
+        "Active": "Aktívny",
+        "Manage dashboards": "Spravovať nástenky"
     },
     "Controllers\\DashboardsManage": {
         "Dashboards": "Dashboardy",

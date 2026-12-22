@@ -488,7 +488,7 @@ export default class FormCampaign<P, S> extends FormExtended<FormCampaignProps, 
                   })
                 }
                 <div className='flex gap-1'>
-                  <b className='flex gap-1 items-center'>Recipients contacted in last <input
+                  <b className='flex gap-1 items-center'>{this.translate('Recipients contacted in last')} <input
                     type='number'
                     className='w-12'
                     value={this.state.recentlyContactedPeriod}
@@ -497,7 +497,7 @@ export default class FormCampaign<P, S> extends FormExtended<FormCampaignProps, 
                         this.updateCampaignTestInfo();
                       });
                     }}
-                  ></input> months</b>
+                  ></input> {this.translate('months')}</b>
                   <button
                     className='btn btn-delete-outline btn-small'
                     onClick={() => {
@@ -509,11 +509,11 @@ export default class FormCampaign<P, S> extends FormExtended<FormCampaignProps, 
                     }}
                   >
                     <span className='icon'><i className='fas fa-trash-can'></i></span>
-                    <span className='text'>Remove all</span>
+                    <span className='text'>{this.translate('Remove all')}</span>
                   </button>
                 </div>
                 {Object.keys(this.state.campaignTestInfo.recentlyContacted).length == 0
-                  ? <div className='flex gap-1 items-center'>No recipients found.</div>
+                  ? <div className='flex gap-1 items-center'>{this.translate('No recipients found.')}</div>
                   : <table className='table-default dense'>
                     <thead>
                       <tr>
@@ -777,7 +777,7 @@ export default class FormCampaign<P, S> extends FormExtended<FormCampaignProps, 
                             {item.STATUS?.is_unsubscribed ? <div className='badge badge-danger'>{this.translate('Unsubscribed')}</div> : null}
                             {item.STATUS?.is_invalid ? <div className='badge badge-warning'>{this.translate('Invalid')}</div> : null}
                             {recentlyContacted ? <div className='badge'>
-                              Contacted {recentlyContacted.mailSent} in <i>{recentlyContacted.campaignName}</i>
+                              {this.translate('Contacted')} {recentlyContacted.mailSent} {this.translate('in')} <i>{recentlyContacted.campaignName}</i>
                             </div> : null}
                           </td>
                           <td>
@@ -883,7 +883,7 @@ export default class FormCampaign<P, S> extends FormExtended<FormCampaignProps, 
                 <button
                   className='btn btn-danger'
                   onClick={() => {
-                    if (confirm('Are you sure to delete all recipients in this campaign?')) {
+                    if (confirm(this.translate('Are you sure to delete all recipients in this campaign?'))) {
                       request.post(
                         'campaigns/api/remove-all-recipients',
                         {

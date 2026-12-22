@@ -17,7 +17,8 @@
         "Level of detail from ERP records sent to AI.": "Úroveň detailov z ERP záznamov odosielaných do AI.",
         "0 - Restricted (No context data)": "0 - Obmedzené (bez kontextových dát)",
         "1 - Detailed data (Send record info to AI)": "1 - Podrobné dáta (odoslať info o zázname do AI)",
-        "Save": "Uložiť"
+        "Save": "Uložiť",
+        "API Key is set": "API kľúč je nastavený"
     },
     "GeminiProvider": {
         "Failed to get a response from AIAssistant.": "Nepodarilo sa získať odpoveď od AI Asistenta."
@@ -39,5 +40,8 @@
         "How do I set up calendar synchronization?": "Ako nastavím synchronizáciu kalendára?",
         "How do I create a new custom app?": "Ako vytvorím novú vlastnú aplikáciu?",
         "How does the link between an order and an invoice work?": "Ako funguje prepojenie medzi objednávkou a faktúrou?"
+    },
+    "Controllers\\Chat": {
+        "Empty message.": "Prázdna správa."
     }
 }

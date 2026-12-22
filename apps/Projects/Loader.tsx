@@ -53,7 +53,7 @@ class ProjectsApp extends App {
     );
 
     FormTask.addFormFooterButton(
-      'Assign task to project',
+      globalThis.hubleto.translate('Assign task to project', 'Hubleto\\App\\Community\\Projects\\Loader', 'manifest'),
       'fas fa-check-double',
       (form: any) => {
         globalThis.window.open(globalThis.hubleto.config.projectUrl + '/projects/task-assignment/add?idTask=' + form.state.record.id);

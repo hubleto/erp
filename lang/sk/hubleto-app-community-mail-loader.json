@@ -52,7 +52,8 @@
         "Email's account sender is not properly configured.": "Odosielateľ emailového účtu nie je správne nakonfigurovaný.",
         "Recipient contains invalid email address.": "Príjemca obsahuje neplatnú emailovú adresu.",
         "Mailer Error": "Chyba odosielania",
-        "Failed to create the email.": "Nepodarilo sa vytvoriť email."
+        "Failed to create the email.": "Nepodarilo sa vytvoriť email.",
+        "Discussion UID": "UID diskusie"
     },
     "Models\\Account": {
         "Name": "Názov",
@@ -71,7 +72,8 @@
         "SMTP password": "SMTP heslo",
         "Owner": "Majiteľ",
         "Manager": "Manažér",
-        "Add account": "Pridať účet"
+        "Add account": "Pridať účet",
+        "Max. attachment size": "Max. veľkosť prílohy"
     },
     "Models\\Mailbox": {
         "Account": "Účet",
@@ -134,7 +136,8 @@
     "Models\\Attachment": {
         "Mail": "Email",
         "Name": "Názov",
-        "File": "Súbor"
+        "File": "Súbor",
+        "Size": "Veľkosť"
     },
     "Components\\FormTemplate": {
         "Template": "Šablóna"

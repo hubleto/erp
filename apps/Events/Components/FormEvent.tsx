@@ -26,7 +26,7 @@ export default class FormEvent<P, S> extends FormExtended<FormEventProps, FormEv
   renderTitle(): JSX.Element {
     return <>
       <small>{this.translate('Event')}</small>
-      <h2>Record #{this.state.record.id ?? '0'}</h2>
+      <h2>{this.translate('Record')} #{this.state.record.id ?? '0'}</h2>
     </>;
   }
 

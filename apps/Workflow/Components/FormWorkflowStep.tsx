@@ -20,7 +20,7 @@ export default class FormWorkflowStep<P, S> extends FormExtended<FormWorkflowSte
   props: FormWorkflowStepProps;
   state: FormWorkflowStepState;
 
-  translationContext: string = 'Hubleto\\App\\Community\\Workflow\\Loader\\Loader';
+  translationContext: string = 'Hubleto\\App\\Community\\Workflow\\Loader';
   translationContextInner: string = 'Components\\FormWorkflowStep';
 
   constructor(props: FormWorkflowStepProps) {

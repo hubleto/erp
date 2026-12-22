@@ -4,6 +4,8 @@ namespace Hubleto\App\Community\AuditLogs;
 
 class Digest extends \Hubleto\Erp\Core
 {
+  public string $translationContext = 'Hubleto\\App\\Community\\AuditLogs\\Loader';
+  public string $translationContextInner = 'Digest';
 
   /**
    * [Description for getDailyDigestForUser]

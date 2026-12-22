@@ -191,7 +191,7 @@ class Deal extends \Hubleto\Erp\Model
     $description->show(['header', 'fulltextSearch', 'columnSearch', 'moreActionsButton']);
     $description->hide(['footer']);
     $description->ui['filters'] = [
-      'fDealWorkflowStep' => Workflow::buildTableFilterForWorkflowSteps($this, 'State'),
+      'fDealWorkflowStep' => Workflow::buildTableFilterForWorkflowSteps($this, $this->translate('State')),
       'fDealSourceChannel' => [ 'title' => $this->translate('Source channel'), 'type' => 'multipleSelectButtons', 'options' => array_map(fn($v) => $this->translate($v), self::ENUM_SOURCE_CHANNELS) ],
       'fDealOwnership' => [ 'title' => $this->translate('Ownership'), 'options' => [ 0 => $this->translate('All'), 1 => $this->translate('Owned by me'), 2 => $this->translate('Managed by me') ] ],
       'fDealClosed' => [
@@ -424,7 +424,7 @@ class Deal extends \Hubleto\Erp\Model
     $mDeal = $this->getModel(Deal::class);
 
     $deal = $mDeal->record->prepareReadQuery()->where('deals.id', $idDeal)->first();
-    if (!$deal) throw new \Exception('Deal was not found.');
+    if (!$deal) throw new \Exception($this->translate('Deal was not found.'));
 
     $vars = $deal->toArray();
     $vars['hubleto'] = $this;

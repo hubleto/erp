@@ -1,6 +1,7 @@
 {
     "manifest": {
-        "OAuth": "OAuth"
+        "OAuth": "OAuth",
+        "OAuth authentication for Hubleto": "OAuth autentifikácia pre Hubleto"
     },
     "Models\\AccessToken": {
         "Access Token": "Prístupový token",
@@ -39,5 +40,9 @@
         "Scope Id": "ID rozsahu",
         "Description": "Popis",
         "Add Scope": "Pridať rozsah"
+    },
+    "Repositories\\Scope": {
+        "Basic details about you": "Základné údaje o vás",
+        "Your email address": "Vaša e-mailová adresa"
     }
 }

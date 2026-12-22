@@ -10,6 +10,8 @@ use Hubleto\Framework\Helper;
 
 class Generator extends \Hubleto\Erp\Core
 {
+  public string $translationContext = 'Hubleto\\App\\Community\\Documents\\Loader';
+  public string $translationContextInner = 'Generator';
 
   /**
    * [Description for renderTemplate]
@@ -127,11 +129,11 @@ class Generator extends \Hubleto\Erp\Core
     $mObj = $this->getService($model);
 
     $record = $mObj->record->prepareReadQuery()->where($mObj->table . '.id', $recordId)->first();
-    if (!$record) throw new \Exception('Record to generate PDF from was not found.');
+    if (!$record) throw new \Exception($this->translate('Record to generate PDF from was not found.'));
 
     $mTemplate = $this->getService(Template::class);
     $template = $mTemplate->record->prepareReadQuery()->where('documents_templates.id', $record->id_template)->first();
-    if (!$template) throw new \Exception('Template was not found.');
+    if (!$template) throw new \Exception($this->translate('Template was not found.'));
 
     $vars = $this->getPreviewVars($model, $recordId);
 
@@ -193,7 +195,7 @@ class Generator extends \Hubleto\Erp\Core
 
         if (!empty($error)) throw new \Exception($error);
       } catch (\Throwable $e) {
-        throw new \Exception('Error occured while generating PDF. ' . $e->getMessage());
+        throw new \Exception($this->translate('Error occured while generating PDF.') . ' ' . $e->getMessage());
       }
     } else {
       $options = new Options();

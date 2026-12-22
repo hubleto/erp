@@ -16,7 +16,7 @@ class CreateFromOrder extends \Hubleto\Erp\Controllers\ApiController
     if ($idOrder <= 0) {
       return [
         "status" => "failed",
-        "error" => "The order for converting was not set"
+        "error" => $this->translate("The order for converting was not set")
       ];
     }
 
@@ -32,7 +32,7 @@ class CreateFromOrder extends \Hubleto\Erp\Controllers\ApiController
     try {
       $order = $mOrder->record->prepareReadQuery()->where($mOrder->table . ".id", $idOrder)->first();
       if (!$order) {
-        throw new Exception("Order was not found.");
+        throw new Exception($this->translate("Order was not found."));
       }
 
       $project = $mProject->record->recordCreate([

@@ -19,7 +19,7 @@ export default class FormAutomat<P, S> extends FormExtended<FormAutomatProps, Fo
   props: FormAutomatProps;
   state: FormAutomatState;
 
-  translationContext: string = 'Hubleto\\App\\Community\\Workflow\\Loader\\Loader';
+  translationContext: string = 'Hubleto\\App\\Community\\Workflow\\Loader';
   translationContextInner: string = 'Components\\FormAutomat';
 
   getStateFromProps(props: FormAutomatProps) {

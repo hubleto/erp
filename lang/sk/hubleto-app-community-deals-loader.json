@@ -19,7 +19,9 @@
         "Solution": "Riešenie",
         "Demand canceled by customer": "Dopyt zrušený zákazníkom",
         "Other": "Iné",
-        "Calendar": "Kalendár"
+        "Calendar": "Kalendár",
+        "Plan": "Plán",
+        "open deals without future plan": "otvorených obchodných prípadov bez plánu"
     },
     "Controllers\\Deals": {
         "Sales": "Predaj",
@@ -106,7 +108,13 @@
         "PDF": "PDF",
         "Deal created": "Deal vytvorený",
         "Yes": "Áno",
-        "No": "Nie"
+        "No": "Nie",
+        "Next activity": "Ďalšia aktivita",
+        "State": "Stav",
+        "Planning": "Plánovanie",
+        "With plan": "S plánom",
+        "Without plan": "Bez plánu",
+        "Deal was not found.": "Obchodný prípad sa nenašiel."
     },
     "Models\\DealHistory": {
         "Change Date": "Dátum zmeny",
@@ -168,7 +176,9 @@
         "Description": "Popis",
         "Price excl. VAT": "Cena bez DPH",
         "Price incl. VAT": "Cena s DPH",
-        "Sales Price": "Predajná cena"
+        "Sales Price": "Predajná cena",
+        "Title": "Názov",
+        "Position (in the PDF)": "Pozícia (v PDF)"
     },
     "Models\\DealLead": {
         "Deal": "Deal",
@@ -220,7 +230,10 @@
         "Description": "Popis",
         "Change Date": "Dátum zmeny",
         "Generate quotation (PDF)": "Generovať cenovú ponuku (PDF)",
-        "Price is calculated from items.": "Cena je vypočítaná z položiek."
+        "Price is calculated from items.": "Cena je vypočítaná z položiek.",
+        "Next activity is planned for": "Ďalšia aktivita je naplánovaná na",
+        "No future activity is planned.": "Nie je naplánovaná žiadna ďalšia aktivita.",
+        "Open tasks": "Otvorené úlohy"
     },
     "Components\\TableDeals": {
         "Hide filter": "Skryť filter"
@@ -244,7 +257,8 @@
         "No warnings for deals.": "Žiadne upozornenia pre dealy.",
         "No notifications for deals.": "Žiadne oznámenia o dealoch.",
         "Open deal": "Deal",
-        "Open deals without future plan": "Otvorené dealy bez budúceho plánu"
+        "Open deals without future plan": "Otvorené dealy bez budúceho plánu",
+        "deal warnings": "upozornení k obchodným prípadom"
     },
     "Controllers\\Boards\\DealValueByResult": {
         "Unknown": "Neznámy",
@@ -261,6 +275,25 @@
     },
     "Calendar": {
         "Deals": "Dealy",
-        "Add new activity linked to deal": "Pridať novú aktivitu pre deal"
+        "Add new activity linked to deal": "Pridať novú aktivitu pre deal",
+        "Deal": "Deal"
+    },
+    "Controllers\\Api\\CreateFromLead": {
+        "The lead for converting was not set": "Nebol zadaný lead na konverziu"
+    },
+    "Controllers\\Api\\SetParentLead": {
+        "The deal or lead not set.": "Nebol zadaný obchodný prípad alebo lead."
+    },
+    "Controllers\\Plan": {
+        "Plan": "Plán",
+        "Deals": "Dealy"
+    },
+    "Controllers\\Tags": {
+        "Settings": "Nastavenia",
+        "Deal Tags": "Značky dealov"
+    },
+    "Components\\FormActivity": {
+        "Deal": "Deal",
+        "Contact": "Kontakt"
     }
 }

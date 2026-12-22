@@ -174,7 +174,7 @@ class Activity extends \Hubleto\Erp\Model
     $userType = $this->authProvider()->getUserType();
 
     if ($userType != User::TYPE_ADMINISTRATOR && $days > $daysDiffMax) {
-      throw new RecordSaveException('You may not create or modify activity more than ' . $daysDiffMax . ' days after it has been performed.');
+      throw new RecordSaveException($this->translate('You may not create or modify activity more than {{ days }} days after it has been performed.', ['days' => (string) $daysDiffMax]));
     }
   }
 

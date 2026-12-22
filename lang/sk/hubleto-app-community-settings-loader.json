@@ -272,7 +272,8 @@
         "Enterprise": "Enterprise",
         "External": "Externá",
         "Custom": "Vlastná",
-        "You can install Premium apps only in Premium account.": "Prémiové aplikácie môžete inštalovať iba v prémiovom účte."
+        "You can install Premium apps only in Premium account.": "Prémiové aplikácie môžete inštalovať iba v prémiovom účte.",
+        "Uninstall": "Odinštalovať"
     },
     "Controllers\\LogViewer": {
         "Settings": "Nastavenia",
@@ -351,5 +352,13 @@
     "Models\\UserHasRole": {
         "User": "Užívateľ",
         "Role": "Rola"
+    },
+    "Controllers\\ActivityTypes": {
+        "Settings": "Nastavenia",
+        "Activity Types": "Typy aktivít",
+        "Types of activities": "Typy aktivít"
+    },
+    "PermissionsManager": {
+        "Not enough permissions ({{ permission }}).": "Nedostatočné oprávnenia ({{ permission }})."
     }
 }

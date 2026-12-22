@@ -341,7 +341,7 @@ class Invoice extends \Hubleto\Erp\Model {
       $idProfile = (int) $defaultProfile->id;
     }
     if ($idProfile <= 0) {
-      throw new \Exception('Invoice profile is required to create an invoice.');
+      throw new \Exception($this->translate('Invoice profile is required to create an invoice.'));
     }
 
     $profile = $mProfile->record->where('id', $idProfile)->first();

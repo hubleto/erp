@@ -13,7 +13,9 @@
         "Duplicate entry error": "Chyba duplicitného záznamu",
         "OK, I understand": "OK, rozumiem",
         "Warning": "Upozornenie",
-        "Confirm": "Potvrdiť"
+        "Confirm": "Potvrdiť",
+        "Error": "Chyba",
+        "Ooops": "Ups"
     },
     "Components\\Form": {
         "Add": "Pridať",
@@ -27,12 +29,35 @@
         "Record": "Záznam",
         "New record": "Nový záznam",
         "Saved": "Uložené",
-        "You have unsaved changes. Are you sure to close?": "Máte neuložené zmeny. Naozaj chcete zavrieť?"
+        "You have unsaved changes. Are you sure to close?": "Máte neuložené zmeny. Naozaj chcete zavrieť?",
+        "Custom": "Vlastné",
+        "Unknown element renderer": "Neznámy renderer prvku",
+        "Failed to render form from template. Check console for more details.": "Nepodarilo sa zobraziť formulár zo šablóny. Podrobnosti nájdete v konzole.",
+        "Fullscreen": "Celá obrazovka",
+        "Close": "Zavrieť",
+        "Record has been deleted.": "Záznam bol vymazaný.",
+        "Unable to load record.": "Záznam sa nepodarilo načítať.",
+        "An error occured while performing the last operation.": "Pri vykonávaní poslednej operácie nastala chyba.",
+        "Unable to load record. Check your permissions or contact administrator.": "Záznam sa nepodarilo načítať. Skontrolujte svoje oprávnenia alebo kontaktujte administrátora.",
+        "Failed to render form. Check console for error log.": "Nepodarilo sa zobraziť formulár. Chybový záznam nájdete v konzole.",
+        "Print": "Tlačiť",
+        "Download PDF": "Stiahnuť PDF"
     },
     "Components\\FormExtended": {
         "Copy link to clipboard":"Zkopíruj link do schránky",
         "unsaved changes":"neuložené zmeny",
-        "Open in new tab":"Otvoriť v novom okne"
+        "Open in new tab":"Otvoriť v novom okne",
+        "you": "vy",
+        "day(s)": "deň/dní",
+        "Generate PDF": "Vygenerovať PDF",
+        "Print": "Tlačiť",
+        "Show variables available in template": "Zobraziť premenné použiteľné v šablóne",
+        "Campaign": "Kampaň",
+        "Deal": "Deal",
+        "Issue": "Problém",
+        "Lead": "Lead",
+        "Order": "Objednávka",
+        "Project": "Projekt"
     },
     "Components\\ErpWorkflowSelector": {
         "Change workflow": "Zmeň workflow",
@@ -40,7 +65,10 @@
         "unknown": "neznámy"
     },
     "Components\\Input": {
-        "Upload file": "Nahrať súbor"
+        "Upload file": "Nahrať súbor",
+        "loading": "načítavam",
+        "Failed to render input for {{ input }}.": "Nepodarilo sa zobraziť pole {{ input }}.",
+        "Check console for error log.": "Chybový záznam nájdete v konzole."
     },
     "Components\\Inputs\\JsonKeyValue": {
         "Add value": "Pridať hodnotu"
@@ -57,7 +85,10 @@
         "Default access based on ownership": "Predvolený prístup podľa vlastníctva",
         "Can only read": "Môže iba čítať",
         "Can read and modify": "Môže čítať a upravovať",
-        "Apply": "Použiť"
+        "Apply": "Použiť",
+        "Shared with": "Zdieľané s",
+        "Do not share": "Nezdieľať",
+        "Sharing overrides default ownership permissions.": "Zdieľanie má prednosť pred predvolenými oprávneniami vlastníctva."
     },
     "Components\\Table": {
         "Delete": "Zmazať",
@@ -73,7 +104,13 @@
         "Cancel": "Zrušiť",
         "Are you sure you want to delete this record?": "Ste si istý, že chcete vymazať tento záznam?",
         "Copy cell content to clipboard": "Kopírovať obsah bunky do schránky",
-        "records were hidden based on your permissions.": "záznamov bolo skrytých na základe vašich oprávnení."
+        "records were hidden based on your permissions.": "záznamov bolo skrytých na základe vašich oprávnení.",
+        "Disable edit mode": "Vypnúť režim úprav",
+        "Enable edit mode": "Zapnúť režim úprav",
+        "Hidden record": "Skrytý záznam",
+        "Open in new tab": "Otvoriť v novom okne",
+        "Edit": "Upraviť",
+        "Failed to render table. Check console for error log.": "Nepodarilo sa zobraziť tabuľku. Chybový záznam nájdete v konzole."
     },
     "Components\\TableExtended": {
         "Add new": "Pridať",
@@ -82,7 +119,8 @@
     "Components\\TableExtendedColumnsCustomize": {
         "Customize Columns": "Prispôsobiť stĺpce",
         "Save": "Uložiť",
-        "Reset to default": "Pôvodné nastavenie"
+        "Reset to default": "Pôvodné nastavenie",
+        "Close": "Zavrieť"
     },
     "Controllers\\ControllerSignIn": {
         "Keep signed in": "Zostať prihlásený"
@@ -99,7 +137,10 @@
     },
     "Components\\Inputs\\TextareaWithHtmlPreview": {
         "Toggle fullscreen": "Prepnúť celú obrazovku",
-        "Preview": "Náhľad"
+        "Preview": "Náhľad",
+        "Show source": "Zobraziť zdroj",
+        "Source": "Zdroj",
+        "Show preview": "Zobraziť náhľad"
     },
     "Components\\Inputs\\Password": {
         "New password": "Nové heslo",
@@ -112,12 +153,14 @@
     "Controllers\\NotFound": {
         "Page Not Found": "Stránka nenájdená",
         "Sorry, we couldn’t find the page you were looking for. Please check your permissions or return to the home page.": "Stránku, ktorú hľadáte, sme nenašli.",
-        "Home": "Úvod"
+        "Home": "Úvod",
+        "Release": "Verzia"
     },
     "Controllers\\AccessForbidden": {
         "Access Forbidden": "Prístup zamietnutý",
         "Home": "Úvod",
-        "You have no access to {{ appName }}.": "Nemáte prístup k {{ appName }}."
+        "You have no access to {{ appName }}.": "Nemáte prístup k {{ appName }}.",
+        "Release": "Verzia"
     },
     "EmailProvider": {
         "Hello from Hubleto!": "Dobrý deň od Hubleto!",
@@ -168,5 +211,86 @@
         "The deletion of the file encountered an error": "Pri mazaní súboru nastala chyba",
         "File not found": "Súbor nebol nájdený",
         "The file has been successfully deleted": "Súbor bol úspešne vymazaný"
+    },
+    "Api\\Search": {
+        "Open {{ app }} app": "Otvoriť aplikáciu {{ app }}",
+        "Search in {{ apps }}": "Hľadať v {{ apps }}",
+        "or": "alebo",
+        "Help: How to use search": "Pomoc: Ako používať vyhľadávanie"
+    },
+    "layouts\\Email": {
+        "Best regards,": "S pozdravom,",
+        "The Hubleto Team": "Tím Hubleto",
+        "This mail has been generated by Hubleto. Do not reply.": "Tento e-mail vygeneroval Hubleto. Neodpovedajte naň.",
+        "Hubleto is opensource CRM/ERP.": "Hubleto je open-source CRM/ERP.",
+        "Download your copy for free at": "Stiahnite si svoju kópiu zadarmo na"
+    },
+    "Components\\Breadcrumbs": {
+        "No breadcrumbs to show.": "Žiadna navigácia na zobrazenie."
+    },
+    "Components\\Chart": {
+        "Goals": "Ciele",
+        "Won Deals": "Vyhrané obchodné prípady",
+        "Pending Deals": "Rozpracované obchodné prípady"
+    },
+    "Components\\ExportButton": {
+        "Error": "Chyba",
+        "Exporting file": "Exportujem súbor",
+        "Exporting to image": "Exportujem do obrázka"
+    },
+    "Components\\InputFactory": {
+        "No description for input [{{ input }}]. Check console for error log.": "Pole [{{ input }}] nemá popis. Chybový záznam nájdete v konzole.",
+        "Failed to initialize input [{{ input }}]. Check console for error log.": "Nepodarilo sa inicializovať pole [{{ input }}]. Chybový záznam nájdete v konzole."
+    },
+    "Components\\Inputs\\FileUpload": {
+        "Are you sure?": "Ste si istý?",
+        "You won't be able to revert this!": "Túto akciu nebude možné vrátiť späť!",
+        "Yes, delete it!": "Áno, vymazať!",
+        "Cancel": "Zrušiť",
+        "File deleted": "Súbor bol vymazaný",
+        "Drag and drop files to here to upload.": "Pretiahnite sem súbory, ktoré chcete nahrať."
+    },
+    "Components\\Inputs\\Tags": {
+        "Tag added": "Značka bola pridaná",
+        "Are you sure?": "Ste si istý?",
+        "Are you sure you want to delete this tag?": "Naozaj chcete vymazať túto značku?",
+        "No": "Nie",
+        "Yes": "Áno",
+        "Tag deleted": "Značka bola vymazaná"
+    },
+    "Components\\Inputs\\Varchar": {
+        "Choose from predefined options...": "Vyberte z preddefinovaných možností..."
+    },
+    "Components\\Inputs\\Wysiwyg": {
+        "Use this HTML code": "Použiť tento HTML kód"
+    },
+    "Components\\ModalSimple": {
+        "Close": "Zavrieť"
+    },
+    "Components\\TableCellRenderers\\SharedWith": {
+        "user(s)": "používateľ(ov)"
+    },
+    "Components\\TableExtendedExportCsvForm": {
+        "Export to CSV": "Exportovať do CSV",
+        "A CSV file with the following columns and {{ count }} items will be generated": "Vygeneruje sa CSV súbor s nasledujúcimi stĺpcami a {{ count }} položkami",
+        "Column": "Stĺpec",
+        "Type": "Typ",
+        "Separator": "Oddeľovač"
+    },
+    "Components\\TableExtendedImportCsvForm": {
+        "Import to CSV": "Import z CSV",
+        "This table does not support CSV import in nested forms.": "Táto tabuľka nepodporuje import z CSV vo vnorených formulároch.",
+        "How to import:": "Ako importovať:",
+        "Prepare your CSV file. Read": "Pripravte si CSV súbor. Prečítajte si",
+        "this guide": "tento návod",
+        "to learn how the CSV file shall be structured.": "a zistite, ako má byť CSV súbor štruktúrovaný.",
+        "Upload the CSV file.": "Nahrajte CSV súbor.",
+        "Start the import by clicking on \"Import from CSV\" button.": "Spustite import kliknutím na tlačidlo \"Importovať z CSV\".",
+        "Select CSV file": "Vybrať CSV súbor",
+        "Found following records": "Našli sa nasledujúce záznamy",
+        "CSV file size": "Veľkosť CSV súboru",
+        "Run the import !": "Spustiť import!",
+        "Imported {{ count }} records.": "Importovaných záznamov: {{ count }}.",
+        "Ooops. There were some errors during import.": "Ups. Pri importe nastali chyby."
     }
 }

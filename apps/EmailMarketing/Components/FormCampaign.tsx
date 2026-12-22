@@ -167,7 +167,7 @@ export default class FormCampaign<P, S> extends FormExtended<FormCampaignProps, 
                 <button
                   className='btn btn-danger'
                   onClick={() => {
-                    if (confirm('Are you sure to delete all recipients in this email?')) {
+                    if (confirm(this.translate('Are you sure to delete all recipients in this email?'))) {
                       request.post(
                         'email-marketing/api/remove-all-recipients',
                         {

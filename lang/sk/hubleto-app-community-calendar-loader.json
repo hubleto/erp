@@ -36,7 +36,10 @@
         "reminders tomorrow": "pripomienok zajtra",
         "Tomorrow": "Zajtra",
         "Today": "Dnes",
-        "Let's have a break. You have nothing to do for today.": "Oddýchnite si. Na dnes nemáte nič naplánované."
+        "Let's have a break. You have nothing to do for today.": "Oddýchnite si. Na dnes nemáte nič naplánované.",
+        "today": "dnes",
+        "tomorrow": "zajtra",
+        "later": "neskôr"
     },
     "Controllers\\Api\\DailyDigest": {
         "Today": "Dnes",
@@ -46,7 +49,8 @@
     "Controllers\\Share": {
         "Share": "Zdieľať",
         "Calendar: Settings": "Kalendár: Nastavenia",
-        "Settings saved.": "Nastavenia uložené."
+        "Settings saved.": "Nastavenia uložené.",
+        "Calendar": "Kalendár"
     },
     "root": {
         "Events for today": "Dnešné udalosti",
@@ -58,7 +62,11 @@
         "Ownership": "Vlastníctvo",
         "My activities": "Moje aktivity",
         "Calendars": "Kalendáre",
-        "Export calendar": "Exportovať kalendár"
+        "Export calendar": "Exportovať kalendár",
+        "My": "Moje",
+        "Open": "Otvorené",
+        "Completed": "Dokončená",
+        "Share calendar": "Zdieľať kalendár"
     },
     "Components\\CalendarShareTable": {
         "You are about to remove all shared access to the calendar \"{calendar}\". Do you want to continue?": "Chystáte sa odstrániť všetok zdieľaný prístup ku kalendáru \"{calendar}\". Chcete pokračovať?",
@@ -72,7 +80,8 @@
         "Shared 1 time": "Zdieľané 1-krát",
         "Shared {count} times": "Zdieľané {count}-krát",
         "Share calendar as ICS": "Zdieľať kalendár ako ICS",
-        "Loading...": "Načítava sa..."
+        "Loading...": "Načítava sa...",
+        "Shared calendars": "Zdieľané kalendáre"
     },
     "Models\\SharedCalendar": {
         "Created by": "Vytvoril",
@@ -86,7 +95,8 @@
     "Components\\FormActivitySelector": {
         "New event": "Nová udalosť",
         "Choose the calendar where you want to create the event.": "Vyberte kalendár, v ktorom chcete vytvoriť udalosť.",
-        "Save": "Uložiť"
+        "Save": "Uložiť",
+        "Close": "Zavrieť"
     },
     "Components\\FormActivity": {
         "Start - End": "Začiatok - Koniec",
@@ -116,5 +126,8 @@
     "Calendar": {
         "Default": "Predvolený",
         "Add a simple event": "Pridať jednoduchú udalosť"
+    },
+    "Controllers\\IcsCalendar": {
+        "Calendar": "Kalendár"
     }
 }

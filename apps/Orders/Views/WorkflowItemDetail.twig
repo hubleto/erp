@@ -12,12 +12,12 @@
   {% if item.virt_next_activity_date == '' %}
     <div class="badge badge-danger text-xs">
       <i class="fas fa-calendar mr-2"></i>
-      No future activity is planned.
+      {{ translate('No future activity is planned.') }}
     </div>
   {% else %}
     <div class="badge badge-success text-xs">
       <i class="fas fa-calendar mr-2"></i>
-      Next activity planned for <b>{{ hubleto.locale().formatDateShort(item.virt_next_activity_date) }}</b>.
+      {{ translate('Next activity planned for {date}.')|replace({'{date}': '<b>' ~ hubleto.locale().formatDateShort(item.virt_next_activity_date) ~ '</b>'})|raw }}
     </div>
   {% endif %}
 </div>

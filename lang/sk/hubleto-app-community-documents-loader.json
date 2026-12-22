@@ -19,7 +19,11 @@
         "Zálohová faktúra": "Zálohová faktúra",
         "Vyúčtovacia faktúra s DPH": "Vyúčtovacia faktúra s DPH",
         "Dobropis s DPH": "Dobropis s DPH",
-        "Ťarchopis": "Ťarchopis"
+        "Ťarchopis": "Ťarchopis",
+        "Versions": "Verzie",
+        "Reviews": "Kontroly",
+        "File manager": "Správca súborov",
+        "Document review results": "Výsledky kontroly dokumentu"
     },
     "Models\\Document": {
         "Document name": "Názov dokumentu",
@@ -29,7 +33,14 @@
         "Uid": "Uid",
         "Folder": "Priečinok",
         "Add Document": "Pridať dokument",
-        "Public": "Verejné"
+        "Public": "Verejné",
+        "Model": "Model",
+        "RecordId": "ID záznamu",
+        "Created on": "Vytvorené",
+        "Created by": "Vytvoril",
+        "Workflow": "Workflow",
+        "Workflow step": "Krok workflow",
+        "Stage": "Fáza"
     },
     "Controllers\\Documents": {
         "Documents": "Dokumenty"
@@ -74,7 +85,8 @@
     "Components\\FormDocument": {
         "Document": "Dokument",
         "Download": "Stiahnuť",
-        "Preview": "Náhľad"
+        "Preview": "Náhľad",
+        "Versions": "Verzie"
     },
     "Components\\FormTemplate": {
         "Document template": "Šablóna dokumentu"
@@ -85,5 +97,93 @@
     },
     "Components\\TableDocuments": {},
     "Components\\TableFolders": {},
-    "Components\\TableTemplates": {}
+    "Components\\TableTemplates": {},
+    "Controllers\\Api\\GetPreviewHtml": {
+        "Record to generate PDF from was not found.": "Záznam na vygenerovanie PDF sa nenašiel."
+    },
+    "Controllers\\DocumentVersions": {
+        "Versions": "Verzie",
+        "Documents": "Dokumenty"
+    },
+    "Controllers\\FileBrowser": {
+        "Browse files": "Prehliadať súbory",
+        "Documents": "Dokumenty",
+        "Browse uploaded files": "Prehliadať nahraté súbory"
+    },
+    "Controllers\\Files": {
+        "Files": "Súbory",
+        "Documents": "Dokumenty",
+        "Uploaded files": "Nahraté súbory"
+    },
+    "Controllers\\ReviewResults": {
+        "Review results": "Výsledky kontroly",
+        "Documents": "Dokumenty"
+    },
+    "Controllers\\Reviews": {
+        "Reviews": "Kontroly",
+        "Documents": "Dokumenty"
+    },
+    "Generator": {
+        "Record to generate PDF from was not found.": "Záznam na vygenerovanie PDF sa nenašiel.",
+        "Template was not found.": "Šablóna sa nenašla.",
+        "Error occured while generating PDF.": "Pri generovaní PDF nastala chyba."
+    },
+    "Models\\DocumentVersion": {
+        "Uid": "Uid",
+        "Document": "Dokument",
+        "Version": "Verzia",
+        "Created on": "Vytvorené",
+        "Created by": "Vytvoril",
+        "File": "Súbor",
+        "Add document version": "Pridať verziu dokumentu"
+    },
+    "Models\\File": {
+        "Uid": "Uid",
+        "Folder": "Priečinok",
+        "File name": "Názov súboru",
+        "File": "Súbor",
+        "File Link": "Odkaz na dokument",
+        "Origin Link": "Pôvodný odkaz",
+        "Public": "Verejné",
+        "Add file": "Pridať súbor"
+    },
+    "Models\\Review": {
+        "Document": "Dokument",
+        "Version": "Verzia",
+        "Comment": "Komentár",
+        "Requested on": "Požiadané dňa",
+        "Requested by": "Požiadal",
+        "Reviewed on": "Skontrolované dňa",
+        "Reviewed by": "Skontroloval",
+        "Review result": "Výsledok kontroly",
+        "Request review": "Požiadať o kontrolu"
+    },
+    "Models\\ReviewResult": {
+        "Title": "Názov",
+        "Description": "Popis",
+        "Add review result": "Pridať výsledok kontroly"
+    },
+    "Components\\FileBrowser": {
+        "Add folder": "Pridať priečinok",
+        "Move": "Presunúť",
+        "Move selected": "Presunúť vybrané",
+        "Confirm delete": "Potvrdiť vymazanie",
+        "Delete": "Zmazať",
+        "Public": "Verejné",
+        "Add file": "Pridať súbor"
+    },
+    "Components\\FormDocumentVersion": {
+        "Document": "Dokument",
+        "Document version": "Verzia dokumentu"
+    },
+    "Components\\FormFile": {
+        "Document": "Dokument",
+        "File": "Súbor",
+        "Download": "Stiahnuť",
+        "Preview": "Náhľad"
+    },
+    "Components\\FormReview": {
+        "Document": "Dokument",
+        "Document review": "Kontrola dokumentu"
+    }
 }

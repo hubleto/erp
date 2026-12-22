@@ -2,7 +2,7 @@
 {% set s = viewParams.summary %}
 
 {% if viewParams.employee.id <= 0 %}
-  {{ translate("No employee with email address '{{ employeeEmail }}' found.", { employeeEmail: viewParams.employeeEmail }) }}
+  {{ translate("No employee with email address '{employeeEmail}' found.")|replace({'{employeeEmail}': viewParams.employeeEmail}) }}
 {% else %}
   <div class="font-bold">{{ viewParams.employeeEmail }}</div>
 

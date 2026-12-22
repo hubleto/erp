@@ -11,7 +11,8 @@
         "Developer": "Vývojár",
         "DB Updates": "Aktualizácie databázy",
         "Form designer": "Návrhár formulárov",
-        "Check DB consistency": "Skontrolovať konzistenciu databázy"
+        "Check DB consistency": "Skontrolovať konzistenciu databázy",
+        "Upgrade models": "Aktualizovať modely"
     },
     "Controllers\\DbUpdates": {
         "Developer": "Vývojár",

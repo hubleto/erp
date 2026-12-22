@@ -6,6 +6,9 @@ use Exception;
 
 class Search extends \Hubleto\Erp\Controllers\ApiController
 {
+  public string $translationContext = 'Hubleto\\Erp\\Loader';
+  public string $translationContextInner = 'Api\\Search';
+
   public function renderJson(): array
   {
     $results = [];
@@ -26,7 +29,7 @@ class Search extends \Hubleto\Erp\Controllers\ApiController
             'label' => '>' . $app->shortName,
             // 'autocomplete' => '>' . $app->shortName,
             'url' => $app->manifest['rootUrlSlug'],
-            'description' => 'Open ' . $app->shortName . ' app',
+            'description' => $this->translate('Open {{ app }} app', ['app' => $app->shortName]),
           ];
         }
       }
@@ -46,7 +49,7 @@ class Search extends \Hubleto\Erp\Controllers\ApiController
           $results[] = [
             'label' => '/' . $switch,
             'autocomplete' => '/' . $switch,
-            'description' => 'Search in ' . join(' or ', $names),
+            'description' => $this->translate('Search in {{ apps }}', ['apps' => join(' ' . $this->translate('or') . ' ', $names)]),
           ];
         }
       }
@@ -83,7 +86,7 @@ class Search extends \Hubleto\Erp\Controllers\ApiController
     }
 
     $results[] = [
-      'label' => 'Help: How to use search',
+      'label' => $this->translate('Help: How to use search'),
       'url' => 'help/search',
     ];
 

@@ -9,15 +9,17 @@ use Hubleto\App\Community\OAuth\Entities\ScopeEntity;
 
 class Scope extends \Hubleto\Erp\Core implements ScopeRepositoryInterface
 {
+  public string $translationContext = 'Hubleto\\App\\Community\\OAuth\\Loader';
+  public string $translationContextInner = 'Repositories\\Scope';
 
   public function getScopeEntityByIdentifier($scopeIdentifier): ?ScopeEntityInterface
   {
     $scopes = [
       'basic' => [
-        'description' => 'Basic details about you',
+        'description' => $this->translate('Basic details about you'),
       ],
       'email' => [
-        'description' => 'Your email address',
+        'description' => $this->translate('Your email address'),
       ],
     ];
 

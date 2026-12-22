@@ -28,7 +28,9 @@
     "Controllers\\Home": {
         "Welcome": "Vitajte",
         "Edit profile": "Upraviť profil",
-        "Recently used apps": "Nedávno použité appky"
+        "Recently used apps": "Nedávno použité appky",
+        "You do not have default dashboard configured.": "Nemáte nastavenú predvolenú nástenku.",
+        "Manage dashboards": "Spravovať nástenky"
     },
     "Controllers\\Desktop": {
         "CRM": "CRM",

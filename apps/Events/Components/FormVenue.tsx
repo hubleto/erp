@@ -24,7 +24,7 @@ export default class FormVenue<P, S> extends FormExtended<FormVenueProps, FormVe
   renderTitle(): JSX.Element {
     return <>
       <small>{this.translate('Venue')}</small>
-      <h2>Record #{this.state.record.id ?? '0'}</h2>
+      <h2>{this.translate('Record')} #{this.state.record.id ?? '0'}</h2>
     </>;
   }
 

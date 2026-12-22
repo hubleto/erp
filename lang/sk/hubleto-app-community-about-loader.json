@@ -19,6 +19,12 @@
         "Community discussion forum": "Komunitné diskusné fórum",
         "Developer's guide": "Príručka vývojára",
         "Source code": "Zdrojový kód",
-        "Packages": "Balíky"
+        "Packages": "Balíky",
+        "Account UID": "Identifikátor účtu",
+        "Account full name": "Celý názov účtu",
+        "Your IP address": "Vaša IP adresa",
+        "Server IP address": "IP adresa servera",
+        "Hubleto packages": "Balíky Hubleto",
+        "External packages": "Externé balíky"
     }
 }

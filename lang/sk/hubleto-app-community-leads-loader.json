@@ -21,7 +21,10 @@
         "Price": "Cena",
         "Solution": "Riešenie",
         "Demand canceled by customer": "Dopyt zrušený zákazníkom",
-        "Other": "Iné"
+        "Other": "Iné",
+        "Plan": "Plán",
+        "Calendar": "Kalendár",
+        "open leads without future plan": "otvorených leadov bez plánu"
     },
     "Controllers\\Leads": {
         "Sales": "Obchod",
@@ -30,7 +33,8 @@
     "Controllers\\LeadsArchive": {
         "Sales": "Obchod",
         "Leads": "Leady",
-        "Archive": "Archív"
+        "Archive": "Archív",
+        "Archived leads": "Archivované leady"
     },
     "Controllers\\Levels": {
         "Settings": "Nastavenia",
@@ -58,11 +62,13 @@
     },
     "Controllers\\Boards\\LeadValueByScore": {
         "No leads found.": "Žiadne leady nenájdené.",
-        "Add lead": "Pridať lead"
+        "Add lead": "Pridať lead",
+        "Score": "Skóre"
     },
     "Controllers\\Boards\\LeadWarnings": {
         "Open leads without future plan": "Otvorené leady bez budúceho plánu",
-        "No warnings for leads.": "Žiadne upozornenia pre leady."
+        "No warnings for leads.": "Žiadne upozornenia pre leady.",
+        "lead warnings": "upozornení k leadom"
     },
     "Models\\LeadActivity": {
         "Activity type": "Typ aktivity",
@@ -143,7 +149,12 @@
         "to": "na",
         "Yes": "Áno",
         "No": "Nie",
-        "Lead created": "Lead vytvorený"
+        "Lead created": "Lead vytvorený",
+        "Shared with": "Zdieľané s",
+        "Next activity": "Ďalšia aktivita",
+        "Planning": "Plánovanie",
+        "With plan": "S plánom",
+        "Without plan": "Bez plánu"
     },
     "root": {
         "Lead statuses": "Stavy leadov",
@@ -229,7 +240,10 @@
         "Campaign": "Kampaň",
         "Tags": "Značky",
         "Description": "Opis",
-        "Change Date": "Dátum zmeny"
+        "Change Date": "Dátum zmeny",
+        "Email Clicks": "Kliknutia v e-mailoch",
+        "Next activity is planned for": "Ďalšia aktivita je naplánovaná na",
+        "No future activity is planned.": "Nie je naplánovaná žiadna ďalšia aktivita."
     },
     "Components\\FormLevel": {
         "Level": "Úroveň",
@@ -246,6 +260,11 @@
     },
     "Calendar": {
         "Leads": "Leady",
-        "Add new activity linked to lead": "Pridať novú aktivitu pre lead"
+        "Add new activity linked to lead": "Pridať novú aktivitu pre lead",
+        "Lead": "Lead"
+    },
+    "Controllers\\Plan": {
+        "Plan": "Plán",
+        "Leads": "Leady"
     }
 }

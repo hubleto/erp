@@ -49,7 +49,7 @@ export default class FormActivitySelector<P, S> extends TranslatedComponent<Form
             <button
               className="btn btn-close"
               type="button"
-              aria-label="Close"
+              aria-label={this.translate('Close')}
               onClick={() => this.props.onCallback()}>
               <span className="icon">
                 <i className="fas fa-xmark"></i>

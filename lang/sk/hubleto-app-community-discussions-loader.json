@@ -2,7 +2,8 @@
     "manifest": {
         "Discussions": "Diskusie",
         "Members": "Členovia",
-        "Messages": "Správy"
+        "Messages": "Správy",
+        "Discussion management app": "Aplikácia na správu diskusií"
     },
     "Controllers\\Discussions": {
         "Discussions": "Diskusie"

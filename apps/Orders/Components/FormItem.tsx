@@ -136,7 +136,7 @@ export default class FormItem extends FormExtended<FormItemProps, FormItemState>
             <div className='flex-1'>
               <div className='card'>
                 <div className='card-header'>
-                  Dates
+                  {this.translate('Dates')}
                 </div>
                 <div className='card-body'>
                   {this.inputWrapper('date_due')}

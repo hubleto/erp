@@ -24,7 +24,7 @@ export default class FormSpeaker<P, S> extends FormExtended<FormSpeakerProps, Fo
   renderTitle(): JSX.Element {
     return <>
       <small>{this.translate('Speaker')}</small>
-      <h2>Record #{this.state.record.id ?? '0'}</h2>
+      <h2>{this.translate('Record')} #{this.state.record.id ?? '0'}</h2>
     </>;
   }
 

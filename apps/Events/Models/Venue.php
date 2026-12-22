@@ -36,7 +36,7 @@ class Venue extends \Hubleto\Erp\Model
       'lat' => (new Decimal($this, $this->translate('Coordinates: latitude'))),
       'description' => (new Text($this, $this->translate('Description'))),
       'capacity' => (new Decimal($this, $this->translate('Capacity')))->setReadonly()->setDefaultVisible()
-        ->setDescription('Automatically calculated as total capacity of all locations in warehouse.')
+        ->setDescription($this->translate('Automatically calculated as total capacity of all locations in warehouse.'))
       ,
       'photo_1' => (new Image($this, $this->translate('Photo #1'))),
       'photo_2' => (new Image($this, $this->translate('Photo #2'))),

@@ -25,7 +25,8 @@
         "Key": "Kľúč",
         "App": "Appka",
         "Controller": "Kontrolér",
-        "Add Permission": "Pridať povolenie"
+        "Add Permission": "Pridať povolenie",
+        "Namespace of the app, e.g. `Hubleto\\App\\Community\\Deals`.": "Menný priestor aplikácie, napr. `Hubleto\\App\\Community\\Deals`."
     },
     "Models\\Usage": {
         "Key": "Kľúč",
@@ -51,7 +52,8 @@
         "Endpoint": "Koncový bod",
         "App": "Appka",
         "Controller": "Kontrolér",
-        "Vars": "Premenné"
+        "Vars": "Premenné",
+        "Value": "Hodnota"
     },
     "Controllers\\Keys": {
         "API": "API",
@@ -64,5 +66,13 @@
     "Controllers\\Usages": {
         "API": "API",
         "Usages": "Záznamy použitia"
+    },
+    "Components\\FormPermission": {
+        "Permission": "Povolenie",
+        "Record": "Záznam"
+    },
+    "Components\\FormUsage": {
+        "Usage": "Používanie",
+        "Record": "Záznam"
     }
 }

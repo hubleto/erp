@@ -95,7 +95,8 @@
         "Mrs.": "Pani",
         "Valid": "Platný",
         "Tags": "Značky",
-        "Invoicing Contact": "Fakturačný kontakt"
+        "Invoicing Contact": "Fakturačný kontakt",
+        "Contacts": "Kontakty"
     },
     "Controllers\\Contacts": {
         "Contacts": "Kontakty"
@@ -113,7 +114,8 @@
         "Tags": "Značky",
         "Primary Contact": "Primárny kontakt",
         "Contact": "Kontakt",
-        "Contacts": "Kontakty"
+        "Contacts": "Kontakty",
+        "Unknown error": "Neznáma chyba"
     },
     "Components\\TableContacts": {
         "Primary": "Primárny",
@@ -159,7 +161,15 @@
         "Import finished, see log below": "Import dokončený, pozrite log nižšie",
         "Test of import, see log below": "Test importu, pozrite log nižšie",
         "File:": "Súbor:",
-        "Tag:": "Značka:"
+        "Tag:": "Značka:",
+        "No contacts for `{{ name }}` found. Skipping.": "Pre `{{ name }}` sa nenašli žiadne kontakty. Preskakujem.",
+        "Importing `{{ name }}` with contacts: {{ values }}": "Importujem `{{ name }}` s kontaktmi: {{ values }}",
+        "Contact has no name.": "Kontakt nemá meno.",
+        "Contact with one of these values ({{ values }}) have been found with ID = {{ id }}. Skipping.": "Kontakt s niektorou z týchto hodnôt ({{ values }}) už existuje s ID = {{ id }}. Preskakujem.",
+        "Added contact: `{{ name }}`.": "Pridaný kontakt: `{{ name }}`.",
+        "Added value for contact: {{ value }}": "Pridaný údaj kontaktu: {{ value }}",
+        "Added tag for contact ID {{ id }}: {{ tag }}": "Pridaná značka pre kontakt ID {{ id }}: {{ tag }}",
+        "Tag...": "Značka..."
     },
     "Controllers\\Categories": {
         "Contacts": "Kontakty",

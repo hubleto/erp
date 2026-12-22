@@ -1,0 +1,28 @@
+{
+    "Controllers\\Components\\Inputs\\FileUpload\\Delete": {
+        "The deletion of the file encountered an error": "Pri mazaní súboru nastala chyba",
+        "File not found": "Súbor nebol nájdený",
+        "The file has been successfully deleted": "Súbor bol úspešne vymazaný"
+    },
+    "Controllers\\Components\\Inputs\\FileUpload\\Upload": {
+        "The file has been successfully uploaded": "Súbor bol úspešne nahratý",
+        "This file type cannot be uploaded": "Tento typ súboru nie je možné nahrať",
+        "The file already exists": "Súbor už existuje",
+        "An error occurred during the file upload": "Pri nahrávaní súboru nastala chyba"
+    },
+    "Models\\Config": {
+        "Path": "Cesta",
+        "Value": "Hodnota",
+        "Add config": "Pridať nastavenie"
+    },
+    "Models\\UserHasRole": {
+        "User": "Používateľ",
+        "Role": "Rola"
+    },
+    "Models\\UserRole": {
+        "Role name": "Názov roly"
+    },
+    "Db\\Column\\Image": {
+        "Only PNG, JPEG, GIF and WebP images can be uploaded.": "Nahrať je možné len obrázky PNG, JPEG, GIF a WebP."
+    }
+}

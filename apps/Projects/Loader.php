@@ -49,7 +49,7 @@ class Loader extends \Hubleto\Erp\App
 
     $settingsApp = $this->appManager()->getApp(\Hubleto\App\Community\Settings\Loader::class);
     $settingsApp->addSetting($this, [
-      'title' => 'Projects', // or $this->translate('Projects')
+      'title' => $this->translate('Projects'),
       'icon' => 'fas fa-table',
       'url' => 'settings/projects',
     ]);

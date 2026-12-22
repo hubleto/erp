@@ -30,7 +30,9 @@
         "Archived": "Archivovaný",
         "Identifier": "Identifikátor",
         "Non-active": "Neaktívny",
-        "Shared with": "Zdieľané s"
+        "Shared with": "Zdieľané s",
+        "Company ID": "IČO",
+        "Tag": "Značka"
     },
     "Controllers\\Customers": {
         "Customers": "Zákazníci"

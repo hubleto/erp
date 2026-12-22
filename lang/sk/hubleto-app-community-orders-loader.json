@@ -18,7 +18,10 @@
         "Modified": "Upravená",
         "Order created": "Objednávka vytvorená",
         "Rejected": "Odmietnutá",
-        "periodical orders require your attention": "periodické objednávky si vyžadujú vašu pozornosť"
+        "periodical orders require your attention": "periodické objednávky si vyžadujú vašu pozornosť",
+        "orders are awaiting invoice": "objednávok čaká na faktúru",
+        "orders without future plan": "objednávok bez plánu",
+        "Calendar": "Kalendár"
     },
     "root": {
         "Order states": "Stavy objednávok"
@@ -89,7 +92,18 @@
         "Group by": "Zoskupiť podľa",
         "Total price excl. VAT": "Celková suma bez DPH",
         "Total price incl. VAT": "Celková suma s DPH",
-        "Order created": "Objednávka vytvorená"
+        "Order created": "Objednávka vytvorená",
+        "Description/notes before the list of items": "Popis/poznámky pred zoznamom položiek",
+        "Description/notes after the list of items": "Popis/poznámky za zoznamom položiek",
+        "Order expires on": "Objednávka vyprší",
+        "Next invoice expected on": "Ďalšia faktúra sa očakáva",
+        "Document": "Dokument",
+        "Last item": "Posledná položka",
+        "Next activity": "Ďalšia aktivita",
+        "Stage": "Fáza",
+        "Planning": "Plánovanie",
+        "With plan": "S plánom",
+        "Without plan": "Bez plánu"
     },
     "Models\\State": {
         "Title": "Názov",
@@ -124,7 +138,15 @@
         "Not due": "Nesplatné",
         "Group by": "Zoskupiť podľa",
         "Total price excl. VAT": "Celková suma bez DPH",
-        "Total price incl. VAT": "Celková suma s DPH"
+        "Total price incl. VAT": "Celková suma s DPH",
+        "Is chargeable": "Je útovateľné",
+        "Charged period - start": "Účtované obdobie - začiatok",
+        "Charged period - end": "Účtované obdobie - koniec",
+        "Attachment #1": "Príloha č. 1",
+        "Attachment #2": "Príloha č. 2",
+        "Delivery date": "Dátum dodania",
+        "Chargeable": "Spoplatnené",
+        "Non-chargeable": "Nespoplatnené"
     },
     "Models\\History": {
         "Order": "Objednávka",
@@ -186,16 +208,36 @@
         "Show variables available in template": "Zobraziť premenné, ktoré možno použiť v šablóne",
         "Purchase Order": "Nákupná objednávka",
         "Sales Order": "Predajná objednávka",
-        "Not completed yet": "Ešte nedokončená"
+        "Not completed yet": "Ešte nedokončená",
+        "Worksheet": "Výkaz práce",
+        "Invoicing": "Fakturácia",
+        "Statistics": "Štatistiky",
+        "Next activity is planned for": "Ďalšia aktivita je naplánovaná na",
+        "No future activity is planned.": "Nie je naplánovaná žiadna ďalšia aktivita.",
+        "Prepare selected for invoice": "Pripraviť vybrané na fakturáciu",
+        "Worked hours & costs by month": "Odpracované hodiny a náklady podľa mesiaca",
+        "hours": "hodín",
+        "Total": "Celkom",
+        "Chargeable hours by month": "Fakturovateľné hodiny podľa mesiaca",
+        "Labor costs calculator": "Kalkulátor mzdových nákladov",
+        "User": "Používateľ",
+        "Worked hours": "Odpracované hodiny",
+        "Salary": "Mzda",
+        "Labor costs": "Mzdové náklady",
+        "Show activities since the latest item due": "Zobraziť aktivity od splatnosti poslednej položky",
+        "Short Description": "Krátky popis",
+        "Date Time": "Čas"
     },
     "Components\\FormQuote": {
         "Quote": "Objednávka",
-        "Document #": "Dokument #"
+        "Document #": "Dokument #",
+        "New": "Nový"
     },
     "Models\\OrderDocument": {
         "Order": "Objednávka",
         "Document": "Dokument",
-        "Add document": "Pridať dokument"
+        "Add document": "Pridať dokument",
+        "Order Documents": "Dokumenty objednávky"
     },
     "Models\\OrderActivity": {
         "Subject": "Predmet",
@@ -219,11 +261,13 @@
     "Models\\OrderDeal": {
         "Order": "Objednávka",
         "Deal": "Obchod",
-        "Add deal": "Pridať obchod"
+        "Add deal": "Pridať obchod",
+        "Order Deals": "Obchodné prípady objednávky"
     },
     "Controllers\\Boards\\OrderWarnings": {
         "Open orders without future plan": "Otvorené objednávky bez budúceho plánu",
-        "No warnings for orders.": "Žiadne upozornenia pre objednávky."
+        "No warnings for orders.": "Žiadne upozornenia pre objednávky.",
+        "order warnings": "upozornení k objednávkam"
     },
     "Models\\Payment": {
         "Order": "Objednávka",
@@ -244,7 +288,9 @@
         "Not due": "Nesplatné",
         "Group by": "Zoskupiť podľa",
         "Total price excl. VAT": "Celková suma bez DPH",
-        "Total price incl. VAT": "Celková suma s DPH"
+        "Total price incl. VAT": "Celková suma s DPH",
+        "Owner": "Vlastník",
+        "Manager": "Manažér"
     },
     "Components\\FormPayment": {
         "Including {vat}% VAT": "Vrátane {vat}% DPH",
@@ -262,26 +308,61 @@
         "Without discount": "Bez zľavy",
         "With discount": "So zľavou",
         "Excluding VAT": "Bez DPH",
-        "Including {vat}% VAT": "Vrátane {vat}% DPH"
+        "Including {vat}% VAT": "Vrátane {vat}% DPH",
+        "Dates": "Dátumy"
     },
     "Components\\TableItems": {
         "Is this item ready to be invoiced? Press OK to confirm.": "Je táto položka pripravená na fakturáciu? Stlačte OK pre potvrdenie.",
         "Prepare for invoice": "Pripraviť na fakturáciu",
         "Yes, prepare for invoice": "Áno, pripraviť na fakturáciu",
-        "Cancel": "Zrušiť"
+        "Cancel": "Zrušiť",
+        "pcs": "ks"
     },
     "Components\\TablePayments": {
         "Prepared for invoice": "Pripravené na fakturáciu",
         "Is this payment ready to be invoiced? Press OK to confirm.": "Je táto platba pripravená na fakturáciu? Stlačte OK pre potvrdenie.",
         "Prepare for invoice": "Pripraviť na fakturáciu",
         "Yes, prepare for invoice": "Áno, pripraviť na fakturáciu",
-        "Cancel": "Zrušiť"
+        "Cancel": "Zrušiť",
+        "pcs": "ks"
     },
     "Components\\TableOrders": {
         "Hide filter": "Skryť filter"
     },
     "Calendar": {
         "Orders": "Objednávky",
-        "Add new activity linked to order": "Pridať novú aktivitu pre objednávku"
+        "Add new activity linked to order": "Pridať novú aktivitu pre objednávku",
+        "Order": "Objednávka"
+    },
+    "Controllers\\Api\\CreateFromDeal": {
+        "The deal for converting was not set": "Nebol zadaný obchodný prípad na konverziu",
+        "Deal was not found.": "Obchodný prípad sa nenašiel."
+    },
+    "Controllers\\Api\\SetParentDeal": {
+        "The order or deal not set.": "Nebola zadaná objednávka alebo obchodný prípad."
+    },
+    "Controllers\\Items": {
+        "Items": "Položky",
+        "Orders": "Objednávky",
+        "is ready to be invoiced.": "je pripravená na fakturáciu."
+    },
+    "Controllers\\OrdersAwaitingInvoice": {
+        "Orders": "Objednávky",
+        "Orders awaiting invoice": "Objednávky čakajúce na faktúru",
+        "Order": "Objednávka",
+        "Customer": "Zákazník",
+        "Payment period": "Lehota splatnosti",
+        "Next invoice expected on": "Ďalšia faktúra sa očakáva",
+        "Items": "Položky"
+    },
+    "Controllers\\Payments": {
+        "Payments": "Platby"
+    },
+    "Controllers\\Quotes": {
+        "Orders": "Objednávky",
+        "Quotes": "Ponuky"
+    },
+    "Components\\FormActivity": {
+        "Order": "Objednávka"
     }
 }

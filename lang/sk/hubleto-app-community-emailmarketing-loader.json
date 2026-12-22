@@ -1,0 +1,295 @@
+{
+    "Controllers\\Api\\GetEmailTestInfo": {
+        "Mail has empty subject or body.": "E-mail má prázdny predmet alebo telo.",
+        "Mail does not contain {{ botDetectorHiddenLink }} placeholder.": "E-mail neobsahuje zástupný symbol {{ botDetectorHiddenLink }}.",
+        "Mail does not contain {{ unsubscribeHref }} placeholder.": "E-mail neobsahuje zástupný symbol {{ unsubscribeHref }}.",
+        "Mail does not contain {{ viewInBrowserHref }} placeholder.": "E-mail neobsahuje zástupný symbol {{ viewInBrowserHref }}.",
+        "Recipients contain variables {{ variables }} but not all of them are used in template.": "Príjemcovia obsahujú premenné {{ variables }}, ale nie všetky sú použité v šablóne."
+    },
+    "Controllers\\Api\\Launch": {
+        "Email has not configured sender account.": "E-mail nemá nastavený účet odosielateľa.",
+        "Email is not approved.": "E-mail nie je schválený."
+    },
+    "Controllers\\Api\\SendTestEmail": {
+        "Recipient must be provided.": "Príjemca musí byť zadaný.",
+        "Recipient is not valid email address.": "Príjemca nie je platná emailová adresa."
+    },
+    "Controllers\\Crud\\SentEmails": {
+        "Subject": "Predmet",
+        "From": "Od",
+        "To": "Príjemca",
+        "CC": "CC",
+        "Scheduled to send": "Naplánované na odoslanie",
+        "Sent": "Odoslané"
+    },
+    "Controllers\\EmailClicks": {
+        "Emails": "Emaily",
+        "Clicks": "Kliknutia"
+    },
+    "Controllers\\Recipients": {
+        "Email recipients": "Príjemcovia e-mailu",
+        "Email marketing": "E-mailový marketing",
+        "Emails": "Emaily",
+        "Recipients": "Príjemcovia"
+    },
+    "Controllers\\RecipientStatuses": {
+        "Recipients": "Príjemcovia",
+        "Statuses": "Statusy",
+        "Email marketing": "E-mailový marketing"
+    },
+    "Controllers\\Tags": {
+        "Tags": "Značky"
+    },
+    "manifest": {
+        "Emails": "Emaily",
+        "Recipients": "Príjemcovia",
+        "Recipient statuses": "Stavy príjemcov",
+        "Email marketing tags": "Značky e-mailového marketingu",
+        "Campaigns": "Kampane",
+        "Sent emails": "Odoslané e-maily",
+        "Clicks": "Kliknutia",
+        "Email marketing": "E-mailový marketing",
+        "Full-featured email marketing": "Plnohodnotný e-mailový marketing"
+    },
+    "Models\\Campaign": {
+        "Title": "Názov",
+        "Target audience": "Cieľová skupina",
+        "Goal": "Cieľ",
+        "Notes": "Poznámky",
+        "Color": "Farba",
+        "Workflow": "Workflow",
+        "Workflow step": "Krok workflow",
+        "Owner": "Vlastník",
+        "Manager": "Manažér",
+        "Closed": "Uzavreté",
+        "Shared with": "Zdieľané s",
+        "Tags": "Značky",
+        "Add campaign": "Pridať kampaň",
+        "Phase": "Fáza",
+        "Ownership": "Vlastníctvo",
+        "All": "Všetky",
+        "Owned by me": "Moje",
+        "Managed by me": "Mnou spravované",
+        "Open / Closed": "Otvorené / Uzavreté",
+        "Open": "Otvorené"
+    },
+    "Models\\CampaignSchedule": {
+        "Campaign": "Kampaň",
+        "Day": "Deň",
+        "Email": "Email",
+        "Schedule email": "Naplánovať e-mail"
+    },
+    "Models\\CampaignScheduleRecipient": {
+        "Campaign schedule": "Harmonogram kampane",
+        "Recipient": "Príjemca",
+        "Reference to mail sent": "Odoslaný email",
+        "Add recipient": "Pridať príjemcu"
+    },
+    "Models\\CampaignTag": {
+        "Campaign": "Kampaň",
+        "Tag": "Značka",
+        "Campaign tags": "Značky kampaní"
+    },
+    "Models\\Email": {
+        "UID": "UID",
+        "Title": "Názov",
+        "Subject": "Predmet",
+        "Body": "Správa",
+        "UTM source": "UTM source",
+        "UTM campaign": "UTM campaign",
+        "UTM term": "UTM term",
+        "UTM content": "UTM content",
+        "Target audience": "Cieľová skupina",
+        "Goal": "Cieľ",
+        "Notes": "Poznámky",
+        "Color": "Farba",
+        "Sender account": "Účet odosielateľa",
+        "Reply to": "Odpovedať na",
+        "Workflow": "Workflow",
+        "Workflow step": "Krok workflow",
+        "Owner": "Vlastník",
+        "Manager": "Manažér",
+        "Shared with": "Zdieľané s",
+        "Approved": "Schválené",
+        "Closed": "Uzavreté",
+        "Created": "Vytvorený",
+        "Lanuched by": "Spustil",
+        "Launched": "Spustená",
+        "Recipients": "Príjemcovia",
+        "Add e-mail": "Pridať e-mail",
+        "Phase": "Fáza",
+        "Ownership": "Vlastníctvo",
+        "All": "Všetky",
+        "Owned by me": "Moje",
+        "Managed by me": "Mnou spravované",
+        "Campaign": "Kampaň",
+        "In campaign": "V kampani",
+        "Not in campaign": "Nie je v kampani",
+        "Open / Closed": "Otvorené / Uzavreté",
+        "Open": "Otvorené"
+    },
+    "Models\\EmailClick": {
+        "Email": "Email",
+        "Recipient": "Príjemca",
+        "Url": "URL",
+        "Clicked": "Kliknuté",
+        "Log": "Denník",
+        "Bot Score": "Bot skóre",
+        "Campaign": "Kampaň"
+    },
+    "Models\\Recipient": {
+        "Campaign": "Kampaň",
+        "Email": "Email",
+        "Contact": "Kontakt",
+        "Variables": "Premenné",
+        "Added": "Pridané",
+        "Notes": "Poznámky",
+        "Reference to mail sent": "Odoslaný email",
+        "UTM: source": "UTM: zdroj",
+        "UTM: campaign": "UTM: kampaň",
+        "UTM: term": "UTM: výraz",
+        "Status": "Stav",
+        "Add recipient": "Pridať príjemcu",
+        "Count": "Počet",
+        "Clicks": "Kliknutia",
+        "Click summary": "Súhrn kliknutí",
+        "Bot score": "Bot skóre",
+        "Group by": "Zoskupiť podľa"
+    },
+    "Models\\RecipientStatus": {
+        "Email": "Email",
+        "Is unsubscribed": "Odhlásený",
+        "Is invalid": "Neplatný",
+        "Add recipient status": "Pridať status príjemcu"
+    },
+    "Models\\Tag": {
+        "Name": "Názov",
+        "Color": "Farba",
+        "Email marketing Tags": "Značky e-mailového marketingu",
+        "Add Email marketing Tag": "Pridať značku e-mailového marketingu"
+    },
+    "Controllers\\Unsubscribe": {
+        "Unsubscribe": "Odhlásiť",
+        "Your email": "Váš email",
+        "has been unsubscribed.": "bol odhlásený.",
+        "Your email:": "Váš email:",
+        "Powered by Hubleto": "Powered by Hubleto"
+    },
+    "Controllers\\Campaigns": {
+        "Email marketing": "E-mailový marketing",
+        "Campaigns": "Kampane"
+    },
+    "Controllers\\CampaignsSchedules": {
+        "Email marketing": "E-mailový marketing",
+        "Campaigns": "Kampane",
+        "Schedules": "Harmonogramy"
+    },
+    "Controllers\\CampaignsSchedulesRecipients": {
+        "Email marketing": "E-mailový marketing",
+        "Campaigns": "Kampane",
+        "Schedules": "Harmonogramy",
+        "Recipients": "Príjemcovia"
+    },
+    "Controllers\\Emails": {
+        "Email marketing": "E-mailový marketing",
+        "Emails": "Emaily"
+    },
+    "Controllers\\Home": {
+        "Email marketing": "E-mailový marketing"
+    },
+    "Controllers\\SentEmails": {
+        "Email marketing": "E-mailový marketing",
+        "Sent emails": "Odoslané e-maily"
+    },
+    "Components\\FormCampaign": {
+        "Campaign": "Kampaň",
+        "Recipients": "Príjemcovia",
+        "Tags": "Značky",
+        "Import recipients": "Importovať príjemcov",
+        "One email per line or one JSON per line.": "Jeden e-mail alebo jeden JSON na riadok.",
+        "Examples:": "Príklady:",
+        "Are you sure to delete all recipients in this email?": "Naozaj chcete vymazať všetkých príjemcov v tomto e-maile?",
+        "Remove all recipients": "Odstrániť všetkých príjemcov"
+    },
+    "Components\\FormCampaignSchedule": {
+        "Schedule": "Harmonogram",
+        "Campaign": "Kampaň",
+        "Scheduled email": "Naplánovaný e-mail",
+        "Select email to be sent on": "Vyberte e-mail na odoslanie v",
+        "day": "deň"
+    },
+    "Components\\FormCampaignScheduleRecipient": {
+        "Campaign schedule recipient": "Príjemca harmonogramu kampane",
+        "Campaign schedule recipients": "Príjemcovia harmonogramu kampane"
+    },
+    "Components\\FormEmail": {
+        "Email": "Email",
+        "Contacts": "Kontakty",
+        "Recipients": "Príjemcovia",
+        "Test": "Otestovať",
+        "Launch": "Spustiť",
+        "Clicks": "Kliknutia",
+        "Select contacts which will be added as recipients": "Vybrať kontakty, ktoré budú pridané ako príjemcovia",
+        "Analysis & warnings": "Analýza & upozornenia",
+        "No warnings": "Žiadne upozornenia",
+        "Recipients contacted in last": "Príjemcovia kontaktovaní za posledné",
+        "months": "mesiacov",
+        "Remove all": "Odstrániť všetko",
+        "No recipients found.": "Nenašli sa žiadni príjemcovia.",
+        "When": "Kedy",
+        "Analysing email...": "Analyzujem e-mail...",
+        "Send test email": "Odoslať testovací email",
+        "Test email recipient:": "Príjemca testovacieho emailu",
+        "Recipient email": "Emailová adresa príjemcu",
+        "Test email variables:": "Premenné testovacieho emailu",
+        "Test email was sent to you.": "Testovací email vám bol odoslaný.",
+        "Error occured when sending a test email to you.": "Chyba pri odsielaní testovacieho emailu.",
+        "Recently contacted": "Nedávno oslovení",
+        "in email": "v e-maile",
+        "Email was already launched by {{ email }} on {{ datetime }}.": "E-mail už spustil používateľ {{ email }} dňa {{ datetime }}.",
+        "Send email now!": "Odoslať e-mail teraz!",
+        "Emails will be sent only to recipients who did not receive email yet.": "E-maily sa odošlú len príjemcom, ktorí e-mail ešte nedostali.",
+        "Unsubscribed and invalid recipients will be ignored.": "Odhlásení a neplatní príjemcovia budú ignorovaní.",
+        "Statistics": "Štatistiky",
+        "Emails sent": "Odoslaných emailov",
+        "Invalid recipients": "Neplatní príjemcovia",
+        "Unsubscribed recipients": "Odhlásení príjemcovia",
+        "Potential leads": "Potenciálne leady",
+        "Email was sent.": "E-mail bol odoslaný.",
+        "Error occured when launching the email.": "Pri spúšťaní e-mailu nastala chyba.",
+        "Status": "Stav",
+        "Bot score": "Bot skóre",
+        "Total": "Celkom",
+        "Details": "Detaily",
+        "Sent": "Odoslané",
+        "Scheduled": "Naplánované",
+        "Not scheduled yet": "Ešte nenaplánované",
+        "Unsubscribed": "Odhlásený",
+        "Invalid": "Neplatný",
+        "Contacted": "Kontaktovaný",
+        "in": "v",
+        "Loading information about recipients and launch status.": "Načítavam informácie o príjemcoch a stave spustenia.",
+        "Import emails": "Importovať emaily",
+        "One email per line.": "Jeden email na riadok.",
+        "Are you sure to delete all recipients in this email?": "Naozaj chcete vymazať všetkých príjemcov v tomto e-maile?",
+        "Remove all recipients": "Odstrániť všetkých príjemcov"
+    },
+    "Components\\FormEmailClick": {
+        "Click": "Kliknutie"
+    },
+    "Components\\FormRecipient": {
+        "Recipient": "Príjemca",
+        "Mail preview": "Náhľad emailu",
+        "No mail preview available.": "Náhľad emailu nie je dostupný.",
+        "Scheduled emails": "Naplánované e-maily"
+    },
+    "Components\\TableCampaignsSchedules": {
+        "Day": "Deň",
+        "From": "Od",
+        "No email selected": "Nie je vybraný žiadny e-mail"
+    },
+    "Components\\TableRecipients": {
+        "Unsubscribed": "Odhlásený",
+        "Invalid": "Neplatný"
+    }
+}

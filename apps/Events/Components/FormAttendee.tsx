@@ -24,7 +24,7 @@ export default class FormAttendee<P, S> extends FormExtended<FormAttendeeProps, 
   renderTitle(): JSX.Element {
     return <>
       <small>{this.translate('Attendee')}</small>
-      <h2>Record #{this.state.record.id ?? '0'}</h2>
+      <h2>{this.translate('Record')} #{this.state.record.id ?? '0'}</h2>
     </>;
   }
 

@@ -84,7 +84,7 @@ export default class TablePayments extends TableExtended<TablePaymentsProps, Tab
               <>
                 <div>{data.ORDER?.identifier} ({data.ORDER?.title})</div>
                 <div className='font-bold'>{data.title}</div>
-                <div className='font-bold'>{data.unit_price} € x {data.amount} pcs</div>
+                <div className='font-bold'>{data.unit_price} € x {data.amount} {this.translate('pcs')}</div>
                 <div className='mt-4'>{this.translate('Is this payment ready to be invoiced? Press OK to confirm.')}</div>
               </>,
               {

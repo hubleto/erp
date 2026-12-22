@@ -197,7 +197,7 @@ class Order extends \Hubleto\Erp\Model
 
     }
 
-    $description->addFilter('fOrderWorkflowStep', Workflow::buildTableFilterForWorkflowSteps($this, 'Stage'));
+    $description->addFilter('fOrderWorkflowStep', Workflow::buildTableFilterForWorkflowSteps($this, $this->translate('Stage')));
     $description->addFilter('fOrderClosed', [
       'title' => $this->translate('Open / Closed'),
       'direction' => 'horizontal',

@@ -80,7 +80,7 @@ export default class TableItems extends TableExtended<TableItemsProps, TableItem
               <>
                 <div>{data.ORDER?.identifier} ({data.ORDER?.title})</div>
                 <div className='font-bold'>{data.title}</div>
-                <div className='font-bold'>{data.unit_price} € x {data.amount} pcs</div>
+                <div className='font-bold'>{data.unit_price} € x {data.amount} {this.translate('pcs')}</div>
                 <div className='mt-4'>{this.translate('Is this item ready to be invoiced? Press OK to confirm.')}</div>
               </>,
               {

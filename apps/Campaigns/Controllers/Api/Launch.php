@@ -29,9 +29,9 @@ class Launch extends \Hubleto\Erp\Controllers\ApiController
         ->first()
       ;
 
-      if (!$campaign->id_mail_account) throw new \Exception('Campaign has not configured mail account to send emails from.');
-      if (!$campaign->id_mail_template) throw new \Exception('Campaign has not configured mail template.');
-      if (!$campaign->is_approved) throw new \Exception('Campaign is not approved.');
+      if (!$campaign->id_mail_account) throw new \Exception($this->translate('Campaign has not configured mail account to send emails from.'));
+      if (!$campaign->id_mail_template) throw new \Exception($this->translate('Campaign has not configured mail template.'));
+      if (!$campaign->is_approved) throw new \Exception($this->translate('Campaign is not approved.'));
 
       $sec = 0;
       $createdMails = 0;

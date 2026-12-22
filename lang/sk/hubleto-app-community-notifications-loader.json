@@ -15,7 +15,9 @@
         "Sent": "Odoslané",
         "Read": "Prečítané",
         "URL": "URL",
-        "No category": "Bez kategórie"
+        "No category": "Bez kategórie",
+        "Model": "Model",
+        "RecordId": "ID záznamu"
     },
     "Controllers\\Notifications": {
         "Notifications": "Notifikácie"
@@ -38,5 +40,14 @@
     },
     "Components\\FormNotification": {
         "Notification": "Notifikácia"
+    },
+    "Controllers\\Settings": {
+        "Settings": "Nastavenia",
+        "Notifications": "Notifikácie",
+        "Send daily digest": "Posielať denný prehľad",
+        "Save": "Uložiť"
+    },
+    "EventListeners\\NotifyUpdatedRecord": {
+        "User {{ user }} updated {{ model }}:": "Používateľ {{ user }} upravil {{ model }}:"
     }
 }

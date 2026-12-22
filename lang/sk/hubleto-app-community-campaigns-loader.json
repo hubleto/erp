@@ -5,7 +5,8 @@
         "Recipients": "Príjemcovia",
         "Recipient statuses": "Stavy príjemcov",
         "Target": "Cieľ",
-        "Goal": "Cieľ"
+        "Goal": "Cieľ",
+        "Calendar": "Kalendár"
     },
     "Models\\Campaign": {
         "Name": "Názov",
@@ -45,7 +46,10 @@
         "not specified": "nezadané",
         "direct mail": "priamy mail",
         "cold call": "cold call",
-        "other": "iné"
+        "other": "iné",
+        "Subject": "Predmet",
+        "Body": "Správa",
+        "Call script": "Scenár hovoru"
     },
     "Models\\Recipient": {
         "Campaign": "Kampaň",
@@ -65,7 +69,9 @@
         "Count": "Počet",
         "Clicks": "Kliknutia",
         "Click summary": "Súhrn kliknutí",
-        "Bot score": "Bot skóre"
+        "Bot score": "Bot skóre",
+        "Phone number": "Tel. č.",
+        "Notes": "Poznámky"
     },
     "Models\\CampaignTask": {
         "Campaign": "Kampaň",
@@ -86,7 +92,11 @@
     "Controllers\\Api\\GetCampaignTestInfo": {
         "Mail template is not set.": "Šablóna mailu nie je nastavená.",
         "Mail template does not contain {{ placeholder }} placeholder.": "Šablóna mailu neobsahuje zástupný symbol {{ placeholder }}.",
-        "Recipients contain variables {{ variables }} but not all of them are used in template.": "Príjemcovia obsahujú premenné {{ variables }}, ale nie všetky sú použité v šablóne."
+        "Recipients contain variables {{ variables }} but not all of them are used in template.": "Príjemcovia obsahujú premenné {{ variables }}, ale nie všetky sú použité v šablóne.",
+        "Mail has empty subject or body.": "E-mail má prázdny predmet alebo telo.",
+        "Mail does not contain {{ botDetectorHiddenLink }} placeholder.": "E-mail neobsahuje zástupný symbol {{ botDetectorHiddenLink }}.",
+        "Mail does not contain {{ unsubscribeHref }} placeholder.": "E-mail neobsahuje zástupný symbol {{ unsubscribeHref }}.",
+        "Mail does not contain {{ viewInBrowserHref }} placeholder.": "E-mail neobsahuje zástupný symbol {{ viewInBrowserHref }}."
     },
     "Components\\FormCampaign": {
         "Campaign": "Kampaň",
@@ -140,7 +150,20 @@
         "Invalid": "Neplatný",
         "in campaign": "v kampani",
         "Campaign was already launched by {{ email }} on {{ datetime }}.": "Kampaň už bola spustená používateľom {{ email }} dňa {{ datetime }}.",
-        "Test email was sent to you.": "Testovací email vám bol odoslaný."
+        "Test email was sent to you.": "Testovací email vám bol odoslaný.",
+        "Mail": "Email",
+        "Content": "Obsah",
+        "Call": "Hovor",
+        "Recipients contacted in last": "Príjemcovia kontaktovaní za posledné",
+        "months": "mesiacov",
+        "Remove all": "Odstrániť všetko",
+        "No recipients found.": "Nenašli sa žiadni príjemcovia.",
+        "When": "Kedy",
+        "Potential leads": "Potenciálne leady",
+        "Contacted": "Kontaktovaný",
+        "in": "v",
+        "Are you sure to delete all recipients in this campaign?": "Naozaj chcete vymazať všetkých príjemcov v tejto kampani?",
+        "Remove all recipients": "Odstrániť všetkých príjemcov"
     },
     "Models\\Click": {
         "Campaign": "Kampaň",
@@ -217,5 +240,10 @@
         "Campaigns": "Kampane",
         "Add new activity linked to campaign": "Pridať novú aktivitu pre kampaň",
         "Campaign #{{ id }}": "Kampaň č. {{ id }}"
+    },
+    "Controllers\\Api\\Launch": {
+        "Campaign has not configured mail account to send emails from.": "Kampaň nemá nastavený e-mailový účet, z ktorého sa majú odosielať e-maily.",
+        "Campaign has not configured mail template.": "Kampaň nemá nastavenú e-mailovú šablónu.",
+        "Campaign is not approved.": "Kampaň nie je schválená."
     }
 }

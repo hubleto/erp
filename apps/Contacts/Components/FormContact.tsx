@@ -85,7 +85,7 @@ export default class FormContact<P, S> extends FormExtended<FormContactProps,For
           } else {
             globalThis.hubleto.showDialogDanger(
               <>
-                <p className='text'>{response.error ?? "Unknown error"}</p>
+                <p className='text'>{response.error ?? this.translate('Unknown error')}</p>
                 <p className='text'>{response.names != null ? response.names : ""}</p>
               </>,
               {}

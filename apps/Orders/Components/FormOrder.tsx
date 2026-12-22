@@ -268,13 +268,13 @@ export default class FormOrder<P, S> extends FormExtended<FormOrderProps, FormOr
                       {nextActivityDate ?
                         <div className='block alert alert-success'>
                           <i className='fas fa-calendar mr-2'></i>
-                          Next activity is planned for <b>{nextActivityDate.format('YYYY-MM-DD')}</b>.<br/>
+                          {this.translate('Next activity is planned for')} <b>{nextActivityDate.format('YYYY-MM-DD')}</b>.<br/>
                           <br/>
                           <i>{nextActivity.subject}</i>
                         </div>
                       : <div className='block alert alert-danger'>
                           <i className='fas fa-calendar mr-2'></i>
-                          No future activity is planned.
+                          {this.translate('No future activity is planned.')}
                         </div>
                       }
                     </> : null}
@@ -658,7 +658,7 @@ export default class FormOrder<P, S> extends FormExtended<FormOrderProps, FormOr
             }}
           >
             <span className='icon'><i className='fas fa-calendar'></i></span>
-            <span className='text'>Show activities since the latest item due ({latestItemDue.format('YYYY-MM-DD')})</span>
+            <span className='text'>{this.translate('Show activities since the latest item due')} ({latestItemDue.format('YYYY-MM-DD')})</span>
           </button>
           <TableActivities
             ref={this.refTableActivities}
@@ -690,12 +690,12 @@ export default class FormOrder<P, S> extends FormExtended<FormOrderProps, FormOr
                 canRead: true,
               },
               columns: {
-                short_description: { type: "text", title: "Short Description" },
-                date_time: { type: "datetime", title: "Date Time"},
+                short_description: { type: "text", title: this.translate("Short Description") },
+                date_time: { type: "datetime", title: this.translate("Date Time") },
               },
               inputs: {
-                short_description: { type: "text", title: "Short Description" },
-                date_time: { type: "datetime", title: "Date Time"},
+                short_description: { type: "text", title: this.translate("Short Description") },
+                date_time: { type: "datetime", title: this.translate("Date Time") },
               }
             }}
             isUsedAsInput={true}

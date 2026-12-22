@@ -38,7 +38,7 @@ class Calendar extends \Hubleto\App\Community\Calendar\Calendar
         if (isset($activity['ORDER'])) {
           $order = $activity['ORDER'];
           $customer = $order['CUSTOMER'] ?? [];
-          return 'Order ' . $order['identifier'] . ' ' . $order['title'] . (isset($customer['name']) ? ', ' . $customer['name'] : '');
+          return $this->translate('Order') . ' ' . $order['identifier'] . ' ' . $order['title'] . (isset($customer['name']) ? ', ' . $customer['name'] : '');
         } else {
           return '';
         }

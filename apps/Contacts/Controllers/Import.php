@@ -64,14 +64,14 @@ class Import extends \Hubleto\Erp\Controller
           }
 
           if (count($values) == 0) {
-            $log[] = "No contacts for `{$firstName}, {$middleName}, {$lastName}` found. Skipping.";
+            $log[] = $this->translate("No contacts for `{{ name }}` found. Skipping.", ['name' => "{$firstName}, {$middleName}, {$lastName}"]);
             continue;
           }
 
-          $log[] = "Importing `{$firstName}, {$middleName}, {$lastName}` with contacts: " . join(", ", $values);
+          $log[] = $this->translate("Importing `{{ name }}` with contacts: {{ values }}", ['name' => "{$firstName}, {$middleName}, {$lastName}", 'values' => join(", ", $values)]);
 
           if (empty($firstName) && empty($middleName) && empty($lastName)) {
-            $log[] = "  [WARNING] Contact has no name.";
+            $log[] = "  [WARNING] " . $this->translate("Contact has no name.");
           }
 
           $contact = $mContact->record
@@ -92,7 +92,7 @@ class Import extends \Hubleto\Erp\Controller
           $idContact = (int) ($contact['id'] ?? 0);
 
           if ($idContact > 0) {
-            $log[] = "  Contact with one of these values (" . join(", ", $values) . ") have been found with ID = {$idContact}. Skipping.";
+            $log[] = "  " . $this->translate("Contact with one of these values ({{ values }}) have been found with ID = {{ id }}. Skipping.", ['values' => join(", ", $values), 'id' => (string) $idContact]);
           } else {
             if ($checkImport) {
               //
@@ -104,7 +104,7 @@ class Import extends \Hubleto\Erp\Controller
                 "is_valid" => true,
               ])['id'];
             }
-            $log[] = "  Added contact: `{$firstName}, {$middleName}, {$lastName}`.";
+            $log[] = "  " . $this->translate("Added contact: `{{ name }}`.", ['name' => "{$firstName}, {$middleName}, {$lastName}"]);
           }
 
           if ($checkImport || $idContact > 0) {
@@ -115,7 +115,7 @@ class Import extends \Hubleto\Erp\Controller
                 } else {
                   $mValue->record->recordCreate(["id_contact" => $idContact, "value" => $value]);
                 }
-                $log[] = "  Added value for contact: {$value}";
+                $log[] = "  " . $this->translate("Added value for contact: {{ value }}", ['value' => (string) $value]);
               }
 
               if (!$mContactTag->record->where("id_contact", $idContact)->where("id_tag", $theTag['id'])->first()) {
@@ -124,7 +124,7 @@ class Import extends \Hubleto\Erp\Controller
                 } else {
                   $mContactTag->record->recordCreate(["id_contact" => $idContact, "id_tag" => $theTag['id']]);
                 }
-                $log[] = "  Added tag for contact ID {$idContact}: {$theTag['id']}, {$theTag['name']}";
+                $log[] = "  " . $this->translate("Added tag for contact ID {{ id }}: {{ tag }}", ['id' => (string) $idContact, 'tag' => "{$theTag['id']}, {$theTag['name']}"]);
               }
 
             }

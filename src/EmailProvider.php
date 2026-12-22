@@ -62,6 +62,13 @@ class EmailProvider extends Core implements Interfaces\EmailProviderInterface
       throw new \Exception('PHPMailer is required to send emails. Run `composer require phpmailer/phpmailer` to install it.');
     }
 
+    // test mode of outgoing e-mails (configuration mailTestMode, see \Hubleto\Erp\MailTestMode)
+    $testMode = \Hubleto\Erp\MailTestMode::fromConfig($this->config())->forRecipients($to);
+    if ($testMode->isLog()) {
+      $this->logger()->warning('Email was not sent (mailTestMode = log): ' . $testMode->describe($to, $subject), [], \Hubleto\Erp\MailTestMode::LOGGER_NAME);
+      return true;
+    }
+
     if (empty($this->smtpHost) || empty($this->smtpPort)) {
       throw new \Exception('SMTP is not properly configured. Cannot send emails.');
     }
@@ -79,11 +86,20 @@ class EmailProvider extends Core implements Interfaces\EmailProviderInterface
 
       $mail->setFrom($this->smtpUsername, $fromName);
 
-      $mail->addAddress($to);
+      if ($testMode->isRedirect()) {
+        $this->logger()->warning('Email redirected to `' . $testMode->recipient . '` (mailTestMode = redirect): ' . $testMode->describe($to, $subject), [], \Hubleto\Erp\MailTestMode::LOGGER_NAME);
+        $mail->addAddress($testMode->recipient);
+        $subject = $testMode->getSubject($subject);
+      } else {
+        $mail->addAddress($to);
+      }
 
       $mail->isHTML(true);
       $mail->Subject = $subject;
       $mail->Body = $this->getFormattedBody($subject, $rawBody, $template);
+      if ($testMode->isRedirect()) $mail->Body = $testMode->getBanner($to) . $mail->Body;
+      // NOT-33: text part of the e-mail (an e-mail with HTML only is more likely spam)
+      $mail->AltBody = \Hubleto\Erp\HtmlToText::convert($mail->Body);
 
       $mail->send();
       return true;
@@ -109,6 +125,13 @@ class EmailProvider extends Core implements Interfaces\EmailProviderInterface
       throw new \Exception('PHPMailer is required to send emails. Run `composer require phpmailer/phpmailer` to install it.');
     }
 
+    // test mode of outgoing e-mails (configuration mailTestMode, see \Hubleto\Erp\MailTestMode)
+    $testMode = \Hubleto\Erp\MailTestMode::fromConfig($this->config())->forRecipients($to);
+    if ($testMode->isLog()) {
+      $this->logger()->warning('Email was not sent (mailTestMode = log): ' . $testMode->describe($to, $subject), [], \Hubleto\Erp\MailTestMode::LOGGER_NAME);
+      return true;
+    }
+
     if (empty($this->smtpHost) || empty($this->smtpUsername) || empty($this->smtpPassword) || empty($this->smtpEncryption) || empty($this->smtpPort)) {
       throw new \Exception('SMTP is not properly configured. Cannot send emails.');
     }
@@ -125,11 +148,20 @@ class EmailProvider extends Core implements Interfaces\EmailProviderInterface
 
       $mail->setFrom($this->smtpUsername, $fromName);
 
-      $mail->addAddress($to);
+      if ($testMode->isRedirect()) {
+        $this->logger()->warning('Email redirected to `' . $testMode->recipient . '` (mailTestMode = redirect): ' . $testMode->describe($to, $subject), [], \Hubleto\Erp\MailTestMode::LOGGER_NAME);
+        $mail->addAddress($testMode->recipient);
+        $subject = $testMode->getSubject($subject);
+      } else {
+        $mail->addAddress($to);
+      }
 
       $mail->isHTML(true);
       $mail->Subject = $subject;
       $mail->Body = $body;
+      if ($testMode->isRedirect()) $mail->Body = $testMode->getBanner($to) . $mail->Body;
+      // NOT-33: text part of the e-mail (an e-mail with HTML only is more likely spam)
+      $mail->AltBody = \Hubleto\Erp\HtmlToText::convert($mail->Body);
 
       $mail->send();
       return true;

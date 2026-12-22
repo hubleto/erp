@@ -186,6 +186,21 @@ class Mail extends \Hubleto\Erp\Model
       throw $e;
     }
 
+    // test mode of outgoing e-mails (configuration mailTestMode, see \Hubleto\Erp\MailTestMode)
+    $testMode = \Hubleto\Erp\MailTestMode::fromConfig($this->config())
+      ->forRecipients((string) $mail['to'], (string) ($mail['cc'] ?? ''), (string) ($mail['bcc'] ?? ''));
+    if ($testMode->isLog()) {
+      $this->logger()->warning(
+        'Email #' . (int) $mail['id'] . ' was not sent (mailTestMode = log): '
+          . $testMode->describe((string) $mail['to'], (string) $mail['subject'], (string) ($mail['cc'] ?? ''), (string) ($mail['bcc'] ?? '')),
+        [],
+        \Hubleto\Erp\MailTestMode::LOGGER_NAME
+      );
+      $this->record->where('id', $mail['id'])->update(['datetime_sent' => date('Y-m-d H:i:s')]);
+      $this->clearSendFailure((int) $mail['id']);
+      return true;
+    }
+
     $mailer = new PHPMailer(true);
     try {
       /** @var Account */
@@ -207,17 +222,22 @@ class Mail extends \Hubleto\Erp\Model
         $mail['ACCOUNT']['sender_name'] ?? ''
       );
 
-      $recipients = explode(",", $mail['to']);
-      foreach ($recipients as $recipient) {
-        $mailer->addAddress(trim($recipient));
-      }
+      if ($testMode->isRedirect()) {
+        // only the test recipient gets the e-mail, the original recipients are listed in its body
+        $mailer->addAddress($testMode->recipient);
+      } else {
+        $recipients = explode(",", $mail['to']);
+        foreach ($recipients as $recipient) {
+          $mailer->addAddress(trim($recipient));
+        }
 
-      if (!empty($mail['cc'])) {
-        $mailer->addCC($mail['cc']);
-      }
+        if (!empty($mail['cc'])) {
+          $mailer->addCC($mail['cc']);
+        }
 
-      if (!empty($mail['bcc'])) {
-        $mailer->addBCC($mail['bcc']);
+        if (!empty($mail['bcc'])) {
+          $mailer->addBCC($mail['bcc']);
+        }
       }
 
       if (!empty($mail['reply_to'])) {
@@ -237,6 +257,25 @@ class Mail extends \Hubleto\Erp\Model
       $mailer->isHTML(true);
       $mailer->Subject = $mail['subject'];
       $mailer->Body = $mail['body_html'];
+
+      if ($testMode->isRedirect()) {
+        $mailer->Subject = $testMode->getSubject((string) $mail['subject']);
+        $mailer->Body = $testMode->getBanner((string) $mail['to'], (string) ($mail['cc'] ?? ''), (string) ($mail['bcc'] ?? '')) . $mail['body_html'];
+        $this->logger()->warning(
+          'Email #' . (int) $mail['id'] . ' redirected to `' . $testMode->recipient . '` (mailTestMode = redirect): '
+            . $testMode->describe((string) $mail['to'], (string) $mail['subject'], (string) ($mail['cc'] ?? ''), (string) ($mail['bcc'] ?? '')),
+          [],
+          \Hubleto\Erp\MailTestMode::LOGGER_NAME
+        );
+      }
+
+      // NOT-33: text part of the e-mail (an e-mail with HTML only is more likely spam);
+      // the stored text version is used when it is filled in
+      $bodyText = trim((string) ($mail['body_text'] ?? ''));
+      if ($bodyText !== '' && $testMode->isRedirect()) {
+        $bodyText = \Hubleto\Erp\HtmlToText::convert($testMode->getBanner((string) $mail['to'], (string) ($mail['cc'] ?? ''), (string) ($mail['bcc'] ?? ''))) . "\n\n" . $bodyText;
+      }
+      $mailer->AltBody = $bodyText !== '' ? $bodyText : \Hubleto\Erp\HtmlToText::convert((string) $mailer->Body);
 
       $this->logger()->info('Sending email to `' . $mail['to'] . '` from `' . $mail['ACCOUNT']['smtp_username'] . '`');
       // $this->logger()->debug($mail['ACCOUNT']['smtp_username'] . '@' . $mail['ACCOUNT']['smtp_host'] . ':' . $mail['ACCOUNT']['smtp_port']);

@@ -44,6 +44,7 @@
         "Download PDF": "Stiahnuť PDF"
     },
     "Components\\FormExtended": {
+        "General": "Všeobecné",
         "Copy link to clipboard":"Zkopíruj link do schránky",
         "unsaved changes":"neuložené zmeny",
         "Open in new tab":"Otvoriť v novom okne",

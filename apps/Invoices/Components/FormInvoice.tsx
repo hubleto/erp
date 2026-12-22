@@ -40,6 +40,11 @@ export default class FormInvoice extends FormExtended<FormInvoiceProps, FormInvo
     super(props);
   }
 
+  // custom tabs of other apps (e.g. payment schedule) only for a saved invoice
+  getCustomTabs() {
+    return (this.props.id ?? 0) > 0 ? super.getCustomTabs() : [];
+  }
+
   getTabsLeft() {
     let tabs = [];
     if (this.props.id > 0) {

@@ -1,0 +1,31 @@
+{% set a = viewParams.account %}
+
+<h1 class="app-main-title">{{ translate('Mail') }} > {{ translate('Failed to send') }}</h1>
+
+<div class="flex flex-col gap-2">
+  <div class="alert alert-warning">
+    {{ translate('Sending of these emails failed. The error is in the column "Sending error" and in the log. Fix the cause (e.g. the SMTP account) and send them again.') }}
+  </div>
+  <div class="flex gap-2">
+    <a
+      href="failed/resend"
+      class="btn btn-primary"
+      onclick="return confirm('{{ translate('Send the failed emails again? They will be sent to their recipients.')|e('js') }}');"
+    >
+      <span class="icon"><i class="fas fa-rotate-right"></i></span>
+      <span class="text">{{ translate('Send failed emails again') }}</span>
+    </a>
+    <a href="scheduled" class="btn btn-transparent">
+      <span class="icon"><i class="fas fa-clock"></i></span>
+      <span class="text">{{ translate('Scheduled to send') }}</span>
+    </a>
+  </div>
+  <div>
+    <hblreact-mail-table-mails
+      int:id-account="{{ a.id }}"
+      string:tag="failed-emails"
+      bool:show-only-failed="true"
+      bool:readonly="true"
+    ></hblreact-mail-table-mails>
+  </div>
+</div>

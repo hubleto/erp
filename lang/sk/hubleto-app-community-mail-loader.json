@@ -19,7 +19,8 @@
         "Internal emails": "Interné emaily",
         "External accounts": "Externé účty",
         "Account is not used for receiving emails.": "Účet nie je používaný na prijímanie emailov.",
-        "Account has no mailboxes.": "Účet nemá žiadne mailboxy."
+        "Account has no mailboxes.": "Účet nemá žiadne mailboxy.",
+        "Failed to send": "Neodoslané (chyba)"
     },
     "Models\\Mail": {
         "Mail Id": "ID správy",
@@ -53,7 +54,9 @@
         "Recipient contains invalid email address.": "Príjemca obsahuje neplatnú emailovú adresu.",
         "Mailer Error": "Chyba odosielania",
         "Failed to create the email.": "Nepodarilo sa vytvoriť email.",
-        "Discussion UID": "UID diskusie"
+        "Discussion UID": "UID diskusie",
+        "Sending failed": "Odoslanie zlyhalo",
+        "Sending error": "Chyba pri odosielaní"
     },
     "Models\\Account": {
         "Name": "Názov",
@@ -109,6 +112,20 @@
         "Send scheduled": "Odoslať naplánované",
         "Mails scheduled to send were sent.": "Naplánované emaily boli odoslané.",
         "Scheduled": "Naplánované"
+    },
+    "Controllers\\Failed": {
+        "Mail": "Email",
+        "Failed to send": "Neodoslané (chyba)",
+        "Sending of these emails failed. The error is in the column \"Sending error\" and in the log. Fix the cause (e.g. the SMTP account) and send them again.": "Odoslanie týchto emailov zlyhalo. Chyba je v stĺpci \"Chyba pri odosielaní\" a v logu. Odstráňte príčinu (napr. nastavenie SMTP účtu) a odošlite ich znova.",
+        "Send the failed emails again? They will be sent to their recipients.": "Znova odoslať neodoslané emaily? Odídu ich príjemcom.",
+        "Send failed emails again": "Znova odoslať neodoslané emaily",
+        "Scheduled to send": "Naplánované na odoslanie"
+    },
+    "Controllers\\ResendFailed": {
+        "Mail": "Email",
+        "Failed to send": "Neodoslané (chyba)",
+        "Send failed emails again": "Znova odoslať neodoslané emaily",
+        "Sent: {sent}, failed: {failed}.": "Odoslané: {sent}, neúspešné: {failed}."
     },
     "Controllers\\Sent": {
         "Sent": "Odoslané",

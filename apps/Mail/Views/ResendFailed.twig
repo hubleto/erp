@@ -1,0 +1,12 @@
+<h1 class="app-main-title">{{ translate('Mail') }} > {{ translate('Send failed emails again') }}</h1>
+
+<div class="alert {{ viewParams.failed > 0 ? 'alert-warning' : 'alert-info' }}">
+  {{ translate('Sent: {sent}, failed: {failed}.')|replace({'{sent}': viewParams.sent, '{failed}': viewParams.failed}) }}
+</div>
+
+<pre class="w-full p-2 border border-gray-200">{{ viewParams.log|join('\n') }}</pre>
+
+<a href="failed" class="btn btn-transparent">
+  <span class="icon"><i class="fas fa-arrow-left"></i></span>
+  <span class="text">{{ translate('Failed to send') }}</span>
+</a>

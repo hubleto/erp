@@ -39,6 +39,12 @@ class AppMenu extends \Hubleto\Framework\Extendible
       ],
       [
         'app' => $this->app,
+        'url' => 'mail/failed',
+        'title' => $this->app->translate('Failed to send'),
+        'icon' => 'fas fa-triangle-exclamation',
+      ],
+      [
+        'app' => $this->app,
         'url' => 'mail/sent',
         'title' => $this->app->translate('Sent from Hubleto'),
         'icon' => 'fas fa-paper-plane',

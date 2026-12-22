@@ -45,6 +45,8 @@ class Mail extends \Hubleto\Erp\Model
       'datetime_created' => (new DateTime($this, $this->translate('Created')))->setRequired()->setReadonly()->setDefaultValue(date('Y-m-d H:i:s')),
       'datetime_scheduled_to_send' => (new DateTime($this, $this->translate('Scheduled to send'))),
       'datetime_sent' => (new DateTime($this, $this->translate('Sent')))->setReadonly()->setDefaultVisible(),
+      'datetime_send_failed' => (new DateTime($this, $this->translate('Sending failed')))->setReadonly(),
+      'send_error' => (new Text($this, $this->translate('Sending error')))->setReadonly(),
       'datetime_read' => (new DateTime($this, $this->translate('Read'))),
       'subject' => (new Varchar($this, $this->translate('Subject')))->setRequired()->setCssClass('font-bold')->setDefaultVisible(),
       'from' => (new Varchar($this, $this->translate('From')))->setReadonly()->setDefaultValue($user['email'] ?? '')->setDefaultVisible(),
@@ -177,7 +179,12 @@ class Mail extends \Hubleto\Erp\Model
   public function send(array $mail): bool
   {
 
-    $this->validateBeforeSending($mail);
+    try {
+      $this->validateBeforeSending($mail);
+    } catch (\Throwable $e) {
+      $this->recordSendFailure($mail, $e->getMessage());
+      throw $e;
+    }
 
     $mailer = new PHPMailer(true);
     try {
@@ -244,14 +251,92 @@ class Mail extends \Hubleto\Erp\Model
             'datetime_sent' => date('Y-m-d H:i:s'),
           ])
         ;
+        $this->clearSendFailure((int) $mail['id']);
+      } else {
+        $this->recordSendFailure($mail, (string) $mailer->ErrorInfo);
       }
 
       return $sent;
     } catch (\Throwable $e) {
-      // failed sending must be visible in the log, the e-mail itself stays unsent
+      // failed sending must be visible in the log and in Mail > Failed to send, the e-mail itself stays unsent
       $this->logger()->error('Sending email #' . ($mail['id'] ?? 0) . ' to `' . ($mail['to'] ?? '') . '` failed: ' . $e->getMessage());
+      $this->recordSendFailure($mail, $e->getMessage());
       throw new \Exception($this->translate('Mailer Error') . ': ' . $e->getMessage());
     }
+  }
+
+  /**
+   * Stores the time and the error of a failed sending, so that the e-mail is listed
+   * in Mail > Failed to send. Not for e-mails already sent or scheduled to be sent later.
+   */
+  public function recordSendFailure(array $mail, string $error): void
+  {
+    $idMail = (int) ($mail['id'] ?? 0);
+    if ($idMail <= 0 || !empty($mail['datetime_sent'])) return;
+    if (!empty($mail['datetime_scheduled_to_send']) && $mail['datetime_scheduled_to_send'] > date('Y-m-d H:i:s')) return;
+
+    $error = trim($error);
+    try {
+      $this->record->where('id', $idMail)->update([
+        'datetime_send_failed' => date('Y-m-d H:i:s'),
+        'send_error' => mb_substr($error === '' ? 'Unknown error' : $error, 0, 2000),
+      ]);
+    } catch (\Throwable $e) {
+      // e.g. the migration Mail_0003 is not installed yet; the original error must not be hidden
+      $this->logger()->error('Failed sending of email #' . $idMail . ' could not be recorded: ' . $e->getMessage());
+    }
+  }
+
+  public function clearSendFailure(int $idMail): void
+  {
+    try {
+      $this->record->where('id', $idMail)->whereNotNull('datetime_send_failed')->update([
+        'datetime_send_failed' => null,
+        'send_error' => null,
+      ]);
+    } catch (\Throwable $e) {
+      // the migration Mail_0003 is not installed yet
+    }
+  }
+
+  /**
+   * Sends again the e-mails whose sending failed (Mail > Failed to send).
+   *
+   * @return array{sent: int, failed: int, log: array<int, string>}
+   */
+  public function resendFailed(int $maxMailsToSend = 10): array
+  {
+    $result = ['sent' => 0, 'failed' => 0, 'log' => []];
+
+    $mails = $this->record
+      ->whereNull('datetime_sent')
+      ->whereNotNull('datetime_send_failed')
+      ->with('ACCOUNT')
+      ->with('MAILBOX')
+      ->with('ATTACHMENTS')
+      ->orderBy('id')
+      ->limit($maxMailsToSend)
+      ->get()
+    ;
+
+    foreach ($mails as $mail) {
+      $mail = $mail->toArray();
+      $label = '#' . $mail['id'] . ' ' . $mail['subject'] . ' -> ' . $mail['to'];
+      try {
+        if ($this->send($mail)) {
+          $result['sent']++;
+          $result['log'][] = $label . ': OK';
+        } else {
+          $result['failed']++;
+          $result['log'][] = $label . ': ' . $this->translate('Mailer Error');
+        }
+      } catch (\Throwable $e) {
+        $result['failed']++;
+        $result['log'][] = $label . ': ' . $e->getMessage();
+      }
+    }
+
+    return $result;
   }
 
   /**

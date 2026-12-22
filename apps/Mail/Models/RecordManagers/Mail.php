@@ -33,6 +33,7 @@ class Mail extends \Hubleto\Erp\RecordManager
     $showOnlySent = $hubleto->router()->urlParamAsBool('showOnlySent');
     $showOnlyDrafts = $hubleto->router()->urlParamAsBool('showOnlyDrafts');
     $showOnlyTemplates = $hubleto->router()->urlParamAsBool('showOnlyTemplates');
+    $showOnlyFailed = $hubleto->router()->urlParamAsBool('showOnlyFailed');
 
     $query = parent::prepareReadQuery($query, $level, $includeRelations);
 
@@ -42,6 +43,7 @@ class Mail extends \Hubleto\Erp\RecordManager
     if ($showOnlySent) $query = $query->whereNotNull('mails.datetime_sent');
     if ($showOnlyDrafts) $query = $query->where('mails.is_draft', true);
     if ($showOnlyTemplates) $query = $query->where('mails.is_template', true);
+    if ($showOnlyFailed) $query = $query->whereNotNull('mails.datetime_send_failed')->whereNull('mails.datetime_sent');
 
     return $query;
   }

@@ -28,6 +28,8 @@ class Loader extends \Hubleto\Erp\App
 
       '/^mail\/scheduled\/?$/' => Controllers\Scheduled::class,
       '/^mail\/scheduled\/send\/?$/' => Controllers\SendScheduled::class,
+      '/^mail\/failed\/?$/' => Controllers\Failed::class,
+      '/^mail\/failed\/resend\/?$/' => Controllers\ResendFailed::class,
       '/^mail\/sent\/?$/' => Controllers\Sent::class,
       '/^mail\/get\/?$/' => Controllers\Get::class,
       '/^mail\/mailboxes\/?$/' => Controllers\Mailboxes::class,
@@ -167,6 +169,13 @@ class Loader extends \Hubleto\Erp\App
         >
           <span class="icon"><i class="fas fa-clock"></i></span>
           <span class="text">' . $this->translate('Scheduled to send') . '</span>
+        </a>
+        <a
+          class="btn btn-small btn-list-item btn-transparent mt-2"
+          href="' . $this->env()->projectUrl . '/mail/failed"
+        >
+          <span class="icon"><i class="fas fa-triangle-exclamation"></i></span>
+          <span class="text">' . $this->translate('Failed to send') . '</span>
         </a>
         <a
           class="btn btn-small btn-list-item btn-transparent mt-2"

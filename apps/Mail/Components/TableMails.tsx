@@ -12,6 +12,7 @@ interface TableExtendedMailsProps extends TableExtendedProps {
   showOnlySent?: boolean,
   showOnlyDrafts?: boolean,
   showOnlyTemplates?: boolean,
+  showOnlyFailed?: boolean,
 }
 interface TableExtendedMailsState extends TableExtendedState {
 }
@@ -46,6 +47,7 @@ export default class TableExtendedMails extends TableExtended<TableExtendedMails
       showOnlySent: this.props.showOnlySent,
       showOnlyDrafts: this.props.showOnlyDrafts,
       showOnlyTemplates: this.props.showOnlyTemplates,
+      showOnlyFailed: this.props.showOnlyFailed,
     }
   }
 
@@ -56,6 +58,7 @@ export default class TableExtendedMails extends TableExtended<TableExtendedMails
   }
 
   rowClassName(rowData: any): string {
+    if (rowData.datetime_send_failed && !rowData.datetime_sent) return 'bg-red-50 text-red-800';
     return rowData.datetime_read ? '' : 'bg-yellow-50 text-yellow-800';
   }
 

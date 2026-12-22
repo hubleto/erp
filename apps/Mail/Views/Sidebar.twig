@@ -17,6 +17,13 @@
   </a>
   <a
     class="btn btn-small btn-list-item btn-transparent mt-2"
+    href="{{ hubleto.env().projectUrl }}/mail/failed"
+  >
+    <span class="icon"><i class="fas fa-triangle-exclamation"></i></span>
+    <span class="text">{{ translate('Failed to send') }}</span>
+  </a>
+  <a
+    class="btn btn-small btn-list-item btn-transparent mt-2"
     href="{{ hubleto.env().projectUrl }}/mail/sent"
   >
     <span class="icon"><i class="fas fa-paper-plane"></i></span>

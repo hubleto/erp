@@ -214,6 +214,7 @@ class Invoice extends \Hubleto\Erp\Model {
       'options' => [
         1 => $this->translate('Paid'),
         2 => $this->translate('Not paid'),
+        3 => $this->translate('Partially paid'),
       ]
     ]);
 

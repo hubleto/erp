@@ -73,7 +73,8 @@
         "Standard": "Běžná",
         "Credit Note": "Dobropis",
         "Debit Note": "Vrubopis",
-        "Default invoicing profile is not set.": "Výchozí fakturační profil není nastaven."
+        "Default invoicing profile is not set.": "Výchozí fakturační profil není nastaven.",
+        "Partially paid": "Částečně uhrazeno"
     },
     "Components\\TableInvoices": {
         "Total excl. VAT": "Celkem bez DPH",
@@ -88,7 +89,8 @@
         "Payment": "Úhrada",
         "Total VAT": "Celkem DPH",
         "Not sent": "Neodesláno",
-        "Not paid": "Nezaplaceno"
+        "Not paid": "Nezaplaceno",
+        "Partially paid": "Částečně uhrazeno"
     },
     "Components\\TableItems": {
         "Total excl. VAT": "Celkem bez DPH",

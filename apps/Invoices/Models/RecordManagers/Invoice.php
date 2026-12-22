@@ -133,6 +133,7 @@ class Invoice extends \Hubleto\Erp\RecordManager {
     switch ($filters["fPaid"] ?? 0) {
       case 1: $query = $query->whereNotNull($this->table . ".date_payment"); break;
       case 2: $query = $query->whereNull($this->table . ".date_payment"); break;
+      case 3: $query = $query->whereNull($this->table . ".date_payment")->where($this->table . ".total_payments", ">", 0); break;
     }
 
     if (isset($filters['fIssued'])) {

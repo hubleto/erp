@@ -75,7 +75,8 @@
         "Debit Note": "Ťarchopis",
         "Default invoicing profile is not set.": "Predvolený fakturačný profil nie je nastavený.",
         "Document": "Dokument",
-        "Invoice profile is required to create an invoice.": "Na vytvorenie faktúry je potrebný fakturačný profil."
+        "Invoice profile is required to create an invoice.": "Na vytvorenie faktúry je potrebný fakturačný profil.",
+        "Partially paid": "Čiastočne uhradené"
     },
     "Components\\TableInvoices": {
         "Total excl. VAT": "Spolu bez DPH",
@@ -91,7 +92,8 @@
         "Total VAT": "Spolu DPH",
         "Not sent": "Neodoslané",
         "Not paid": "Neuhradené",
-        "pcs": "ks"
+        "pcs": "ks",
+        "Partially paid": "Čiastočne uhradené"
     },
     "Components\\TableItems": {
         "Total excl. VAT": "Celkom bez DPH",

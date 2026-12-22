@@ -126,6 +126,12 @@ export default class TableInvoices extends TableExtended<TableInvoicesProps, Tab
       const now = moment();
       const dateDue = moment(data['date_due']);
       const badgeColor = (now > dateDue ? 'danger' : 'warning');
+      const totalPayments = Number(data['total_payments'] ?? 0);
+      if (totalPayments > 0) {
+        return <div className={'badge badge-' + badgeColor}>
+          {this.translate('Partially paid')}: {globalThis.hubleto.currencyFormat(totalPayments)} €
+        </div>;
+      }
       return <div className={'badge badge-' + badgeColor}>{this.translate('Not paid')}</div>;
     } else if (columnName == "virt_items") {
       try {

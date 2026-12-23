@@ -359,6 +359,7 @@
         "Types of activities": "Typy aktivít"
     },
     "PermissionsManager": {
-        "Not enough permissions ({{ permission }}).": "Nedostatočné oprávnenia ({{ permission }})."
+        "Not enough permissions ({{ permission }}).": "Nedostatočné oprávnenia ({{ permission }}).",
+        "You don't have permissions to access the records of this module.": "Nemáte oprávnenie na prístup k záznamom tohto modulu."
     }
 }

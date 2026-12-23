@@ -28,7 +28,7 @@
 {% set secondLogoUrl = config.secondLogoUrl %}
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ hubleto is defined ? hubleto.authProvider().getUserLanguage() : 'en' }}">
 
 <head>
   <meta charset="utf-8">
@@ -90,7 +90,8 @@
       <div class="app-launcher-header">
         <input placeholder="{{ translate("Search app...") }}" onkeyup="smis(event, this.value, $('#app-launcher .app-launcher-app-button'));" onclick="event.stopPropagation();" />
       </div>
-      {% for app in hubleto.appManager().getEnabledApps() %}
+      {# only the apps the user can open, the same as in the sidebar (KON-01) #}
+      {% for app in (viewParams.appsInSidebar ?? hubleto.appManager().getEnabledApps()) %}
         <a
           class='btn app-launcher-app-button'
           href="{{ config.projectUrl }}/{{ app.manifest.rootUrlSlug }}" data-pr-tooltip="{{ app.manifest.nameTranslated }}"

@@ -11,6 +11,7 @@ class TableExportCsv extends \Hubleto\Erp\Controller
   public function render(): string
   {
     $model = $this->router()->urlParamAsString('model');
+    $this->permissionsManager()->checkModelPermittedForActiveUser($model);
     $this->model = $this->getModel($model);
 
     $data = $this->model->record->loadTableData(

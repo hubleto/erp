@@ -29,6 +29,35 @@ class Contact extends \Hubleto\Erp\RecordManager
     return $this->hasMany(ContactTag::class, 'id_contact', 'id');
   }
 
+  /**
+   * Query of IDs of the customers which the active user may read, or null if the reading
+   * of customers is not limited for the active user (e.g. administrator, permission 'all').
+   */
+  public static function getReadableCustomerIdsQuery(): mixed
+  {
+    $hubleto = \Hubleto\Erp\Loader::getGlobalApp();
+    if ((int) $hubleto->getService(\Hubleto\Framework\AuthProvider::class)->getUserId() <= 0) return null;
+
+    $mCustomer = $hubleto->getModel(\Hubleto\App\Community\Customers\Models\Customer::class);
+    $table = $mCustomer->record->getTable();
+    $unlimited = $mCustomer->record->newQuery()->select($table . '.id');
+    $limited = $mCustomer->record->applyOwnershipFilter($mCustomer->record->newQuery()->select($table . '.id'));
+
+    return $limited->toSql() === $unlimited->toSql() ? null : $limited;
+  }
+
+  /**
+   * Contacts belong to customers: the user reads only the contacts of the customers
+   * the user may read (F-078). Contacts without a customer are then not available.
+   */
+  public function applyOwnershipFilter(mixed $query): mixed
+  {
+    $query = parent::applyOwnershipFilter($query);
+    $customerIds = self::getReadableCustomerIdsQuery();
+    if ($customerIds !== null) $query = $query->whereIn($this->table . '.id_customer', $customerIds);
+    return $query;
+  }
+
   public function prepareReadQuery(mixed $query = null, int $level = 0, array|null $includeRelations = null): mixed
   {
     $query = parent::prepareReadQuery($query, $level, $includeRelations);
@@ -79,6 +108,10 @@ class Contact extends \Hubleto\Erp\RecordManager
     if ($idCustomer > 0) {
       $query->where($this->table . '.id_customer', $idCustomer);
     }
+
+    // the lookup value contains e-mails and phone numbers (F-078)
+    $customerIds = self::getReadableCustomerIdsQuery();
+    if ($customerIds !== null) $query->whereIn($this->table . '.id_customer', $customerIds);
 
     return $query;
   }

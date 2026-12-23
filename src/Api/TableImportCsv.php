@@ -21,6 +21,7 @@ class TableImportCsv extends \Hubleto\Erp\Controllers\ApiController
       // sanitize $csvData for UTF-16 BOM
       $csvData = trim($csvData, "\xEF\xBB\xBF");
 
+      $this->permissionsManager()->checkModelPermittedForActiveUser($modelName);
       $model = $this->getModel($modelName);
 
       $foundRecords = [];

@@ -153,9 +153,21 @@ class AuthProvider extends \Hubleto\Framework\AuthProvider
    * @return array
    * 
    */
+  /** @var array<int, array> user records loaded for permissions, by user id (one query per request) */
+  protected array $userForPermissionsCache = [];
+
+  protected function getUserForPermissions(): array
+  {
+    $idUser = (int) $this->getUserId();
+    if (!isset($this->userForPermissionsCache[$idUser])) {
+      $this->userForPermissionsCache[$idUser] = $this->getUserFromDatabase();
+    }
+    return $this->userForPermissionsCache[$idUser];
+  }
+
   public function getUserPermissions(): array
   {
-    $tmp = $this->getUserFromDatabase();
+    $tmp = $this->getUserForPermissions();
     $userPermissions = @json_decode($tmp['permissions'] ?? '', true);
     if (!is_array($userPermissions)) $userPermissions = [];
 
@@ -166,10 +178,34 @@ class AuthProvider extends \Hubleto\Framework\AuthProvider
       $rolePermissions = [];
     }
 
-    $userPermissions['recordsRead'] = $userPermissions['recordsRead'] ?? ($rolePermissions['recordsRead'] ?? 'all');
-    $userPermissions['recordsModify'] = $userPermissions['recordsModify'] ?? ($rolePermissions['recordsModify'] ?? 'all');
+    if (!is_array($rolePermissions)) $rolePermissions = [];
+
+    // External users (e.g. partners, sellers) without explicitly set permissions
+    // can work only with their own records (owned or managed by them).
+    $defaultScope = ((int) ($tmp['type'] ?? 0) == User::TYPE_EXTERNAL) ? 'owned-and-managed' : 'all';
+
+    $userPermissions['recordsRead'] = $userPermissions['recordsRead'] ?? ($rolePermissions['recordsRead'] ?? $defaultScope);
+    $userPermissions['recordsModify'] = $userPermissions['recordsModify'] ?? ($rolePermissions['recordsModify'] ?? $defaultScope);
 
     return $userPermissions;
+  }
+
+  /**
+   * True if the user or the user's (first) role defines which records the user can read
+   * (permissions.recordsRead). Read queries then follow this permission instead of
+   * the default rules by the type of the user.
+   */
+  public function hasExplicitRecordsReadPermission(): bool
+  {
+    $tmp = $this->getUserForPermissions();
+    $userPermissions = @json_decode($tmp['permissions'] ?? '', true);
+    if (is_array($userPermissions) && !empty($userPermissions['recordsRead'])) return true;
+
+    $role = $tmp['ROLES'][0] ?? null;
+    $rolePermissions = $role !== null ? @json_decode($role['permissions'] ?? '', true) : [];
+    if (is_array($rolePermissions) && !empty($rolePermissions['recordsRead'])) return true;
+
+    return (int) ($tmp['type'] ?? 0) == User::TYPE_EXTERNAL;
   }
 
   /**

@@ -21,6 +21,21 @@ class Value extends \Hubleto\Erp\RecordManager
     return $this->belongsTo(Category::class, 'id_category', 'id');
   }
 
+  /**
+   * Values (e-mails, phone numbers) of the contacts the active user may read (F-078).
+   */
+  public function applyOwnershipFilter(mixed $query): mixed
+  {
+    $query = parent::applyOwnershipFilter($query);
+    $customerIds = Contact::getReadableCustomerIdsQuery();
+    if ($customerIds !== null) {
+      $query = $query->whereIn($this->table . '.id_contact', function ($q) use ($customerIds) {
+        $q->select('contacts.id')->from('contacts')->whereIn('contacts.id_customer', $customerIds);
+      });
+    }
+    return $query;
+  }
+
   public function prepareReadQuery(mixed $query = null, int $level = 0, array|null $includeRelations = null): mixed
   {
     $query = parent::prepareReadQuery($query, $level, $includeRelations);

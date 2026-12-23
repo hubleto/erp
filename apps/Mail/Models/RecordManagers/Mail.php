@@ -39,7 +39,19 @@ class Mail extends \Hubleto\Erp\RecordManager
 
     if ($idAccount > 0) $query = $query->where('mails.id_account', $idAccount);
     if ($idMailbox > 0) $query = $query->where('mails.id_mailbox', $idMailbox);
-    if ($showOnlyScheduledToSend) $query = $query->whereNotNull('mails.datetime_scheduled_to_send')->whereNull('mails.datetime_sent');
+    if ($showOnlyScheduledToSend) {
+      // also unsent outgoing e-mails without the time of sending (not drafts or templates), so that
+      // no unsent e-mail stays hidden (F-028); the cron sends only those with the time of sending
+      $query = $query->whereNull('mails.datetime_sent')->where(function ($q) {
+        $q->whereNotNull('mails.datetime_scheduled_to_send')->orWhere(function ($q2) {
+          $q2
+            ->whereNull('mails.id_mailbox')
+            ->where(fn($q3) => $q3->whereNull('mails.is_draft')->orWhere('mails.is_draft', false))
+            ->where(fn($q3) => $q3->whereNull('mails.is_template')->orWhere('mails.is_template', false))
+          ;
+        });
+      });
+    }
     if ($showOnlySent) $query = $query->whereNotNull('mails.datetime_sent');
     if ($showOnlyDrafts) $query = $query->where('mails.is_draft', true);
     if ($showOnlyTemplates) $query = $query->where('mails.is_template', true);

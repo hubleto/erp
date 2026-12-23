@@ -47,6 +47,7 @@ class Mail extends \Hubleto\Erp\Model
       'datetime_sent' => (new DateTime($this, $this->translate('Sent')))->setReadonly()->setDefaultVisible(),
       'datetime_send_failed' => (new DateTime($this, $this->translate('Sending failed')))->setReadonly(),
       'send_error' => (new Text($this, $this->translate('Sending error')))->setReadonly(),
+      'send_attempts' => (new Integer($this, $this->translate('Failed sending attempts')))->setReadonly(),
       'datetime_read' => (new DateTime($this, $this->translate('Read'))),
       'subject' => (new Varchar($this, $this->translate('Subject')))->setRequired()->setCssClass('font-bold')->setDefaultVisible(),
       'from' => (new Varchar($this, $this->translate('From')))->setReadonly()->setDefaultValue($user['email'] ?? '')->setDefaultVisible(),
@@ -320,6 +321,12 @@ class Mail extends \Hubleto\Erp\Model
         'datetime_send_failed' => date('Y-m-d H:i:s'),
         'send_error' => mb_substr($error === '' ? 'Unknown error' : $error, 0, 2000),
       ]);
+      // counted separately: the column may not exist yet (migration Mail_0004)
+      try {
+        $this->record->where('id', $idMail)->increment('send_attempts');
+      } catch (\Throwable $e) {
+        //
+      }
     } catch (\Throwable $e) {
       // e.g. the migration Mail_0003 is not installed yet; the original error must not be hidden
       $this->logger()->error('Failed sending of email #' . $idMail . ' could not be recorded: ' . $e->getMessage());
@@ -333,6 +340,7 @@ class Mail extends \Hubleto\Erp\Model
         'datetime_send_failed' => null,
         'send_error' => null,
       ]);
+      $this->record->where('id', $idMail)->where('send_attempts', '>', 0)->update(['send_attempts' => 0]);
     } catch (\Throwable $e) {
       // the migration Mail_0003 is not installed yet
     }
@@ -361,6 +369,13 @@ class Mail extends \Hubleto\Erp\Model
     foreach ($mails as $mail) {
       $mail = $mail->toArray();
       $label = '#' . $mail['id'] . ' ' . $mail['subject'] . ' -> ' . $mail['to'];
+
+      // sending by hand starts the counting of the attempts of the cron SendMails again (F-074)
+      try {
+        $this->record->where('id', $mail['id'])->update(['send_attempts' => 0]);
+      } catch (\Throwable $e) {
+        //
+      }
       try {
         if ($this->send($mail)) {
           $result['sent']++;
@@ -396,6 +411,23 @@ class Mail extends \Hubleto\Erp\Model
       ->first()?->toArray()
     ;
     return $this->send($mail);
+  }
+
+  /**
+   * An e-mail with only the HTML body gets also the text version (NOT-33): mail clients
+   * show it when they do not display HTML and spam filters score HTML-only e-mails worse.
+   *
+   * @param array<string, mixed> $record
+   * @return array<string, mixed>
+   */
+  public function onBeforeCreate(array $record): array
+  {
+    $record = parent::onBeforeCreate($record);
+    $bodyHtml = trim((string) ($record['body_html'] ?? ''));
+    if ($bodyHtml !== '' && trim((string) ($record['body_text'] ?? '')) === '') {
+      $record['body_text'] = \Hubleto\Erp\HtmlToText::convert($bodyHtml);
+    }
+    return $record;
   }
 
   public function create(array $mailData, array $attachments = []): int

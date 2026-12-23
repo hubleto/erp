@@ -97,8 +97,11 @@ class Model extends \Hubleto\Framework\Model
       $canRead = $isOwner || $isManager;
     } else if ($permissions['recordsRead'] == 'owned-managed-and-team') {
       $canRead = $isOwner || $isManager || $isTeamMember;
-    } else {
+    } else if ($permissions['recordsRead'] == 'all') {
       $canRead = true;
+    } else {
+      // unknown value: no access (fail closed)
+      $canRead = false;
     }
 
     if ($permissions['recordsModify'] == 'owned') {
@@ -107,8 +110,11 @@ class Model extends \Hubleto\Framework\Model
       $canModify = $isOwner || $isManager;
     } else if ($permissions['recordsModify'] == 'owned-managed-and-team') {
       $canModify = $isOwner || $isManager || $isTeamMember;
-    } else {
+    } else if ($permissions['recordsModify'] == 'all') {
       $canModify = true;
+    } else {
+      // unknown value: no access (fail closed)
+      $canModify = false;
     }
 
     if (isset($sharedWith[$idUser])) {

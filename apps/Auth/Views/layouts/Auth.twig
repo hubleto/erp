@@ -2,7 +2,7 @@
 {% set secondLogoUrl = config.secondLogoUrl %}
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ hubleto is defined ? hubleto.authProvider().getUserLanguage() : 'en' }}">
 
 <head>
   <meta charset="utf-8">

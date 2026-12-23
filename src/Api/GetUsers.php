@@ -20,7 +20,11 @@ class GetUsers extends \Hubleto\Erp\Controllers\ApiController
     );
 
     $authProvider = $this->authProvider();
-    
+
+    // external users (e.g. sellers) see only what is needed to display the users,
+    // not their logins, e-mails, positions and roles
+    $isExternal = $authProvider->getUserType() == User::TYPE_EXTERNAL;
+
     foreach ($users as $idUser => $user) {
       $hasAllGranted = false;
       foreach ($user['ROLES'] as $role) {
@@ -30,6 +34,10 @@ class GetUsers extends \Hubleto\Erp\Controllers\ApiController
 
       if ($idUser == $authProvider->getUserId()) {
         $users[$idUser]['SIGNED_IN'] = true;
+      }
+
+      if ($isExternal && $idUser != $authProvider->getUserId()) {
+        unset($users[$idUser]['login'], $users[$idUser]['email'], $users[$idUser]['position'], $users[$idUser]['ROLES'], $users[$idUser]['TEAMS']);
       }
     }
 

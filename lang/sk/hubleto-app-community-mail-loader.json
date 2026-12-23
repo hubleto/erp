@@ -56,7 +56,8 @@
         "Failed to create the email.": "Nepodarilo sa vytvoriť email.",
         "Discussion UID": "UID diskusie",
         "Sending failed": "Odoslanie zlyhalo",
-        "Sending error": "Chyba pri odosielaní"
+        "Sending error": "Chyba pri odosielaní",
+        "Failed sending attempts": "Neúspešné pokusy o odoslanie"
     },
     "Models\\Account": {
         "Name": "Názov",

@@ -68,6 +68,20 @@ class Loader extends \Hubleto\Erp\App
   }
 
   /**
+   * Number of e-mails whose sending failed and which were not sent later (Mail > Failed to send).
+   */
+  public function getFailedEmailsCount(): int
+  {
+    try {
+      /** @var Models\Mail */
+      $mMail = $this->getModel(Models\Mail::class);
+      return (int) $mMail->record->whereNotNull('datetime_send_failed')->whereNull('datetime_sent')->count();
+    } catch (\Throwable $e) {
+      return 0; // the migration Mail_0003 is not installed yet
+    }
+  }
+
+  /**
    * [Description for renderSecondSidebar]
    *
    * @return string
@@ -75,6 +89,9 @@ class Loader extends \Hubleto\Erp\App
    */
   public function renderSecondSidebar(): string
   {
+    // the failed e-mails are visible at a glance (DD-004 F-028)
+    $failedCount = $this->getFailedEmailsCount();
+
     $activeIdMailbox = $this->router()->urlParamAsInteger('idMailbox');
 
     /** @var Models\Account */
@@ -176,6 +193,7 @@ class Loader extends \Hubleto\Erp\App
         >
           <span class="icon"><i class="fas fa-triangle-exclamation"></i></span>
           <span class="text">' . $this->translate('Failed to send') . '</span>
+          ' . ($failedCount > 0 ? '<span class="badge badge-danger ml-auto" title="' . htmlspecialchars($this->translate('Failed to send'), ENT_QUOTES) . '">' . $failedCount . '</span>' : '') . '
         </a>
         <a
           class="btn btn-small btn-list-item btn-transparent mt-2"

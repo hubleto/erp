@@ -33,12 +33,12 @@ class IcsCalendar extends \Hubleto\Erp\Controller
     if ($sharedCalendar == null) {
       $this->router()->redirectTo('/404');
     }
-    $calendarSource = $sharedCalendar->get('calendar')->toArray()[0]['calendar'];
+    $calendarSource = $sharedCalendar->calendar;
 
     // permissions
-    $viewDetails = $sharedCalendar->get('view_details')->toArray()[0]['view_details'];
-    $dateFrom = $sharedCalendar->get('date_from')->toArray()[0]['date_from'] ?? (new \DateTime("now"))->format("Y-m-d H:i:s");
-    $dateTo = $sharedCalendar->get('date_to')->toArray()[0]['date_to'] ?? (new \DateTime("+1 year"))->format("Y-m-d H:i:s");
+    $viewDetails = $sharedCalendar->view_details;
+    $dateFrom = $sharedCalendar->date_from ?? (new \DateTime("now"))->format("Y-m-d H:i:s");
+    $dateTo = $sharedCalendar->date_to ?? (new \DateTime("+1 year"))->format("Y-m-d H:i:s");
 
     $calendar = $calendarIntegrations->getCalendar($calendarSource);
 

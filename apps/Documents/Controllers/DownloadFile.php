@@ -42,6 +42,7 @@ class DownloadFile extends \Hubleto\Erp\Controller
 
     header("Content-Type: " . mime_content_type($filePath));
     header('Content-Length: ' . filesize($filePath) );
+    header('Content-Disposition: inline; filename="' . basename($filePath) . '"');
     header("Pragma: no-cache");
     header('Expires: 0');
     header('Cache-Control: must-revalidate');

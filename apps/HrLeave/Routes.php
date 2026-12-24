@@ -22,8 +22,8 @@ class Routes extends \Hubleto\Erp\Core
     $this->app = $app;
 
     $this->router()->crud('hr-leave', Controllers\Leaves::class);
-    $this->router()->crud('hr-leave/leave-types', Controllers\LeaveTypes::class);
-    $this->router()->crud('hr-leave/leave-requests', Controllers\LeaveRequests::class);
+    $this->router()->crud('hr-leave/types', Controllers\LeaveTypes::class);
+    $this->router()->crud('hr-leave/requests', Controllers\LeaveRequests::class);
   }
 
 }

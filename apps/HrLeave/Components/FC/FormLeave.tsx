@@ -11,7 +11,7 @@ const FormLeave = (props: FormProps) => <Form
   componentName={componentName}
   parentApp={parentApp}
   model={parentApp + '/Models/Leave'}
-  urlSlug='hr-leave/balances'
+  urlSlug='hr-leave'
   title={{field: 'year', sub: T.translate('Leave entitlement')}}
   tabs={{default: {content: () => <div className='grid grid-cols-1 md:grid-cols-2 gap-2'>
     <Input field='id_user' />

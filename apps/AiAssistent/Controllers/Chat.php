@@ -25,6 +25,8 @@ class Chat extends \Hubleto\Erp\Controllers\ApiController
     $sensitivityLevel = $aiApp->configAsInteger('sensitivityLevel');
     if ($modelParam && $idParam) {
       $modelParam = str_replace('/', '\\', $modelParam);
+      // the context is read only from the models the user may work with
+      $this->permissionsManager()->checkModelPermittedForActiveUser($modelParam);
       if (class_exists($modelParam)) {
         $modelObj = $this->getService($modelParam);
         if (method_exists($modelObj, 'getAiAssistantContext')) {

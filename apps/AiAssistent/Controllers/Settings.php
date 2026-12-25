@@ -15,6 +15,13 @@ class Settings extends \Hubleto\Erp\Controller
 
   public function prepareView(): void
   {
+    // the settings contain the API key and decide which data are sent to the AI provider
+    if (!$this->permissionsManager()->isActiveUserAdministrator()) {
+      throw new \Hubleto\Framework\Exceptions\NotEnoughPermissionsException(
+        $this->translate("You don't have permissions to access this module.")
+      );
+    }
+
     parent::prepareView();
 
     $settingsChanged = $this->router()->urlParamAsBool('settingsChanged');

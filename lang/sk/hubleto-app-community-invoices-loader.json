@@ -146,7 +146,10 @@
         "incl. VAT": "s DPH",
         "paid": "uhradené",
         "Discount": "Zľava",
-        "VAT": "DPH"
+        "VAT": "DPH",
+        "Paid in full": "Uhradené",
+        "Partially paid": "Čiastočne uhradené",
+        "Not paid": "Neuhradené"
     },
     "Components\\FormProfile": {
         "Profile": "Profil",

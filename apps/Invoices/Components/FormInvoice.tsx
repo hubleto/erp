@@ -129,9 +129,23 @@ export default class FormInvoice extends FormExtended<FormInvoiceProps, FormInvo
       case 4: case '4': title += ' ' + this.translate('Credit Note'); break;
       case 5: case '5': title += ' ' + this.translate('Debit Note'); break;
     }
+    // payment status (unpaid / partially paid / paid) of a saved invoice
+    let paymentStatus: JSX.Element|null = null;
+    if (this.state.id > 0) {
+      const total = Math.round(Number(R.total_incl_vat ?? 0) * 100);
+      const paid = Math.round(Number(R.total_payments ?? 0) * 100);
+      if (total > 0 && paid >= total) {
+        paymentStatus = <span className='badge badge-green ml-2'>{this.translate('Paid in full')}</span>;
+      } else if (paid > 0) {
+        paymentStatus = <span className='badge badge-yellow ml-2'>{this.translate('Partially paid')}</span>;
+      } else {
+        paymentStatus = <span className='badge badge-red ml-2'>{this.translate('Not paid')}</span>;
+      }
+    }
+
     return <>
       <small>{title}</small>
-      <h2>{R.number ? R.number : '---'}</h2>
+      <h2>{R.number ? R.number : '---'}{paymentStatus}</h2>
     </>;
   }
 

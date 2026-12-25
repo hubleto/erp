@@ -23,6 +23,10 @@
         "Failed to send": "Neodoslané (chyba)"
     },
     "Models\\Mail": {
+        "The email was not found.": "E-mail sa nenašiel.",
+        "The email was already sent.": "E-mail už bol odoslaný.",
+        "Only outgoing emails can be sent.": "Odoslať sa dajú len odchádzajúce e-maily.",
+        "The email was sent.": "E-mail bol odoslaný.",
         "Mail Id": "ID správy",
         "Mail Number": "Číslo správy",
         "Mailbox": "Mailbox",
@@ -161,6 +165,8 @@
         "Template": "Šablóna"
     },
     "Components\\FormMail": {
+        "Send again": "Odoslať znova",
+        "Sending failed": "Odoslanie zlyhalo",
         "Template": "Šablóna",
         "Send now": "Odoslať",
         "Mail": "Email"

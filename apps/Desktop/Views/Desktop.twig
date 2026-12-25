@@ -180,7 +180,7 @@
               </button>
             </li>
           {% endif %}
-          {% if hubleto.appManager().isAppInstalled('Hubleto\\App\\Community\\AiAssistent') %}
+          {% if hubleto.appManager().isAppInstalled('Hubleto\\App\\Community\\AiAssistent') and (hubleto.permissionsManager().isActiveUserAdministrator() or not hubleto.permissionsManager().isAppRestrictedToAdministrators('Hubleto\\App\\Community\\AiAssistent')) %}
             <li class="mr-2 block">
               <a class="btn btn-transparent" href="{{ config.projectUrl }}/ai-assistant" data-pr-tooltip="AIAssistant">
                 <span class="icon"><i class="fas fa-robot text-xl"></i></span>

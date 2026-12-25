@@ -1,5 +1,6 @@
 import React, { Component } from 'react';
 import FormExtended, { FormExtendedProps, FormExtendedState } from '@hubleto/react-ui/ext/FormExtended';
+import request from '@hubleto/react-ui/core/Request';
 
 export interface FormMailProps extends FormExtendedProps {}
 export interface FormMailState extends FormExtendedState {}
@@ -38,7 +39,24 @@ export default class FormMail<P, S> extends FormExtended<FormMailProps,FormMailS
     </>;
   }
 
+  /**
+   * Sends an unsent outgoing e-mail now, also one that failed (F-083). The e-mail is saved first.
+   */
   sendMail() {
+    const R = this.state.record;
+    if (!R.id || R.id <= 0) return;
+    request.post(
+      'mail/api/send',
+      { idMail: R.id },
+      {},
+      (res: any) => {
+        alert(res?.message ?? '');
+        this.reload();
+      },
+      (err: any) => {
+        alert(err?.message ?? this.translate('Sending failed'));
+      }
+    );
   }
 
   // renderSaveButton(): null|JSX.Element {
@@ -52,14 +70,16 @@ export default class FormMail<P, S> extends FormExtended<FormMailProps,FormMailS
 
   renderHeaderLeft(): null|JSX.Element {
     const R = this.state.record;
-    const isSent = (R.datetime_sent !== null);
+    const isSent = !!R.datetime_sent;
+    const isOutgoing = R.id > 0 && !R.id_mailbox && !R.is_template;
+    const hasFailed = !!R.datetime_send_failed;
 
     return <>
       {super.renderHeaderLeft()}
-      {isSent ? null :
+      {isSent || !isOutgoing ? null :
         <button onClick={() => this.sendMail()} className="btn btn-add-outline">
           <span className="icon"><i className="fas fa-paper-plane"></i></span>
-          <span className="text">{this.translate('Send now')}</span>
+          <span className="text">{hasFailed ? this.translate('Send again') : this.translate('Send now')}</span>
         </button>
       }
     </>;
@@ -79,7 +99,7 @@ export default class FormMail<P, S> extends FormExtended<FormMailProps,FormMailS
         </div>
         <div className='flex-1'>
           {R.ATTACHMENTS ? <div className='flex gap-2 flex-wrap'>{R.ATTACHMENTS.map((att, key) => {
-            return <div className='mt-2'>
+            return <div className='mt-2' key={key}>
               <a
                 href={globalThis.hubleto.config.uploadUrl + '/' + att.file}
                 className='btn btn-blue-outline'
@@ -99,6 +119,11 @@ export default class FormMail<P, S> extends FormExtended<FormMailProps,FormMailS
           {this.inputWrapper('datetime_scheduled_to_send', {readonly: true})}
           {this.inputWrapper('datetime_sent', {readonly: true})}
           {this.inputWrapper('datetime_read', {readonly: true})}
+          {R.datetime_send_failed && !R.datetime_sent ? <>
+            {this.inputWrapper('datetime_send_failed', {readonly: true})}
+            {this.inputWrapper('send_attempts', {readonly: true})}
+            {this.inputWrapper('send_error', {readonly: true})}
+          </> : null}
         </div>
       </div>
     </>;

@@ -9,12 +9,9 @@ class SendMails extends \Hubleto\Erp\Cron
   public string $schedulingPattern = '*/5 * * * *';
   public int $maxMailsToSend = 10;
 
-  /**
-   * An e-mail which failed to be sent this many times is not sent by the cron any more,
-   * so that it does not block the other e-mails (F-074). It stays in Mail > Failed to send
-   * and can be sent again by hand (Resend failed). Configuration: apps/<Mail>/maxSendAttempts.
-   */
-  public int $maxSendAttempts = 3;
+  // An e-mail which failed to be sent apps/<Mail>/maxSendAttempts times (default 3) is not sent
+  // by the cron any more, so that it does not block the other e-mails (F-074). It stays in
+  // Mail > Failed to send and can be sent again by hand; the event onMailSendGaveUp is fired (F-083).
 
   public function run(): void
   {
@@ -25,11 +22,7 @@ class SendMails extends \Hubleto\Erp\Cron
     $maxMailsToSend = $this->maxMailsToSend;
     if ($maxMailsToSend > 30) $maxMailsToSend = 30;
 
-    $maxSendAttempts = $this->maxSendAttempts;
-    $mailApp = $this->appManager()->getApp(\Hubleto\App\Community\Mail\Loader::class);
-    if ($mailApp && $mailApp->configAsInteger('maxSendAttempts') > 0) {
-      $maxSendAttempts = $mailApp->configAsInteger('maxSendAttempts');
-    }
+    $maxSendAttempts = $mMail->getMaxSendAttempts();
 
     $mailsToSendQuery = $mMail->record->prepareReadQuery()
       ->whereNull('datetime_sent')

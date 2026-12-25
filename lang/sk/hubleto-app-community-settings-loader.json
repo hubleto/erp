@@ -360,6 +360,7 @@
     },
     "PermissionsManager": {
         "Not enough permissions ({{ permission }}).": "Nedostatočné oprávnenia ({{ permission }}).",
-        "You don't have permissions to access the records of this module.": "Nemáte oprávnenie na prístup k záznamom tohto modulu."
+        "You don't have permissions to access the records of this module.": "Nemáte oprávnenie na prístup k záznamom tohto modulu.",
+        "You don't have permissions to access this module.": "Nemáte oprávnenie na prístup k tomuto modulu."
     }
 }

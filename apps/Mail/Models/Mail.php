@@ -324,6 +324,12 @@ class Mail extends \Hubleto\Erp\Model
       // counted separately: the column may not exist yet (migration Mail_0004)
       try {
         $this->record->where('id', $idMail)->increment('send_attempts');
+        $attempts = (int) $this->record->where('id', $idMail)->value('send_attempts');
+        // the cron SendMails does not try the e-mail any more: other apps can react
+        // (e.g. notify the internal users), the event is fired once per e-mail (F-083)
+        if ($attempts == $this->getMaxSendAttempts()) {
+          $this->eventManager()->fire('onMailSendGaveUp', [$this, $mail, $error]);
+        }
       } catch (\Throwable $e) {
         //
       }
@@ -401,6 +407,47 @@ class Mail extends \Hubleto\Erp\Model
    * @return bool
    * 
    */
+  /**
+   * Number of failed attempts after which the cron SendMails does not send the e-mail any more
+   * (F-074). Configuration apps/<Mail>/maxSendAttempts, default 3.
+   */
+  public function getMaxSendAttempts(): int
+  {
+    $mailApp = $this->appManager()->getApp(\Hubleto\App\Community\Mail\Loader::class);
+    $max = $mailApp ? $mailApp->configAsInteger('maxSendAttempts') : 0;
+    return $max > 0 ? $max : 3;
+  }
+
+  /**
+   * Sends an unsent e-mail by hand (button Send now / Send again in the detail of the e-mail).
+   * The counting of the failed attempts of the cron starts again (F-083).
+   *
+   * @return array{status: string, message: string}
+   */
+  public function sendByHand(int $id): array
+  {
+    $mail = $this->record->where('mails.id', $id)->first()?->toArray();
+    if (empty($mail)) return ['status' => 'error', 'message' => $this->translate('The email was not found.')];
+    if (!empty($mail['datetime_sent'])) return ['status' => 'error', 'message' => $this->translate('The email was already sent.')];
+    if (!empty($mail['id_mailbox']) || !empty($mail['is_template'])) {
+      return ['status' => 'error', 'message' => $this->translate('Only outgoing emails can be sent.')];
+    }
+
+    try {
+      $this->record->where('id', $id)->update(['send_attempts' => 0]);
+    } catch (\Throwable $e) {
+      //
+    }
+
+    try {
+      if ($this->sendById($id)) return ['status' => 'success', 'message' => $this->translate('The email was sent.')];
+      $error = (string) $this->record->where('id', $id)->value('send_error');
+      return ['status' => 'error', 'message' => $this->translate('Sending failed') . ($error !== '' ? ': ' . $error : '.')];
+    } catch (\Throwable $e) {
+      return ['status' => 'error', 'message' => $this->translate('Sending failed') . ': ' . $e->getMessage()];
+    }
+  }
+
   public function sendById(int $id): bool
   {
     $mail = $this->record

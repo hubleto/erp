@@ -134,6 +134,12 @@ class Renderer extends \Hubleto\Framework\Renderer
           $permissionManager->checkPermission();
         }
 
+        // apps restricted to administrators (configuration access/administratorOnlyApps),
+        // also controllers otherwise permitted for all users (e.g. Help, About)
+        if ($controllerObject->requiresAuthenticatedUser && $authProvider->isUserInSession()) {
+          $permissionManager->checkControllerAppForActiveUser($controllerObject);
+        }
+
       } catch (NotEnoughPermissionsException $e) {
         /** @var NotEnoughPermissions */
         $controllerObject = $this->getController(NotEnoughPermissions::class);

@@ -42,6 +42,7 @@ class Loader extends \Hubleto\Erp\App
 
       '/^mail\/api\/mark-as-read\/?$/' => Controllers\Api\MarkAsRead::class,
       '/^mail\/api\/mark-as-unread\/?$/' => Controllers\Api\MarkAsUnread::class,
+      '/^mail\/api\/send\/?$/' => Controllers\Api\Send::class,
     ]);
 
     $this->cronManager()->addCron(Crons\GetMails::class);

@@ -2,9 +2,6 @@
 
 namespace Hubleto\App\Community\Notifications\EventListeners;
 
-use Hubleto\App\Community\Notifications\Sender;
-use Hubleto\Framework\Interfaces\ModelInterface;
-
 class EmailNotifications extends \Hubleto\Framework\EventListener implements \Hubleto\Framework\Interfaces\EventListenerInterface
 {
 

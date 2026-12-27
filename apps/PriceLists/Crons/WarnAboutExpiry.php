@@ -2,13 +2,13 @@
 
 namespace Hubleto\App\Community\PriceLists\Crons;
 
-use Hubleto\App\Community\Notifications\Sender;
+use Hubleto\App\Community\Notifications\Services\Sender;
 use Hubleto\App\Community\PriceLists\Models\PriceList;
 use Hubleto\App\Community\PriceLists\Services\Counter;
 
 /**
  * Notifies owners of price lists that are about to expire (within the setting expiryWarningDays).
- * Notifications are sent with Notifications\Sender.
+ * Notifications are sent with Notifications\Services\Sender.
  */
 class WarnAboutExpiry extends \Hubleto\Erp\Cron
 {

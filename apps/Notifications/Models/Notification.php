@@ -71,8 +71,6 @@ class Notification extends \Hubleto\Erp\Model
    */
   public function describeTable(): \Hubleto\Framework\Description\Table
   {
-    $folder = $this->router()->urlParamAsString('folder');
-
     $description = parent::describeTable();
 
     $description->ui['title'] = '';

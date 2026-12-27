@@ -4,7 +4,7 @@ namespace Hubleto\App\Community\Notifications\Automats\Actions;
 
 use Hubleto\App\Community\Automat\Interfaces\AutomatActionInterface;
 use Hubleto\App\Community\Automat\Services\ActionHelper;
-use Hubleto\App\Community\Notifications\Sender;
+use Hubleto\App\Community\Notifications\Services\Sender;
 use Hubleto\Erp\Core;
 
 /**

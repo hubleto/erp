@@ -1,7 +1,8 @@
 <?php
 
-namespace Hubleto\App\Community\Notifications;
+namespace Hubleto\App\Community\Notifications\Services;
 
+use Hubleto\App\Community\Notifications\Models\Notification;
 use Hubleto\Erp\Core;
 
 class Sender extends Core
@@ -36,7 +37,7 @@ class Sender extends Core
     $idUser = $this->authProvider()->getUserId();
 
     if ($idUser > 0 && $idTo > 0 && $idTo != $idUser) {
-      $mNotification = $this->getModel(Models\Notification::class);
+      $mNotification = $this->getModel(Notification::class);
       $notification = $mNotification->record->create([
         'priority' => $priority,
         'category' => $category,

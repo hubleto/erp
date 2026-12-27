@@ -11,6 +11,19 @@ class MyTasks extends \Hubleto\Erp\Controller
 {
   public bool $hideDefaultDesktop = true;
 
+  /**
+   * [Description for getConfigurationOptionsDescription]
+   *
+   * @return array
+   * 
+   */
+  public function getConfigurationOptionsDescription(): array
+  {
+    return [
+      [ 'variable' => 'userEmail', 'type' => 'email', 'default' => 'Current user', 'description' => 'Email of the user for which to daily digest.' ],
+    ];
+  }
+  
   public function prepareView(): void
   {
     parent::prepareView();
@@ -22,7 +35,7 @@ class MyTasks extends \Hubleto\Erp\Controller
     $mActivity = $this->getModel(Activity::class);
     $mUser = $this->getModel(User::class);
 
-    $employeeEmail = $this->router()->urlParamAsString("employeeEmail") != "" ? $this->router()->urlParamAsString("employeeEmail") : null;
+    $userEmail = $this->router()->urlParamAsString("userEmail") != "" ? $this->router()->urlParamAsString("userEmail") : null;
 
     $myTasks = $mTasks->record->prepareReadQuery()
       ->select(
@@ -74,28 +87,28 @@ class MyTasks extends \Hubleto\Erp\Controller
         $mTasks->getFullTableSqlName() . ".id_workflow_step"
       );
 
-    if (!empty($employeeEmail) && (
+    if (!empty($userEmail) && (
       $authProvider->userHasRole(User::TYPE_ADMINISTRATOR) ||
       $authProvider->userHasRole(User::TYPE_CHIEF_OFFICER) ||
       $authProvider->userHasRole(User::TYPE_MANAGER)
     )) {
-      $employee = $mUser->record->prepareReadQuery()
+      $user = $mUser->record->prepareReadQuery()
         ->select($mUser->getFullTableSqlName() . ".id", "first_name", "last_name")
-        ->where("email", $employeeEmail)
+        ->where("email", $userEmail)
         ->first()
         ?->toArray();
 
-      if ($employee) {
+      if ($user) {
         $myTasks->whereRaw(
           "(
             id_developer = ?
             OR " . "id_tester = ?
           )",
-          [$employee["id"], $employee["id"]]
+          [$user["id"], $user["id"]]
         );
-        $this->viewParams["employee"] = $employee["first_name"] . " " . $employee["last_name"];
+        $this->viewParams["user"] = $user["first_name"] . " " . $user["last_name"];
       } else {
-        $this->viewParams["employee"] = "N/A";
+        $this->viewParams["user"] = "N/A";
         $myTasks->whereRaw(
           "(
             id_developer = ?

@@ -73,7 +73,7 @@
         "Show/Hide details": "Zobrazit/Skrýt podrobnosti"
     },
     "Controllers\\Boards\\MonthlySummary": {
-        "No employee with email address '{{ employeeEmail }}' found.": "Zaměstnanec s e-mailovou adresou '{{ employeeEmail }}' nebyl nalezen.",
+        "No employee with email address '{{ userEmail }}' found.": "Zaměstnanec s e-mailovou adresou '{{ userEmail }}' nebyl nalezen.",
         "No summary available for this employee.": "Pro tohoto zaměstnance není dostupný žádný souhrn."
     },
     "Controllers\\Api\\DailyActivityChart": {

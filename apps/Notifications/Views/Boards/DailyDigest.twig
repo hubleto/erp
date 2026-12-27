@@ -1,0 +1,19 @@
+{% set digest = viewParams.dailyDigest %}
+{% set error = viewParams.error %}
+{% set user = viewParams.user %}
+
+{% if error %}
+  <div class="alert alert-danger">{{ error }}</div>
+{% elseif digest|length > 0 %}
+  <h1>{{ translate('Hi {{ name }}, here is your daily digest', {'name': user.nick ?? user.first_name}) }}</h1>
+  {% for appNamespace, items in digest %}
+    <h3>{$appNamespace}</h3>
+    {% for i in items %}
+      <div style='font-size:11pt;margin-bottom:0.25em;padding:0.25em;border:1px solid #EEEEEE;border-left:0.5em solid {{ item.color }}'>
+        <b>{{ item.category }}</b>
+        <a href='{{ viewParams.hubleto.env().projectUrl }}/{{ item.url }}'>{{ item.text }}</a><br/>
+        <small>{{ item.description }}</small>
+      </div>
+    {% endfor %}
+  {% endfor %}
+{% endif %}

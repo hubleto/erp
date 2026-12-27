@@ -10,6 +10,27 @@ class HoursByMonth extends \Hubleto\Erp\Controller
 {
   public bool $hideDefaultDesktop = true;
 
+  /**
+   * [Description for getConfigurationOptionsDescription]
+   *
+   * @return array
+   * 
+   */
+  public function getConfigurationOptionsDescription(): array
+  {
+    return [
+      [ 'variable' => 'userEmail', 'type' => 'email', 'default' => 'Current user', 'description' => 'Email of the user for which to daily digest.' ],
+      [ 'variable' => 'year', 'type' => 'number', 'default' => 'This year', 'description' => 'For which year to show the data.' ],
+      [ 'variable' => 'range', 'type' => 'number', 'default' => '30', 'description' => 'Number of days to show.' ],
+    ];
+  }
+  
+  /**
+   * [Description for prepareView]
+   *
+   * @return void
+   * 
+   */
   public function prepareView(): void
   {
     parent::prepareView();
@@ -19,7 +40,7 @@ class HoursByMonth extends \Hubleto\Erp\Controller
     $mTasks = $this->getModel(Activity::class);
     $mUser = $this->getModel(User::class);
 
-    $employeeEmail = $this->router()->urlParamAsString("employeeEmail") != "" ? $this->router()->urlParamAsString("employeeEmail") : null;
+    $userEmail = $this->router()->urlParamAsString("userEmail") != "" ? $this->router()->urlParamAsString("userEmail") : null;
     $year = $this->router()->urlParamAsInteger("year") > 0 ? $this->router()->urlParamAsString("year") : date("Y");
 
     $sortedMonths = [
@@ -43,23 +64,23 @@ class HoursByMonth extends \Hubleto\Erp\Controller
       ->groupBy(DB::raw("MONTH(date_worked)"))
     ;
 
-    if (!empty($employeeEmail) && (
+    if (!empty($userEmail) && (
       $authProvider->userHasRole(User::TYPE_ADMINISTRATOR) ||
       $authProvider->userHasRole(User::TYPE_CHIEF_OFFICER) ||
       $authProvider->userHasRole(User::TYPE_MANAGER)
     )) {
-      $employee = $mUser->record->prepareReadQuery()
+      $user = $mUser->record->prepareReadQuery()
         ->select($mUser->getFullTableSqlName().".id", "first_name", "last_name")
-        ->where("email", $employeeEmail)
+        ->where("email", $userEmail)
         ->first()
         ?->toArray()
       ;
 
-      if ($employee) {
-        $usersWorktimes->where("id_worker", $employee["id"]);
-        $this->viewParams["employee"] = $employee["first_name"] . " " . $employee["last_name"];
+      if ($user) {
+        $usersWorktimes->where("id_worker", $user["id"]);
+        $this->viewParams["user"] = $user["first_name"] . " " . $user["last_name"];
       } else {
-        $this->viewParams["employee"] = "N/A";
+        $this->viewParams["user"] = "N/A";
         $usersWorktimes->where("id_worker", $authProvider->getUserId());
       }
     } else {

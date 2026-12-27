@@ -2,6 +2,8 @@
 
 namespace Hubleto\App\Community\Calendar\Integrations;
 
+use Hubleto\App\Community\Calendar\Controllers\Boards\Reminders;
+use Hubleto\App\Community\Dashboards\Services\Integrations;
 /**
  * Boards of the Calendar app for dashboards (Dashboards app). Initialized by the Dashboards app when it needs it.
  */
@@ -21,11 +23,13 @@ class Dashboards extends \Hubleto\Erp\Core
   {
     $this->app = $app;
 
-    $boards = $this->getService(\Hubleto\App\Community\Dashboards\Services\Integrations::class);
+    /** @var Integrations */
+    $boards = $this->getService(Integrations::class);
     $boards->addBoard(
       $this->app,
       $this->app->translate('Reminders'),
-      'calendar/boards/reminders'
+      'calendar/boards/reminders',
+      Reminders::class,
     );
   }
 

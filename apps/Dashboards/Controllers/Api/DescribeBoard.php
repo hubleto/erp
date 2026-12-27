@@ -17,7 +17,7 @@ class DescribeBoard extends \Hubleto\Erp\Controllers\ApiController
 
     if (empty($urlSlug)) throw new \Exception('Empty urlSlug.');
 
-    /** @var Boards */
+    /** @var Integrations */
     $integrations = $this->getService(Integrations::class);
     $boards = $integrations->getBoards();
 
@@ -33,8 +33,14 @@ class DescribeBoard extends \Hubleto\Erp\Controllers\ApiController
     /** @var DashboardController */
     $controller = $this->getService($controllerClass);
 
+    if (method_exists($controller, 'getConfigurationOptionsDescription')) {
+      $options = $controller->getConfigurationOptionsDescription();
+    } else {
+      throw new \Exception('Unable to load description for ' . $urlSlug . '.');
+    }
+
     return [
-      'options' => $controller->getConfigurationOptionsDescription(),
+      'options' => $options,
     ];
   }
 }

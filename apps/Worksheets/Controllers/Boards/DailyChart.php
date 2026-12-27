@@ -13,7 +13,7 @@ class DailyChart extends \Hubleto\App\Community\Dashboards\Controller
   {
     return [
       [ 'variable' => 'quota', 'type' => 'float', 'default' => 8, 'description' => 'Daily quota in hours.' ],
-      [ 'variable' => 'employeeEmail', 'type' => 'email', 'default' => 'Current user', 'description' => 'Email of the user for which to display data.' ],
+      [ 'variable' => 'userEmail', 'type' => 'email', 'default' => 'Current user', 'description' => 'Email of the user for which to display data.' ],
       [ 'variable' => 'range', 'type' => 'number', 'default' => '30', 'description' => 'Number of days to display.' ],
     ];
   }
@@ -28,7 +28,7 @@ class DailyChart extends \Hubleto\App\Community\Dashboards\Controller
     $mUser = $this->getModel(User::class);
 
     $quota = $this->router()->urlParamAsFloat("quota") > 0 ? $this->router()->urlParamAsFloat("quota") : 8;
-    $employeeEmail = $this->router()->urlParamAsString("employeeEmail") != "" ? $this->router()->urlParamAsString("employeeEmail") : null;
+    $userEmail = $this->router()->urlParamAsString("userEmail") != "" ? $this->router()->urlParamAsString("userEmail") : null;
     $range = $this->router()->urlParamAsInteger("range") > 0 ? $this->router()->urlParamAsInteger("range") : 30;
     $today = date("Y-m-d");
     $dateStart = date("Y-m-d", strtotime("-".$range." days", strtotime($today)));
@@ -57,23 +57,23 @@ class DailyChart extends \Hubleto\App\Community\Dashboards\Controller
       ->with("TASK.PROJECTS")
     ;
 
-    if (!empty($employeeEmail) && (
+    if (!empty($userEmail) && (
       $authProvider->userHasRole(User::TYPE_ADMINISTRATOR) ||
       $authProvider->userHasRole(User::TYPE_CHIEF_OFFICER) ||
       $authProvider->userHasRole(User::TYPE_MANAGER)
     )) {
-      $employee = $mUser->record->prepareReadQuery()
+      $user = $mUser->record->prepareReadQuery()
         ->select($mUser->getFullTableSqlName().".id", "first_name", "last_name")
-        ->where("email", $employeeEmail)
+        ->where("email", $userEmail)
         ->first()
         ?->toArray()
       ;
 
-      if ($employee) {
-        $activities->where("id_worker",$employee["id"]);
-        $this->viewParams["employee"] = $employee["first_name"] . " " . $employee["last_name"];
+      if ($user) {
+        $activities->where("id_worker",$user["id"]);
+        $this->viewParams["user"] = $user["first_name"] . " " . $user["last_name"];
       } else {
-        $this->viewParams["employee"] = "N/A";
+        $this->viewParams["user"] = "N/A";
         $activities->where("id_worker", $authProvider->getUserId());
       }
     } else {

@@ -18,8 +18,6 @@ class Loader extends \Hubleto\Erp\App
     // routes
     $this->getService(Routes::class)->init($this);
 
-    $this->cronManager()->addCron(Crons\DailyDigest::class);
-
     $this->eventManager()->addEventListener(
       'onModelAfterUpdate',
       $this->getService(EventListeners\NotifyUpdatedRecord::class)

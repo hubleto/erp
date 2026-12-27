@@ -26,6 +26,7 @@ class Routes extends \Hubleto\Erp\Core
       '/^notifications\/settings\/?$/' => Controllers\Settings::class,
       '/^notifications\/api\/mark-as-read\/?$/' => Controllers\Api\MarkAsRead::class,
       '/^notifications\/api\/mark-as-unread\/?$/' => Controllers\Api\MarkAsUnread::class,
+      '/^notifications\/boards\/daily-digest\/?$/' => Controllers\Boards\DailyDigest::class,
     ]);
   }
 

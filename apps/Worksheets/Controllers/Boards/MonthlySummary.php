@@ -12,7 +12,7 @@ class MonthlySummary extends \Hubleto\App\Community\Dashboards\Controller
   public function getConfigurationOptionsDescription(): array
   {
     return [
-      [ 'variable' => 'employeeEmail', 'type' => 'email', 'default' => 'Current user', 'description' => 'Email of the user for which to display data.' ],
+      [ 'variable' => 'userEmail', 'type' => 'email', 'default' => 'Current user', 'description' => 'Email of the user for which to display data.' ],
     ];
   }
 
@@ -25,13 +25,13 @@ class MonthlySummary extends \Hubleto\App\Community\Dashboards\Controller
     $mActivity = $this->getModel(Activity::class);
     $mUser = $this->getModel(User::class);
 
-    $employeeEmail = $this->router()->urlParamAsString("employeeEmail", $authProvider->getUserEmail());
+    $userEmail = $this->router()->urlParamAsString("userEmail", $authProvider->getUserEmail());
 
-    $employee = $mUser->record->where('email', $employeeEmail)->first();
+    $user = $mUser->record->where('email', $userEmail)->first();
 
     $summary = null;
     
-    if ($employee) {
+    if ($user) {
       $summary = $mActivity->record
         ->selectRaw("
           sum(`worked_hours`) as `worked_hours_total`,
@@ -39,7 +39,7 @@ class MonthlySummary extends \Hubleto\App\Community\Dashboards\Controller
           year(`date_worked`) as `year`
         ")
         ->where("date_worked", ">=", date("Y-m-01", strtotime("-1 year")))
-        ->where("id_worker", $employee["id"])
+        ->where("id_worker", $user["id"])
         ->groupByRaw("year, month")
         ->orderByRaw("year desc, month desc")
         ->get()
@@ -47,8 +47,8 @@ class MonthlySummary extends \Hubleto\App\Community\Dashboards\Controller
     }
 
     $this->viewParams["summary"] = $summary;
-    $this->viewParams["employee"] = $employee;
-    $this->viewParams["employeeEmail"] = $employeeEmail;
+    $this->viewParams["user"] = $user;
+    $this->viewParams["userEmail"] = $userEmail;
 
     $this->setView('@Hubleto:App:Community:Worksheets/Boards/MonthlySummary.twig');
   }

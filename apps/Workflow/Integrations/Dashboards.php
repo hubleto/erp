@@ -2,6 +2,9 @@
 
 namespace Hubleto\App\Community\Workflow\Integrations;
 
+use Hubleto\App\Community\Dashboards\Services\Integrations;
+use Hubleto\App\Community\Workflow\Controllers\Boards\ItemsWithNotUpdatedStep;
+
 /**
  * Boards of the Workflow app for dashboards (Dashboards app). Initialized by the Dashboards app when it needs it.
  */
@@ -21,12 +24,13 @@ class Dashboards extends \Hubleto\Erp\Core
   {
     $this->app = $app;
 
-    /** @var \Hubleto\App\Community\Dashboards\Services\Integrations */
-    $dashboardsIntegrations = $this->getService(\Hubleto\App\Community\Dashboards\Services\Integrations::class);
+    /** @var Integrations */
+    $dashboardsIntegrations = $this->getService(Integrations::class);
     $dashboardsIntegrations->addBoard(
       $this->app,
       $this->app->translate('Items with not updated step'),
-      'workflow/boards/items-with-not-updated-step'
+      'workflow/boards/items-with-not-updated-step',
+      ItemsWithNotUpdatedStep::class
     );
   }
 

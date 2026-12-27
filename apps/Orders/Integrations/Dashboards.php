@@ -2,6 +2,9 @@
 
 namespace Hubleto\App\Community\Orders\Integrations;
 
+use Hubleto\App\Community\Orders\Controllers\Boards\OrderWarnings;
+use Hubleto\App\Community\Dashboards\Services\Integrations;
+
 /**
  * Boards of the Orders app for dashboards (Dashboards app). Initialized by the Dashboards app when it needs it.
  */
@@ -21,9 +24,14 @@ class Dashboards extends \Hubleto\Erp\Core
   {
     $this->app = $app;
 
-    /** @var \Hubleto\App\Community\Dashboards\Services\Integrations $dashboardsIntegrations */
-    $dashboardsIntegrations = $this->getService(\Hubleto\App\Community\Dashboards\Services\Integrations::class);
-    $dashboardsIntegrations->addBoard($this->app, $this->app->translate('Order warnings'), 'orders/boards/order-warnings');
+    /** @var Integrations $dashboardsIntegrations */
+    $dashboardsIntegrations = $this->getService(Integrations::class);
+    $dashboardsIntegrations->addBoard(
+      $this->app,
+      $this->app->translate('Order warnings'),
+      'orders/boards/order-warnings',
+      OrderWarnings::class
+    );
   }
 
 }

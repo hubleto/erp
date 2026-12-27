@@ -73,7 +73,7 @@
         "Show/Hide details": "Mostrar/Ocultar detalles"
     },
     "Controllers\\Boards\\MonthlySummary": {
-        "No employee with email address '{{ employeeEmail }}' found.": "No se encontró ningún empleado con el correo '{{ employeeEmail }}'.",
+        "No employee with email address '{{ userEmail }}' found.": "No se encontró ningún empleado con el correo '{{ userEmail }}'.",
         "No summary available for this employee.": "No hay resumen disponible para este empleado."
     },
     "Controllers\\Api\\DailyActivityChart": {

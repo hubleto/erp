@@ -8,6 +8,8 @@ use Hubleto\App\Community\Notifications\Services\Sender;
 class AddNotification extends \Hubleto\Erp\Controllers\ApiController
 {
 
+  public bool $restAccessEnabled = true;
+
   public array $parameters = [
     'model' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the notification.'],
     'recordId' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the notification.'],
@@ -21,7 +23,7 @@ class AddNotification extends \Hubleto\Erp\Controllers\ApiController
   {
 
     $model = $this->router()->urlParamAsString('model', '');
-    $recordId = $this->router()->urlParamAsInteger('recordId', '');
+    $recordId = $this->router()->urlParamAsInteger('recordId', 0);
     $userEmail = $this->router()->urlParamAsString('userEmail', '');
     $subject = $this->router()->urlParamAsString('subject', '');
     $body = $this->router()->urlParamAsString('body', '');

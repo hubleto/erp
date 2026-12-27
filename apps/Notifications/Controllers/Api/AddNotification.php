@@ -13,7 +13,7 @@ class AddNotification extends \Hubleto\Erp\Controllers\ApiController
   public array $parameters = [
     'model' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the notification.'],
     'recordId' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the notification.'],
-    'userEmail' => ['type' => 'string', 'required' => true, 'description' => 'ID of the notification.'],
+    'recipientEmail' => ['type' => 'string', 'required' => true, 'description' => 'ID of the notification.'],
     'subject' => ['type' => 'string', 'required' => true, 'description' => 'ID of the notification.'],
     'body' => ['type' => 'string', 'required' => true, 'description' => 'ID of the notification.'],
     'color' => ['type' => 'string', 'required' => true, 'description' => 'ID of the notification.'],
@@ -24,7 +24,7 @@ class AddNotification extends \Hubleto\Erp\Controllers\ApiController
 
     $model = $this->router()->urlParamAsString('model', '');
     $recordId = $this->router()->urlParamAsInteger('recordId', 0);
-    $userEmail = $this->router()->urlParamAsString('userEmail', '');
+    $recipientEmail = $this->router()->urlParamAsString('recipientEmail', '');
     $subject = $this->router()->urlParamAsString('subject', '');
     $body = $this->router()->urlParamAsString('body', '');
     $color = $this->router()->urlParamAsString('color', '');
@@ -32,9 +32,9 @@ class AddNotification extends \Hubleto\Erp\Controllers\ApiController
     $idRecipient = 0;
 
     $mUser = $this->getModel(User::class);
-    $user = $mUser->record->where('email', $userEmail)->first()?->toArray();
+    $recipient = $mUser->record->where('email', $recipientEmail)->first()?->toArray();
 
-    if ($user && $user['id'] > 0) $idRecipient = $user['id'];
+    if ($recipient && $recipient['id'] > 0) $idRecipient = $recipient['id'];
 
     if ($idRecipient <= 0) throw new \Exception('Unknown recipient.');
 

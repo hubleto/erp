@@ -84,6 +84,7 @@ class Home extends \Hubleto\Erp\Controller
     $this->viewParams['didYouKnow'] = $this->translate(self::DID_YOU_KNOW[rand(0, count(self::DID_YOU_KNOW) - 1)]);
     $this->viewParams['appsInSidebar'] = $appsInSidebar;
     $this->viewParams['welcomeScreenMessages'] = $welcomeScreenMessages;
+    $this->viewParams['sidebarBadgeNumbers'] = $sidebarService->getBadgeNumbers();
 
     $this->setView('@Hubleto:App:Community:Desktop/Home.twig');
   }

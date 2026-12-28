@@ -8,6 +8,8 @@ use Hubleto\App\Community\Automat\Automats\Actions\UpdateRecord;
 use Hubleto\App\Community\Automat\Automats\Evaluators\RecordCompare;
 use Hubleto\App\Community\Automat\Automats\Evaluators\WorkflowCompare;
 use Hubleto\App\Community\Deals\Models\Deal;
+use Hubleto\App\Community\Notifications\Automats\Triggers\OnNotificationCreated;
+use Hubleto\App\Community\Notifications\Models\Notification;
 use Hubleto\App\Community\Tasks\Models\Task;
 
 /**
@@ -32,6 +34,21 @@ class Automat extends \Hubleto\Erp\Core
 
     /** @var \Hubleto\App\Community\Automat\Services\Integrations */
     $automatIntegrations = $this->getService(\Hubleto\App\Community\Automat\Services\Integrations::class);
+
+
+    $automatIntegrations->addTrigger($this->app, [
+      'trigger' => OnNotificationCreated::TRIGGER,
+      'listener' => OnNotificationCreated::class,
+      'title' => $this->app->translate('A notification is created'),
+      'icon' => 'fas fa-paper-plane',
+      'description' => $this->app->translate('A notification is created either manually or via API.'),
+      'summary' => $this->app->translate('a notification is created'),
+      'model' => Notification::class,
+      'arguments' => [
+        [ 'name' => 'updatedRecord', 'description' => $this->app->translate('The campaign.') ],
+      ],
+      'noConditionsText' => $this->app->translate('No conditions yet. Without conditions, the actions run every time a notification is created.'),
+    ]);
 
     $automatIntegrations->addAction($this->app, [
       'action' => CreateNotification::class,

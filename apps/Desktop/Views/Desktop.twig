@@ -17,8 +17,8 @@
       <span class="text">{{ app.manifest.nameTranslated }}</span>
       {% if badgeNumber > 0 %}
         <div
-          id="app_btn_{{ app.manifest.namespace|replace({'\\': '_'}) }}"
           class="notification-badge loaded"
+          data-app="{{ app.manifest.namespace|replace({'\\': '_'}) }}"
         >{{ badgeNumber }}</div>
       {% endif %}
     </a>

@@ -17,6 +17,9 @@ class SavePermissions extends \Hubleto\Erp\Controllers\ApiController
 
   public function renderJson(): array
   {
+    // credit goes to: miielp
+    $this->permissionsManager()->throwIfNotAdministrator();
+
     $roleId = $this->router()->urlParamAsInteger("roleId");
     $rolePermissions = $this->router()->urlParamAsArray("permissions");
     $roleTitle = $this->router()->urlParamAsString("roleTitle");

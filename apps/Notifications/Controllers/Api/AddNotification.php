@@ -11,7 +11,7 @@ class AddNotification extends \Hubleto\Erp\Controllers\ApiController
   public bool $restAccessEnabled = true;
 
   public array $parameters = [
-    'model' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the notification.'],
+    'model' => ['type' => 'string', 'required' => true, 'description' => 'ID of the notification.'],
     'recordId' => ['type' => 'integer', 'required' => true, 'description' => 'ID of the notification.'],
     'recipientEmail' => ['type' => 'string', 'required' => true, 'description' => 'ID of the notification.'],
     'subject' => ['type' => 'string', 'required' => true, 'description' => 'ID of the notification.'],

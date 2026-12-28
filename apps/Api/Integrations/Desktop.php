@@ -2,6 +2,8 @@
 
 namespace Hubleto\App\Community\Api\Integrations;
 
+use Hubleto\App\Community\Api\Services\Counter;
+
 /**
  * Integration of the Api app with the Desktop app: items of the app menu and the second sidebar. Initialized by the Desktop app when it needs it.
  */
@@ -52,6 +54,46 @@ class Desktop extends \Hubleto\Erp\Core
         ' . $this->app->secondSidebarButton('api/how-to-use', 'fas fa-book', 'How to use API') . '
       </div>
     ';
+  }
+
+  /**
+   * Returns the number shown in the badge of the app in the sidebar. Called by the Desktop app.
+   *
+   * @return int
+   */
+  public function getSidebarBadgeNumber(): int
+  {
+    /** @var Counter */
+    $counter = $this->getService(Counter::class);
+    return $counter->keysExpired() + $counter->keysExpiringSoon();
+  }
+
+  /**
+   * Renders alerts of the app. Called by the Desktop app when the app is activated.
+   *
+   * @return string
+   */
+  public function renderAlerts(): string
+  {
+    /** @var Counter */
+    $counter = $this->getService(Counter::class);
+
+    $keysExpired = $counter->keysExpired();
+    $keysExpiringSoon = $counter->keysExpiringSoon();
+
+    return 
+      ''
+      . ($keysExpired > 0 ? '
+        <a href="' . $this->env()->projectUrl . '/api/keys">'
+          . $keysExpired . ' ' . $this->app->translate('expired keys')
+        . '</a><br/>
+      ' : '')
+      . ($keysExpiringSoon > 0 ? '
+        <a href="' . $this->env()->projectUrl . '/api/keys">'
+          . $keysExpiringSoon . ' ' . $this->app->translate('keys expiring soon')
+        . '</a><br/>
+      ' : '')
+    ;
   }
 
 }

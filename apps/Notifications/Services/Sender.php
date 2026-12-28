@@ -52,6 +52,12 @@ class Sender extends Core
         'model' => $model,
         'record_id' => $recordId,
       ])->toArray();
+
+      $this->eventManager()->fire(
+        'onNotificationCreated',
+        [ $notification->toArray() ]
+      );
+
       return $notification;
     } else {
       return false;

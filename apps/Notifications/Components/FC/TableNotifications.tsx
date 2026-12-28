@@ -61,7 +61,7 @@ const TableNotifications = (props: TableNotificationsProps) => {
     parentApp={parentApp}
     model={parentApp + '/Models/Notification'}
     endpointParams={{folder: props.folder}}
-    baseUrlSlug='parent-app-slug/same-url-slug-as-in-form'
+    baseUrlSlug='notifications'
     view='cards'
     formModalProps={{type: 'right wide'}}
     formDefaultValues={{folder: props.folder}}

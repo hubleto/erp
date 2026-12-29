@@ -55,7 +55,7 @@ class Sender extends Core
 
       $this->eventManager()->fire(
         'onNotificationCreated',
-        [ $notification->toArray() ]
+        [ $notification ]
       );
 
       return $notification;

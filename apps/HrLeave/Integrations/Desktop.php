@@ -34,7 +34,7 @@ class Desktop extends \Hubleto\Erp\Core
       <div class="app-sidebar-buttons">
         ' . $this->app->secondSidebarButton('hr-leave/requests', 'fas fa-file-circle-check', 'Leave requests') . '
         ' . $this->app->secondSidebarButton('hr-leave/types', 'fas fa-list-check', 'Leave types') . '
-        ' . $this->app->secondSidebarButton('hr-leave/balances', 'fas fa-scale-balanced', 'Entitlements') . '
+        ' . $this->app->secondSidebarButton('hr-leave', 'fas fa-scale-balanced', 'Entitlements') . '
         ' . $this->app->secondSidebarButton('calendar?show=hr-leave', 'fas fa-calendar-days', 'Leave calendar') . '
       </div>
     ';

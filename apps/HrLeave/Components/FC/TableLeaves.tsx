@@ -9,7 +9,7 @@ const TableLeaves = (props: TableProps) => <Table
   componentName={componentName}
   parentApp={parentApp}
   model={parentApp + '/Models/Leave'}
-  baseUrlSlug='hr-leaves'
+  baseUrlSlug='hr-leave'
   formModalProps={{type: 'right wide'}}
   renderForm={(table: TableMeta) => <FormLeave {...table.getDefaultFormProps()} />}
   {...props}

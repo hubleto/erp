@@ -136,8 +136,6 @@ class Desktop extends \Hubleto\Erp\Controller
 
     $this->viewParams = $viewParams;
 
-    $this->viewParams['sidebarBadgeNumbers'] = $this->getService(Sidebar::class)->getBadgeNumbers();
-
     $this->setView('@Hubleto:App:Community:Desktop/Desktop.twig');
   }
 

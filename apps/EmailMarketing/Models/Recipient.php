@@ -10,6 +10,7 @@ use Hubleto\Framework\Db\Column\Virtual;
 use Hubleto\Framework\Db\Column\Varchar;
 use Hubleto\Framework\Db\Column\Json;
 use Hubleto\App\Community\Contacts\Models\Contact;
+use Hubleto\App\Community\Contacts\Models\Value;
 use Hubleto\App\Community\Mail\Models\Mail;
 
 class Recipient extends \Hubleto\Erp\Model
@@ -139,6 +140,40 @@ class Recipient extends \Hubleto\Erp\Model
   //   return 1;
   // }
 
+
+  public function onBeforeCreate(array $record): array
+  {
+    return parent::onBeforeCreate($this->fillEmailFromContact($record));
+  }
+
+  public function onBeforeUpdate(array $record): array
+  {
+    // A partial update does not contain the email, so it must not be replaced.
+    if (array_key_exists('email', $record)) $record = $this->fillEmailFromContact($record);
+    return parent::onBeforeUpdate($record);
+  }
+
+  /**
+   * Uses the first email address of the selected contact when the recipient has no email.
+   * Recipients without an email are skipped when the campaign is sent.
+   */
+  private function fillEmailFromContact(array $record): array
+  {
+    $idContact = (int) ($record['id_contact'] ?? 0);
+    if ($idContact <= 0 || !empty($record['email'])) return $record;
+
+    /** @var Value */
+    $mValue = $this->getModel(Value::class);
+    $contactEmail = $mValue->record
+      ->where('id_contact', $idContact)
+      ->where('type', 'email')
+      ->orderBy('id')
+      ->first();
+
+    if ($contactEmail) $record['email'] = $contactEmail->value;
+
+    return $record;
+  }
 
   public function onBeforeDelete(int $id): int
   {

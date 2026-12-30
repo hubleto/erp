@@ -11,13 +11,22 @@ const componentName = 'FormFile'; // must be the same as the exported const
 const parentApp = 'Hubleto/App/Community/Documents';
 const T = new Translator(parentApp + '/Loader', 'Components/' + componentName);
 
+// Browsers download other types instead of showing them.
+const previewableExtensions = ['pdf', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'txt'];
+
 /** TabDefault */
 const TabDefault = (props: FormFileProps) => {
   const form = React.useContext(FormMetaContext);
   const uid: string = useRecordField('uid', '');
+  const file: any = useRecordField('file', '');
   const hyperlink: string = useRecordField('hyperlink', '');
   const FOLDER: any = useRecordField('FOLDER', {});
-  const downloadUrl = hyperlink ?? globalThis.hubleto.config.projectUrl + '/documents/files/download?fld=' + (FOLDER.uid ?? '') + '&file=' + uid;
+  const uploadedFileUrl = globalThis.hubleto.config.projectUrl + '/documents/files/download?fld=' + (FOLDER.uid ?? '') + '&fil=' + uid;
+  const downloadUrl = hyperlink ? hyperlink : uploadedFileUrl;
+
+  // A newly chosen file is an object until it is saved, so it has no preview yet.
+  const fileExtension = typeof file === 'string' ? file.split('.').pop().toLowerCase() : '';
+  const showPreview = hyperlink || previewableExtensions.includes(fileExtension);
 
   return <div className='flex gap-2 h-full'>
     <div className='flex-1'>
@@ -37,14 +46,14 @@ const TabDefault = (props: FormFileProps) => {
         </a>
       </div>
     </div>
-    <div className='flex-2'>
+    {showPreview ? <div className='flex-2'>
       <div className='card h-full'>
         <div className='card-header'>{T.translate('Preview')}</div>
         <div className='card-body h-full'>
           <iframe className='w-full h-full' src={downloadUrl}></iframe>
         </div>
       </div>
-    </div>
+    </div> : null}
   </div>;
 }
 

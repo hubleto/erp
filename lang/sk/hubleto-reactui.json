@@ -55,6 +55,25 @@
         "Last update: {{ date }} by {{ user }}": "Posledná aktualizácia: {{ date }} od {{ user }}",
         "unknown": "neznámy"
     },
+    "Components\\Inputs\\DateTime": {
+        "Quick choice": "Rýchly výber",
+        "+1 week": "+1 týždeň",
+        "+1 month": "+1 mesiac",
+        "+1 year": "+1 rok",
+        "-1 week": "-1 týždeň",
+        "-1 month": "-1 mesiac",
+        "Start of this week": "Začiatok tohto týždňa",
+        "End of this week": "Koniec tohto týždňa",
+        "Start of this month": "Začiatok tohto mesiaca",
+        "End of this month": "Koniec tohto mesiaca",
+        "Start of next month": "Začiatok budúceho mesiaca",
+        "End of next month": "Koniec budúceho mesiaca",
+        "Start of last month": "Začiatok minulého mesiaca",
+        "End of last month": "Koniec minulého mesiaca",
+        "Start of this year": "Začiatok tohto roka",
+        "End of this year": "Koniec tohto roka",
+        "-1 year": "-1 rok"
+    },
     "Components\\Inputs\\File": {
         "Browse": "Prehľadávať"
     }

@@ -118,7 +118,7 @@ class TestCase extends \PHPUnit\Framework\TestCase
     $this->_testRouteContainsAppMainTitle($modelBaseUrl . '/add');
     $this->_testRouteDoesNotContainError($modelBaseUrl . '/add');
     $this->_testRouteDoesNotContainError(
-      $modelBaseUrl . 'customers/{{ id }}',
+      $modelBaseUrl . '/{{ id }}',
       ['id' => $this->generateRandomIds(100)]
     );
 

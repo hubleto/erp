@@ -6,7 +6,7 @@ class View extends \Hubleto\Erp\Cli\Agent\Command
 {
   public function run(): void
   {
-    $appNamespace = (string) ($this->arguments[3] ?? '');
+    $appNamespace = $this->appManager()->sanitizeAppNamespace((string) ($this->arguments[3] ?? ''));
     $view = (string) ($this->arguments[4] ?? '');
     $force = (bool) ($this->arguments[5] ?? false);
 
@@ -25,7 +25,7 @@ class View extends \Hubleto\Erp\Cli\Agent\Command
       throw new \Exception("App '{$appNamespace}' does not exist or is not installed.");
     }
 
-    if (is_file($app->srcFolder . '/Views/' . $view . '.php') && !$force) {
+    if (is_file($app->srcFolder . '/Views/' . $view . '.twig') && !$force) {
       throw new \Exception("View '{$view}' already exists in app '{$appNamespace}'. Use 'force' to overwrite existing files.");
     }
 
@@ -33,7 +33,7 @@ class View extends \Hubleto\Erp\Cli\Agent\Command
     $this->renderer()->addNamespace($tplFolder, 'snippets');
 
     if (!is_dir($app->srcFolder . '/Views')) {
-      mkdir($app->srcFolder . '/Viewss');
+      mkdir($app->srcFolder . '/Views');
     }
     file_put_contents($app->srcFolder . '/Views/' . $view . '.twig', $this->renderer()->renderView('@snippets/View.twig.twig'));
 

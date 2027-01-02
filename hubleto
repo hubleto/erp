@@ -37,6 +37,7 @@ if (!empty($action)) {
           case 'list': $command = $hubleto->getService(\Hubleto\Erp\Cli\Agent\App\ListInstalled::class)->setArguments($argv); break;
           case 'install': $command = $hubleto->getService(\Hubleto\Erp\Cli\Agent\App\Install::class)->setArguments($argv); break;
           case 'disable': $command = $hubleto->getService(\Hubleto\Erp\Cli\Agent\App\Disable::class)->setArguments($argv); break;
+          case 'test': $command = $hubleto->getService(\Hubleto\Erp\Cli\Agent\App\Test::class)->setArguments($argv); break;
           case 'reset-all': $command = $hubleto->getService(\Hubleto\Erp\Cli\Agent\App\ResetAll::class)->setArguments($argv); break;
           case 'create': $command = $hubleto->getService(\Hubleto\Erp\Cli\Agent\App\Create::class)->setArguments($argv); break;
         }

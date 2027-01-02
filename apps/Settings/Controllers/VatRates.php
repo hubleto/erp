@@ -17,6 +17,6 @@ class VatRates extends \Hubleto\Erp\Controller
   public function prepareView(): void
   {
     parent::prepareView();
-    $this->setView('@Hubleto:App:Custom:Settings/VatRates.twig');
+    $this->setView('@Hubleto:App:Community:Settings/VatRates.twig');
   }
 }

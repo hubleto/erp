@@ -43,6 +43,7 @@ class Desktop extends \Hubleto\Erp\Core
         ' . $this->app->secondSidebarButton('settings/apps', 'fas fa-puzzle-piece', 'Apps') . '
         ' . ($hasCloudApp ? $this->app->secondSidebarButton('cloud', 'fas fa-cloud', 'Account') : '') . '
         ' . $this->app->secondSidebarButton('settings/localization', 'fas fa-earth-europe', 'Localization') . '
+        ' . $this->app->secondSidebarButton('settings/theme', 'fas fa-palette', 'Theme') . '
         <br/>
         ' . $this->app->secondSidebarButton('settings/teams', 'fas fa-users', 'Teams') . '
         ' . $this->app->secondSidebarButton('settings/sidebar', 'fas fa-bars', 'Sidebar') . '

@@ -25,7 +25,7 @@ const TabDefault = (props: FormLeadProps) => {
   const form: FormMeta = React.useContext(FormMetaContext);
   const ACTIVITIES: any = useRecordField('ACTIVITIES', {});
   const TAGS: Array<any> = useRecordField('TAGS', []);
-  const status: number = useRecordField('status', 0);
+  const DEAL: any = useRecordField('DEAL', null);
   const isClosed: boolean = useRecordField('is_closed', false);
 
   let nextActivity: any = null;
@@ -72,7 +72,8 @@ const TabDefault = (props: FormLeadProps) => {
         ></InputTags>
       </Input>
       <Input field='note' customInputProps={{cssClass: 'bg-yellow-50 dark:bg-slate-600', readonly: isClosed}} />
-      {status == 4 ? <Input field='lost_reason' customInputProps={{readonly: isClosed}} />: null}
+      {/* leads have no "lost" status: a lead closed without a deal is lost, so the reason stays editable when the lead is closed */}
+      {isClosed && !DEAL ? <Input field='lost_reason' readonly={false} customInputProps={{readonly: false}} /> : null}
     </div>
     <div className='flex-1'>
       {form.id > 0 ? <>

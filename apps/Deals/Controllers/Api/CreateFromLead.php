@@ -41,7 +41,7 @@ class CreateFromLead extends \Hubleto\Erp\Controllers\ApiController
     try {
       $lead = $mLead->record->where("id", $idLead)->first();
 
-      $deal = $mDeal->record->recordCreate([
+      $deal = $mDeal->record->recordCreate($mWorkflow->applyDefaultWorkflow([
         "identifier" => $lead->identifier,
         "title" => $lead->title,
         "id_customer" => $lead->id_customer,
@@ -55,9 +55,7 @@ class CreateFromLead extends \Hubleto\Erp\Controllers\ApiController
         "source_channel" => $lead->source_channel,
         "id_lead" => $lead->id,
         "deal_result" => $mDeal::RESULT_UNKNOWN,
-      ]);
-
-      $deal = $mWorkflow->applyDefaultWorkflow($deal, 'deals');
+      ], 'deals'));
 
       $mDealLead->record->recordCreate([
         'id_deal' => $deal['id'],

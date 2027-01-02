@@ -31,4 +31,4 @@ class SettingsApp extends App {
 }
 
 // register app
-globalThis.hubleto.registerApp('Hubleto/App/Custom/Settings', new SettingsApp());
+globalThis.hubleto.registerApp('Hubleto/App/Community/Settings', new SettingsApp());

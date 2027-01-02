@@ -1,5 +1,6 @@
 {
     "manifest": {
+        "Theme": "Tema",
         "Settings": "Configuración",
         "Settings and control panel for your Hubleto.": "Panel de control y configuración para su Hubleto.",
         "Settings and tools": "Configuración y herramientas",

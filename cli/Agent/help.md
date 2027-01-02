@@ -15,7 +15,7 @@
 | app install <appNamespace> [force]       | Install specified app. If force set to true, app will be reinstalled.            |
 | app test <appNamespace> <testName>       | Run one test. ONLY FOR DEVELOPMENT! MAY MODIFY YOUR DATA.                        |
 | app test <appNamespace>                  | Run all tests in <appNamespace>. ONLY FOR DEVELOPMENT! MAY MODIFY YOUR DATA.     |
-| app reset-all                            | Re-install all apps their 'factory' state.                                       |
+| app reset-all                            | Re-install all apps in their 'factory' state. ERASES ALL DATA AND USERS!         |
 | app list                                 | List all installed apps.                                                         |
 |                                          |                                                                                  |
 | create app <appNamespace>                | Synonym for `app create` command.                                                |

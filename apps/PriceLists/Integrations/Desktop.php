@@ -34,7 +34,7 @@ class Desktop extends \Hubleto\Erp\Core
     return [
       ['url' => 'price-lists', 'title' => $this->app->translate('Price lists'), 'icon' => 'fas fa-tags'],
       ['url' => 'price-lists/items', 'title' => $this->app->translate('Prices'), 'icon' => 'fas fa-list'],
-      ['url' => 'price-lists/vat-rates', 'title' => $this->app->translate('VAT rates'), 'icon' => 'fas fa-receipt'],
+      ['url' => 'settings/vat-rates', 'title' => $this->app->translate('VAT rates'), 'icon' => 'fas fa-receipt'],
       ['url' => 'price-lists/simulator', 'title' => $this->app->translate('Price simulator'), 'icon' => 'fas fa-flask'],
     ];
   }
@@ -57,8 +57,8 @@ class Desktop extends \Hubleto\Erp\Core
         ' . $this->app->secondSidebarButton('price-lists/items', 'fas fa-list', 'Prices') . '
         ' . $this->app->secondSidebarButton('price-lists/assignments', 'fas fa-link', 'Assignments') . '
         ' . $this->app->secondSidebarButton('price-lists/rules', 'fas fa-percent', 'Rules') . '
-        ' . $this->app->secondSidebarButton('price-lists/currency-rates', 'fas fa-coins', 'Currency rates') . '
-        ' . $this->app->secondSidebarButton('price-lists/vat-rates', 'fas fa-receipt', 'VAT rates') . '
+        ' . $this->app->secondSidebarButton('settings/currency-rates', 'fas fa-coins', 'Currency rates') . '
+        ' . $this->app->secondSidebarButton('settings/vat-rates', 'fas fa-receipt', 'VAT rates') . '
         ' . $this->app->secondSidebarButton('price-lists/simulator', 'fas fa-flask', 'Simulator') . '
         ' . $this->app->secondSidebarButton('price-lists/matrix', 'fas fa-table-cells', 'Matrix') . '
         ' . $this->app->secondSidebarButton('price-lists/histories', 'fas fa-clock-rotate-left', 'History') . '

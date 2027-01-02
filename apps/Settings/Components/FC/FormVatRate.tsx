@@ -4,7 +4,7 @@ import { type FormProps } from '@hubleto/react-ui/components/fc/FormInterfaces';
 import Form from '@hubleto/react-ui/components/fc/Form';
 
 const componentName = 'FormVatRate'; // must be the same as the exported const
-const parentApp = 'Hubleto/App/Custom/Settings';
+const parentApp = 'Hubleto/App/Community/Settings';
 const T = new Translator(parentApp + '/Loader', 'Components/' + componentName);
 
 /** FormVatRate */

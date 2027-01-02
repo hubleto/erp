@@ -112,10 +112,10 @@ class Product extends \Hubleto\Erp\Model
 
   public function describeColumns(): array
   {
-    $typeEnumValues = array_merge(
-      array_map(fn($v) => $this->translate($v), self::TYPE_ENUM_VALUES),
-      $this->getService(\Hubleto\App\Community\Products\Services\Integrations::class)->getProductTypes()
-    );
+    // joined with +, because array_merge() would renumber the types from 0 and wrong values would be saved
+    $typeEnumValues = array_map(fn($v) => $this->translate($v), self::TYPE_ENUM_VALUES)
+      + $this->getService(\Hubleto\App\Community\Products\Services\Integrations::class)->getProductTypes()
+    ;
 
     $typeDescription = 
       $this->translate('Consumables are physical products for which you do not manage inventory levels - they are always available. ')

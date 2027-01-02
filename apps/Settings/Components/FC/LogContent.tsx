@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import Translator from '@hubleto/react-ui/core/Translator';
 
 const componentName = 'LogContent'; // must be the same as the exported const
-const parentApp = 'Hubleto/App/Custom/Settings';
+const parentApp = 'Hubleto/App/Community/Settings';
 const T = new Translator(parentApp + '/Loader', 'Components/' + componentName);
 
 /** Maximum number of search terms. */

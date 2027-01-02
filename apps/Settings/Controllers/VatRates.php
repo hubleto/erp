@@ -4,8 +4,6 @@ namespace Hubleto\App\Community\Settings\Controllers;
 
 class VatRates extends \Hubleto\Erp\Controller
 {
-  public string $permission = 'Hubleto/App/Custom/Settings/Loader::Controllers/VatRates';
-
   public function getBreadcrumbs(): array
   {
     return array_merge(parent::getBreadcrumbs(), [

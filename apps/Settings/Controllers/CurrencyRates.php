@@ -4,8 +4,6 @@ namespace Hubleto\App\Community\Settings\Controllers;
 
 class CurrencyRates extends \Hubleto\Erp\Controller
 {
-  public string $permission = 'Hubleto/App/Custom/Settings/Loader::Controllers/CurrencyRates';
-
   public function getBreadcrumbs(): array
   {
     return array_merge(parent::getBreadcrumbs(), [

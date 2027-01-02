@@ -49,7 +49,9 @@ class SaveBulkStatusChange extends \Hubleto\Erp\Controllers\ApiController
       }
 
       foreach ($changes as $change) {
-        $mLead->record->recordUpdate($change, $mLead->record->find($change["id"])->toArray());
+        // the whole lead is passed, because columns missing in the record would be logged in the history as changed to "None"
+        $originalLead = $mLead->record->find($change["id"])->toArray();
+        $mLead->record->recordUpdate(array_merge($originalLead, $change), $originalLead);
       }
     } catch (Exception $e) {
       return [

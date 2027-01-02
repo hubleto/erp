@@ -25,8 +25,12 @@ $config['assetsUrl'] = '{{ assetsUrl }}';
 $config['assetsCompiledUrl'] = '{{ assetsUrl }}/compiled';
 $config['assetsThemesUrl'] = '{{ assetsUrl }}/css/themes';
 
-if (is_dir(__DIR__ . '/public/assets/compiled')) $config['assetsCompiledUrl'] = '{{ projectUrl }}/assets/compiled';
-if (is_dir(__DIR__ . '/public/assets/css/themes')) $config['assetsThemesUrl'] = '{{ projectUrl }}/assets/css/themes';
+// If assets are served from the vendor folder, the web root is the project folder. In this case prefer
+// the files in public/assets, because they may include locally compiled external and custom apps.
+if (str_contains($config['assetsUrl'], '/vendor/hubleto/assets')) {
+  if (is_dir(__DIR__ . '/public/assets/compiled')) $config['assetsCompiledUrl'] = '{{ projectUrl }}/public/assets/compiled';
+  if (is_dir(__DIR__ . '/public/assets/css/themes')) $config['assetsThemesUrl'] = '{{ projectUrl }}/public/assets/css/themes';
+}
 
 // sanitize dirs and urls based on used release
 $config['releaseFolder'] = str_replace('__RELEASE__', $config['release'], $config['releaseFolder']);

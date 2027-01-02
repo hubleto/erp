@@ -23,8 +23,8 @@
   <div class="sign-in-screen">
     {% block languages %}
       <div class="languages">
-        {% for lg in config.availableLanguages %}
-          <a href="?set-language={{ lg }}" class="btn btn-white"><span class="icon"><img src="{{ hubleto.env().assetsUrl }}/images/flags/{{ lg }}.jpg" style="max-height:1em;max-width:1em;" /></span></a>
+        {% for langSymbol, lang in config.availableLanguages %}
+          <a href="?set-language={{ langSymbol }}" class="btn btn-white" title="{{ lang.name }}"><span class="icon"><img src="{{ hubleto.env().assetsUrl }}/images/flags/{{ lang.flagImage }}" style="max-height:1em;max-width:1em;" /></span></a>
         {% endfor %}
       </div>
     {% endblock %}

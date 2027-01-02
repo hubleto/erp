@@ -250,6 +250,15 @@
         "Can modify only owned and managed records": "Solo puede modificar los registros propios y gestionados",
         "Can modify all records": "Puede modificar todos los registros"
     },
+    "Components\\FormAboutMe": {
+        "About me": "Acerca de mí"
+    },
+    "Controllers\\Api\\SaveMyProfile": {
+        "User is not signed in.": "El usuario no ha iniciado sesión.",
+        "Invalid language.": "Idioma no válido.",
+        "Invalid timezone.": "Zona horaria no válida.",
+        "The photo must be a JPG, PNG, GIF, WEBP or BMP image.": "La foto debe ser una imagen JPG, PNG, GIF, WEBP o BMP."
+    },
     "Components\\FormUser": {
         "About the user": "Acerca del usuario",
         "User": "Usuario",

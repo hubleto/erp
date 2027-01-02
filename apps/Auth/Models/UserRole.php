@@ -26,6 +26,7 @@ class UserRole extends \Hubleto\Erp\Model
 
   public string $table = 'user_roles';
   public bool $readonlyWhileUserActingIsActive = true;
+  public bool $modifiableOnlyByAdministrator = true;
   public string $recordManagerClass = RecordManagers\UserRole::class;
   public ?string $lookupSqlValue = '{%TABLE%}.role';
 

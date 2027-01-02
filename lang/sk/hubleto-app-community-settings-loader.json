@@ -319,6 +319,15 @@
         "Can modify only owned and managed records": "Môže upravovať iba vlastné a spravované záznamy",
         "Can modify all records": "Môže upravovať všetky záznamy"
     },
+    "Components\\FormAboutMe": {
+        "About me": "O mne"
+    },
+    "Controllers\\Api\\SaveMyProfile": {
+        "User is not signed in.": "Používateľ nie je prihlásený.",
+        "Invalid language.": "Neplatný jazyk.",
+        "Invalid timezone.": "Neplatné časové pásmo.",
+        "The photo must be a JPG, PNG, GIF, WEBP or BMP image.": "Fotka musí byť obrázok vo formáte JPG, PNG, GIF, WEBP alebo BMP."
+    },
     "Components\\FormUser": {
         "About the user": "O používateľovi",
         "User": "Používateľ",

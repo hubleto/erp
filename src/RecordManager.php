@@ -223,7 +223,17 @@ class RecordManager extends \Hubleto\Framework\RecordManager
 
     if (!empty($junctionModel) && !empty($junctionSourceColumn) && $junctionSourceRecordId > 0) {
       $junctionModelObj = $hubleto->getModel($junctionModel);
-      if ($junctionModelObj) {
+      $junctionColumns = $junctionModelObj->getColumns();
+
+      // The junction comes from the request: only lookup columns of a readable model are accepted,
+      // otherwise values of any column of any model could be guessed.
+      if (
+        !$junctionModelObj->isReadableByActiveUser()
+        || !(($junctionColumns[$junctionSourceColumn] ?? null) instanceof \Hubleto\Framework\Db\Column\Lookup)
+        || !(($junctionColumns[$junctionDestinationColumn] ?? null) instanceof \Hubleto\Framework\Db\Column\Lookup)
+      ) {
+        $query = $query->whereRaw('1 = 0');
+      } else {
         $destinationIds = $junctionModelObj->record
           ->where($junctionSourceColumn, $junctionSourceRecordId)
           ->pluck($junctionDestinationColumn)

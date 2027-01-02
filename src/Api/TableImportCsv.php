@@ -25,6 +25,7 @@ class TableImportCsv extends \Hubleto\Erp\Controllers\ApiController
       $csvData = trim($csvData, "\xEF\xBB\xBF");
 
       $model = $this->getModel($modelName);
+      $model->throwIfModelAppNotPermitted();
 
       $foundRecords = [];
       $columnsMap = [];
@@ -66,6 +67,9 @@ class TableImportCsv extends \Hubleto\Erp\Controllers\ApiController
             $foundRecords[] = $recordModel;
           } else {
             try {
+              if (!$model->getPermissions($recordModel)[0]) {
+                throw new \Hubleto\Framework\Exceptions\NotEnoughPermissionsException($this->translate('Cannot save. Not enough permissions.', [], 'hubleto-erp-loader:RecordManager'));
+              }
               $model->record->recordCreate($recordModel);
               $importedRecords++;
             } catch (\Throwable $e) {

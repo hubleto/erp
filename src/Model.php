@@ -238,6 +238,14 @@ class Model extends \Hubleto\Framework\Model
       $permissions[3] = false;
     }
 
+    if ($this->modifiableOnlyByAdministrator && !$this->permissionsManager()->isActiveUserAdministrator()) {
+      $permissions[0] = false;
+      $permissions[2] = false;
+      $permissions[3] = false;
+    }
+
+    if (!$this->isReadableByActiveUser()) $permissions[1] = false;
+
     // read-only records (e.g. posted to the ledger) cannot be changed or deleted,
     // children of read-only records cannot even be created
     if ($this->isRecordReadonly($record)) {

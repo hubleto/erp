@@ -10,6 +10,8 @@ class UserHasToken extends Model {
 
   public string $table = "user_has_tokens";
   public bool $readonlyWhileUserActingIsActive = true;
+  public bool $modifiableOnlyByAdministrator = true;
+  public bool $readableOnlyByAdministrator = true;
   public string $recordManagerClass = RecordManagers\UserHasToken::class;
   public bool $isJunctionTable = false;
 

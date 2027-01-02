@@ -303,6 +303,15 @@
     "Can modify only owned and managed records": "Może modyfikować tylko własne i zarządzane rekordy",
     "Can modify all records": "Może modyfikować wszystkie rekordy"
   },
+  "Components\\FormAboutMe": {
+    "About me": "O mnie"
+  },
+  "Controllers\\Api\\SaveMyProfile": {
+    "User is not signed in.": "Użytkownik nie jest zalogowany.",
+    "Invalid language.": "Nieprawidłowy język.",
+    "Invalid timezone.": "Nieprawidłowa strefa czasowa.",
+    "The photo must be a JPG, PNG, GIF, WEBP or BMP image.": "Zdjęcie musi być obrazem JPG, PNG, GIF, WEBP lub BMP."
+  },
   "Components\\FormUser": {
     "About the user": "O użytkowniku",
     "User": "Użytkownik",

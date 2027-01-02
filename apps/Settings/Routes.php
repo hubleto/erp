@@ -29,6 +29,7 @@ class Routes extends \Hubleto\Erp\Core
     $this->router()->get([
       '/^settings\/?$/' => Controllers\Dashboard::class,
       '/^settings\/about-me\/?$/' => Controllers\AboutMe::class,
+      '/^settings\/save-my-profile\/?$/' => Controllers\Api\SaveMyProfile::class,
       '/^settings\/update-password\/?$/' => Controllers\UpdatePassword::class,
       '/^settings\/apps\/?$/' => Controllers\Apps::class,
       '/^settings\/user-roles\/?$/' => Controllers\UserRoles::class,

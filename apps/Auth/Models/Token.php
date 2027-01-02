@@ -27,6 +27,8 @@ class Token extends \Hubleto\Framework\Models\Token {
 
   public string $table = "tokens";
   public bool $readonlyWhileUserActingIsActive = true;
+  public bool $modifiableOnlyByAdministrator = true;
+  public bool $readableOnlyByAdministrator = true;
   public ?string $lookupSqlValue = "{%TABLE%}.token";
   public $tokenTypes = [];
   public string $recordManagerClass = RecordManagers\Token::class;

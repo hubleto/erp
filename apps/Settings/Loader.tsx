@@ -7,6 +7,7 @@ import TableVatRates from "./Components/FC/TableVatRates"
 import TableCountries from "./Components/FC/TableCountries"
 
 import FormUser from "./Components/FC/FormUser"
+import FormAboutMe from "./Components/FC/FormAboutMe"
 import FormTeam from "./Components/FC/FormTeam"
 import TableTeams from "./Components/FC/TableTeams"
 import AccessToApps from "./Components/FC/AccessToApps"
@@ -17,6 +18,7 @@ class SettingsApp extends App {
 
     // register react components
     globalThis.hubleto.registerReactComponent('SettingsFormUser', FormUser);
+    globalThis.hubleto.registerReactComponent('SettingsFormAboutMe', FormAboutMe);
     globalThis.hubleto.registerReactComponent('SettingsTableUsers', TableUsers);
     globalThis.hubleto.registerReactComponent('SettingsTableUserRoles', TableUserRoles);
     globalThis.hubleto.registerReactComponent('SettingsFormTeam', FormTeam);

@@ -24,24 +24,23 @@ class Activity extends \Hubleto\Erp\RecordManager
 
   public function prepareReadQuery(mixed $query = null, int $level = 0, array|null $includeRelations = null): mixed
   {
-    // The parent would limit the activities to the owned ones. It is turned off here, because
-    // the limit below also lets the attendees read the activity, and everyone an activity for everyone.
-    $limitToActiveUser = $this->filterByActiveUser;
-    $this->filterByActiveUser = false;
-    try {
-      $query = parent::prepareReadQuery($query, $level, $includeRelations);
-    } finally {
-      $this->filterByActiveUser = $limitToActiveUser;
-    }
+    $query = parent::prepareReadQuery($query, $level, $includeRelations);
 
+    return $query->orderBy('date_start')->orderBy('time_start');
+  }
+
+  // The parent would limit the activities to the owned ones. It is not called here, because
+  // the limit below also lets the attendees read the activity, and everyone an activity for everyone.
+  public function addActiveUserScopeToQuery(mixed $query): mixed
+  {
     // Activities have only an owner, so both limits of the parent mean "owned activities".
     $isActiveUserLimited = $this->isActiveUserLimitedToOwnManagedAndTeamRecords() || $this->isActiveUserLimitedToOwnRecords();
-    if ($limitToActiveUser && $isActiveUserLimited) {
+    if ($isActiveUserLimited) {
       $authProvider = \Hubleto\Framework\Loader::getGlobalApp()->authProvider();
       $query = $this->whereActivityIsForUser($query, (int) $authProvider->getUserId());
     }
 
-    return $query->orderBy('date_start')->orderBy('time_start');
+    return $query;
   }
 
   // Activities the user owns or attends, and activities for everyone.

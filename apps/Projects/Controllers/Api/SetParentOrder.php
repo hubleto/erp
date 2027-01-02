@@ -26,6 +26,22 @@ class SetParentOrder extends \Hubleto\Erp\Controllers\ApiController
       ];
     }
 
+    /** @var Project */
+    $mProject = $this->getModel(Project::class);
+    $project = $mProject->record->prepareReadQuery(null, 0, [])->where($mProject->table . '.id', $idProject)->first()?->toArray();
+    if (!$project) {
+      return [
+        "status" => "failed",
+        "error" => $this->translate("The project was not found.")
+      ];
+    }
+    if (!$mProject->getPermissions($project)[2]) {
+      return [
+        "status" => "failed",
+        "error" => $this->translate("You are not allowed to change the project.")
+      ];
+    }
+
     /** @var ProjectOrder */
     $mProjectOrder = $this->getModel(ProjectOrder::class);
 

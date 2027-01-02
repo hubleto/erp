@@ -50,6 +50,8 @@ class ConvertDealToProject extends \Hubleto\Erp\Controllers\ApiController
         "id_contact" => $deal->id_contact,
         "title" => $deal->title,
         "identifier" => $deal->identifier . ':' . ($projectsCount + 1),
+        "id_owner" => $deal->id_owner ?: $this->authProvider()->getUserId(),
+        "id_manager" => $deal->id_manager ?: $this->authProvider()->getUserId(),
         "id_main_developer" => $this->authProvider()->getUserId(),
         "id_account_manager" => $this->authProvider()->getUserId(),
         "id_workflow" => $idWorkflow,

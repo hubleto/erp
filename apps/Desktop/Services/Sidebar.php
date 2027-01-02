@@ -36,6 +36,7 @@ class Sidebar extends Core
       'sales' => [ 'color' => '#f50ab9', 'title' => $this->translate('Sales'), 'icon' => 'fas fa-users-viewfinder' ],
       'productivity' => [ 'color' => '#20689f', 'title' => $this->translate('Productivity'), 'icon' => 'fas fa-diagram-project' ],
       'human-resources' => [ 'color' => '#759f20', 'title' => $this->translate('Human resources'), 'icon' => 'fas fa-helmet' ],
+      'retail' => [ 'color' => '#0e7490', 'title' => $this->translate('Retail'), 'icon' => 'fas fa-shop' ],
       'finance' => [ 'color' => '#ce4715ff', 'title' => $this->translate('Finance'), 'icon' => 'fas fa-credit-card' ],
       'accounting' => [ 'color' => '#0f766e', 'title' => $this->translate('Accounting'), 'icon' => 'fas fa-scale-balanced' ],
       'custom' => [ 'color' => '#888888', 'title' => $this->translate('Custom'), 'icon' => 'fas fa-puzzle-piece' ],

@@ -34,6 +34,8 @@ class Routes extends \Hubleto\Erp\Core
       '/^projects\/api\/get-statistics\/?$/' => Controllers\Api\GetStatistics::class,
       '/^projects\/api\/set-parent-order\/?$/' => Controllers\Api\SetParentOrder::class,
       '/^projects\/api\/get-monthly-overview\/?$/' => Controllers\Api\GetMonthlyOverview::class,
+      '/^projects\/api\/list-projects\/?$/' => Controllers\Api\ListProjects::class,
+      '/^projects\/api\/get-project\/?$/' => Controllers\Api\GetProject::class,
 
       '/^projects\/monthly-summary\/?$/' => Controllers\MonthlySummary::class,
     ]);

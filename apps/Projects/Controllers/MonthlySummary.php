@@ -2,6 +2,7 @@
 
 namespace Hubleto\App\Community\Projects\Controllers;
 
+use Hubleto\App\Community\Projects\Models\Project;
 use Hubleto\App\Community\Worksheets\Models\Activity;
 
 class MonthlySummary extends \Hubleto\Erp\Controller
@@ -49,6 +50,10 @@ class MonthlySummary extends \Hubleto\Erp\Controller
           ->orWhere('customers.name', 'LIKE', '%' . $fFulltextSearch . '%');
       });
     }
+
+    /** @var Project */
+    $mProject = $this->getModel(Project::class);
+    $worksheetSummary = $mProject->whereReadableByActiveUser($worksheetSummary, 'projects_tasks.id_project');
 
     $worksheetSummary = $worksheetSummary->get();
 

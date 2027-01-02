@@ -132,22 +132,18 @@ class RecordManager extends \Hubleto\Framework\RecordManager
   }
 
   /**
-   * [Description for prepareReadQuery]
+   * Limits the query to records which the active user may read according to the user type: the owned ones, or also
+   * the managed ones and those of the user's teams, and the records shared with the user.
+   * Override this method in a record manager which has its own rule. Do not call it directly, use addReadScopeToQuery():
+   * it skips this method when the records are not limited to the active user (see prepareReadQueryOfAllUsers()).
    *
-   * @param mixed|null $query
-   * @param int $level
-   * @param array|null|null $includeRelations
-   * 
+   * @param mixed $query
+   *
    * @return mixed
-   * 
    */
-  public function prepareReadQuery(mixed $query = null, int $level = 0, array|null $includeRelations = null): mixed
+  public function addActiveUserScopeToQuery(mixed $query): mixed
   {
     $hubleto = \Hubleto\Framework\Loader::getGlobalApp();
-
-    $query = parent::prepareReadQuery($query, $level, $includeRelations);
-
-    $query = $this->addCompanyScopeToQuery($query);
 
     $hasIdOwner = $this->model->hasColumn('id_owner');
     $hasIdManager = $this->model->hasColumn('id_manager');
@@ -164,7 +160,7 @@ class RecordManager extends \Hubleto\Framework\RecordManager
       $userTeams[] = $team['id'] ?? 0;
     }
 
-    if ($this->filterByActiveUser && $this->isActiveUserLimitedToOwnManagedAndTeamRecords()) {
+    if ($this->isActiveUserLimitedToOwnManagedAndTeamRecords()) {
       if ($hasIdOwner && $hasIdManager && $hasIdTeam) {
         $query = $query->where(function ($q) use ($idUser, $userTeams) {
           $q
@@ -205,7 +201,7 @@ class RecordManager extends \Hubleto\Framework\RecordManager
           }
         });
       }
-    } elseif ($this->filterByActiveUser && $this->isActiveUserLimitedToOwnRecords() && $hasIdOwner) {
+    } elseif ($this->isActiveUserLimitedToOwnRecords() && $hasIdOwner) {
       $query = $query->where(function($q) use ($idUser, $hasSharedWith) {
         $q->where($this->table . '.id_owner', $idUser);
         if ($hasSharedWith) {
@@ -213,6 +209,74 @@ class RecordManager extends \Hubleto\Framework\RecordManager
         }
       });
     }
+
+    return $query;
+  }
+
+  /**
+   * Limits the query to records whose parent the active user may read. The parent is given
+   * in the model's $readableThroughRelation, see its description in \Hubleto\Erp\Model.
+   *
+   * @param mixed $query
+   *
+   * @return mixed
+   */
+  public function addReadableThroughRelationScopeToQuery(mixed $query): mixed
+  {
+    $relationName = $this->model->readableThroughRelation ?? null;
+    if (empty($relationName)) return $query;
+
+    // A mistake in the name must not make all records readable.
+    $relation = $this->model->relations[$relationName] ?? null;
+    if ($relation === null || $relation[0] !== \Hubleto\Erp\Model::BELONGS_TO) {
+      throw new \Hubleto\Framework\Exceptions\GeneralException(
+        get_class($this->model) . ": readableThroughRelation '{$relationName}' is not a BELONGS_TO relation of the model."
+      );
+    }
+
+    $parentModel = \Hubleto\Framework\Loader::getGlobalApp()->getModel($relation[1]);
+
+    return $parentModel->whereReadableByActiveUser($query, $this->table . '.' . $relation[2]);
+  }
+
+  /**
+   * Limits the query to records which the active user may read: by the active company, by the user type
+   * and by the parent record (see \Hubleto\Erp\Model::$readableThroughRelation).
+   * Used by prepareReadQuery() and by Model::whereReadableByActiveUser().
+   *
+   * @param mixed $query
+   *
+   * @return mixed
+   */
+  public function addReadScopeToQuery(mixed $query): mixed
+  {
+    $query = $this->addCompanyScopeToQuery($query);
+
+    if ($this->filterByActiveUser) {
+      $query = $this->addActiveUserScopeToQuery($query);
+      $query = $this->addReadableThroughRelationScopeToQuery($query);
+    }
+
+    return $query;
+  }
+
+  /**
+   * [Description for prepareReadQuery]
+   *
+   * @param mixed|null $query
+   * @param int $level
+   * @param array|null|null $includeRelations
+   * 
+   * @return mixed
+   * 
+   */
+  public function prepareReadQuery(mixed $query = null, int $level = 0, array|null $includeRelations = null): mixed
+  {
+    $hubleto = \Hubleto\Framework\Loader::getGlobalApp();
+
+    $query = parent::prepareReadQuery($query, $level, $includeRelations);
+
+    $query = $this->addReadScopeToQuery($query);
 
     // junctions
 

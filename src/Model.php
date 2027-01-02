@@ -37,6 +37,46 @@ class Model extends \Hubleto\Framework\Model
   public ?string $companyThroughRelation = null;
 
   /**
+   * For models whose records belong to a parent record and may be read only by users who may read the parent:
+   * name of the BELONGS_TO relation (a key of $relations) to the parent. NULL means that no parent is checked.
+   *
+   * Users then read only records whose parent they may read. What is readable is decided by the rules of the parent
+   * model: its company, owner, manager, team, shared_with, or its own $readableThroughRelation. If the parent's rules
+   * change, this model follows them. It applies to tables, forms and everything else that uses prepareReadQuery() or
+   * whereReadableByActiveUser(), but not to saving, deleting and lookups.
+   *
+   * Example 1: milestones are readable only in projects which the user may read.
+   *
+   *   class Milestone extends \Hubleto\Erp\Model
+   *   {
+   *     public ?string $readableThroughRelation = 'PROJECT';
+   *
+   *     public array $relations = [
+   *       'PROJECT' => [ self::BELONGS_TO, Project::class, 'id_project', 'id' ],
+   *     ];
+   *   }
+   *
+   * Example 2: a chain of parents. Reports have no id_project, so they name their milestone. The milestone is checked
+   * through its project (example 1), so reports of hidden projects are hidden, too.
+   *
+   *   class MilestoneReport: public ?string $readableThroughRelation = 'MILESTONE';
+   *
+   * Example 3: a link between two records. ProjectTask has the relations PROJECT and TASK, but only the named one
+   * is checked. The user must be able to read the project, the task is not checked.
+   *
+   *   class ProjectTask: public ?string $readableThroughRelation = 'PROJECT';
+   *
+   * Good to know:
+   *   - If the model has also its own rule (e.g. the column id_owner), both must allow the record.
+   *   - Records without a parent (e.g. id_project is NULL) are not readable, not even by administrators.
+   *   - A chain must not return to the same model, so a tree (id_parent) can not use its own parent.
+   *   - prepareReadQueryOfAllUsers() skips this check.
+   *   - Do not use it for data which is only related to the other record and has its own access rules.
+   *     E.g. an order may be readable also by users who can not read the project.
+   */
+  public ?string $readableThroughRelation = null;
+
+  /**
    * Name of the BELONGS_TO relation to a parent record whose `is_readonly` makes also this record read-only
    * (e.g. 'INVOICE' for invoice items). Records with their own column `is_readonly` set are always read-only.
    */

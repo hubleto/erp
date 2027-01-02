@@ -19,6 +19,8 @@ class ProjectDeal extends \Hubleto\Erp\Model
     'DEAL' => [ self::BELONGS_TO, Deal::class, 'id_deal', 'id'],
   ];
 
+  public ?string $readableThroughRelation = 'PROJECT';
+
   public function describeColumns(): array
   {
     return array_merge(parent::describeColumns(), [

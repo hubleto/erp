@@ -44,6 +44,8 @@ class CreateFromOrder extends \Hubleto\Erp\Controllers\ApiController
       $project = $mProject->record->recordCreate([
         "id_customer" => $order->id_customer,
         "title" => $order->title,
+        "id_owner" => $order->id_owner ?: $this->authProvider()->getUserId(),
+        "id_manager" => $order->id_manager ?: $this->authProvider()->getUserId(),
       ]);
 
       $mProjectOrder->record->recordCreate([

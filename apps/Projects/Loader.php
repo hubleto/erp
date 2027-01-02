@@ -46,6 +46,8 @@ class Loader extends \Hubleto\Erp\App
     $mProject->record->recordCreate([
       'id_deal' => 1,
       'title' => $this->translate('Sample project #1'),
+      'id_owner' => 1,
+      'id_manager' => 1,
       'description' => $this->translate('Sample project #1 for demonstration purposes.'),
       'id_main_developer' => 1,
       'id_account_manager' => 1,
@@ -56,6 +58,8 @@ class Loader extends \Hubleto\Erp\App
     $mProject->record->recordCreate([
       'id_deal' => 1,
       'title' => $this->translate('Sample project #2'),
+      'id_owner' => 1,
+      'id_manager' => 1,
       'description' => $this->translate('Sample project #2 for demonstration purposes.'),
       'id_main_developer' => 1,
       'id_account_manager' => 1,

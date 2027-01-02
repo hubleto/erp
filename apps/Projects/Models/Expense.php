@@ -21,6 +21,8 @@ class Expense extends \Hubleto\Erp\Model
     'PROJECT' => [ self::BELONGS_TO, Project::class, 'id_project', 'id' ],
   ];
 
+  public ?string $readableThroughRelation = 'PROJECT';
+
   public function describeColumns(): array
   {
     return array_merge(parent::describeColumns(), [

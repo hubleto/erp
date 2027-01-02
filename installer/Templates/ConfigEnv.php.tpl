@@ -239,7 +239,7 @@ $config['language'] = '{{ language }}';
 
 // Groups of apps in the sidebar. The list replaces the default groups completely. Keys must match `sidebarGroup`
 // in the manifest.yaml of apps; apps from groups that are not listed are not shown in the sidebar.
-// Default groups: crm, marketing, sales, productivity, human-resources, finance, accounting, custom, maintenance, help.
+// Default groups: crm, marketing, sales, productivity, human-resources, retail, finance, accounting, custom, maintenance, help.
 // Example:
 // $config['sidebarGroups'] = [
 //   'crm' => [ 'title' => 'CRM', 'icon' => 'fas fa-id-card-clip', 'color' => '#7a23dc' ],

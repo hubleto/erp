@@ -8,6 +8,9 @@ class CommandInit extends \Hubleto\Erp\Cli\Agent\Command
 
   public array $packages = [
     'crm' => [
+      // Auth and Settings must be the first: every installation needs their tables (users, permissions, companies)
+      \Hubleto\App\Community\Auth\Loader::class => [ 'sidebarOrder' => 0 ],
+      \Hubleto\App\Community\Settings\Loader::class => [ 'sidebarOrder' => 99990 ],
       \Hubleto\App\Community\AiAssistent\Loader::class => [ 'sidebarOrder' => 0 ],
       \Hubleto\App\Community\Desktop\Loader::class => [ 'sidebarOrder' => 0 ],
       // \Hubleto\App\Community\Usage\Loader::class => [ 'sidebarOrder' => 0 ],
@@ -49,12 +52,10 @@ class CommandInit extends \Hubleto\Erp\Cli\Agent\Command
       \Hubleto\App\Community\Invoices\Loader::class => [ 'sidebarOrder' => 410 ],
     ],
     'maintenance' => [
-      \Hubleto\App\Community\Auth\Loader::class => ['sidebarOrder' => 0],
       \Hubleto\App\Community\Crypto\Loader::class => [ ],
       \Hubleto\App\Community\Api\Loader::class => [ 'sidebarOrder' => 99993 ],
       // \Hubleto\App\Community\AuditLogs\Loader::class => [ 'sidebarOrder' => 99994 ],
       \Hubleto\App\Community\Logs\Loader::class => [ 'sidebarOrder' => 99995 ],
-      \Hubleto\App\Community\Settings\Loader::class => [ 'sidebarOrder' => 99990 ],
     ],
     'help' => [
       \Hubleto\App\Community\Help\Loader::class => [ 'sidebarOrder' => 99991 ],

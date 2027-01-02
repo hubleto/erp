@@ -21,6 +21,8 @@ class MilestoneReport extends \Hubleto\Erp\Model
     'REPORTED_BY' => [ self::BELONGS_TO, User::class, 'id_reported_by', 'id' ],
   ];
 
+  public ?string $readableThroughRelation = 'MILESTONE';
+
   public function describeColumns(): array
   {
     $authProvider = $this->authProvider();

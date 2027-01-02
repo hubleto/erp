@@ -33,8 +33,9 @@ class GetStatistics extends \Hubleto\Erp\Controllers\ApiController
         ->where($mProjectOrder->table . '.id_order', $idOrder)
         ->pluck('id_project');
 
-      $projects = $mProject->record
-        ->whereIn($mProject->table . ".id", $projectIds)
+      // only projects which the user may read
+      $projects = $mProject
+        ->whereReadableByActiveUser($mProject->record->whereIn($mProject->table . ".id", $projectIds), $mProject->table . ".id")
         ->get();
 
       $statistics = ['projects' => []];

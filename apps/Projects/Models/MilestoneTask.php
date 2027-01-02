@@ -15,6 +15,8 @@ class MilestoneTask extends \Hubleto\Erp\Model
     'TASK' => [ self::BELONGS_TO, Task::class, 'id_task', 'id' ],
   ];
 
+  public ?string $readableThroughRelation = 'MILESTONE';
+
   public function describeColumns(): array
   {
     return array_merge(parent::describeColumns(), [

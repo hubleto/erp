@@ -16,6 +16,8 @@ class ProjectRate extends \Hubleto\Erp\Model
     'USER' => [ self::BELONGS_TO, User::class, 'id_task', 'id' ],
   ];
 
+  public ?string $readableThroughRelation = 'PROJECT';
+
   public function describeColumns(): array
   {
     return array_merge(parent::describeColumns(), [

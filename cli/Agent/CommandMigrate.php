@@ -12,9 +12,6 @@ class CommandMigrate extends \Hubleto\Erp\Cli\Agent\Command
   {
 
     $appNamespace = (string) ($this->arguments[2] ?? '');
-    if (!empty($appNamespace)) {
-      $this->appManager()->sanitizeAppNamespace($appNamespace);
-    }
     $model = (string) ($this->arguments[3] ?? '');
     $dryRun = (bool) ($this->arguments[4] ?? '') == 'dry-run';
 
@@ -25,6 +22,10 @@ class CommandMigrate extends \Hubleto\Erp\Cli\Agent\Command
       $appNamespace = '';
       $model = '';
       $dryRun = true;
+    }
+
+    if (!empty($appNamespace)) {
+      $appNamespace = $this->appManager()->sanitizeAppNamespace($appNamespace);
     }
 
     $this->appManager()->init();

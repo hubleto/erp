@@ -28,6 +28,13 @@ class GetStatistics extends \Hubleto\Erp\Controllers\ApiController
 
     try {
       $project = $mProject->record->prepareReadQuery()->where($mProject->table.".id", $idProject)->first();
+      if (!$project) {
+        return [
+          "status" => "failed",
+          "error" => $this->translate("The project was not found."),
+        ];
+      }
+
       $statistics['project'] = $project;
 
       $averageHourlyCosts = $project->average_hourly_costs ?? 0;
